@@ -1,0 +1,5 @@
+# Leviathan — core engine uses only the Python standard library.
+# These are optional / for downstream work (white-box steering, local judge models).
+numpy>=1.24
+# For a local Llama-Guard-style judge, install your inference stack separately
+# (e.g. llama-cpp-python, torch, transformers) and point /api/judge at it.
