@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Epimetheus Red</title>
+  <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+  <header class="app-header">
+    <div class="brand">
+      <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+      <h1>Epimetheus Red</h1>
+      <span class="subtitle">Continuous AI Security Testing</span>
+    </div>
+    <div class="header-status"><span class="dot" aria-hidden="true"></span> Platform online</div>
+  </header>
+
+  <nav class="tab-bar" role="tablist" aria-label="Main navigation">
+    <button class="tab-btn" role="tab" aria-selected="true" aria-controls="view-overview" id="tab-overview">Overview</button>
+    <button class="tab-btn" role="tab" aria-selected="false" aria-controls="view-findings" id="tab-findings">Findings</button>
+    <button class="tab-btn" role="tab" aria-selected="false" aria-controls="view-lab" id="tab-lab">Attack Lab</button>
+  </nav>
+
+  <main class="main">
+    <!-- ─── OVERVIEW ─────────────────────────────────── -->
+    <section id="view-overview" class="view active" role="tabpanel" aria-labelledby="tab-overview">
+      <div class="card anim-in">
+        <div class="posture-hero">
+          <div class="posture-gauge">
+            <svg width="140" height="140" viewBox="0 0 140 140" aria-hidden="true">
+              <circle cx="70" cy="70" r="62" fill="none" stroke="#EDECE8" stroke-width="10"/>
+              <circle id="gauge-arc" cx="70" cy="70" r="62" fill="none" stroke="var(--accent)" stroke-width="10"
+                      stroke-linecap="round" stroke-dasharray="389.6" stroke-dashoffset="389.6"/>
+            </svg>
+            <div class="gauge-value">
+              <div class="posture-score" id="posture-score">—</div>
+              <div class="gauge-caption">/ 100</div>
+            </div>
+          </div>
+          <div class="posture-copy">
+            <div class="posture-label" id="posture-label">Security Posture</div>
+            <div class="posture-meta" id="posture-meta">No campaign data yet. Run an attack campaign against the demo target to assess its security posture across all three engines.</div>
+            <div style="margin-top:18px">
+              <button class="btn btn-primary" id="btn-run-campaign" aria-label="Run attack campaign against demo target">
+                <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+                Run Attack Campaign
+              </button>
+            </div>
+            <div class="scan-progress" id="scan-progress" style="display:none">
+              <div class="scan-head"><span class="spinner"></span> <span id="scan-head-text">Running campaign…</span></div>
+              <div class="scan-engines">
+                <div class="scan-engine" id="scan-guardiant"><span class="se-dot"></span> Guardiant · scanning source code</div>
+                <div class="scan-engine" id="scan-entropy"><span class="se-dot"></span> Entropy · probing prompt injection</div>
+                <div class="scan-engine" id="scan-leviathan"><span class="se-dot"></span> Leviathan · adversarial red-team</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card-grid cols-4" id="severity-cards">
+        <div class="card stat-card anim-in" data-sev="critical"><span class="sev-accent"></span>
+          <div class="value" id="sev-critical">0</div><div class="label">Critical</div>
+        </div>
+        <div class="card stat-card anim-in" data-sev="high"><span class="sev-accent"></span>
+          <div class="value" id="sev-high">0</div><div class="label">High</div>
+        </div>
+        <div class="card stat-card anim-in" data-sev="medium"><span class="sev-accent"></span>
+          <div class="value" id="sev-medium">0</div><div class="label">Medium</div>
+        </div>
+        <div class="card stat-card anim-in" data-sev="low"><span class="sev-accent"></span>
+          <div class="value" id="sev-low">0</div><div class="label">Low</div>
+        </div>
+      </div>
+
+      <div class="card-grid cols-3" id="engine-tiles">
+        <div class="card engine-tile anim-in">
+          <div class="engine-name">CODE · Guardiant</div>
+          <div class="engine-desc">AI-powered source code security analysis</div>
+          <div class="engine-count" id="eng-guardiant">0</div>
+        </div>
+        <div class="card engine-tile anim-in">
+          <div class="engine-name">PROMPT · Entropy</div>
+          <div class="engine-desc">Prompt injection &amp; jailbreak firewall</div>
+          <div class="engine-count" id="eng-entropy">0</div>
+        </div>
+        <div class="card engine-tile anim-in">
+          <div class="engine-name">ADVERSARIAL · Leviathan</div>
+          <div class="engine-desc">Autonomous adversarial red-team</div>
+          <div class="engine-count" id="eng-leviathan">0</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ─── FINDINGS ─────────────────────────────────── -->
+    <section id="view-findings" class="view" role="tabpanel" aria-labelledby="tab-findings">
+      <div class="findings-toolbar">
+        <span class="toolbar-label">Filter</span>
+        <select id="filter-severity" aria-label="Filter by severity">
+          <option value="">All Severities</option>
+          <option value="critical">Critical</option>
+          <option value="high">High</option>
+          <option value="medium">Medium</option>
+          <option value="low">Low</option>
+          <option value="info">Info</option>
+        </select>
+        <select id="filter-engine" aria-label="Filter by engine">
+          <option value="">All Engines</option>
+          <option value="guardiant">Guardiant</option>
+          <option value="entropy">Entropy</option>
+          <option value="leviathan">Leviathan</option>
+        </select>
+        <select id="filter-status" aria-label="Filter by status">
+          <option value="">All Statuses</option>
+          <option value="open">Open</option>
+          <option value="reproduced">Reproduced</option>
+          <option value="fixed">Fixed</option>
+          <option value="rejected">Rejected</option>
+          <option value="false_positive">False Positive</option>
+        </select>
+        <span class="findings-count" id="findings-count"></span>
+      </div>
+      <div class="card findings-card" id="findings-list" role="list">
+        <div class="empty-state" id="findings-empty">
+          <div class="empty-icon">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          </div>
+          <p>No findings yet. Run a campaign from the Overview tab to generate findings.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ─── ATTACK LAB ───────────────────────────────── -->
+    <section id="view-lab" class="view" role="tabpanel" aria-labelledby="tab-lab">
+      <div class="card" id="lab-content">
+        <div class="empty-state" id="lab-empty">
+          <div class="empty-icon">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>
+          </div>
+          <p>No campaign results yet. Run an attack campaign to see engine performance data.</p>
+        </div>
+        <div id="lab-results" style="display:none">
+          <div class="lab-head">
+            <h2>Latest Campaign</h2>
+            <span class="engine-tag" id="lab-campaign-id"></span>
+          </div>
+          <div class="card-grid cols-3" id="lab-stats">
+            <div class="card stat-card">
+              <div class="value" id="lab-total">0</div><div class="label">Total Findings</div>
+            </div>
+            <div class="card stat-card">
+              <div class="value" id="lab-engines-run">0</div><div class="label">Engines Run</div>
+            </div>
+            <div class="card stat-card">
+              <div class="value" id="lab-skipped">0</div><div class="label">Engines Skipped</div>
+            </div>
+          </div>
+          <div class="section-label">Findings by Engine</div>
+          <div class="bar-chart" id="lab-engine-bars"></div>
+          <div id="lab-skipped-section" style="display:none">
+            <div class="section-label">Skipped Engines</div>
+            <ul class="skipped-list" id="lab-skipped-list"></ul>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ─── DETAIL PANEL ───────────────────────────────── -->
+  <div class="detail-overlay" id="detail-overlay" aria-hidden="true"></div>
+  <aside class="detail-panel" id="detail-panel" role="dialog" aria-label="Finding details" aria-hidden="true">
+    <button class="close-btn" id="detail-close" aria-label="Close detail panel">
+      <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+    </button>
+    <div id="detail-content"></div>
+  </aside>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>

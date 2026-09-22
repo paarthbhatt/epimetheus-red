@@ -1,0 +1,40 @@
+# Epimetheus Red — Platform (.gitignore)
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+env/
+
+# Secrets & local config — NEVER commit
+.env
+.env.*
+*.key
+*_secret*
+providers.local.*
+
+# Runtime data / databases
+data/
+*.db
+*.db-wal
+*.db-shm
+*.sqlite
+*.sqlite3
+
+# Scan artifacts
+/tmp/
+*.scan.json
+_spec-*.md
+
+# Node (engines build locally, not committed here)
+node_modules/
+dist/
+.turbo/
+
+# OS / editor
+.DS_Store
+*.swp
+.idea/
+.vscode/
