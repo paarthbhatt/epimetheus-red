@@ -1,0 +1,33 @@
+# Root excludes
+.venv/
+venv/
+node_modules/
+**/node_modules/
+__pycache__/
+**/__pycache__/
+.pytest_cache/
+**/.pytest_cache/
+.next/
+**/.next/
+dist/
+**/dist/
+build/
+**/build/
+coverage/
+**/coverage/
+
+# Secrets and local runtime state
+.env
+.env.*
+**/.env
+**/.env.*
+*.key
+*.pem
+*.db
+*.db-*
+platform/data/
+
+# OS and editors
+.DS_Store
+.vscode/
+.idea/

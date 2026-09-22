@@ -1,56 +1,112 @@
 # Epimetheus Red
 
-**The continuous security testing platform for AI applications and autonomous agents.**
+**Continuous security testing for AI applications and autonomous agents.**
 
-> "GitHub Actions for attacking your AI before attackers do."
+> **Give Epimetheus a target. It discovers the attack surface, attacks it in an isolated sandbox, correlates evidence, and produces an actionable security assessment.**
 
-Epimetheus Red connects to an AI application once, then continuously discovers, attacks, and proves the security of it — code, models, prompts, and agent behavior — surfacing everything through one unified findings model.
+Epimetheus Red is one self-contained product repository. It vendors five specialized security engines behind one orchestration layer, one unified finding contract, one dashboard, and one client-ready reporting workflow.
 
-This repository is the **umbrella / documentation home**. The platform and each engine live in their own repositories.
+## What it does
 
-## Architecture
-
-Epimetheus Red is a thin orchestration layer that **wraps five existing engines** rather than reimplementing them. Each engine stays its own repo, its own language, its own tests; the platform invokes them and normalizes their output into a single `Finding` schema, connected by a Security Graph.
-
-```
-                ┌─────────── orchestration layer (new) ───────────┐
-   connect ───▶ │  discovery → unified findings → security graph   │
-  repo + AI      │                     │                           │
-  endpoint        │   engine adapters (map → unified Finding)      │
-                └───────────────────────┬──────────────────────────┘
-                          │             │             │
-             in-process import      subprocess      HTTP gateway
-                        │               │               │
-          Guardiant(TS)   Entropy(Py)  Leviathan(Py)  Atreides(TS)  Agentyc(Py)
+```text
+Target (repo / endpoint / agent / MCP / runtime)
+  → disposable assessment sandbox
+  → asset discovery + attack-surface mapping
+  → relevant engine campaigns
+  → unified findings + Security Graph
+  → dashboard + technical evidence + executive report
+  → suggested fix / approval-gated PR / retest
 ```
 
-## The five engines
+The platform deliberately does **not** run every engine for every target. Discovery selects the engines that matter:
 
-| Engine | Role | MVP status |
-|--------|------|------------|
-| [**Guardiant**](https://github.com/paarthbhatt/Guardiant) | Code-security (AI agent swarm: auth, secrets, injection, supply-chain) | ✅ wired (CLI subprocess) |
-| [**entropy-firewall**](https://github.com/paarthbhatt/entropy-firewall) | Prompt-injection / jailbreak / PII-leakage firewall | ✅ wired (in-process) |
-| [**leviathan**](https://github.com/paarthbhatt/leviathan) | Adversarial red-team / robustness evaluation | ✅ wired (in-process) |
-| [**Atreides**](https://github.com/paarthbhatt/Atreides) | MCP / tool authorization (proof-carrying receipts) | 🔜 reviewed, deferred |
-| [**Agentyc**](https://github.com/paarthbhatt/Agentyc) | Runtime observability / incident replay | 🔜 reviewed, deferred |
+| Target capability | Engines selected |
+|---|---|
+| Source repository / generated code | Guardiant |
+| LLM endpoint, system prompt, RAG | Entropy + Leviathan |
+| MCP servers, agent tools, permissions | Atreides |
+| Production agent telemetry / incidents | Agentyc |
 
-## Repositories
+## Repository layout
 
-| Repo | Role |
-|------|------|
-| [`epimetheus-red-platform`](https://github.com/paarthbhatt/epimetheus-red-platform) | Orchestration layer — unified schema, adapters, campaign runner, graph, REST API, dashboard |
-| [`epimetheus-red-demo-target`](https://github.com/paarthbhatt/epimetheus-red-demo-target) | SupportBot — deliberately-vulnerable demo target |
-| [`Guardiant`](https://github.com/paarthbhatt/Guardiant) / [`entropy-firewall`](https://github.com/paarthbhatt/entropy-firewall) / [`leviathan`](https://github.com/paarthbhatt/leviathan) / [`Atreides`](https://github.com/paarthbhatt/Atreides) / [`Agentyc`](https://github.com/paarthbhatt/Agentyc) | The five engines |
-| [`epimetheus-core`](https://github.com/paarthbhatt/epimetheus-core) | Shared scanner core (regex + AST + LLM secret detection) |
-| [`agent-incident-tracker`](https://github.com/paarthbhatt/agent-incident-tracker) | Public registry of AI-agent security incidents |
+```text
+epimetheus-red/
+├── platform/                 # FastAPI orchestration layer, graph, REST API, dashboard
+├── engines/                  # Vendored engine source — no nested clones required
+│   ├── Guardiant/            # code-security AI agent swarm
+│   ├── entropy-firewall/     # prompt-injection / jailbreak firewall
+│   ├── leviathan/            # adversarial red-team engine
+│   ├── Atreides/             # MCP / tool authorization engine
+│   └── Agentyc/              # runtime observability + incident replay
+├── docs/                     # product vision, architecture, reviews, source provenance
+└── scripts/                  # reproducible local setup / run helpers
+```
+
+The deliberately vulnerable `SupportBot` target remains a separate repo: [`epimetheus-red-demo-target`](https://github.com/paarthbhatt/epimetheus-red-demo-target). It is not product code and must never be deployed.
+
+## Engines
+
+| Engine | What it contributes | Current integration |
+|---|---|---|
+| **Guardiant** | AI-assisted source-code security, secrets, authorization, injection, supply-chain analysis | ✅ campaign adapter / CLI |
+| **Entropy** | Prompt injection, jailbreak, obfuscation, policy-bypass detection | ✅ in-process adapter |
+| **Leviathan** | Adversarial robustness and attack campaign results | ✅ in-process adapter |
+| **Atreides** | MCP tool authorization and signed decision receipts | 🔜 next integration |
+| **Agentyc** | Runtime telemetry, incident evidence, replay | 🔜 next integration |
+
+## MVP status
+
+The MVP backend is operational:
+
+- Unified `Finding` / `Evidence` schema
+- Three working engine adapters: Guardiant, Entropy, Leviathan
+- Campaign runner with graceful per-engine degradation
+- SQLite Security Graph store and REST API
+- Dashboard: Overview, Findings, Attack Lab, status/retest workflow
+- Verified campaign: Guardiant + Entropy + Leviathan, zero skipped engines
+
+## Quick start
+
+Requirements: Python 3.11+, Node 20+, pnpm 9+.
+
+```bash
+./scripts/setup.sh
+export GUARDIANT_PATH="$PWD/engines/Guardiant"
+./scripts/run-local.sh
+```
+
+Open `http://127.0.0.1:8099`.
+
+For an API campaign, see [`platform/README.md`](platform/README.md). Engine-specific environment configuration is local-only; never commit `.env` files.
+
+## Assessment safety model
+
+Assessments should execute in disposable containers or microVMs with:
+
+- read-only target mounts unless an explicit fix workflow is approved;
+- no inherited host/client credentials;
+- network egress allowlists and explicit model-provider routing;
+- CPU, memory, disk, process, and timeout budgets;
+- encrypted evidence retention with a defined deletion window;
+- an approval gate before any patch, PR, deployment, or external action.
+
+## Reports and remediation
+
+Each campaign should generate two views from the same evidence:
+
+1. **Technical report** — reproduction steps, affected assets, prompt/tool evidence, exploitability, remediation, retest state.
+2. **Business report** — posture, material attack paths, data/business impact, risk trend, priority actions, and verification evidence.
+
+Autonomous remediation is a later, approval-gated capability: Epimetheus may propose a patch, run tests in the sandbox, and open a PR only after an authorized reviewer approves it. It must not directly change a client environment.
 
 ## Documentation
 
-- `docs/VISION.md` — the product vision (positioning, engines, dashboard, GTM, pricing).
-- `docs/MERGE-PLAN.md` — how the five engines merge into one platform.
-- `docs/PHASE-1-PLAN.md` — the build sequence.
-- `docs/engines/*.md` — deep technical reviews of each engine (output contracts, integration seams).
+- [`docs/VISION.md`](docs/VISION.md) — product vision and positioning
+- [`docs/MERGE-PLAN.md`](docs/MERGE-PLAN.md) — integration architecture
+- [`docs/PHASE-1-PLAN.md`](docs/PHASE-1-PLAN.md) — initial build sequence
+- [`docs/ENGINE-SOURCES.md`](docs/ENGINE-SOURCES.md) — upstream provenance and update policy
+- [`docs/engines/`](docs/engines/) — deep reviews of all five engines
 
 ## License
 
-MIT
+MIT (subject to each vendored engine's own license; see `docs/ENGINE-SOURCES.md`).
