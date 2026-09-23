@@ -1,14 +1,13 @@
 # Root excludes
 .venv/
 venv/
+env/
 node_modules/
 **/node_modules/
 __pycache__/
 **/__pycache__/
 .pytest_cache/
 **/.pytest_cache/
-.next/
-**/.next/
 dist/
 **/dist/
 build/
@@ -25,9 +24,28 @@ coverage/
 *.pem
 *.db
 *.db-*
-platform/data/
 
-# OS and editors
-.DS_Store
-.vscode/
-.idea/
+# Engine working trees — these are separate repos; do NOT embed
+engines/Agentyc/
+engines/Atreides/
+engines/Guardiant/
+engines/entropy-firewall/
+engines/leviathan/
+engines/_iss-*.json
+engines/_reviews/
+engines/_task-*.md
+engines/_rerun-*.txt
+
+# Platform local runtime data
+platform/data/
+platform/.venv/
+platform/__pycache__/
+platform/.pytest_cache/
+
+# Demo target (read-only, existing in remote as a snapshot; do not re-embed)
+demo-target/
+
+# Transient scan artifacts
+secrets-governance/technical-feasibility.md
+secrets-governance/market-sizing.md
+secrets-governance/gtm-strategy.md

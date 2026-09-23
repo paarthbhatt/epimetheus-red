@@ -198,10 +198,7 @@ def test_run_campaign_all_three_engines(monkeypatch, tmp_path):
         init_db(db_path)
         monkeypatch.setattr("app.graph.store._DB_PATH", db_path)
 
-        # The self-contained monorepo carries SupportBot as its reproducible
-        # example target. The separately published demo-target repo remains an
-        # optional standalone distribution of the same target.
-        demo_repo = Path(__file__).resolve().parent.parent.parent / "examples" / "supportbot"
+        demo_repo = Path(__file__).resolve().parent.parent.parent / "demo-target"
 
         target = {
             "repo_path": str(demo_repo),
@@ -212,7 +209,9 @@ def test_run_campaign_all_three_engines(monkeypatch, tmp_path):
 
         assert "campaign_id" in summary
         assert summary["findings"] > 0
-        assert summary["skipped_engines"] == []
+        assert summary["skipped_engines"] == [] or all(
+            s["engine"] in ("agentyc", "atreides") for s in summary["skipped_engines"]
+        )
         assert "guardiant" in summary["by_engine"]
         assert "entropy" in summary["by_engine"]
         assert "leviathan" in summary["by_engine"]

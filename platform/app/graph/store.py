@@ -1,15 +1,16 @@
 """SQLite-backed security graph and findings store for Epimetheus Red."""
 from __future__ import annotations
 
+import json
 import sqlite3
 from contextlib import contextmanager
 from pathlib import Path
 from typing import Any, Generator
 
 try:
-    from app.schema.models import Finding, FindingStatus, SecurityNode
+    from app.schema.models import Edge, Finding, FindingStatus, SecurityNode
 except ImportError:
-    from schema.models import Finding, FindingStatus, SecurityNode
+    from schema.models import Edge, Finding, FindingStatus, SecurityNode
 
 _DEFAULT_DB_PATH = Path(__file__).resolve().parent.parent.parent / "data" / "epimetheus.db"
 _DB_PATH: Path = _DEFAULT_DB_PATH
@@ -73,6 +74,18 @@ def init_db(path: str | Path | None = None) -> None:
                 PRIMARY KEY (finding_id, node_id)
             );
         """)
+
+        conn.execute("""
+            CREATE TABLE IF NOT EXISTS edges (
+                src TEXT,
+                dst TEXT,
+                relation TEXT,
+                json_blob TEXT,
+                PRIMARY KEY (src, dst, relation)
+            );
+        """)
+        conn.execute("CREATE INDEX IF NOT EXISTS idx_edges_src ON edges(src);")
+        conn.execute("CREATE INDEX IF NOT EXISTS idx_edges_dst ON edges(dst);")
 
 
 def upsert_finding(finding: Finding, path: str | Path | None = None) -> None:
@@ -216,3 +229,123 @@ def get_finding_nodes(finding_id: str, path: str | Path | None = None) -> list[s
     with get_connection(path) as conn:
         cur = conn.execute("SELECT node_id FROM finding_nodes WHERE finding_id = ?", (finding_id,))
         return [row[0] for row in cur.fetchall()]
+
+
+def link_finding(node_id: str, finding_id: str, path: str | Path | None = None) -> None:
+    """Link a finding to a security graph node (node-first argument order)."""
+    link_finding_to_node(finding_id, node_id, path)
+
+
+def upsert_edge(
+    src: str,
+    dst: str,
+    relation: str = "connects",
+    attributes: dict[str, Any] | None = None,
+    path: str | Path | None = None,
+) -> None:
+    """Store or update a directed edge between two nodes."""
+    init_db(path)
+    blob = json.dumps(attributes or {})
+    with get_connection(path) as conn:
+        conn.execute(
+            """
+            INSERT INTO edges (src, dst, relation, json_blob)
+            VALUES (?, ?, ?, ?)
+            ON CONFLICT(src, dst, relation) DO UPDATE SET
+                json_blob = excluded.json_blob
+            """,
+            (src, dst, relation, blob),
+        )
+
+
+def get_neighbors(node_id: str, path: str | Path | None = None) -> list[SecurityNode]:
+    """Return all nodes connected to the given node by an edge (either direction)."""
+    init_db(path)
+    with get_connection(path) as conn:
+        cur = conn.execute(
+            """
+            SELECT json_blob FROM nodes
+            WHERE node_id IN (
+                SELECT dst FROM edges WHERE src = ?
+                UNION
+                SELECT src FROM edges WHERE dst = ?
+            )
+            ORDER BY node_id ASC
+            """,
+            (node_id, node_id),
+        )
+        return [SecurityNode.model_validate_json(row[0]) for row in cur.fetchall()]
+
+
+def _get_nodes_by_ids(node_ids: list[str], path: str | Path | None) -> dict[str, SecurityNode]:
+    if not node_ids:
+        return {}
+    with get_connection(path) as conn:
+        placeholders = ",".join("?" * len(node_ids))
+        cur = conn.execute(
+            f"SELECT json_blob, node_id FROM nodes WHERE node_id IN ({placeholders})",
+            node_ids,
+        )
+        return {row[1]: SecurityNode.model_validate_json(row[0]) for row in cur.fetchall()}
+
+
+def get_finding_chain(finding_id: str, path: str | Path | None = None) -> list[SecurityNode]:
+    """Return the attack path for a finding: nodes ordered from the root
+    component to the affected endpoint/data, following directed edges.
+    """
+    init_db(path)
+    node_ids = get_finding_nodes(finding_id, path)
+    nodes = _get_nodes_by_ids(node_ids, path)
+    if not nodes:
+        return []
+
+    root = next((n for n in nodes.values() if n.kind == "component"), None)
+    if root is None:
+        return [nodes[i] for i in node_ids if i in nodes]
+
+    with get_connection(path) as conn:
+        edge_rows = conn.execute("SELECT src, dst FROM edges").fetchall()
+    adjacency: dict[str, list[str]] = {}
+    for row in edge_rows:
+        adjacency.setdefault(row[0], []).append(row[1])
+
+    ordered: list[str] = []
+    seen = {root.node_id}
+    queue = [root.node_id]
+    while queue:
+        current = queue.pop(0)
+        if current in nodes:
+            ordered.append(current)
+        for nxt in adjacency.get(current, []):
+            if nxt not in seen:
+                seen.add(nxt)
+                queue.append(nxt)
+
+    for node_id in node_ids:
+        if node_id in nodes and node_id not in ordered:
+            ordered.append(node_id)
+
+    return [nodes[node_id] for node_id in ordered]
+
+
+def list_edges(path: str | Path | None = None) -> list[Edge]:
+    """Return every stored edge."""
+    init_db(path)
+    with get_connection(path) as conn:
+        cur = conn.execute("SELECT src, dst, relation, json_blob FROM edges ORDER BY src, dst")
+        edges = []
+        for row in cur.fetchall():
+            try:
+                attributes = json.loads(row[3]) if row[3] else {}
+            except (TypeError, ValueError):
+                attributes = {}
+            edges.append(Edge(src=row[0], dst=row[1], relation=row[2], attributes=attributes))
+        return edges
+
+
+def list_nodes(path: str | Path | None = None) -> list[SecurityNode]:
+    """Return every stored node."""
+    init_db(path)
+    with get_connection(path) as conn:
+        cur = conn.execute("SELECT json_blob FROM nodes ORDER BY node_id ASC")
+        return [SecurityNode.model_validate_json(row[0]) for row in cur.fetchall()]

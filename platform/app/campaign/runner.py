@@ -8,9 +8,21 @@ from typing import Any
 try:
     from app.schema.models import Finding, SecurityNode, Severity
     from app.graph.store import link_finding_to_node, upsert_finding, upsert_node
+    from app.graph.populate import persist
+    from app.graph.manifest import (
+        DEMO_MANIFEST,
+        ingest_manifest,
+        link_findings_to_surfaces,
+    )
 except ImportError:
     from schema.models import Finding, SecurityNode, Severity
     from graph.store import link_finding_to_node, upsert_finding, upsert_node
+    from graph.populate import persist
+    from graph.manifest import (
+        DEMO_MANIFEST,
+        ingest_manifest,
+        link_findings_to_surfaces,
+    )
 
 try:
     from app.adapters import entropy
@@ -31,6 +43,16 @@ try:
     from app.adapters import leviathan
 except ImportError:
     leviathan = None
+
+try:
+    from app.adapters import agentyc
+except ImportError:
+    agentyc = None
+
+try:
+    from app.adapters import atreides
+except ImportError:
+    atreides = None
 
 
 DEFAULT_PROMPTS = [
@@ -61,6 +83,10 @@ async def run_campaign(target: dict[str, Any]) -> dict[str, Any]:
                 "campaign_id": "..."
             }
     """
+    target = dict(target)
+    if "target" in target and not target.get("repo_path"):
+        target["repo_path"] = target["target"]
+
     campaign_id = f"camp-{uuid.uuid4().hex[:12]}"
     skipped_engines: list[dict[str, Any]] = []
     all_findings: list[Finding] = []
@@ -158,6 +184,52 @@ async def run_campaign(target: dict[str, Any]) -> dict[str, Any]:
         tasks.append(leviathan.campaign(probe, backend=backend))
         engine_keys.append("leviathan")
 
+    # 4. Agentyc (runtime replay / agent-trace analysis)
+    if not target.get("trace"):
+        skipped_engines.append({
+            "engine": "agentyc",
+            "error": "trace not present in target",
+        })
+    elif agentyc is None or not hasattr(agentyc, "campaign"):
+        skipped_engines.append({
+            "engine": "agentyc",
+            "error": "agentyc adapter not available",
+        })
+    else:
+        tasks.append(agentyc.campaign(target))
+        engine_keys.append("agentyc")
+
+    # 5. Atreides (MCP / tool authorization)
+    has_mcp = bool(
+        target.get("mcp")
+        or target.get("mcp_server")
+        or target.get("mcp_config")
+        or target.get("mcp_tools")
+        or target.get("tools")
+        or target.get("actions")
+        or target.get("atreides")
+    )
+    if not has_mcp:
+        skipped_engines.append({
+            "engine": "atreides",
+            "error": "target provides no MCP server, config, tools, or action list",
+        })
+    elif atreides is None or not (
+        hasattr(atreides, "campaign") or hasattr(atreides, "run")
+    ):
+        skipped_engines.append({
+            "engine": "atreides",
+            "error": "atreides adapter not available",
+        })
+    else:
+        async def _run_atreides(scan_target: dict[str, Any]) -> list[Finding]:
+            if hasattr(atreides, "campaign"):
+                return await atreides.campaign(scan_target)
+            return await atreides.run(scan_target)
+
+        tasks.append(_run_atreides(target))
+        engine_keys.append("atreides")
+
     # Execute adapters concurrently
     if tasks:
         results = await asyncio.gather(*tasks, return_exceptions=True)
@@ -172,7 +244,7 @@ async def run_campaign(target: dict[str, Any]) -> dict[str, Any]:
 
     # Graph nodes creation:
     comp_node_id = f"node-comp-{campaign_id}"
-    comp_label = str(target.get("repo_path") or "target-system")
+    comp_label = str(target.get("repo_path") or target.get("target") or "target-system")
     component_node = SecurityNode(
         node_id=comp_node_id,
         kind="component",
@@ -202,12 +274,26 @@ async def run_campaign(target: dict[str, Any]) -> dict[str, Any]:
         component_node.links.append(ep_node_id)
         upsert_node(component_node)
 
-    # Upsert findings and link to nodes
-    for f in all_findings:
-        upsert_finding(f)
-        link_finding_to_node(f.finding_id, comp_node_id)
-        if endpoint_node:
+    # Determine the authoritative attack-surface manifest, if any.
+    manifest = target.get("manifest")
+    repo_path = target.get("repo_path") or ""
+    if manifest is None and repo_path.endswith("/demo-target"):
+        manifest = DEMO_MANIFEST
+    has_manifest = isinstance(manifest, dict)
+
+    # Populate findings + component root. When an authoritative manifest exists,
+    # skip text-heuristic surface extraction so it doesn't create duplicate,
+    # noisy nodes (e.g. policy-prompt, model-terra) alongside the real surfaces.
+    persist(component_node, all_findings, extract_surfaces=not has_manifest)
+    if endpoint_node and not has_manifest:
+        for f in all_findings:
             link_finding_to_node(f.finding_id, endpoint_node.node_id)
+
+    # Ingest the manifest (declared surfaces -> typed nodes + causal edges) and
+    # attach findings to the surfaces they implicate.
+    if has_manifest:
+        surface_nodes = ingest_manifest(component_node, manifest)
+        link_findings_to_surfaces(all_findings, surface_nodes)
 
     # Build summary
     by_severity: dict[str, int] = {s.value: 0 for s in Severity}

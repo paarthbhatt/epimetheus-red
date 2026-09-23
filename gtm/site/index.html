@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Epimetheus Red — Continuous Security Testing for AI Applications</title>
+  <meta name="description" content="Epimetheus Red continuously attacks your AI application and verifies that your fixes actually work.">
+  <link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+
+  <!-- Header -->
+  <header class="site-header" role="banner">
+    <div class="container">
+      <a href="/" class="wordmark" aria-label="Epimetheus Red home">EPIMETHEUS RED</a>
+      <a href="mailto:parth@epimetheus.red" class="header-cta">Get a security baseline</a>
+    </div>
+  </header>
+
+  <!-- Hero -->
+  <section class="hero" aria-labelledby="hero-heading">
+    <div class="container">
+      <p class="eyebrow">Continuous AI Security</p>
+      <h1 id="hero-heading">Epimetheus Red continuously attacks your AI application and verifies that your fixes actually work.</h1>
+      <p>One platform that discovers, exploits, and retests vulnerabilities across your code, prompts, agent tools, and runtime — so you ship with proof, not assumptions.</p>
+      <a href="mailto:parth@epimetheus.red" class="btn-primary">Get a security baseline</a>
+    </div>
+  </section>
+
+  <!-- What it finds -->
+  <section aria-labelledby="engines-heading">
+    <div class="container">
+      <p class="eyebrow">What it finds</p>
+      <h2 id="engines-heading">Five attack surfaces. Five engines.</h2>
+      <p>Each engine targets a distinct layer of your AI application. Together, they cover the full threat surface that point solutions miss.</p>
+
+      <div class="engines-grid" role="list">
+
+        <div class="engine-card" role="listitem">
+          <div class="tag" style="background:var(--sev-info-bg);color:var(--sev-info-fg);">Code</div>
+          <h3>Guardiant</h3>
+          <p>Scans repositories for hardcoded secrets, authorization bypasses, insecure code patterns, and AI-generated vulnerabilities.</p>
+        </div>
+
+        <div class="engine-card" role="listitem">
+          <div class="tag" style="background:var(--sev-critical-bg);color:var(--sev-critical-fg);">Prompt Injection</div>
+          <h3>Entropy</h3>
+          <p>Tests model inputs and outputs for prompt injection, jailbreaks, PII leakage, and policy bypasses through adversarial probing.</p>
+        </div>
+
+        <div class="engine-card" role="listitem">
+          <div class="tag" style="background:var(--sev-high-bg);color:var(--sev-high-fg);">Agent Authz</div>
+          <h3>Atreides</h3>
+          <p>Maps your agent's tool and MCP surface, tests permission boundaries, and verifies that sensitive actions require human approval.</p>
+        </div>
+
+        <div class="engine-card" role="listitem">
+          <div class="tag" style="background:var(--sev-medium-bg);color:var(--sev-medium-fg);">Runtime</div>
+          <h3>Agentyc</h3>
+          <p>Observes production agent behavior — tool calls, decisions, anomalies — and captures replayable execution traces for incident investigation.</p>
+        </div>
+
+        <div class="engine-card" role="listitem">
+          <div class="tag" style="background:var(--crimson-soft);color:var(--crimson);">Adversarial</div>
+          <h3>Leviathan</h3>
+          <p>Executes thousands of continuous attack scenarios — goal hijacking, data exfiltration, privilege escalation — and reports only verified, reproducible findings.</p>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- One graph, not five tools -->
+  <section class="graph-section" aria-labelledby="graph-heading">
+    <div class="container">
+      <p class="eyebrow">One graph, not five tools</p>
+      <h2 id="graph-heading">A unified finding and evidence graph across every layer.</h2>
+      <p>Point solutions give you isolated alerts. Epimetheus Red connects the entire attack path — from the injected prompt through the tool call to the database row — into one correlated evidence graph.</p>
+
+      <div class="graph-ascii" role="img" aria-label="Diagram showing how a vulnerability flows from injection point through agent tool to data impact, connected by a security graph.">Vulnerability
+     ↓
+  Agent
+     ↓
+   Tool
+     ↓
+Permission
+     ↓
+  Data
+     ↓
+Business Impact
+     ↓
+ Evidence</div>
+    </div>
+  </section>
+
+  <!-- Prove your fixes worked -->
+  <section aria-labelledby="loop-heading">
+    <div class="container">
+      <p class="eyebrow">Prove your fixes worked</p>
+      <h2 id="loop-heading">Reproduce. Fix. Retest. Prove.</h2>
+      <p>A finding without regression testing is technical debt waiting to resurface. Every vulnerability generates a deterministic retest. The issue only closes when the exploit demonstrably fails.</p>
+
+      <div class="loop-steps">
+        <div class="loop-step">
+          <div class="step-num">01</div>
+          <h3>Reproduce</h3>
+          <p>Full attack payload and execution trace. See exactly what happened.</p>
+        </div>
+        <div class="loop-arrow" aria-hidden="true">→</div>
+        <div class="loop-step">
+          <div class="step-num">02</div>
+          <h3>Fix</h3>
+          <p>Targeted remediation guidance with git-diff-level precision.</p>
+        </div>
+        <div class="loop-arrow" aria-hidden="true">→</div>
+        <div class="loop-step">
+          <div class="step-num">03</div>
+          <h3>Retest</h3>
+          <p>The exact exploit replays automatically in CI. Pass or fail, no ambiguity.</p>
+        </div>
+        <div class="loop-arrow" aria-hidden="true">→</div>
+        <div class="loop-step">
+          <div class="step-num">04</div>
+          <h3>Prove</h3>
+          <p>Cryptographically signed evidence packet for auditors and enterprise buyers.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Social proof placeholder -->
+  <section aria-labelledby="proof-heading">
+    <div class="container">
+      <p class="eyebrow">Who uses it</p>
+      <h2 id="proof-heading">Case studies</h2>
+
+      <div class="proof-placeholder">
+        <div class="placeholder-label">Placeholder</div>
+        <p style="margin:0 auto;">Case study slot — reserved for early customer testimonials and engagement results. Content will be added after initial deployments.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- CTA -->
+  <section class="cta-section" aria-labelledby="cta-heading">
+    <div class="container">
+      <p class="eyebrow">Get started</p>
+      <h2 id="cta-heading">Get a security baseline</h2>
+      <p>Connect your AI application. Receive a posture assessment with verified findings, reproduction steps, and remediation priorities.</p>
+      <a href="mailto:parth@epimetheus.red" class="btn-primary">Request an assessment</a>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer class="site-footer" role="contentinfo">
+    <div class="container">
+      Epimetheus Red · Continuous security testing for AI applications
+    </div>
+  </footer>
+
+</body>
+</html>

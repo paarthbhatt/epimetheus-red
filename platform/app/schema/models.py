@@ -92,3 +92,11 @@ class SecurityNode(BaseModel):
     label: str
     attributes: dict[str, Any] = Field(default_factory=dict)
     links: list[str] = Field(default_factory=list)   # node_id of neighbours
+
+
+class Edge(BaseModel):
+    """A directed relationship between two SecurityNode vertices."""
+    src: str
+    dst: str
+    relation: str = "connects"
+    attributes: dict[str, Any] = Field(default_factory=dict)

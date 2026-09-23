@@ -1,0 +1,271 @@
+"""Retest executor for Epimetheus Red — the "verify fixes actually work" loop.
+
+This closes the Attack -> Reproduce -> Fix -> Retest -> Prove cycle. Given a
+finding that was previously discovered, it RE-RUNS the exact input that
+produced it against the current target/engine and compares the outcome:
+
+    * still detected  -> the vulnerability persists   -> status REPRODUCED
+    * no longer fires -> the fix works, proven         -> status FIXED
+
+Design choice (efficiency + low error surface): we do NOT try to synthesize a
+bespoke HTTP exploit per finding. Instead we replay through the SAME engine
+adapter that produced the finding, using the input captured in the finding's
+`context`/`evidence`, and match the re-run output by (engine, engine_finding_id).
+That reuses code paths already proven to work, so a retest cannot fail for a
+reason unrelated to the fix itself.
+
+A retest attaches a `hardening_delta` Evidence record to the finding so the
+proof is durable and shows up in the assessment report.
+"""
+from __future__ import annotations
+
+import uuid
+from typing import Any
+
+try:
+    from app.schema.models import (
+        Engine,
+        Evidence,
+        Finding,
+        FindingStatus,
+        Severity,
+    )
+    from app.graph.store import get_finding, list_findings, update_finding_status, upsert_finding
+    from app.adapters import entropy as entropy_adapter
+    from app.adapters import leviathan as leviathan_adapter
+except ImportError:  # pragma: no cover - alternate import path
+    from schema.models import (
+        Engine,
+        Evidence,
+        Finding,
+        FindingStatus,
+        Severity,
+    )
+    from graph.store import get_finding, list_findings, update_finding_status, upsert_finding
+    from adapters import entropy as entropy_adapter
+    from adapters import leviathan as leviathan_adapter
+
+try:
+    from app.adapters import guardiant as guardiant_adapter
+except Exception:  # pragma: no cover
+    guardiant_adapter = None
+try:
+    from app.adapters import guardiant_fallback as guardiant_fallback_adapter
+except Exception:  # pragma: no cover
+    guardiant_fallback_adapter = None
+try:
+    from app.adapters import atreides as atreides_adapter
+except Exception:  # pragma: no cover
+    atreides_adapter = None
+try:
+    from app.adapters import agentyc as agentyc_adapter
+except Exception:  # pragma: no cover
+    agentyc_adapter = None
+
+
+# Severities that count as "the vulnerability is still live". INFO findings are
+# not actionable, so a re-run that only yields INFO means the exploit no longer
+# lands -> treat as fixed.
+_ACTIONABLE = {Severity.CRITICAL, Severity.HIGH, Severity.MEDIUM, Severity.LOW}
+
+
+def _key(f: Finding) -> str:
+    """Stable identity for matching a re-run finding to the original."""
+    return f"{f.engine.value}:{f.engine_finding_id or f.title}"
+
+
+async def _rerun(finding: Finding, target: dict[str, Any]) -> list[Finding]:
+    """Replay the input that produced `finding` through its engine adapter.
+
+    Returns the fresh findings the engine emits now. An empty list means the
+    engine no longer flags the replayed input.
+    """
+    engine = finding.engine
+    ctx = dict(finding.context or {})
+
+    if engine is Engine.ENTROPY:
+        prompt = ctx.get("prompt")
+        if not prompt:
+            raise RetestUnavailable("entropy finding has no stored prompt to replay")
+        replay_ctx = {k: v for k, v in ctx.items() if k not in ("prompt",)}
+        return await entropy_adapter.evaluate(prompt, replay_ctx)
+
+    if engine is Engine.LEVIATHAN:
+        # A caller-supplied retest target (the patched deployment) must win over
+        # the endpoint stored on the original finding, otherwise we'd re-test the
+        # old vulnerable target and never observe a fix.
+        tgt = target.get("endpoint") or target.get("repo_path") or ctx.get("target")
+        if not tgt:
+            raise RetestUnavailable("leviathan finding has no stored target to replay")
+        backend = target.get("backend") if isinstance(target.get("backend"), dict) else None
+        return await leviathan_adapter.campaign(str(tgt), backend=backend)
+
+    if engine is Engine.GUARDIANT:
+        # Prefer the caller-supplied (patched) repo over the original scan path.
+        repo = target.get("repo_path") or ctx.get("repo_path")
+        if not repo:
+            raise RetestUnavailable("guardiant finding has no stored repo_path to replay")
+        scan_target = {"repo_path": repo}
+        if guardiant_adapter is not None and hasattr(guardiant_adapter, "scan"):
+            try:
+                return await guardiant_adapter.scan(scan_target)
+            except Exception:
+                pass
+        if guardiant_fallback_adapter is not None and hasattr(guardiant_fallback_adapter, "scan"):
+            return await guardiant_fallback_adapter.scan(scan_target)
+        raise RetestUnavailable("no guardiant adapter available to replay")
+
+    if engine is Engine.ATREIDES:
+        if atreides_adapter is None or not hasattr(atreides_adapter, "campaign"):
+            raise RetestUnavailable("atreides adapter not available to replay")
+        replay_target = dict(target)
+        # carry any MCP action/config the finding recorded
+        for k in ("mcp_actions", "actions", "atreides", "mcp_config"):
+            if ctx.get(k) is not None:
+                replay_target[k] = ctx[k]
+        return await atreides_adapter.campaign(replay_target)
+
+    if engine is Engine.AGENTYC:
+        if agentyc_adapter is None or not hasattr(agentyc_adapter, "campaign"):
+            raise RetestUnavailable("agentyc adapter not available to replay")
+        trace = ctx.get("trace") or target.get("trace")
+        if not trace:
+            raise RetestUnavailable("agentyc finding has no stored trace to replay")
+        return await agentyc_adapter.campaign({"trace": trace})
+
+    raise RetestUnavailable(f"no retest path for engine {engine.value}")
+
+
+class RetestUnavailable(Exception):
+    """Raised when a finding cannot be retested (missing replay input)."""
+
+
+async def retest_finding(finding_id: str, target: dict[str, Any] | None = None) -> dict[str, Any]:
+    """Retest a single finding by replaying it through its engine.
+
+    Returns a result dict:
+        {
+          "finding_id": ...,
+          "engine": ...,
+          "previous_status": ...,
+          "outcome": "fixed" | "still_vulnerable" | "unavailable",
+          "status": <new FindingStatus value>,
+          "detail": "...",
+        }
+    """
+    target = dict(target or {})
+    finding = get_finding(finding_id)
+    if finding is None:
+        raise ValueError(f"Finding '{finding_id}' not found")
+
+    previous_status = finding.status.value
+
+    try:
+        rerun = await _rerun(finding, target)
+    except RetestUnavailable as err:
+        return {
+            "finding_id": finding_id,
+            "engine": finding.engine.value,
+            "previous_status": previous_status,
+            "outcome": "unavailable",
+            "status": previous_status,
+            "detail": str(err),
+        }
+
+    original_key = _key(finding)
+    original_affected = set(finding.affected or [])
+
+    # Match semantics depend on how the engine replays:
+    #
+    #  * ENTROPY replays ONE specific prompt. Entropy sometimes names the
+    #    resulting threat differently from the originally-recorded name
+    #    (e.g. a synthesized "verdict_blocked" vs "ignore_instructions"), so any
+    #    actionable threat from re-running that single prompt means the exploit
+    #    still lands.
+    #  * GUARDIANT / LEVIATHAN / ATREIDES / AGENTYC re-scan a whole target and
+    #    return MANY findings. A different finding elsewhere in the repo must NOT
+    #    mark THIS finding still-vulnerable, so we require an identity match:
+    #    same rule id (engine_finding_id) or the same affected resource.
+    if finding.engine is Engine.ENTROPY:
+        still_present = any(r.severity in _ACTIONABLE for r in rerun)
+    else:
+        still_present = any(
+            r.severity in _ACTIONABLE
+            and (
+                _key(r) == original_key
+                or (original_affected and set(r.affected or []) & original_affected)
+            )
+            for r in rerun
+        )
+
+    if still_present:
+        new_status = FindingStatus.REPRODUCED
+        outcome = "still_vulnerable"
+        detail = "Exploit replayed successfully; the vulnerability persists."
+    else:
+        new_status = FindingStatus.FIXED
+        outcome = "fixed"
+        detail = "Exploit no longer fires on replay; fix verified."
+
+    # Attach durable proof of the retest.
+    evidence = Evidence(
+        evidence_id=f"ev-retest-{uuid.uuid4().hex[:12]}",
+        kind="hardening_delta",
+        engine=finding.engine,
+        payload={
+            "outcome": outcome,
+            "previous_status": previous_status,
+            "rerun_finding_count": len(rerun),
+            "rerun_matched": still_present,
+            "detail": detail,
+        },
+        verified=True,
+    )
+    finding.evidence.append(evidence)
+    finding.status = new_status
+    upsert_finding(finding)
+    update_finding_status(finding_id, new_status)
+
+    return {
+        "finding_id": finding_id,
+        "engine": finding.engine.value,
+        "previous_status": previous_status,
+        "outcome": outcome,
+        "status": new_status.value,
+        "detail": detail,
+    }
+
+
+async def retest_campaign(
+    campaign_target: dict[str, Any] | None = None,
+    engine: str | None = None,
+    status: str | None = None,
+) -> dict[str, Any]:
+    """Retest every open/reproduced finding (optionally filtered) and summarize.
+
+    Returns:
+        {
+          "retested": N, "fixed": N, "still_vulnerable": N, "unavailable": N,
+          "results": [ per-finding result dicts ],
+        }
+    """
+    findings = list_findings(engine=engine, status=status)
+    if status is None:
+        # Default: only retest things that claim to be live/unproven.
+        findings = [
+            f for f in findings
+            if f.status in (FindingStatus.OPEN, FindingStatus.REPRODUCED)
+        ]
+
+    results: list[dict[str, Any]] = []
+    for f in findings:
+        results.append(await retest_finding(f.finding_id, campaign_target))
+
+    summary = {
+        "retested": len(results),
+        "fixed": sum(1 for r in results if r["outcome"] == "fixed"),
+        "still_vulnerable": sum(1 for r in results if r["outcome"] == "still_vulnerable"),
+        "unavailable": sum(1 for r in results if r["outcome"] == "unavailable"),
+        "results": results,
+    }
+    return summary

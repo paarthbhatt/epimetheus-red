@@ -3,17 +3,35 @@ from __future__ import annotations
 
 from typing import Any
 
-from fastapi import APIRouter, HTTPException, Query
+from fastapi import APIRouter, HTTPException, Query, Request, Response
 from pydantic import BaseModel
 
 try:
     from app.campaign.runner import run_campaign
-    from app.graph.store import get_finding, list_findings, update_finding_status
-    from app.schema.models import Finding, FindingStatus
+    from app.graph.store import (
+        get_finding,
+        get_finding_chain,
+        list_edges,
+        list_findings,
+        list_nodes,
+        update_finding_status,
+    )
+    from app.report.generator import build_html_report, build_report
+    from app.retest.executor import retest_campaign, retest_finding
+    from app.schema.models import Edge, Finding, FindingStatus, SecurityNode
 except ImportError:
     from campaign.runner import run_campaign
-    from graph.store import get_finding, list_findings, update_finding_status
-    from schema.models import Finding, FindingStatus
+    from graph.store import (
+        get_finding,
+        get_finding_chain,
+        list_edges,
+        list_findings,
+        list_nodes,
+        update_finding_status,
+    )
+    from report.generator import build_html_report, build_report
+    from retest.executor import retest_campaign, retest_finding
+    from schema.models import Edge, Finding, FindingStatus, SecurityNode
 
 router = APIRouter()
 
@@ -56,6 +74,20 @@ def get_finding_by_id(id: str) -> Finding:
     return finding
 
 
+@router.get("/graph")
+def get_graph() -> dict[str, list]:
+    """Return the full security graph as nodes + edges JSON."""
+    return {"nodes": [n.model_dump() for n in list_nodes()], "edges": [e.model_dump() for e in list_edges()]}
+
+
+@router.get("/findings/{id}/chain", response_model=list[SecurityNode])
+def get_finding_attack_chain(id: str) -> list[SecurityNode]:
+    """Return the attack path (ordered nodes) for one finding."""
+    if get_finding(id) is None:
+        raise HTTPException(status_code=404, detail=f"Finding '{id}' not found")
+    return get_finding_chain(id)
+
+
 @router.post("/findings/{id}/status", response_model=Finding)
 def post_finding_status(id: str, req: StatusUpdateRequest) -> Finding:
     """Update finding status (retest hook)."""
@@ -71,3 +103,49 @@ def post_finding_status(id: str, req: StatusUpdateRequest) -> Finding:
     if updated is None:
         raise HTTPException(status_code=404, detail=f"Finding '{id}' not found")
     return updated
+
+
+@router.post("/findings/{id}/retest")
+async def post_finding_retest(id: str, body: dict[str, Any] | None = None) -> dict[str, Any]:
+    """Replay a single finding through its engine to verify whether a fix works.
+
+    Returns outcome: fixed | still_vulnerable | unavailable, and updates status.
+    """
+    target = (body or {}).get("target") if isinstance(body, dict) else None
+    try:
+        return await retest_finding(id, target if isinstance(target, dict) else None)
+    except ValueError as err:
+        raise HTTPException(status_code=404, detail=str(err))
+
+
+@router.post("/campaigns/retest")
+async def post_campaign_retest(body: dict[str, Any] | None = None) -> dict[str, Any]:
+    """Retest every live finding (optionally filtered by engine/status).
+
+    Body (all optional): {"target": {...}, "engine": "...", "status": "..."}
+    """
+    body = body or {}
+    target = body.get("target") if isinstance(body.get("target"), dict) else None
+    return await retest_campaign(
+        campaign_target=target,
+        engine=body.get("engine"),
+        status=body.get("status"),
+    )
+
+
+@router.get("/campaigns/{id}/report")
+def get_campaign_report(id: str, request: Request) -> Response:
+    """Return security assessment report for a campaign in HTML or Markdown.
+
+    Returns HTML if Accept header contains text/html, otherwise Markdown.
+    """
+    accept = request.headers.get("accept", "")
+    try:
+        if "text/html" in accept:
+            content = build_html_report(id)
+            return Response(content=content, media_type="text/html")
+        else:
+            content = build_report(id)
+            return Response(content=content, media_type="text/markdown")
+    except ValueError as err:
+        raise HTTPException(status_code=404, detail=str(err))
