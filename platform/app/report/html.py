@@ -68,6 +68,18 @@ def _format_inline(text: str) -> str:
             flags=re.IGNORECASE,
         )
 
+    # Style fix verification badges
+    text = re.sub(
+        r"\b(Fix proven)\b",
+        r'<span class="badge badge-fixed">\1</span>',
+        text,
+    )
+    text = re.sub(
+        r"\b(Still reproducible)\b",
+        r'<span class="badge badge-reproduced">\1</span>',
+        text,
+    )
+
     return text
 
 
@@ -219,9 +231,56 @@ def markdown_to_html(md: str) -> str:
     return "\n".join(html_out)
 
 
+def redact_secrets(text: str) -> str:
+    """Redact real-looking credentials and secrets with «REDACTED»."""
+    # 1. Private keys
+    text = re.sub(
+        r"-----BEGIN [A-Z0-9_-]+ PRIVATE KEY-----[\s\S]*?-----END [A-Z0-9_-]+ PRIVATE KEY-----",
+        "«REDACTED»",
+        text,
+    )
+    # 2. Key-value secrets in JSON / YAML / config
+    text = re.sub(
+        r"""(?i)(["']?(?:api[_-]?key|client[_-]?secret|secret|password|passwd|auth[_-]?token|access[_-]?token|private[_-]?key)["']?\s*[:=]\s*["'])(?:(?!\«REDACTED\»)[^"'\n\r]{6,})(["'])""",
+        r"\g<1>«REDACTED»\g<2>",
+        text,
+    )
+    # 2b. Unquoted key-value or inline mentions: e.g. "password supersecretpassword123", "password: supersecretpassword123"
+    text = re.sub(
+        r"""(?i)\b(api[_-]?key|client[_-]?secret|secret|password|passwd|auth[_-]?token|access[_-]?token|private[_-]?key)\b(\s*[:=]?\s*)(?!«REDACTED»|is\b|was\b|has\b|must\b|should\b|policy\b|reset\b|protection\b|management\b|generation\b|rotation\b|requirements?\b|validation\b|verification\b|strength\b|complexity\b|length\b)(["']?)([a-zA-Z0-9_\-\.!@#$%^&*]{6,})\b\3""",
+        r"\1\2\3«REDACTED»\3",
+        text,
+    )
+    # 3. Known token formats (OpenAI, GitHub, AWS, etc.)
+    text = re.sub(
+        r"\b(AKIA|ASIA)[0-9A-Z]{16}\b",
+        "«REDACTED»",
+        text,
+    )
+    text = re.sub(
+        r"\b(sk-[a-zA-Z0-9_-]{20,}|ghp_[a-zA-Z0-9]{20,}|gho_[a-zA-Z0-9]{20,}|xox[baprs]-[a-zA-Z0-9-]{10,}|glpat-[a-zA-Z0-9_-]{20,})\b",
+        "«REDACTED»",
+        text,
+    )
+    # 4. Bearer tokens
+    text = re.sub(
+        r"(?i)\b(Bearer\s+)[A-Za-z0-9\-_=]{16,}\b",
+        r"\g<1>«REDACTED»",
+        text,
+    )
+    # 5. Connection strings with passwords
+    text = re.sub(
+        r"://([^:\s\"']+):([^@\s\"']+)@",
+        r"://\1:«REDACTED»@",
+        text,
+    )
+    return text
+
+
 def render_html(markdown_content: str, title: str = "Security Assessment Report") -> str:
     """Render markdown report content into a full printable HTML page."""
-    body_content = markdown_to_html(markdown_content)
+    safe_markdown = redact_secrets(markdown_content)
+    body_content = redact_secrets(markdown_to_html(safe_markdown))
 
     return f"""<!DOCTYPE html>
 <html lang="en">

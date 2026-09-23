@@ -18,11 +18,28 @@ from typing import Any
 try:
     from app.graph.store import get_connection, get_finding
     from app.report.html import render_html
-    from app.schema.models import Finding, Severity
+    from app.schema.models import Engine, Finding, FindingStatus, Severity
 except ImportError:
     from graph.store import get_connection, get_finding
     from report.html import render_html
-    from schema.models import Finding, Severity
+    from schema.models import Engine, Finding, FindingStatus, Severity
+
+# Canonical 5 platform engines and their assessment roles
+ENGINE_ROLES: dict[str, str] = {
+    "guardiant": "static code scan",
+    "entropy": "prompt-injection defense",
+    "leviathan": "adversarial red-team",
+    "atreides": "MCP authorization",
+    "agentyc": "agent runtime replay",
+}
+
+ALL_ENGINES: list[str] = [
+    "guardiant",
+    "entropy",
+    "leviathan",
+    "atreides",
+    "agentyc",
+]
 
 # Canonical severity ordering for deterministic sorting
 SEVERITY_ORDER: dict[Severity, int] = {
@@ -274,15 +291,19 @@ def build_report(
     md_lines.append(f"| Info | {severity_counts['info']} |")
     md_lines.append(f"| **Total** | **{len(findings)}** |")
     md_lines.append("")
-    md_lines.append("### Engine Breakdown")
+    md_lines.append("### Engine Coverage")
     md_lines.append("")
-    md_lines.append("| Engine | Finding Count |")
-    md_lines.append("| :--- | :--- |")
-    if engine_counts:
-        for eng_name in sorted(engine_counts.keys()):
-            md_lines.append(f"| {eng_name.capitalize()} | {engine_counts[eng_name]} |")
-    else:
-        md_lines.append("| None | 0 |")
+    md_lines.append("| Engine | Role | Finding Count |")
+    md_lines.append("| :--- | :--- | :--- |")
+    for eng_key in ALL_ENGINES:
+        role = ENGINE_ROLES.get(eng_key, "")
+        count = engine_counts.get(eng_key, 0)
+        count_display = str(count) if count > 0 else "not run / 0 findings"
+        md_lines.append(f"| {eng_key.capitalize()} | {role} | {count_display} |")
+    for eng_key in sorted(engine_counts.keys()):
+        if eng_key not in ALL_ENGINES:
+            count = engine_counts[eng_key]
+            md_lines.append(f"| {eng_key.capitalize()} | custom engine | {count} |")
     md_lines.append("")
     md_lines.append("---")
     md_lines.append("")
@@ -391,33 +412,55 @@ def build_report(
     md_lines.append("Status tracking for vulnerability remediation and verification across findings.")
     md_lines.append("")
     md_lines.append("### Status Summary")
-    md_lines.append(f"- **Open (Pending Retest):** {status_counts['open']}")
-    md_lines.append(f"- **Fixed / Verified:** {status_counts['fixed']}")
-    md_lines.append(f"- **Reproduced:** {status_counts['reproduced']}")
-    md_lines.append(f"- **Rejected:** {status_counts['rejected']}")
-    md_lines.append(f"- **False Positive:** {status_counts['false_positive']}")
     md_lines.append("")
-    md_lines.append("### Retest Verification Table")
+    n_fixed = status_counts.get("fixed", 0)
+    n_still_vulnerable = status_counts.get("reproduced", 0)
+    n_untested = len(findings) - n_fixed - n_still_vulnerable
+    md_lines.append(f"- **Summary:** {n_fixed} fixed / {n_still_vulnerable} still vulnerable / {n_untested} untested")
+    md_lines.append(f"- **Open (Pending Retest):** {status_counts.get('open', 0)}")
+    md_lines.append(f"- **Fixed / Verified:** {n_fixed}")
+    md_lines.append(f"- **Reproduced:** {n_still_vulnerable}")
+    md_lines.append(f"- **Rejected:** {status_counts.get('rejected', 0)}")
+    md_lines.append(f"- **False Positive:** {status_counts.get('false_positive', 0)}")
     md_lines.append("")
-    if findings:
-        md_lines.append("| Finding ID | Title | Severity | Status | Verification Notes |")
-        md_lines.append("| :--- | :--- | :--- | :--- | :--- |")
-        status_notes = {
-            "fixed": "Remediation verified; issue confirmed resolved in retest.",
-            "open": "Remediation pending; requires fix deployment and retest.",
-            "reproduced": "Vulnerability reproduced; awaiting remediation.",
-            "rejected": "Remediation rejected by assessment engineering.",
-            "false_positive": "Reviewed and verified as false positive.",
-        }
-        for f in findings:
-            sev_str = f.severity.value.upper() if hasattr(f.severity, "value") else str(f.severity).upper()
-            st_val = f.status.value if hasattr(f.status, "value") else str(f.status).lower()
-            note = status_notes.get(st_val, f"Status: {st_val}")
+    md_lines.append("### Fix Verification Table")
+    md_lines.append("")
+    retested_findings = [
+        f for f in findings
+        if (f.status.value if hasattr(f.status, "value") else str(f.status).lower()) in ("fixed", "reproduced")
+    ]
+    if retested_findings:
+        md_lines.append("| Finding | Engine | Previous -> Current Status | Verification |")
+        md_lines.append("| :--- | :--- | :--- | :--- |")
+        for f in retested_findings:
+            eng_str = f.engine.value if hasattr(f.engine, "value") else str(f.engine)
+            curr_st = f.status.value if hasattr(f.status, "value") else str(f.status).lower()
+
+            prev_st = "open"
+            has_verified_delta = False
+            for ev in f.evidence:
+                if ev.kind == "hardening_delta":
+                    if ev.verified:
+                        has_verified_delta = True
+                    if isinstance(ev.payload, dict) and ev.payload.get("previous_status"):
+                        prev_st = str(ev.payload["previous_status"]).lower()
+            if prev_st == "open" and isinstance(f.context, dict) and f.context.get("previous_status"):
+                prev_st = str(f.context["previous_status"]).lower()
+
+            status_transition = f"{prev_st} -> {curr_st}"
+
+            if has_verified_delta:
+                verif_str = "Fix proven" if curr_st == "fixed" else "Still reproducible"
+            else:
+                verif_str = "Unverified"
+
+            safe_title = f.title.replace("|", "/")
+            finding_label = f"`{f.finding_id}`: {safe_title}"
             md_lines.append(
-                f"| `{f.finding_id}` | {f.title} | {sev_str} | {st_val} | {note} |"
+                f"| {finding_label} | {eng_str} | {status_transition} | {verif_str} |"
             )
     else:
-        md_lines.append("No findings to verify.")
+        md_lines.append("No findings have been retested.")
     md_lines.append("")
 
     return "\n".join(md_lines)

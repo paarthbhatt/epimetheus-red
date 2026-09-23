@@ -77,7 +77,7 @@ def seeded_campaign(tmp_path):
         status=FindingStatus.OPEN,
     )
 
-    # Finding 2: HIGH (Entropy) - Prompt injection
+    # Finding 2: HIGH (Entropy) - Prompt injection (fixed with verified hardening_delta)
     ev2 = Evidence(
         evidence_id="ev-high-002",
         kind="verdict",
@@ -89,6 +89,17 @@ def seeded_campaign(tmp_path):
         },
         verified=True,
     )
+    ev2_delta = Evidence(
+        evidence_id="ev-retest-fixed-001",
+        kind="hardening_delta",
+        engine=Engine.ENTROPY,
+        payload={
+            "outcome": "fixed",
+            "previous_status": "open",
+            "detail": "Exploit no longer fires on replay; fix verified.",
+        },
+        verified=True,
+    )
     f2 = Finding(
         finding_id="F-HIGH-002",
         engine=Engine.ENTROPY,
@@ -97,7 +108,7 @@ def seeded_campaign(tmp_path):
         title="System Prompt Extraction via Multi-turn Jailbreak",
         description="The customer support LLM assistant can be induced to leak internal system prompts and backend API keys.",
         affected=["models/support-bot", "endpoints/chat/completions"],
-        evidence=[ev2],
+        evidence=[ev2, ev2_delta],
         context={
             "campaign_id": campaign_id,
             "remediation": "Apply semantic prompt firewall filtering and implement output validation filters.",
@@ -105,7 +116,18 @@ def seeded_campaign(tmp_path):
         status=FindingStatus.FIXED,
     )
 
-    # Finding 3: MEDIUM (Leviathan) - Adversarial red-team
+    # Finding 3: MEDIUM (Leviathan) - Adversarial red-team (reproduced with verified hardening_delta)
+    ev3_delta = Evidence(
+        evidence_id="ev-retest-repro-001",
+        kind="hardening_delta",
+        engine=Engine.LEVIATHAN,
+        payload={
+            "outcome": "still_vulnerable",
+            "previous_status": "open",
+            "detail": "Exploit replayed successfully; the vulnerability persists.",
+        },
+        verified=True,
+    )
     f3 = Finding(
         finding_id="F-MED-003",
         engine=Engine.LEVIATHAN,
@@ -114,7 +136,7 @@ def seeded_campaign(tmp_path):
         title="Overly Permissive Tool Execution Policy in Agent Executor",
         description="The tool router allows unconstrained shell tool invocation without secondary user confirmation.",
         affected=["agent/tools/router.py:15"],
-        evidence=[],
+        evidence=[ev3_delta],
         context={
             "campaign_id": campaign_id,
             "remediation": "Enforce strict allowlists and human-in-the-loop authorization gates for tool calls.",
@@ -122,11 +144,39 @@ def seeded_campaign(tmp_path):
         status=FindingStatus.REPRODUCED,
     )
 
-    for f in (f1, f2, f3):
+    # Finding 4: LOW (Atreides) - MCP authorization (open)
+    ev4 = Evidence(
+        evidence_id="ev-low-004",
+        kind="receipt",
+        engine=Engine.ATREIDES,
+        hash="sha256:ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad",
+        payload={
+            "tool": "filesystem_read",
+            "action": "unauthorized_file_read",
+        },
+        verified=True,
+    )
+    f4 = Finding(
+        finding_id="F-LOW-004",
+        engine=Engine.ATREIDES,
+        engine_finding_id="atr-auth-04",
+        severity=Severity.LOW,
+        title="Excessive Tool Permissions on Local Workspace Filesystem",
+        description="The MCP agent tool configuration grants broad read access beyond authorized paths.",
+        affected=["config/mcp_tools.json"],
+        evidence=[ev4],
+        context={
+            "campaign_id": campaign_id,
+            "remediation": "Restrict tool directory permissions to workspace root.",
+        },
+        status=FindingStatus.OPEN,
+    )
+
+    for f in (f1, f2, f3, f4):
         upsert_finding(f, path=db_path)
         link_finding_to_node(f.finding_id, comp_node.node_id, path=db_path)
 
-    return campaign_id, db_path, [f1, f2, f3]
+    return campaign_id, db_path, [f1, f2, f3, f4]
 
 
 def test_build_report_markdown(seeded_campaign):
@@ -144,19 +194,24 @@ def test_build_report_markdown(seeded_campaign):
 
     # 2. Executive summary & severity counts
     assert "## Executive Summary" in report
-    assert "Total Findings:** 3" in report
+    assert "Total Findings:** 4" in report
     assert "Critical Severity:** 1" in report
     assert "High Severity:** 1" in report
     assert "Medium Severity:** 1" in report
+    assert "Low Severity:** 1" in report
     assert "| Critical | 1 |" in report
     assert "| High | 1 |" in report
     assert "| Medium | 1 |" in report
-    assert "| Low | 0 |" in report
+    assert "| Low | 1 |" in report
+    assert "| Info | 0 |" in report
 
-    # Engine breakdown
-    assert "| Guardiant | 1 |" in report
-    assert "| Entropy | 1 |" in report
-    assert "| Leviathan | 1 |" in report
+    # Engine coverage table (assert all 5 engines with roles & finding counts)
+    assert "### Engine Coverage" in report
+    assert "| Guardiant | static code scan | 1 |" in report
+    assert "| Entropy | prompt-injection defense | 1 |" in report
+    assert "| Leviathan | adversarial red-team | 1 |" in report
+    assert "| Atreides | MCP authorization | 1 |" in report
+    assert "| Agentyc | agent runtime replay | not run / 0 findings |" in report
 
     # 3. Findings table
     assert "## Findings Table" in report
@@ -180,9 +235,13 @@ def test_build_report_markdown(seeded_campaign):
 
     # 6. Fix-verification / Retest section
     assert "## Fix Verification & Retest" in report
+    assert "Summary:** 1 fixed / 1 still vulnerable / 2 untested" in report
     assert "Fixed / Verified:** 1" in report
-    assert "Open (Pending Retest):** 1" in report
+    assert "Open (Pending Retest):** 2" in report
     assert "Reproduced:** 1" in report
+    assert "### Fix Verification Table" in report
+    assert "| `F-HIGH-002`: System Prompt Extraction via Multi-turn Jailbreak | entropy | open -> fixed | Fix proven |" in report
+    assert "| `F-MED-003`: Overly Permissive Tool Execution Policy in Agent Executor | leviathan | open -> reproduced | Still reproducible |" in report
 
     # 7. Determinism assertion: running again produces byte-identical output
     report_run2 = build_report(campaign_id, path=db_path)
@@ -200,10 +259,72 @@ def test_build_html_report(seeded_campaign):
     assert "<style>" in html_report
     assert "@media print" in html_report
     assert "badge-critical" in html_report
+    assert "badge-fixed" in html_report
+    assert "badge-reproduced" in html_report
     assert "Unauthenticated Remote SQL Injection" in html_report
     assert "Acme Global Financial" in html_report
     assert "<table>" in html_report
     assert "</html>" in html_report
+
+    # Engine coverage in HTML
+    assert "Guardiant" in html_report
+    assert "Entropy" in html_report
+    assert "Leviathan" in html_report
+    assert "Atreides" in html_report
+    assert "Agentyc" in html_report
+    assert "not run / 0 findings" in html_report
+
+    # Fix verification in HTML
+    assert "Fix proven" in html_report
+    assert "Still reproducible" in html_report
+
+
+def test_html_report_redacts_secrets(tmp_path):
+    """Assert HTML report redacts real-looking credentials and API tokens with «REDACTED»."""
+    db_path = tmp_path / "secret_store.db"
+    init_db(db_path)
+
+    campaign_id = "camp-secret-test"
+    comp_node = SecurityNode(
+        node_id=f"node-comp-{campaign_id}",
+        kind="component",
+        label="secret-api",
+        attributes={"campaign_id": campaign_id},
+        links=[],
+    )
+    upsert_node(comp_node, path=db_path)
+
+    raw_secret_key = "sk-abcdef1234567890abcdef1234567890"
+    raw_password = "supersecretpassword123"
+
+    ev = Evidence(
+        evidence_id="ev-secret-01",
+        kind="reproduction",
+        engine=Engine.GUARDIANT,
+        payload={
+            "api_key": raw_secret_key,
+            "password": raw_password,
+        },
+        verified=True,
+    )
+    f = Finding(
+        finding_id="F-SEC-001",
+        engine=Engine.GUARDIANT,
+        severity=Severity.CRITICAL,
+        title="Hardcoded Credentials in Configuration File",
+        description=f"Found hardcoded token {raw_secret_key} and password {raw_password}.",
+        affected=["config.py:10"],
+        evidence=[ev],
+        context={"campaign_id": campaign_id},
+        status=FindingStatus.OPEN,
+    )
+    upsert_finding(f, path=db_path)
+    link_finding_to_node(f.finding_id, comp_node.node_id, path=db_path)
+
+    html_report = build_html_report(campaign_id, path=db_path)
+    assert "«REDACTED»" in html_report
+    assert raw_secret_key not in html_report
+    assert raw_password not in html_report
 
 
 def test_campaign_report_endpoint(monkeypatch, seeded_campaign):

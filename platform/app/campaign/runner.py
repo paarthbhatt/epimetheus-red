@@ -276,8 +276,10 @@ async def run_campaign(target: dict[str, Any]) -> dict[str, Any]:
 
     # Determine the authoritative attack-surface manifest, if any.
     manifest = target.get("manifest")
-    repo_path = target.get("repo_path") or ""
-    if manifest is None and repo_path.endswith("/demo-target"):
+    repo_path = target.get("repo_path")
+    # repo_path may legitimately be a dict/None when the caller passes a
+    # structured target; only the string form can name the demo target.
+    if manifest is None and isinstance(repo_path, str) and repo_path.endswith("/demo-target"):
         manifest = DEMO_MANIFEST
     has_manifest = isinstance(manifest, dict)
 

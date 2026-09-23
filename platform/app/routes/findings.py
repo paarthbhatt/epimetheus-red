@@ -17,6 +17,7 @@ try:
         update_finding_status,
     )
     from app.report.generator import build_html_report, build_report
+    from app.regression.detector import compare_campaigns
     from app.retest.executor import retest_campaign, retest_finding
     from app.schema.models import Edge, Finding, FindingStatus, SecurityNode
 except ImportError:
@@ -30,6 +31,7 @@ except ImportError:
         update_finding_status,
     )
     from report.generator import build_html_report, build_report
+    from regression.detector import compare_campaigns
     from retest.executor import retest_campaign, retest_finding
     from schema.models import Edge, Finding, FindingStatus, SecurityNode
 
@@ -38,6 +40,15 @@ router = APIRouter()
 
 class StatusUpdateRequest(BaseModel):
     status: str
+
+
+class CampaignCompareRequest(BaseModel):
+    model_config = {"extra": "ignore"}
+
+    baseline: str = ""
+    candidate: str = ""
+    baseline_campaign_id: str | None = None
+    candidate_campaign_id: str | None = None
 
 
 @router.post("/campaigns")
@@ -53,6 +64,22 @@ async def post_campaign(body: dict[str, Any]) -> dict[str, Any]:
     )
     summary = await run_campaign(target)
     return summary
+
+
+@router.post("/campaigns/compare")
+def post_campaigns_compare(req: CampaignCompareRequest) -> dict[str, Any]:
+    """Compare two campaigns and return regression detection diff."""
+    baseline = req.baseline or req.baseline_campaign_id
+    candidate = req.candidate or req.candidate_campaign_id
+    if not baseline or not candidate:
+        raise HTTPException(
+            status_code=400,
+            detail="Both 'baseline' and 'candidate' campaign IDs are required",
+        )
+    try:
+        return compare_campaigns(baseline, candidate)
+    except ValueError as err:
+        raise HTTPException(status_code=404, detail=str(err))
 
 
 @router.get("/findings", response_model=list[Finding])
