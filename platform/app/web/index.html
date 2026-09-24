@@ -3,261 +3,302 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Epimetheus Red</title>
+  <meta name="color-scheme" content="dark">
+  <title>Epimetheus Red · Operator Console</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 56'%3E%3Cpath d='M22 2 2 14v28l20 12V44L10 37V19l12-7z' fill='%23D4D4D4'/%3E%3Cpath d='M33 1c-6 5-7 11-3 16 3 4 3 7 0 11 7-3 11-9 7-16-2-4-5-6-4-11z' fill='%23E8232A'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
   <link rel="stylesheet" href="/static/styles.css">
+  <!-- Three.js is only fetched when the Attack Graph panel becomes visible. -->
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/"
+      }
+    }
+  </script>
 </head>
 <body>
-  <header class="app-header">
-    <div class="brand">
-      <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
-      <h1>Epimetheus Red</h1>
-      <span class="subtitle">Continuous AI Security Testing</span>
-    </div>
-    <div class="header-status"><span class="dot" aria-hidden="true"></span> Platform online</div>
-  </header>
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <defs>
+      <symbol id="g-emblem" viewBox="0 0 48 56">
+        <path d="M22 2 2 14v28l20 12V44L10 37V19l12-7z" fill="#D4D4D4"/>
+        <path d="M13 22l15-8 6 7-9 3 6 9-4 3 3 6-6 5-10-7 9-5-4-6-3 1z" fill="#B8B8B8"/>
+        <path d="M33 1c-6 5-7 11-3 16 3 4 3 7 0 11 7-3 11-9 7-16-2-4-5-6-4-11z" fill="#E8232A"/>
+      </symbol>
+      <symbol id="g-overview" viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 9 9" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M12 7a5 5 0 1 0 5 5" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M21 3l-9 9" stroke="currentColor" stroke-width="1.6"/></symbol>
+      <symbol id="g-findings" viewBox="0 0 24 24"><path d="M4 5h16M4 10h16M4 15h10M4 20h6" stroke="currentColor" stroke-width="1.6" fill="none"/></symbol>
+      <symbol id="g-graph" viewBox="0 0 24 24"><path d="M5 6l7 5 7-6M12 11v8M5 6l7 13" stroke="currentColor" stroke-width="1.4" fill="none"/><path d="M3 4h4v4H3zM17 3h4v4h-4zM10 9h4v4h-4zM10 17h4v4h-4z" fill="currentColor"/></symbol>
+      <symbol id="g-retest" viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.3-5.7M20 4v5h-5" stroke="currentColor" stroke-width="1.6" fill="none"/><path d="M9 12l2 2 4-4" stroke="currentColor" stroke-width="1.6" fill="none"/></symbol>
+      <symbol id="g-play" viewBox="0 0 24 24"><path d="M7 4l12 8-12 8z" fill="currentColor"/></symbol>
+      <symbol id="g-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="1.8"/></symbol>
+      <symbol id="g-compare" viewBox="0 0 24 24"><path d="M4 8h13l-4-4M20 16H7l4 4" stroke="currentColor" stroke-width="1.6" fill="none"/></symbol>
+      <symbol id="g-sort" viewBox="0 0 12 12"><path d="M6 2l3 3H3zM6 10L3 7h6z" fill="currentColor"/></symbol>
+    </defs>
+  </svg>
 
-  <nav class="tab-bar" role="tablist" aria-label="Main navigation">
-    <button class="tab-btn" role="tab" aria-selected="true" aria-controls="view-overview" id="tab-overview">Overview</button>
-    <button class="tab-btn" role="tab" aria-selected="false" aria-controls="view-findings" id="tab-findings">Findings</button>
-    <button class="tab-btn" role="tab" aria-selected="false" aria-controls="view-lab" id="tab-lab">Attack Lab</button>
-    <button class="tab-btn" role="tab" aria-selected="false" aria-controls="view-regression" id="tab-regression">Regression</button>
-  </nav>
+  <div class="shell">
+    <!-- ─── RAIL ─────────────────────────────────────── -->
+    <aside class="rail">
+      <a class="lockup" href="/" aria-label="Epimetheus Red — operator console">
+        <svg class="lockup-emblem" aria-hidden="true"><use href="#g-emblem"/></svg>
+        <span class="lockup-word">Epimetheus<b>Red</b></span>
+      </a>
 
-  <main class="main">
-    <!-- ─── OVERVIEW ─────────────────────────────────── -->
-    <section id="view-overview" class="view active" role="tabpanel" aria-labelledby="tab-overview">
-      <div class="card anim-in">
-        <div class="posture-hero">
-          <div class="posture-gauge">
-            <svg width="140" height="140" viewBox="0 0 140 140" aria-hidden="true">
-              <circle cx="70" cy="70" r="62" fill="none" stroke="#EDECE8" stroke-width="10"/>
-              <circle id="gauge-arc" cx="70" cy="70" r="62" fill="none" stroke="var(--accent)" stroke-width="10"
-                      stroke-linecap="round" stroke-dasharray="389.6" stroke-dashoffset="389.6"/>
-            </svg>
-            <div class="gauge-value">
-              <div class="posture-score" id="posture-score">—</div>
-              <div class="gauge-caption">/ 100</div>
-            </div>
+      <nav class="tab-bar" role="tablist" aria-label="Console views" aria-orientation="vertical">
+        <button class="tab-btn" role="tab" aria-selected="true" aria-controls="view-overview" id="tab-overview">
+          <svg aria-hidden="true"><use href="#g-overview"/></svg><span>Posture</span>
+        </button>
+        <button class="tab-btn" role="tab" aria-selected="false" aria-controls="view-findings" id="tab-findings" tabindex="-1">
+          <svg aria-hidden="true"><use href="#g-findings"/></svg><span>Findings</span><span class="tab-count" id="tab-findings-count"></span>
+        </button>
+        <button class="tab-btn" role="tab" aria-selected="false" aria-controls="view-graph" id="tab-graph" tabindex="-1">
+          <svg aria-hidden="true"><use href="#g-graph"/></svg><span>Attack Graph</span>
+        </button>
+        <button class="tab-btn" role="tab" aria-selected="false" aria-controls="view-regression" id="tab-regression" tabindex="-1">
+          <svg aria-hidden="true"><use href="#g-retest"/></svg><span>Retest &amp; Regression</span>
+        </button>
+      </nav>
+
+      <div class="rail-foot">
+        <div class="health" id="health" data-state="unknown"><span class="health-dot" aria-hidden="true"></span><span id="health-text">Checking API…</span></div>
+        <div class="rail-meta" id="rail-meta"></div>
+      </div>
+    </aside>
+
+    <main class="main">
+      <!-- ─── POSTURE OVERVIEW ───────────────────────── -->
+      <section id="view-overview" class="view active" role="tabpanel" aria-labelledby="tab-overview">
+        <header class="view-head">
+          <div>
+            <div class="eyebrow">01 · Posture</div>
+            <h1 class="view-title">Security Posture</h1>
           </div>
-          <div class="posture-copy">
-            <div class="posture-label" id="posture-label">Security Posture</div>
-            <div class="posture-meta" id="posture-meta">No campaign data yet. Run an attack campaign against the demo target to assess its security posture across all three engines.</div>
-            <div style="margin-top:18px">
-              <button class="btn btn-primary" id="btn-run-campaign" aria-label="Run attack campaign against demo target">
-                <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="5 3 19 12 5 21 5 3"/></svg>
-                Run Attack Campaign
-              </button>
+          <button class="btn btn-primary" id="btn-run-campaign">
+            <svg class="icon-sm" aria-hidden="true"><use href="#g-play"/></svg>
+            <span class="btn-label">Run Attack Campaign</span>
+          </button>
+        </header>
+
+        <div class="grid-posture">
+          <div class="panel posture-panel" id="posture-panel" data-band="none">
+            <div class="posture-gauge">
+              <svg viewBox="0 0 200 200" aria-hidden="true">
+                <circle class="ring-track" cx="100" cy="100" r="84"/>
+                <circle class="ring-ticks" cx="100" cy="100" r="95"/>
+                <circle id="gauge-arc" class="ring-arc" cx="100" cy="100" r="84" stroke-dasharray="527.8" stroke-dashoffset="527.8" transform="rotate(-90 100 100)"/>
+              </svg>
+              <div class="gauge-value">
+                <div class="posture-score" id="posture-score">—</div>
+                <div class="gauge-caption">/ 100</div>
+              </div>
             </div>
-            <div class="scan-progress" id="scan-progress" style="display:none">
-              <div class="scan-head"><span class="spinner"></span> <span id="scan-head-text">Running campaign…</span></div>
-              <div class="scan-engines">
-                <div class="scan-engine" id="scan-guardiant"><span class="se-dot"></span> Guardiant · scanning source code</div>
-                <div class="scan-engine" id="scan-entropy"><span class="se-dot"></span> Entropy · probing prompt injection</div>
-                <div class="scan-engine" id="scan-leviathan"><span class="se-dot"></span> Leviathan · adversarial red-team</div>
+            <div class="posture-copy">
+              <div class="posture-label" id="posture-label">Security Posture</div>
+              <p class="posture-meta" id="posture-meta">Loading findings…</p>
+              <div class="posture-formula">100 − (15·crit + 8·high + 3·med + 1·low)</div>
+              <div class="scan-progress" id="scan-progress" hidden>
+                <div class="scan-head"><span class="spinner" aria-hidden="true"></span><span id="scan-head-text">Campaign running — engines fan out concurrently</span></div>
+                <ul class="scan-engines" id="scan-engines"></ul>
               </div>
             </div>
           </div>
-        </div>
-      </div>
 
-      <div class="card-grid cols-4" id="severity-cards">
-        <div class="card stat-card anim-in" data-sev="critical"><span class="sev-accent"></span>
-          <div class="value" id="sev-critical">0</div><div class="label">Critical</div>
-        </div>
-        <div class="card stat-card anim-in" data-sev="high"><span class="sev-accent"></span>
-          <div class="value" id="sev-high">0</div><div class="label">High</div>
-        </div>
-        <div class="card stat-card anim-in" data-sev="medium"><span class="sev-accent"></span>
-          <div class="value" id="sev-medium">0</div><div class="label">Medium</div>
-        </div>
-        <div class="card stat-card anim-in" data-sev="low"><span class="sev-accent"></span>
-          <div class="value" id="sev-low">0</div><div class="label">Low</div>
-        </div>
-      </div>
-
-      <div class="card-grid cols-3" id="engine-tiles">
-        <div class="card engine-tile anim-in">
-          <div class="engine-name">CODE · Guardiant</div>
-          <div class="engine-desc">AI-powered source code security analysis</div>
-          <div class="engine-count" id="eng-guardiant">0</div>
-        </div>
-        <div class="card engine-tile anim-in">
-          <div class="engine-name">PROMPT · Entropy</div>
-          <div class="engine-desc">Prompt injection &amp; jailbreak firewall</div>
-          <div class="engine-count" id="eng-entropy">0</div>
-        </div>
-        <div class="card engine-tile anim-in">
-          <div class="engine-name">ADVERSARIAL · Leviathan</div>
-          <div class="engine-desc">Autonomous adversarial red-team</div>
-          <div class="engine-count" id="eng-leviathan">0</div>
-        </div>
-      </div>
-    </section>
-
-    <!-- ─── FINDINGS ─────────────────────────────────── -->
-    <section id="view-findings" class="view" role="tabpanel" aria-labelledby="tab-findings">
-      <div class="findings-toolbar">
-        <span class="toolbar-label">Filter</span>
-        <select id="filter-severity" aria-label="Filter by severity">
-          <option value="">All Severities</option>
-          <option value="critical">Critical</option>
-          <option value="high">High</option>
-          <option value="medium">Medium</option>
-          <option value="low">Low</option>
-          <option value="info">Info</option>
-        </select>
-        <select id="filter-engine" aria-label="Filter by engine">
-          <option value="">All Engines</option>
-          <option value="guardiant">Guardiant</option>
-          <option value="entropy">Entropy</option>
-          <option value="leviathan">Leviathan</option>
-        </select>
-        <select id="filter-status" aria-label="Filter by status">
-          <option value="">All Statuses</option>
-          <option value="open">Open</option>
-          <option value="reproduced">Reproduced</option>
-          <option value="fixed">Fixed</option>
-          <option value="rejected">Rejected</option>
-          <option value="false_positive">False Positive</option>
-        </select>
-        <button class="btn btn-secondary btn-sm" id="btn-retest-all" aria-label="Retest all findings">
-          <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>
-          Retest All
-        </button>
-        <span class="findings-count" id="findings-count"></span>
-      </div>
-      <div class="card findings-card" id="findings-list" role="list">
-        <div class="empty-state" id="findings-empty">
-          <div class="empty-icon">
-            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          <div class="sev-grid" id="severity-cards">
+            <div class="panel stat" data-sev="critical"><div class="stat-label"><i class="sev-glyph"></i>Critical</div><div class="stat-value" id="sev-critical">0</div></div>
+            <div class="panel stat" data-sev="high"><div class="stat-label"><i class="sev-glyph"></i>High</div><div class="stat-value" id="sev-high">0</div></div>
+            <div class="panel stat" data-sev="medium"><div class="stat-label"><i class="sev-glyph"></i>Medium</div><div class="stat-value" id="sev-medium">0</div></div>
+            <div class="panel stat" data-sev="low"><div class="stat-label"><i class="sev-glyph"></i>Low</div><div class="stat-value" id="sev-low">0</div></div>
           </div>
-          <p>No findings yet. Run a campaign from the Overview tab to generate findings.</p>
         </div>
-      </div>
-    </section>
 
-    <!-- ─── ATTACK LAB ───────────────────────────────── -->
-    <section id="view-lab" class="view" role="tabpanel" aria-labelledby="tab-lab">
-      <div class="card" id="lab-content">
-        <div class="empty-state" id="lab-empty">
-          <div class="empty-icon">
-            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>
-          </div>
-          <p>No campaign results yet. Run an attack campaign to see engine performance data.</p>
-        </div>
-        <div id="lab-results" style="display:none">
-          <div class="lab-head">
-            <h2>Latest Campaign</h2>
-            <span class="engine-tag" id="lab-campaign-id"></span>
-          </div>
-          <div class="card-grid cols-3" id="lab-stats">
-            <div class="card stat-card">
-              <div class="value" id="lab-total">0</div><div class="label">Total Findings</div>
+        <div class="section-label">Engines</div>
+        <div class="engine-grid" id="engine-tiles"></div>
+
+        <div id="lab-results" hidden>
+          <div class="section-label">Last campaign run <span class="mono dim" id="lab-campaign-id"></span></div>
+          <div class="panel lab-panel">
+            <div class="lab-stats">
+              <div><div class="stat-value sm" id="lab-total">0</div><div class="stat-label">Findings</div></div>
+              <div><div class="stat-value sm" id="lab-engines-run">0</div><div class="stat-label">Engines reporting</div></div>
+              <div><div class="stat-value sm" id="lab-skipped">0</div><div class="stat-label">Engines skipped</div></div>
             </div>
-            <div class="card stat-card">
-              <div class="value" id="lab-engines-run">0</div><div class="label">Engines Run</div>
-            </div>
-            <div class="card stat-card">
-              <div class="value" id="lab-skipped">0</div><div class="label">Engines Skipped</div>
-            </div>
-          </div>
-          <div class="section-label">Findings by Engine</div>
-          <div class="bar-chart" id="lab-engine-bars"></div>
-          <div id="lab-skipped-section" style="display:none">
-            <div class="section-label">Skipped Engines</div>
+            <div class="bar-chart" id="lab-engine-bars"></div>
             <ul class="skipped-list" id="lab-skipped-list"></ul>
           </div>
         </div>
-      </div>
-    </section>
+      </section>
 
-    <!-- ─── REGRESSION ───────────────────────────────── -->
-    <section id="view-regression" class="view" role="tabpanel" aria-labelledby="tab-regression">
-      <div class="card anim-in">
-        <div class="regression-head">
+      <!-- ─── FINDINGS ───────────────────────────────── -->
+      <section id="view-findings" class="view" role="tabpanel" aria-labelledby="tab-findings">
+        <header class="view-head">
           <div>
-            <h2>Continuous Regression Detection</h2>
-            <div class="section-desc">Compare security posture between two campaigns to verify patches and identify regressions.</div>
+            <div class="eyebrow">02 · Findings</div>
+            <h1 class="view-title">Findings</h1>
           </div>
+          <button class="btn btn-secondary" id="btn-retest-all">
+            <svg class="icon-sm" aria-hidden="true"><use href="#g-retest"/></svg>
+            <span class="btn-label">Retest All</span>
+          </button>
+        </header>
+
+        <div class="toolbar">
+          <label class="field"><span>Severity</span>
+            <select id="filter-severity">
+              <option value="">All</option>
+              <option value="critical">Critical</option>
+              <option value="high">High</option>
+              <option value="medium">Medium</option>
+              <option value="low">Low</option>
+              <option value="info">Info</option>
+            </select>
+          </label>
+          <label class="field"><span>Engine</span>
+            <select id="filter-engine">
+              <option value="">All</option>
+              <option value="guardiant">Guardiant</option>
+              <option value="entropy">Entropy</option>
+              <option value="leviathan">Leviathan</option>
+              <option value="agentyc">Agentyc</option>
+              <option value="atreides">Atreides</option>
+            </select>
+          </label>
+          <label class="field"><span>Status</span>
+            <select id="filter-status">
+              <option value="">All</option>
+              <option value="open">Open</option>
+              <option value="reproduced">Reproduced</option>
+              <option value="fixed">Fixed</option>
+              <option value="rejected">Rejected</option>
+              <option value="false_positive">False positive</option>
+            </select>
+          </label>
+          <span class="findings-count mono" id="findings-count" aria-live="polite"></span>
         </div>
 
-        <div class="regression-selectors">
-          <div class="form-group">
-            <label for="select-baseline" class="form-label">Baseline Campaign (Before)</label>
-            <div class="select-combo">
-              <select id="select-baseline" class="form-select" aria-label="Select baseline campaign">
-                <option value="">Select baseline campaign…</option>
-              </select>
-              <input type="text" id="input-baseline" class="form-input" placeholder="Or enter campaign ID" aria-label="Baseline campaign ID">
+        <div class="panel table-panel">
+          <table class="findings-table" id="findings-table">
+            <thead>
+              <tr>
+                <th scope="col" aria-sort="descending" data-sort="severity"><button class="th-sort">Severity<svg aria-hidden="true"><use href="#g-sort"/></svg></button></th>
+                <th scope="col" data-sort="title"><button class="th-sort">Finding<svg aria-hidden="true"><use href="#g-sort"/></svg></button></th>
+                <th scope="col" data-sort="engine"><button class="th-sort">Engine<svg aria-hidden="true"><use href="#g-sort"/></svg></button></th>
+                <th scope="col" data-sort="status"><button class="th-sort">Status<svg aria-hidden="true"><use href="#g-sort"/></svg></button></th>
+                <th scope="col" data-sort="last_seen"><button class="th-sort">Last seen<svg aria-hidden="true"><use href="#g-sort"/></svg></button></th>
+                <th scope="col"><span class="sr-only">Actions</span></th>
+              </tr>
+            </thead>
+            <tbody id="findings-body"></tbody>
+          </table>
+          <div class="empty-state" id="findings-empty" hidden>
+            <div class="empty-glyph" aria-hidden="true"></div>
+            <p id="findings-empty-text">No findings in the store yet. Run a campaign from Posture to generate findings.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ─── ATTACK GRAPH ───────────────────────────── -->
+      <section id="view-graph" class="view" role="tabpanel" aria-labelledby="tab-graph">
+        <header class="view-head">
+          <div>
+            <div class="eyebrow">03 · Security graph</div>
+            <h1 class="view-title">Attack Graph</h1>
+          </div>
+          <div class="graph-controls">
+            <label class="field"><span>Trace finding</span>
+              <select id="graph-finding"><option value="">None</option></select>
+            </label>
+            <div class="seg" role="group" aria-label="Graph renderer">
+              <button class="seg-btn" id="graph-mode-3d" aria-pressed="true">3D</button>
+              <button class="seg-btn" id="graph-mode-2d" aria-pressed="false">2D</button>
             </div>
           </div>
+        </header>
 
-          <div class="form-group">
-            <label for="select-candidate" class="form-label">Candidate Campaign (After)</label>
-            <div class="select-combo">
-              <select id="select-candidate" class="form-select" aria-label="Select candidate campaign">
-                <option value="">Select candidate campaign…</option>
-              </select>
-              <input type="text" id="input-candidate" class="form-input" placeholder="Or enter campaign ID" aria-label="Candidate campaign ID">
+        <div class="graph-layout">
+          <div class="panel graph-stage" id="graph-stage">
+            <div class="graph-canvas" id="graph-canvas" aria-hidden="true"></div>
+            <div class="graph-labels" id="graph-labels" aria-hidden="true"></div>
+            <div class="empty-state" id="graph-empty" hidden>
+              <div class="empty-glyph" aria-hidden="true"></div>
+              <p>The security graph is empty. Nodes and edges appear after a campaign ingests a target manifest.</p>
             </div>
+            <div class="graph-status mono" id="graph-status"></div>
           </div>
+          <aside class="panel graph-side">
+            <div class="section-label flush">Attack path</div>
+            <ol class="chain-list" id="chain-list"><li class="dim">Select a finding to trace its path through the graph.</li></ol>
+            <div class="section-label">Node kinds</div>
+            <ul class="legend" id="graph-legend"></ul>
+            <div class="section-label">Graph</div>
+            <div class="mono dim small" id="graph-counts">—</div>
+          </aside>
+        </div>
+      </section>
 
-          <div class="form-actions">
-            <button class="btn btn-primary" id="btn-compare" aria-label="Run regression comparison">
-              <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="16 3 21 3 21 8"/><line x1="4" y1="20" x2="21" y2="3"/><polyline points="21 16 21 21 16 21"/><line x1="15" y1="15" x2="21" y2="21"/><line x1="4" y1="4" x2="9" y2="9"/></svg>
-              Compare Campaigns
+      <!-- ─── RETEST / REGRESSION ────────────────────── -->
+      <section id="view-regression" class="view" role="tabpanel" aria-labelledby="tab-regression">
+        <header class="view-head">
+          <div>
+            <div class="eyebrow">04 · Verify</div>
+            <h1 class="view-title">Retest &amp; Regression</h1>
+          </div>
+        </header>
+
+        <div class="section-label flush">Retest outcomes <span class="dim">— from verified replay evidence on each finding</span></div>
+        <div class="retest-grid">
+          <div class="panel stat" data-metric="fixed"><div class="stat-label"><i class="glyph-fixed"></i>Fixed · verified</div><div class="stat-value" id="rt-fixed">0</div></div>
+          <div class="panel stat" data-metric="still"><div class="stat-label"><i class="glyph-still"></i>Still vulnerable</div><div class="stat-value" id="rt-still">0</div></div>
+          <div class="panel stat" data-metric="untested"><div class="stat-label"><i class="glyph-untested"></i>Never retested</div><div class="stat-value" id="rt-untested">0</div></div>
+        </div>
+
+        <div class="panel compare-panel">
+          <div class="compare-form">
+            <div class="form-group">
+              <label for="select-baseline" class="form-label">Baseline · before</label>
+              <select id="select-baseline"><option value="">Select baseline campaign…</option></select>
+              <input type="text" id="input-baseline" class="mono" placeholder="or campaign id" aria-label="Baseline campaign ID">
+            </div>
+            <div class="compare-arrow" aria-hidden="true"></div>
+            <div class="form-group">
+              <label for="select-candidate" class="form-label">Candidate · after</label>
+              <select id="select-candidate"><option value="">Select candidate campaign…</option></select>
+              <input type="text" id="input-candidate" class="mono" placeholder="or campaign id" aria-label="Candidate campaign ID">
+            </div>
+            <button class="btn btn-primary" id="btn-compare">
+              <svg class="icon-sm" aria-hidden="true"><use href="#g-compare"/></svg>
+              <span class="btn-label">Compare</span>
             </button>
           </div>
-        </div>
-      </div>
-
-      <div id="regression-results" style="display:none" class="anim-in">
-        <div class="card verdict-card" id="verdict-banner" data-verdict="unchanged">
-          <div class="verdict-main">
-            <div class="verdict-tag" id="verdict-tag">UNCHANGED</div>
-            <div class="verdict-title" id="verdict-title">Regression Verdict</div>
-            <div class="verdict-desc" id="verdict-desc"></div>
-          </div>
-          <div class="posture-delta-display">
-            <div class="delta-score" id="delta-score">—</div>
-            <div class="delta-label">Posture Delta</div>
-            <div class="delta-sub" id="delta-sub"></div>
-          </div>
+          <p class="dim small" id="compare-hint"></p>
         </div>
 
-        <div class="card-grid cols-4" id="regression-stats">
-          <div class="card stat-card" data-metric="new">
-            <div class="value" id="reg-new-count">0</div>
-            <div class="label">New Findings</div>
+        <div id="regression-results" hidden>
+          <div class="panel verdict" id="verdict-banner" data-verdict="unchanged">
+            <div class="verdict-main">
+              <div class="verdict-tag" id="verdict-tag">UNCHANGED</div>
+              <div class="verdict-title" id="verdict-title">Regression verdict</div>
+              <div class="verdict-desc" id="verdict-desc"></div>
+            </div>
+            <div class="delta">
+              <div class="delta-scores mono"><span id="delta-base">—</span><i aria-hidden="true"></i><span id="delta-cand">—</span></div>
+              <div class="delta-score" id="delta-score">—</div>
+              <div class="stat-label">Posture delta</div>
+            </div>
           </div>
-          <div class="card stat-card" data-metric="resolved">
-            <div class="value" id="reg-resolved-count">0</div>
-            <div class="label">Resolved Findings</div>
-          </div>
-          <div class="card stat-card" data-metric="persisted">
-            <div class="value" id="reg-persisted-count">0</div>
-            <div class="label">Persisted Findings</div>
-          </div>
-          <div class="card stat-card" data-metric="severity-regressed">
-            <div class="value" id="reg-severity-regressed-count">0</div>
-            <div class="label">Severity Regressed</div>
-          </div>
-        </div>
 
-        <div class="card" id="regression-details" style="margin-top:18px">
-          <div class="section-label">Diff Details</div>
-          <div class="diff-lists" id="diff-lists"></div>
+          <div class="diff-grid" id="diff-lists"></div>
         </div>
-      </div>
-    </section>
-  </main>
+      </section>
+    </main>
+  </div>
 
-  <!-- ─── DETAIL PANEL ───────────────────────────────── -->
-  <div class="detail-overlay" id="detail-overlay" aria-hidden="true"></div>
-  <aside class="detail-panel" id="detail-panel" role="dialog" aria-label="Finding details" aria-hidden="true">
-    <button class="close-btn" id="detail-close" aria-label="Close detail panel">
-      <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
-    </button>
+  <!-- ─── DETAIL DRAWER ──────────────────────────────── -->
+  <div class="detail-overlay" id="detail-overlay"></div>
+  <aside class="detail-panel" id="detail-panel" role="dialog" aria-modal="true" aria-label="Finding details" aria-hidden="true">
+    <button class="close-btn" id="detail-close" aria-label="Close detail panel"><svg aria-hidden="true"><use href="#g-close"/></svg></button>
     <div id="detail-content"></div>
   </aside>
 
