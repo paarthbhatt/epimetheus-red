@@ -3,7 +3,7 @@ import PageHero from '../site/PageHero.jsx';
 import CtaBand from '../site/CtaBand.jsx';
 import Reveal from '../sections/Reveal.jsx';
 import Icon from '../site/Icon.jsx';
-import { ROADMAP, SHIPPED } from '../content.js';
+import { FOUNDER, ROADMAP, SHIPPED } from '../content.js';
 import { href } from '../site/links.js';
 
 const PRINCIPLES = [
@@ -52,11 +52,56 @@ export default function About() {
         </div>
       </section>
 
+      <section className="section founder" aria-labelledby="founder-title">
+        <div className="wrap split">
+          <div>
+            <Reveal as="p" className="label">
+              <span className="label-n">02</span> Founder
+            </Reveal>
+            <Reveal as="h2" i={1} id="founder-title">
+              The engines were built by the founder.
+            </Reveal>
+            <Reveal i={2} className="founder-card chamfer">
+              <span className="founder-mark" aria-hidden="true">
+                PB
+              </span>
+              <div>
+                <p className="founder-name">{FOUNDER.name}</p>
+                <p className="founder-title mono">{FOUNDER.title}</p>
+                <p className="founder-place mono">{FOUNDER.place}</p>
+              </div>
+              <p className="founder-links">
+                {FOUNDER.links.map(([label, url]) => (
+                  <a key={url} className="textlink" href={url} rel="noopener">
+                    {label} <Icon name="external" size={14} />
+                  </a>
+                ))}
+              </p>
+            </Reveal>
+          </div>
+          <div className="prose-sm">
+            {FOUNDER.bio.map((p, i) => (
+              <Reveal as="p" key={i} i={i + 1}>
+                {p}
+              </Reveal>
+            ))}
+            <Reveal i={3}>
+              <p className="mini-h">Track record</p>
+              <ul className="ticks">
+                {FOUNDER.record.map((r) => (
+                  <li key={r}>{r}</li>
+                ))}
+              </ul>
+            </Reveal>
+          </div>
+        </div>
+      </section>
+
       <section className="section" aria-labelledby="stage-title">
         <div className="wrap split">
           <div>
             <Reveal as="p" className="label">
-              <span className="label-n">02</span> Where we are
+              <span className="label-n">03</span> Where we are
             </Reveal>
             <Reveal as="h2" i={1} id="stage-title">
               Early, founder-led, and honest about it.
@@ -93,7 +138,7 @@ export default function About() {
       <section className="section" aria-labelledby="principles-title">
         <div className="wrap">
           <Reveal as="p" className="label">
-            <span className="label-n">03</span> How we work
+            <span className="label-n">04</span> How we work
           </Reveal>
           <Reveal as="h2" i={1} id="principles-title">
             Four rules we hold ourselves to.
@@ -114,7 +159,7 @@ export default function About() {
         <div className="wrap split">
           <div>
             <Reveal as="p" className="label">
-              <span className="label-n">04</span> Contact
+              <span className="label-n">05</span> Contact
             </Reveal>
             <Reveal as="h2" i={1} id="contact-title">
               Talk to the person who runs the attack.

@@ -3,6 +3,7 @@ import PageHero from '../site/PageHero.jsx';
 import CtaBand from '../site/CtaBand.jsx';
 import Reveal from '../sections/Reveal.jsx';
 import AttackGraph2D from '../site/AttackGraph2D.jsx';
+import AttackWalk from '../site/AttackWalk.jsx';
 import { FanoutFrame, Frame, LedgerFrame, ManifestFrame, ReceiptFrame, RegressionFrame, ReplayFrame, TrustFrame } from '../site/Frames.jsx';
 import { CONTACT, CTA_LABEL, GRAPH_CHAIN, LIFECYCLE } from '../content.js';
 
@@ -91,7 +92,6 @@ export default function How() {
     <Layout>
       <PageHero
         label="How it works"
-        accent="path"
         title="Discover. Attack. Verify. Prove. Watch."
         lede="Security for an AI app is not a report, it is a loop. Here is every stage, with the real artifact each one produces on our reference target."
       >
@@ -174,6 +174,7 @@ export default function How() {
               tool, the tool writes to the accounts database.
             </Reveal>
           </div>
+          <AttackWalk />
           <AttackGraph2D />
           <p className="chain mono graph-chain" aria-label="Graph node types">
             {GRAPH_CHAIN.join('  /  ')}

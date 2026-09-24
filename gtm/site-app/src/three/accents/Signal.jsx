@@ -38,15 +38,15 @@ export default function Signal() {
   useFrame((state) => {
     const t = state.clock.elapsedTime;
     const beat = 0.5 + 0.5 * Math.sin((t / PERIOD) * Math.PI * 2);
-    built.uGlow.value = 0.16 + beat * 0.2;
+    built.uGlow.value = 0.3 + beat * 0.32;
     const n = node.current;
     n.rotation.set(0.35 + story.pointerY * 0.05, t * 0.25 + story.pointerX * 0.1, 0);
-    n.scale.setScalar(1 + beat * 0.05);
+    n.scale.setScalar(1 + beat * 0.08);
     built.ringMats.forEach((r, i) => {
       const u = ((t / PERIOD) + i * 0.5) % 1;
       const ring = rings.current[i];
       ring.scale.setScalar(0.55 + u * 1.1);
-      r.u.value = Math.sin(Math.PI * u) * (1 - u) * 0.5;
+      r.u.value = Math.sin(Math.PI * u) * (1 - u) * 0.85;
     });
   });
 

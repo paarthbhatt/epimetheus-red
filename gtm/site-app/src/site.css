@@ -2048,6 +2048,11 @@ main:focus {
   letter-spacing: 0.1em;
   color: var(--er-text-faint);
 }
+.offer-standard {
+  max-width: 19rem;
+  font-size: 0.86rem;
+  color: var(--er-text-dim);
+}
 .offer-turn {
   font-size: 0.76rem;
   color: var(--er-text-dim);
@@ -2175,6 +2180,14 @@ main:focus {
     font-size: 1.7rem;
   }
 }
+.tier-partner {
+  margin-top: 0.3rem;
+  padding-top: 0.7rem;
+  border-top: 1px solid var(--er-border);
+  font-size: 0.72rem;
+  letter-spacing: 0.04em;
+  color: var(--er-red);
+}
 .tiers-fine {
   margin-top: 1.6rem;
   max-width: 60ch;
@@ -2284,6 +2297,63 @@ main:focus {
     grid-template-columns: minmax(0, 1fr);
   }
 }
+/* About: founder */
+.founder-card {
+  --c: 16px;
+  margin-top: 2rem;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 1.1rem 1.3rem;
+  align-items: center;
+  padding: 1.6rem;
+  max-width: 30rem;
+  background: var(--er-surface);
+  border: 1px solid var(--er-border);
+  border-top: 2px solid var(--er-red);
+}
+.founder-mark {
+  display: grid;
+  place-items: center;
+  width: 3.6rem;
+  height: 3.6rem;
+  font-family: var(--display);
+  font-weight: 700;
+  font-size: 1.3rem;
+  letter-spacing: 0.04em;
+  color: var(--er-text);
+  background: var(--er-bg);
+  border: 1px solid var(--er-border);
+  clip-path: polygon(10px 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%, 0 10px);
+}
+.founder-name {
+  font-family: var(--display);
+  font-weight: 700;
+  font-size: 1.35rem;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+.founder-title {
+  margin-top: 0.2rem;
+  font-size: 0.74rem;
+  color: var(--er-red);
+}
+.founder-place {
+  margin-top: 0.15rem;
+  font-size: 0.72rem;
+  color: var(--er-text-faint);
+}
+.founder-links {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem 1.6rem;
+}
+.founder-links .icon {
+  vertical-align: -2px;
+}
+.founder .prose-sm .ticks {
+  margin-top: 0.8rem;
+}
 .contact-card {
   --c: 16px;
   display: grid;
@@ -2375,18 +2445,10 @@ html[data-motion='reduced'] .hero-rule::after {
   mask-image: linear-gradient(to right, transparent, #000 30%);
 }
 .accent-hero[data-accent='shards'] {
-  opacity: 0.6;
+  opacity: 0.9;
 }
 .accent-hero[data-accent='backdrop'] {
-  opacity: 0.32;
-}
-.accent-hero[data-accent='helmet'] {
   opacity: 0.7;
-}
-.accent-hero[data-accent='path'] {
-  width: min(50vw, 720px);
-  -webkit-mask-image: linear-gradient(to right, transparent, #000 10%);
-  mask-image: linear-gradient(to right, transparent, #000 10%);
 }
 .cta-band-inner {
   position: relative;
@@ -2401,7 +2463,120 @@ html[data-motion='reduced'] .hero-rule::after {
   width: clamp(150px, 16vw, 220px);
   aspect-ratio: 1;
 }
+/* How it works: attack-path walk. The steps scroll; the 3D chain beside them is
+   sticky, so it stays in view while every step is read. */
+.walk {
+  display: grid;
+  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+  gap: clamp(1.5rem, 4vw, 4rem);
+  margin: 1rem 0 clamp(3rem, 6vw, 5rem);
+}
+.walk-steps {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.walk-step {
+  position: relative;
+  display: grid;
+  gap: 0.7rem;
+  align-content: center;
+  min-height: 62vh;
+  padding: 2rem 0 2rem 1.6rem;
+  border-left: 2px solid var(--er-border);
+  opacity: 0.42;
+  transition: opacity 0.5s var(--ease), border-color 0.5s var(--ease);
+}
+.walk-step:first-child {
+  min-height: 48vh;
+}
+.walk-step.on {
+  opacity: 1;
+}
+.walk-step.current {
+  border-left-color: var(--er-red);
+}
+.walk-step::before {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: -7px;
+  width: 12px;
+  height: 12px;
+  margin-top: -6px;
+  background: var(--er-border);
+  clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%);
+  transition: background-color 0.5s var(--ease);
+}
+.walk-step.on::before {
+  background: var(--er-red);
+}
+.walk-node {
+  font-size: 0.78rem;
+  letter-spacing: 0.06em;
+  color: var(--er-text-dim);
+}
+.walk-step.on .walk-node {
+  color: var(--er-text);
+}
+.walk-step h3 {
+  font-size: clamp(1.25rem, 2vw, 1.6rem);
+}
+.walk-step .trace {
+  grid-column: auto;
+  justify-self: start;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+.walk-rel {
+  font-size: 0.7rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--er-red);
+}
+.walk-rel::before {
+  content: '\2193  ';
+}
+.walk-figure {
+  position: sticky;
+  top: calc(76px + 1.5rem);
+  align-self: start;
+  height: calc(100vh - 76px - 3rem);
+  max-height: 720px;
+}
+.accent-walk {
+  inset: 0;
+}
+/* no 3D (reduced motion, no WebGL): the steps read on their own */
+html[data-stage='static'] .walk {
+  grid-template-columns: minmax(0, 1fr);
+}
+html[data-stage='static'] .walk-figure {
+  display: none;
+}
+html[data-stage='static'] .walk-step {
+  min-height: 0;
+  opacity: 1;
+}
+@media (prefers-reduced-motion: reduce) {
+  .walk-step,
+  .walk-step::before {
+    transition: none;
+  }
+}
+
 @media (max-width: 900px) {
+  /* 3D walk is desktop-only, like the hero accents: steps stack as a list */
+  .walk {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .walk-figure {
+    display: none;
+  }
+  .walk-step {
+    min-height: 0;
+    opacity: 1;
+  }
   /* single-column hero: an accent would sit behind the headline and compete for the
      main thread on phones, so hero accents are off; the static hero is unchanged */
   .accent-hero {

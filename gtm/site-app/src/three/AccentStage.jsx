@@ -3,13 +3,13 @@ import { Canvas } from '@react-three/fiber';
 import { Environment, Pointer, backendOf, forceWebGL, gpuRenderer } from './core.jsx';
 import Shards from './accents/Shards.jsx';
 import AttackPath from './accents/AttackPath.jsx';
-import HelmetMark from './accents/HelmetMark.jsx';
+import Findings from './accents/Findings.jsx';
 import Signal from './accents/Signal.jsx';
 import Backdrop from './accents/Backdrop.jsx';
 
 // One small transparent canvas per sub-page, lazy-loaded by site/Accent.jsx.
 // No post chain: accents are ambient, so they skip bloom and grain entirely.
-const SCENES = { shards: Shards, path: AttackPath, helmet: HelmetMark, signal: Signal, backdrop: Backdrop };
+const SCENES = { shards: Shards, path: AttackPath, findings: Findings, signal: Signal, backdrop: Backdrop };
 
 function Lights() {
   return (

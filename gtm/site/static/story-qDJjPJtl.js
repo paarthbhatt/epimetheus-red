@@ -1,1 +1,0 @@
-var e={station:0,ignite:0,engine:-1,trace:0,pointerX:0,pointerY:0},t=[[`hero`,0],[`proof`,7],[`lifecycle`,7],[`problem`,1],[`engines`,2],[`loop`,3],[`graph`,4],[`research`,7],[`product`,7],[`standards`,7],[`cta`,5]];export{e as n,t};
