@@ -349,3 +349,48 @@ def list_nodes(path: str | Path | None = None) -> list[SecurityNode]:
     with get_connection(path) as conn:
         cur = conn.execute("SELECT json_blob FROM nodes ORDER BY node_id ASC")
         return [SecurityNode.model_validate_json(row[0]) for row in cur.fetchall()]
+
+
+def list_campaigns(path: str | Path | None = None) -> list[dict[str, Any]]:
+    """Return distinct campaigns known to the store."""
+    init_db(path)
+    campaigns: dict[str, dict[str, Any]] = {}
+    with get_connection(path) as conn:
+        cur = conn.execute(
+            "SELECT node_id, label, json_blob FROM nodes WHERE node_id LIKE 'node-comp-%' OR node_id LIKE 'camp-%' OR json_blob LIKE '%campaign_id%'"
+        )
+        for row in cur.fetchall():
+            nid = row["node_id"]
+            cid = None
+            if nid.startswith("node-comp-camp-"):
+                cid = nid[len("node-comp-"):]
+            elif nid.startswith("camp-"):
+                cid = nid
+            label = row["label"] or cid
+            try:
+                blob = json.loads(row["json_blob"]) if row["json_blob"] else {}
+                attrs = blob.get("attributes", {})
+                if attrs.get("campaign_id"):
+                    cid = attrs["campaign_id"]
+                if attrs.get("target") and isinstance(attrs["target"], dict):
+                    tgt = attrs["target"]
+                    label = tgt.get("repo_path") or tgt.get("target") or row["label"] or cid
+            except Exception:
+                pass
+            if cid and cid not in campaigns:
+                campaigns[cid] = {"campaign_id": cid, "label": label}
+
+        cur = conn.execute(
+            "SELECT json_blob FROM findings WHERE json_blob LIKE '%campaign_id%'"
+        )
+        for row in cur.fetchall():
+            try:
+                fb = json.loads(row["json_blob"])
+                cid = fb.get("context", {}).get("campaign_id")
+                if cid and cid not in campaigns:
+                    campaigns[cid] = {"campaign_id": cid, "label": cid}
+            except Exception:
+                pass
+
+    return sorted(campaigns.values(), key=lambda c: c["campaign_id"])
+

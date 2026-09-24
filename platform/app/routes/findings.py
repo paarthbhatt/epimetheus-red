@@ -11,12 +11,14 @@ try:
     from app.graph.store import (
         get_finding,
         get_finding_chain,
+        list_campaigns,
         list_edges,
         list_findings,
         list_nodes,
         update_finding_status,
     )
     from app.report.generator import build_html_report, build_report
+    from app.trust.center import build_trust_center
     from app.regression.detector import compare_campaigns
     from app.retest.executor import retest_campaign, retest_finding
     from app.schema.models import Edge, Finding, FindingStatus, SecurityNode
@@ -25,12 +27,14 @@ except ImportError:
     from graph.store import (
         get_finding,
         get_finding_chain,
+        list_campaigns,
         list_edges,
         list_findings,
         list_nodes,
         update_finding_status,
     )
     from report.generator import build_html_report, build_report
+    from trust.center import build_trust_center
     from regression.detector import compare_campaigns
     from retest.executor import retest_campaign, retest_finding
     from schema.models import Edge, Finding, FindingStatus, SecurityNode
@@ -47,8 +51,16 @@ class CampaignCompareRequest(BaseModel):
 
     baseline: str = ""
     candidate: str = ""
+    baseline_id: str | None = None
+    candidate_id: str | None = None
     baseline_campaign_id: str | None = None
     candidate_campaign_id: str | None = None
+
+
+@router.get("/campaigns")
+def get_campaigns() -> list[dict[str, Any]]:
+    """List available campaigns in the graph store."""
+    return list_campaigns()
 
 
 @router.post("/campaigns")
@@ -69,8 +81,8 @@ async def post_campaign(body: dict[str, Any]) -> dict[str, Any]:
 @router.post("/campaigns/compare")
 def post_campaigns_compare(req: CampaignCompareRequest) -> dict[str, Any]:
     """Compare two campaigns and return regression detection diff."""
-    baseline = req.baseline or req.baseline_campaign_id
-    candidate = req.candidate or req.candidate_campaign_id
+    baseline = req.baseline or req.baseline_id or req.baseline_campaign_id
+    candidate = req.candidate or req.candidate_id or req.candidate_campaign_id
     if not baseline or not candidate:
         raise HTTPException(
             status_code=400,
@@ -80,6 +92,7 @@ def post_campaigns_compare(req: CampaignCompareRequest) -> dict[str, Any]:
         return compare_campaigns(baseline, candidate)
     except ValueError as err:
         raise HTTPException(status_code=404, detail=str(err))
+
 
 
 @router.get("/findings", response_model=list[Finding])
@@ -174,5 +187,16 @@ def get_campaign_report(id: str, request: Request) -> Response:
         else:
             content = build_report(id)
             return Response(content=content, media_type="text/markdown")
+    except ValueError as err:
+        raise HTTPException(status_code=404, detail=str(err))
+
+
+@router.get("/campaigns/{id}/trust-center")
+@router.post("/campaigns/{id}/trust-center")
+def campaign_trust_center(id: str) -> Response:
+    """Return the public Trust Center HTML page for a campaign."""
+    try:
+        content = build_trust_center(id)
+        return Response(content=content, media_type="text/html")
     except ValueError as err:
         raise HTTPException(status_code=404, detail=str(err))

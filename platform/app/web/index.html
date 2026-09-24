@@ -20,6 +20,7 @@
     <button class="tab-btn" role="tab" aria-selected="true" aria-controls="view-overview" id="tab-overview">Overview</button>
     <button class="tab-btn" role="tab" aria-selected="false" aria-controls="view-findings" id="tab-findings">Findings</button>
     <button class="tab-btn" role="tab" aria-selected="false" aria-controls="view-lab" id="tab-lab">Attack Lab</button>
+    <button class="tab-btn" role="tab" aria-selected="false" aria-controls="view-regression" id="tab-regression">Regression</button>
   </nav>
 
   <main class="main">
@@ -119,6 +120,10 @@
           <option value="rejected">Rejected</option>
           <option value="false_positive">False Positive</option>
         </select>
+        <button class="btn btn-secondary btn-sm" id="btn-retest-all" aria-label="Retest all findings">
+          <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>
+          Retest All
+        </button>
         <span class="findings-count" id="findings-count"></span>
       </div>
       <div class="card findings-card" id="findings-list" role="list">
@@ -162,6 +167,86 @@
             <div class="section-label">Skipped Engines</div>
             <ul class="skipped-list" id="lab-skipped-list"></ul>
           </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ─── REGRESSION ───────────────────────────────── -->
+    <section id="view-regression" class="view" role="tabpanel" aria-labelledby="tab-regression">
+      <div class="card anim-in">
+        <div class="regression-head">
+          <div>
+            <h2>Continuous Regression Detection</h2>
+            <div class="section-desc">Compare security posture between two campaigns to verify patches and identify regressions.</div>
+          </div>
+        </div>
+
+        <div class="regression-selectors">
+          <div class="form-group">
+            <label for="select-baseline" class="form-label">Baseline Campaign (Before)</label>
+            <div class="select-combo">
+              <select id="select-baseline" class="form-select" aria-label="Select baseline campaign">
+                <option value="">Select baseline campaign…</option>
+              </select>
+              <input type="text" id="input-baseline" class="form-input" placeholder="Or enter campaign ID" aria-label="Baseline campaign ID">
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="select-candidate" class="form-label">Candidate Campaign (After)</label>
+            <div class="select-combo">
+              <select id="select-candidate" class="form-select" aria-label="Select candidate campaign">
+                <option value="">Select candidate campaign…</option>
+              </select>
+              <input type="text" id="input-candidate" class="form-input" placeholder="Or enter campaign ID" aria-label="Candidate campaign ID">
+            </div>
+          </div>
+
+          <div class="form-actions">
+            <button class="btn btn-primary" id="btn-compare" aria-label="Run regression comparison">
+              <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="16 3 21 3 21 8"/><line x1="4" y1="20" x2="21" y2="3"/><polyline points="21 16 21 21 16 21"/><line x1="15" y1="15" x2="21" y2="21"/><line x1="4" y1="4" x2="9" y2="9"/></svg>
+              Compare Campaigns
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div id="regression-results" style="display:none" class="anim-in">
+        <div class="card verdict-card" id="verdict-banner" data-verdict="unchanged">
+          <div class="verdict-main">
+            <div class="verdict-tag" id="verdict-tag">UNCHANGED</div>
+            <div class="verdict-title" id="verdict-title">Regression Verdict</div>
+            <div class="verdict-desc" id="verdict-desc"></div>
+          </div>
+          <div class="posture-delta-display">
+            <div class="delta-score" id="delta-score">—</div>
+            <div class="delta-label">Posture Delta</div>
+            <div class="delta-sub" id="delta-sub"></div>
+          </div>
+        </div>
+
+        <div class="card-grid cols-4" id="regression-stats">
+          <div class="card stat-card" data-metric="new">
+            <div class="value" id="reg-new-count">0</div>
+            <div class="label">New Findings</div>
+          </div>
+          <div class="card stat-card" data-metric="resolved">
+            <div class="value" id="reg-resolved-count">0</div>
+            <div class="label">Resolved Findings</div>
+          </div>
+          <div class="card stat-card" data-metric="persisted">
+            <div class="value" id="reg-persisted-count">0</div>
+            <div class="label">Persisted Findings</div>
+          </div>
+          <div class="card stat-card" data-metric="severity-regressed">
+            <div class="value" id="reg-severity-regressed-count">0</div>
+            <div class="label">Severity Regressed</div>
+          </div>
+        </div>
+
+        <div class="card" id="regression-details" style="margin-top:18px">
+          <div class="section-label">Diff Details</div>
+          <div class="diff-lists" id="diff-lists"></div>
         </div>
       </div>
     </section>
