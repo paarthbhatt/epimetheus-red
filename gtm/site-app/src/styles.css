@@ -269,8 +269,14 @@ main,
 }
 .pin.section {
   display: flex;
-  align-items: center;
+  /* safe center: vertically centres when the content fits, but falls back to
+     top-aligned (never clips the heading/first rows) when the stacked content
+     is taller than the pinned viewport — fixes the 05 The moat overflow. */
+  align-items: safe center;
   padding-block: 96px 48px;
+}
+.pin.section.graph {
+  overflow-y: auto;
 }
 
 .label {
@@ -753,7 +759,7 @@ h2 {
 }
 .path-list {
   list-style: none;
-  margin: 2rem 0 0;
+  margin: 1.4rem 0 0;
   padding: 0;
   font-size: 0.8rem;
 }
@@ -799,7 +805,7 @@ h2 {
   background: var(--er-red);
 }
 .chain {
-  margin-top: 2rem;
+  margin-top: 1.4rem;
   font-size: 0.7rem;
   letter-spacing: 0.06em;
   text-transform: uppercase;
