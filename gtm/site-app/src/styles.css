@@ -825,13 +825,30 @@ h2 {
   color: var(--er-text-faint);
 }
 .graph-label {
+  --tx: -50%;
+  --ty: 4px;
   display: block;
+  padding: 1px 5px;
   white-space: nowrap;
   font-family: var(--mono);
   font-size: 11px;
   color: var(--er-text-faint);
+  /* A backing chip keeps text legible where an edge or trace passes behind it. */
+  background: color-mix(in srgb, var(--er-bg) 72%, transparent);
+  transform: translate(var(--tx), var(--ty));
   transition: color 0.35s;
   user-select: none;
+}
+/* Placement comes from AttackGraph's LABEL map: above or below the node, and anchored
+   so the text grows inward from the graph's outer nodes. */
+.graph-label.up {
+  --ty: calc(-100% - 4px);
+}
+.graph-label.start {
+  --tx: -10px;
+}
+.graph-label.end {
+  --tx: calc(-100% + 10px);
 }
 .graph-label.on-path {
   color: var(--er-text-dim);
