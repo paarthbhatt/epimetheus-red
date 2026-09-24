@@ -39,7 +39,7 @@ export default function Loop({ motionOn }) {
         <div className="wrap">
           <div className="loop-head">
             <p className="label">
-              <span className="label-n">03</span> The loop
+              <span className="label-n">04</span> The fix loop
             </p>
             <h2 id="loop-title">A finding closes when the exploit stops working. Not when a ticket does.</h2>
           </div>

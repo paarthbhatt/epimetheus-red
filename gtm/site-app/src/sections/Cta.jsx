@@ -1,28 +1,30 @@
 import Reveal from './Reveal.jsx';
-import { CONTACT } from '../content.js';
+import { CONTACT, CTA_LABEL } from '../content.js';
+import { href } from '../site/links.js';
 
 export default function Cta({ still }) {
   return (
     <div id="cta" className="act">
       <section className="section cta" aria-labelledby="cta-title">
-        {still && <img className="poster poster-cta" src="./brand/poster.webp" alt="" width="1200" height="1200" loading="lazy" />}
+        {still && <img className="poster poster-cta" src={href('brand/poster.webp')} alt="" width="1200" height="1200" loading="lazy" />}
         <div className="wrap">
           <Reveal as="p" className="label">
-            <span className="label-n">05</span> Start here
+            <span className="label-n">09</span> Start here
           </Reveal>
           <Reveal as="h2" i={1} id="cta-title">
             Get a security baseline.
           </Reveal>
           <Reveal as="p" i={2} className="lede">
             We connect to your AI application, run the five-engine campaign, and hand back verified findings with
-            reproduction steps, fix guidance and a retest you can rerun after every change.
+            reproduction steps, fix guidance and a retest you can rerun after every change. Fixed price, ten business
+            days.
           </Reveal>
           <Reveal i={3} className="cta-row">
             <a className="btn" href={CONTACT}>
-              Book a security baseline
+              {CTA_LABEL}
             </a>
-            <a className="textlink" href="./sample-report.html">
-              Read a sample report
+            <a className="textlink" href={href('assessment/')}>
+              What the assessment includes
             </a>
           </Reveal>
           <Reveal as="p" i={4} className="fine honesty">

@@ -8,7 +8,7 @@ export default function Problem() {
         <div className="wrap">
           <div className="problem-head">
             <Reveal as="p" className="label">
-              <span className="label-n">01</span> The problem
+              <span className="label-n">02</span> The problem
             </Reveal>
             <Reveal as="h2" i={1} id="problem-title">
               AI apps ship with the attack path already wired in.

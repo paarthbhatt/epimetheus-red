@@ -2,6 +2,7 @@ import { useRef, useState } from 'react';
 import { usePinnedProgress } from '../scroll.js';
 import { story } from '../story.js';
 import { ENGINES } from '../content.js';
+import { href } from '../site/links.js';
 
 export default function Engines({ motionOn }) {
   const pin = useRef();
@@ -22,7 +23,7 @@ export default function Engines({ motionOn }) {
         <div className="wrap engines-grid">
           <div>
             <p className="label">
-              <span className="label-n">02</span> Five engines, one campaign
+              <span className="label-n">03</span> Five engines, one campaign
             </p>
             <h2 id="engines-title">Five layers attacked at once. One finding schema.</h2>
             <ol className="engine-list">
@@ -37,6 +38,9 @@ export default function Engines({ motionOn }) {
                 </li>
               ))}
             </ol>
+            <a className="textlink engines-more" href={href('platform/')}>
+              What each engine finds
+            </a>
           </div>
           {motionOn && (
             <div className="engine-counter mono" aria-hidden="true">

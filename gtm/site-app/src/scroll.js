@@ -54,14 +54,14 @@ export function useStoryScroll(enabled) {
     document.addEventListener('click', onAnchor);
 
     const ctx = gsap.context(() => {
-      STATIONS.forEach((id, i) => {
+      STATIONS.forEach(([id, station]) => {
         ScrollTrigger.create({
           trigger: `#${id}`,
           start: 'top 55%',
           end: 'bottom 55%',
           onToggle: (self) => {
             if (self.isActive) {
-              story.station = i;
+              story.station = station;
               document.documentElement.dataset.station = id;
             }
           },

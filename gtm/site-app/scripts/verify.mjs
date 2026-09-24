@@ -1,64 +1,114 @@
-// Headless check of the built site: loads gtm/site/ via `vite preview`, scrolls every
-// act, fails on console errors, and saves screenshots to .verify/.
-// Usage: npm run verify [-- --webgl] [-- --reduced] [-- --mobile]
+// Headless check of the built site: serves gtm/site/ via `vite preview`, loads every
+// page, scrolls it, and fails on console errors, broken internal links, a missing or
+// duplicate h1, images without alt, or horizontal overflow. Screenshots go to .verify/.
+// Usage: npm run verify [-- --webgl] [-- --reduced] [-- --mobile] [-- --page=home]
 // Needs a local Chromium; set CHROME_PATH if it is not /usr/bin/chromium.
 import { preview } from 'vite';
 import puppeteer from 'puppeteer-core';
 import { mkdirSync } from 'node:fs';
 
-const args = new Set(process.argv.slice(2));
+const PAGES = {
+  home: '',
+  platform: 'platform/',
+  how: 'how-it-works/',
+  research: 'research/',
+  teardown: 'research/supportbot-teardown/',
+  assessment: 'assessment/',
+  about: 'about/',
+};
+
+const argv = process.argv.slice(2);
+const args = new Set(argv);
+const only = argv.find((a) => a.startsWith('--page='))?.slice(7);
 const tag = [args.has('--webgl') && 'webgl', args.has('--reduced') && 'reduced', args.has('--mobile') && 'mobile']
   .filter(Boolean)
   .join('-') || 'default';
 const out = `.verify/${tag}`;
 mkdirSync(out, { recursive: true });
 
-const server = await preview({ preview: { port: 4179, strictPort: true }, build: { outDir: '../site' } });
-const url = `http://localhost:4179/${args.has('--webgl') ? '?webgl' : ''}`;
+const port = 4179;
+const origin = `http://localhost:${port}/`;
+const server = await preview({ preview: { port, strictPort: true }, build: { outDir: '../site' } });
 
 const browser = await puppeteer.launch({
   executablePath: process.env.CHROME_PATH || '/usr/bin/chromium',
   headless: 'new',
   args: ['--enable-unsafe-webgpu', '--enable-unsafe-swiftshader', '--use-angle=swiftshader', '--ignore-gpu-blocklist', '--no-sandbox'],
 });
-const page = await browser.newPage();
 const mobile = args.has('--mobile');
-await page.setViewport(mobile ? { width: 390, height: 844, deviceScaleFactor: 2, isMobile: true, hasTouch: true } : { width: 1440, height: 900 });
-if (args.has('--reduced')) await page.emulateMediaFeatures([{ name: 'prefers-reduced-motion', value: 'reduce' }]);
+const failures = [];
+const links = new Set();
 
-const errors = [];
-page.on('console', (m) => {
-  if (m.type() === 'error') errors.push(m.text() + ' @ ' + (m.stackTrace()[0]?.url ?? '') + ':' + (m.stackTrace()[0]?.lineNumber ?? '') + ':' + (m.stackTrace()[0]?.columnNumber ?? ''));
-  if (m.type() === 'warn' || m.type() === 'warning') console.log('  warn:', m.text().slice(0, 200));
-});
-page.on('pageerror', (e) => errors.push(e.stack || String(e)));
+for (const [name, path] of Object.entries(PAGES)) {
+  if (only && only !== name) continue;
+  const page = await browser.newPage();
+  await page.setViewport(mobile ? { width: 390, height: 844, deviceScaleFactor: 2, isMobile: true, hasTouch: true } : { width: 1440, height: 900 });
+  if (args.has('--reduced')) await page.emulateMediaFeatures([{ name: 'prefers-reduced-motion', value: 'reduce' }]);
 
-await page.evaluateOnNewDocument(() => {
-  window.__lcp = 0;
-  new PerformanceObserver((l) => {
-    for (const e of l.getEntries()) window.__lcp = e.startTime;
-  }).observe({ type: 'largest-contentful-paint', buffered: true });
-});
+  const errors = [];
+  page.on('console', (m) => {
+    const where = m.stackTrace()[0];
+    if (m.type() === 'error') errors.push(`${m.text()} @ ${where?.url ?? ''}:${where?.lineNumber ?? ''}`);
+    if (m.type() === 'warn' || m.type() === 'warning') console.log(`  [${name}] warn:`, m.text().slice(0, 200));
+  });
+  page.on('pageerror', (e) => errors.push(e.stack || String(e)));
+  page.on('requestfailed', (r) => errors.push(`request failed: ${r.url()} (${r.failure()?.errorText})`));
+  page.on('response', (r) => {
+    if (r.status() >= 400 && r.url().startsWith(origin)) errors.push(`HTTP ${r.status()}: ${r.url()}`);
+  });
 
-await page.goto(url, { waitUntil: 'networkidle0', timeout: 60000 });
-await new Promise((r) => setTimeout(r, 3500));
-const lcp = await page.evaluate(() => window.__lcp);
-const stage = await page.evaluate(() => document.documentElement.dataset.stage);
-console.log(`[${tag}] stage=${stage} lcp=${Math.round(lcp)}ms (local, unthrottled)`);
+  await page.evaluateOnNewDocument(() => {
+    window.__lcp = 0;
+    new PerformanceObserver((l) => {
+      for (const e of l.getEntries()) window.__lcp = e.startTime;
+    }).observe({ type: 'largest-contentful-paint', buffered: true });
+  });
 
-const total = await page.evaluate(() => document.documentElement.scrollHeight - innerHeight);
-const stops = Number(process.env.STOPS || 14);
-for (let i = 0; i <= stops; i++) {
-  const y = Math.round((total * i) / stops);
-  await page.evaluate((y) => window.scrollTo(0, y), y);
-  await new Promise((r) => setTimeout(r, 1300));
-  await page.screenshot({ path: `${out}/${String(i).padStart(2, '0')}.png` });
+  const url = origin + path + (args.has('--webgl') && name === 'home' ? '?webgl' : '');
+  await page.goto(url, { waitUntil: 'networkidle0', timeout: 60000 });
+  await new Promise((r) => setTimeout(r, name === 'home' ? 3500 : 1200));
+
+  const facts = await page.evaluate(() => ({
+    lcp: window.__lcp,
+    stage: document.documentElement.dataset.stage ?? '-',
+    h1: document.querySelectorAll('h1').length,
+    noAlt: [...document.images].filter((i) => !i.hasAttribute('alt')).map((i) => i.src),
+    overflow: document.documentElement.scrollWidth - innerWidth,
+    links: [...document.querySelectorAll('a[href]')].map((a) => a.href),
+    title: document.title,
+  }));
+  console.log(`[${tag}] ${name}: lcp=${Math.round(facts.lcp)}ms stage=${facts.stage} h1=${facts.h1}`);
+  if (facts.h1 !== 1) errors.push(`expected exactly one h1, found ${facts.h1}`);
+  if (facts.noAlt.length) errors.push(`images without alt: ${facts.noAlt.join(', ')}`);
+  if (facts.overflow > 1) errors.push(`horizontal overflow of ${facts.overflow}px`);
+  facts.links.filter((l) => l.startsWith(origin)).forEach((l) => links.add(l.split('#')[0]));
+
+  const total = await page.evaluate(() => document.documentElement.scrollHeight - innerHeight);
+  const stops = name === 'home' ? Number(process.env.STOPS || 18) : Math.min(10, Math.max(3, Math.ceil(total / 900)));
+  for (let i = 0; i <= stops; i++) {
+    const y = Math.round((total * i) / stops);
+    await page.evaluate((y) => window.scrollTo(0, y), y);
+    await new Promise((r) => setTimeout(r, name === 'home' ? 1200 : 500));
+    await page.screenshot({ path: `${out}/${name}-${String(i).padStart(2, '0')}.png` });
+  }
+  const late = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
+  if (late > 1) errors.push(`horizontal overflow of ${late}px after scrolling`);
+
+  if (errors.length) failures.push(`${name}:\n    ${errors.join('\n    ')}`);
+  await page.close();
 }
+
+// Every same-origin link on every page must resolve.
+for (const l of links) {
+  const res = await fetch(l);
+  if (!res.ok) failures.push(`broken link: ${l} -> ${res.status}`);
+}
+console.log(`[${tag}] checked ${links.size} internal links`);
 
 await browser.close();
 await server.close();
-if (errors.length) {
-  console.error(`[${tag}] console errors:\n  ` + errors.join('\n  '));
+if (failures.length) {
+  console.error(`[${tag}] FAILED\n  ` + failures.join('\n  '));
   process.exit(1);
 }
-console.log(`[${tag}] no console errors; screenshots in ${out}/`);
+console.log(`[${tag}] all pages clean; screenshots in ${out}/`);

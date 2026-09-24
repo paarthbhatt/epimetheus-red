@@ -3,7 +3,27 @@
 Source for the marketing site. It builds straight into `gtm/site/`, which stays a
 plain static folder you can deploy as-is. `gtm/site/sample-report.html` and
 `gtm/site/assets/style.css` belong to the report surface; the build leaves them alone.
-It only writes `gtm/site/index.html`, `gtm/site/static/` and `gtm/site/brand/`.
+It only writes the page HTML (`index.html`, `platform/`, `how-it-works/`,
+`research/`, `assessment/`, `about/`), `static/` and `brand/`.
+
+## Pages
+
+One HTML entry per page (real URLs, crawlable, deployable on any static host).
+Each page's `<body>` carries `data-page` and `data-root` so links and public
+assets resolve relatively; entries live in `src/entries/`, pages in `src/pages/`.
+
+| URL | Page | Grounded in |
+|---|---|---|
+| `/` | Home: 3D hero, proof band, lifecycle, problem, engines, fix loop, graph, research, product, standards | moat one-pager, demo teardown, campaign output |
+| `/platform/` | The five engines, the finding schema, console / report / Trust Center frames | `platform/app/adapters/*.py`, `platform/reports` |
+| `/how-it-works/` | Discover, Attack, Verify, Prove, Watch; the fix loop; SVG attack graph | VISION.md, `app/discovery`, `app/retest`, `app/regression`, demo teardown |
+| `/research/` | Teardown index and the attack catalog | `ai-red-teaming/attack-catalog.md` |
+| `/research/supportbot-teardown/` | The teardown, rendered at build time from `gtm/content/demo-teardown.md` | the doc itself |
+| `/assessment/` | Baseline offer, timeline, tiers, FAQ | `gtm/03-sales-acquisition.md` |
+| `/about/` | Mission, stage, shipped vs roadmap, principles | moat one-pager section 6 |
+
+Only the home page loads GSAP and the 3D chunk. Sub-pages use Lenis, `motion`
+reveals, CSS scroll-driven animations and cross-document view transitions.
 
 ## Run
 
@@ -24,10 +44,13 @@ npm run verify                 # built site, default backend (WebGPU when availa
 npm run verify -- --webgl      # force the WebGL2 backend
 npm run verify -- --reduced    # prefers-reduced-motion: static poster, no 3D
 npm run verify -- --mobile     # 390x844 touch viewport
+npm run verify -- --page=home  # one page only
 ```
 
-Each run serves the build, scrolls through every section, saves screenshots to
-`.verify/<mode>/`, and exits non-zero on any console error. It needs a local
+Each run serves the build, loads every page, scrolls it, saves screenshots to
+`.verify/<mode>/`, and exits non-zero on any console error, failed request,
+broken internal link, missing or duplicate h1, image without alt, or
+horizontal overflow. It needs a local
 Chromium (`CHROME_PATH`, default `/usr/bin/chromium`).
 
 `npm run poster` renders `public/brand/poster.webp` from the live hero scene
@@ -57,6 +80,8 @@ chromatic aberration, film grain) are written in TSL.
 
 ## Content rules
 
-Every claim on the page lives in `src/content.js`, with its source noted: the moat
-one-pager, `gtm/content/demo-teardown.md` (the retest receipt), and the graph
-manifest. Do not add numbers, logos or testimonials that aren't in those sources.
+Every claim on the site lives in `src/content.js`, with its source noted: the moat
+one-pager, `gtm/content/demo-teardown.md`, the sales doc, the attack catalog, the
+engine adapters, `platform/tests`, and the reference-run engagement output. Product
+frames (`src/site/Frames.jsx`) are DOM rebuilds of the real console, report and
+Trust Center filled with that real output. Do not add numbers, logos or testimonials that aren't in those sources.

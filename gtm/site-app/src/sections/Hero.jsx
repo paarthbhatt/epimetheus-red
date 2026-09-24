@@ -2,7 +2,8 @@ import { useRef } from 'react';
 import * as m from 'motion/react-m';
 import { usePinnedProgress } from '../scroll.js';
 import { story } from '../story.js';
-import { ONE_LINER } from '../content.js';
+import { CONTACT, CTA_LABEL, ONE_LINER } from '../content.js';
+import { href } from '../site/links.js';
 
 const rise = (i) => ({
   initial: { opacity: 0, y: 24 },
@@ -25,7 +26,7 @@ export default function Hero({ still, motionOn }) {
     <div id="hero" className="act">
       <section ref={pin} className="pin hero" style={{ '--ignite': motionOn ? 0 : 1 }} aria-labelledby="hero-title">
         {still && (
-          <img className="poster" src="./brand/poster.webp" alt="" width="1200" height="1200" decoding="async" />
+          <img className="poster" src={href('brand/poster.webp')} alt="" width="1200" height="1200" decoding="async" />
         )}
         <div className="wrap hero-grid">
           <div className="hero-copy">
@@ -42,6 +43,14 @@ export default function Hero({ still, motionOn }) {
             >
               {ONE_LINER}
             </m.h1>
+            <m.div className="cta-row hero-cta" {...rise(1)}>
+              <a className="btn" href={CONTACT}>
+                {CTA_LABEL}
+              </a>
+              <a className="textlink" href={href('how-it-works/')}>
+                See how it works
+              </a>
+            </m.div>
             <m.div className="hero-status mono" {...rise(2)} aria-hidden="true">
               <span className="status-dot" />
               <span className="status-swap">

@@ -2,6 +2,7 @@ import { useRef, useState } from 'react';
 import { usePinnedProgress } from '../scroll.js';
 import { story } from '../story.js';
 import { ATTACK_PATH, GRAPH_CHAIN } from '../content.js';
+import { href } from '../site/links.js';
 
 export default function Graph({ motionOn, still }) {
   const pin = useRef();
@@ -23,7 +24,7 @@ export default function Graph({ motionOn, still }) {
         <div className="wrap graph-grid">
           <div className="graph-copy">
             <p className="label">
-              <span className="label-n">04</span> The moat
+              <span className="label-n">05</span> The moat
             </p>
             <h2 id="graph-title">Not five alert lists. One evidence graph.</h2>
             <p className="lede">
@@ -50,6 +51,9 @@ export default function Graph({ motionOn, still }) {
                 </span>
               ))}
             </p>
+            <a className="textlink graph-more" href={href('how-it-works/#graph')}>
+              Walk the attack path
+            </a>
           </div>
           {still && <p className="graph-note fine">Graph from the SupportBot reference target manifest.</p>}
         </div>

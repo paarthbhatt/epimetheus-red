@@ -1,17 +1,22 @@
 import { Component, Suspense, lazy, useEffect, useState } from 'react';
-import { LazyMotion, MotionConfig, domAnimation } from 'motion/react';
-import { usePrefersReducedMotion } from './useReducedMotion.js';
-import { useStoryScroll } from './scroll.js';
-import Header from './sections/Header.jsx';
-import Hero from './sections/Hero.jsx';
-import Problem from './sections/Problem.jsx';
-import Engines from './sections/Engines.jsx';
-import Loop from './sections/Loop.jsx';
-import Graph from './sections/Graph.jsx';
-import Cta from './sections/Cta.jsx';
+import { usePrefersReducedMotion } from '../useReducedMotion.js';
+import { useStoryScroll } from '../scroll.js';
+import Header from '../site/Header.jsx';
+import Footer from '../site/Footer.jsx';
+import Hero from '../sections/Hero.jsx';
+import Proof from '../sections/Proof.jsx';
+import Lifecycle from '../sections/Lifecycle.jsx';
+import Problem from '../sections/Problem.jsx';
+import Engines from '../sections/Engines.jsx';
+import Loop from '../sections/Loop.jsx';
+import Graph from '../sections/Graph.jsx';
+import ResearchTeaser from '../sections/ResearchTeaser.jsx';
+import Product from '../sections/Product.jsx';
+import Standards from '../sections/Standards.jsx';
+import Cta from '../sections/Cta.jsx';
 
 // The 3D bundle (three, R3F, drei) is split out and only fetched once the page is idle.
-const Stage = lazy(() => import('./three/Stage.jsx'));
+const Stage = lazy(() => import('../three/Stage.jsx'));
 
 class StageBoundary extends Component {
   state = { failed: false };
@@ -35,7 +40,7 @@ function hasWebGL2() {
   }
 }
 
-export default function App() {
+export default function Home() {
   const reduced = usePrefersReducedMotion();
   const [load3D, setLoad3D] = useState(false);
   const [failed, setFailed] = useState(() => !hasWebGL2());
@@ -63,8 +68,7 @@ export default function App() {
   }, [reduced, still, backend]);
 
   return (
-    <LazyMotion features={domAnimation} strict>
-    <MotionConfig reducedMotion="user">
+    <>
       <div className="stage" aria-hidden="true">
         {!still && load3D && (
           <StageBoundary onFail={() => setFailed(true)}>
@@ -75,25 +79,20 @@ export default function App() {
         )}
       </div>
       <Header />
-      <main>
+      <main id="content" tabIndex={-1}>
         <Hero still={still} motionOn={!reduced} />
+        <Proof />
+        <Lifecycle />
         <Problem />
         <Engines motionOn={!reduced} />
         <Loop motionOn={!reduced} />
         <Graph motionOn={!reduced} still={still} />
+        <ResearchTeaser />
+        <Product />
+        <Standards />
         <Cta still={still} />
       </main>
-      <footer className="site-footer">
-        <div className="wrap footer-row">
-          <span className="lockup small">
-            <img src="./brand/emblem.png" alt="" width="18" height="24" />
-            <span>EPIMETHEUS RED</span>
-          </span>
-          <span className="faint">Continuous security testing for AI applications and agents.</span>
-          <span className="faint mono">{backend ? `render: ${backend}` : ''}</span>
-        </div>
-      </footer>
-    </MotionConfig>
-    </LazyMotion>
+      <Footer meta={backend ? `render: ${backend}` : null} />
+    </>
   );
 }
