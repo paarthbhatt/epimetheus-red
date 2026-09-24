@@ -19,6 +19,7 @@ from typing import Any
 import uuid
 
 try:
+    from app.engagement.preflight import PreflightNotSatisfied, assert_ready as _preflight_assert_ready
     from app.discovery.scanner import discover_surface
     from app.campaign.runner import run_campaign
     from app.retest.executor import retest_campaign
@@ -37,6 +38,7 @@ try:
     )
     from app.schema.models import SecurityNode
 except ImportError:  # pragma: no cover
+    from engagement.preflight import PreflightNotSatisfied, assert_ready as _preflight_assert_ready
     from discovery.scanner import discover_surface
     from campaign.runner import run_campaign
     from retest.executor import retest_campaign
@@ -314,6 +316,7 @@ def run_engagement(
     output_dir: str | Path | None = None,
     path: str | Path | None = None,
     log_callback: Any | None = None,
+    engagement_config: dict[str, Any] | None = None,
 ) -> EngagementResult:
     """Run an end-to-end security assessment engagement.
 
@@ -326,6 +329,16 @@ def run_engagement(
     Returns:
         dict summary {engagement_id, campaign_id, findings, posture, report_path, trust_path}
     """
+    # -- Pre-flight authorization gate --
+    if engagement_config is not None and "preflight" in engagement_config:
+        try:
+            _preflight_assert_ready(engagement_config)
+        except PreflightNotSatisfied as exc:
+            return EngagementResult({
+                "status": "blocked_preflight",
+                "blocking": exc.blocking,
+            })
+
     try:
         loop = asyncio.get_running_loop()
     except RuntimeError:
@@ -333,14 +346,20 @@ def run_engagement(
 
     if loop and loop.is_running():
         with concurrent.futures.ThreadPoolExecutor(max_workers=1) as pool:
-            return pool.submit(
+            result = pool.submit(
                 asyncio.run,
                 _async_run_engagement(repo_path, client_name, output_dir, path, log_callback),
             ).result()
     else:
-        return asyncio.run(
+        result = asyncio.run(
             _async_run_engagement(repo_path, client_name, output_dir, path, log_callback)
         )
+
+    # Add preflight note
+    if engagement_config is None or "preflight" not in engagement_config:
+        result["preflight"] = "skipped"
+
+    return result
 
 
 def retest_engagement(

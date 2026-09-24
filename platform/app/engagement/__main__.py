@@ -40,6 +40,19 @@ def main(argv: list[str] | None = None) -> int:
         default=None,
         help="Path to SQLite graph database (default: platform data store)",
     )
+    run_parser.add_argument(
+        "--require-authorization",
+        action="store_true",
+        default=False,
+        help="Enforce pre-flight authorization gates before scanning",
+    )
+    run_parser.add_argument(
+        "--auth-evidence",
+        action="append",
+        metavar="KEY=VALUE",
+        default=[],
+        help="Supply evidence for a pre-flight gate (repeatable, e.g. --auth-evidence signed_roe='RoE v1 signed 2026-01-15')",
+    )
 
     # Command: retest
     retest_parser = subparsers.add_parser(
@@ -63,12 +76,33 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
 
     if args.command == "run":
+        # Build engagement_config with preflight evidence if authorization required
+        engagement_config = None
+        if args.require_authorization:
+            evidence = {}
+            for item in args.auth_evidence:
+                if "=" not in item:
+                    print(f"ERROR: --auth-evidence must be KEY=VALUE, got: {item}", file=sys.stderr)
+                    return 1
+                k, v = item.split("=", 1)
+                evidence[k] = v
+            engagement_config = {"preflight": evidence}
+
         res = run_engagement(
             repo_path=args.repo,
             client_name=args.client,
             output_dir=args.output_dir,
             path=args.db_path,
+            engagement_config=engagement_config,
         )
+
+        if res.get("status") == "blocked_preflight":
+            print("\nPRE-FLIGHT AUTHORIZATION FAILED", file=sys.stderr)
+            print("Blocking gates:", file=sys.stderr)
+            for gate_key in res["blocking"]:
+                print(f"  - {gate_key}", file=sys.stderr)
+            return 1
+
         print("\n" + "=" * 60)
         print(f"ENGAGEMENT COMPLETE: {res['engagement_id']}")
         print("=" * 60)
