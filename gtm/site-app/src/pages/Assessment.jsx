@@ -2,6 +2,7 @@ import Layout from '../site/Layout.jsx';
 import PageHero from '../site/PageHero.jsx';
 import Reveal from '../sections/Reveal.jsx';
 import Icon from '../site/Icon.jsx';
+import Accent from '../site/Accent.jsx';
 import { BASELINE, CONTACT, CTA_LABEL, FAQ, TIERS, TIMELINE } from '../content.js';
 import { href } from '../site/links.js';
 
@@ -136,6 +137,7 @@ export default function Assessment() {
 
       <section className="cta-band" aria-labelledby="final-title">
         <div className="wrap cta-band-inner chamfer">
+          <Accent scene="signal" className="accent-signal" />
           <div>
             <h2 id="final-title">Send us a repository and a staging URL.</h2>
             <p className="lede">We reply with a one-page scope. If it is not a fit, we say so.</p>

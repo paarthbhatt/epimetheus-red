@@ -81,6 +81,7 @@ export default function Platform() {
     <Layout>
       <PageHero
         label="Platform"
+        accent="shards"
         title="Five engines. One campaign. One finding schema."
         lede="AI exploits cross layers: a prompt reaches a tool, the tool reaches data, the data was never meant to leave. Epimetheus Red attacks every layer in the same campaign and links the results on one graph."
       >

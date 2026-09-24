@@ -19,7 +19,7 @@ const pathIndex = Object.fromEntries(
   [ATTACK_PATH[0][0], ...ATTACK_PATH.map((e) => e[1])].map((id, i) => [id, i]),
 );
 
-function curveBetween(a, b, lift = 0.5) {
+export function curveBetween(a, b, lift = 0.5) {
   const va = new Vector3(...a);
   const vb = new Vector3(...b);
   const mid = va.clone().add(vb).multiplyScalar(0.5).add(new Vector3(0, lift, 0.4));
@@ -28,7 +28,7 @@ function curveBetween(a, b, lift = 0.5) {
 
 // Red tube that draws itself from 0..progress along its length, with a bright head,
 // then carries a repeating signal pulse once the whole path is traced.
-function traceMaterial(offset) {
+export function traceMaterial(offset) {
   const uProg = uniform(0);
   const uDone = uniform(0);
   const x = uv().x;

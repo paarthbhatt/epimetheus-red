@@ -2346,3 +2346,68 @@ main:focus {
 html[data-motion='reduced'] .hero-rule::after {
   animation: none;
 }
+
+/* ---------- 3D accents (sub-pages) ----------
+   Ambient layers from site/Accent.jsx. Never interactive, always under the copy,
+   feathered into the text column so no edge competes with a headline. Absent
+   entirely for prefers-reduced-motion and no-WebGL visitors. */
+.accent {
+  position: absolute;
+  z-index: 0;
+  pointer-events: none;
+  overflow: hidden; /* drei Html labels can sit off-canvas */
+}
+.accent-canvas {
+  width: 100% !important;
+  height: 100% !important;
+  animation: stage-in 2.4s var(--ease) both;
+}
+.page-hero > .wrap {
+  position: relative;
+  z-index: 1;
+}
+.accent-hero {
+  top: 76px;
+  right: 0;
+  bottom: 0;
+  width: min(52vw, 760px);
+  -webkit-mask-image: linear-gradient(to right, transparent, #000 30%);
+  mask-image: linear-gradient(to right, transparent, #000 30%);
+}
+.accent-hero[data-accent='shards'] {
+  opacity: 0.6;
+}
+.accent-hero[data-accent='backdrop'] {
+  opacity: 0.32;
+}
+.accent-hero[data-accent='helmet'] {
+  opacity: 0.7;
+}
+.accent-hero[data-accent='path'] {
+  width: min(50vw, 720px);
+  -webkit-mask-image: linear-gradient(to right, transparent, #000 10%);
+  mask-image: linear-gradient(to right, transparent, #000 10%);
+}
+.cta-band-inner {
+  position: relative;
+}
+.cta-band-inner > :not(.accent) {
+  position: relative;
+  z-index: 1;
+}
+.accent-signal {
+  top: 0;
+  right: clamp(0.5rem, 3vw, 2.5rem);
+  width: clamp(150px, 16vw, 220px);
+  aspect-ratio: 1;
+}
+@media (max-width: 900px) {
+  /* single-column hero: an accent would sit behind the headline and compete for the
+     main thread on phones, so hero accents are off; the static hero is unchanged */
+  .accent-hero {
+    display: none;
+  }
+  .accent-signal {
+    opacity: 0.5;
+  }
+}

@@ -1,7 +1,7 @@
 import { MeshPhysicalNodeMaterial, DoubleSide, Vector3 } from 'three/webgpu';
 import {
   attribute, uniform, float, vec3, color, smoothstep, abs, min, sin, time,
-  select, frontFacing, normalView, positionViewDirection, pow, saturate, dot, fwidth,
+  select, frontFacing, normalView, positionViewDirection, pow, saturate, dot, fwidth, mix,
 } from 'three/tsl';
 
 const RED = '#E8232A';
@@ -10,6 +10,9 @@ const RED = '#E8232A';
 // red wavefront across the facets from `origin`; facets it has passed keep a red seam
 // and the inside of the shell glows, so slits and openings read as "awake".
 // A fresnel rim gives the liquid-metal edge without a costly transmission pass.
+// `sheen` adds a slow thin-film shimmer on grazing facets. It is deliberately not
+// spectral: it drifts between cool silver and, once ignited, a trace of the brand red,
+// so the palette stays silver + red.
 export function createFacetMaterial({
   origin = [0, 0.1, 1],
   span = 2.6,
@@ -18,6 +21,7 @@ export function createFacetMaterial({
   roughness = 0.3,
   seamSilver = 0.1,
   rim = 0.35,
+  sheen = 0,
   doubleSided = true,
 } = {}) {
   const uIgnite = uniform(0);
@@ -40,10 +44,15 @@ export function createFacetMaterial({
   const pulse = sin(time.mul(1.2).add(aSeed.mul(40))).mul(0.5).add(0.5);
   const fres = pow(float(1).sub(saturate(dot(normalView, positionViewDirection))), 3);
 
-  const outside = vec3(0.72, 0.75, 0.8).mul(fres.mul(rim))
+  let outside = vec3(0.72, 0.75, 0.8).mul(fres.mul(rim))
     .add(vec3(0.7).mul(seam.mul(seamSilver).mul(float(1).sub(lit))))
     .add(red.mul(seam.mul(lit).mul(pulse.mul(2.2).add(1.4))))
     .add(red.mul(band.mul(2.4).add(lit.mul(0.05))));
+  if (sheen > 0) {
+    const film = sin(dot(normalView, vec3(0.55, 0.8, 0.2)).mul(7).add(aSeed.mul(18)).add(time.mul(0.22))).mul(0.5).add(0.5);
+    const tint = mix(vec3(0.8, 0.84, 0.9), red.mul(0.7), film.mul(uIgnite).mul(0.45));
+    outside = outside.add(tint.mul(pow(fres, 1.6).mul(film.mul(0.7).add(0.3)).mul(sheen)));
+  }
   const inside = red.mul(uIgnite.mul(2.2)).add(vec3(0.01));
 
   const mat = new MeshPhysicalNodeMaterial({
