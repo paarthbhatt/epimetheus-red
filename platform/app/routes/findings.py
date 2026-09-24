@@ -9,9 +9,11 @@ from pydantic import BaseModel
 try:
     from app.campaign.runner import run_campaign
     from app.graph.store import (
+        get_engagement,
         get_finding,
         get_finding_chain,
         list_campaigns,
+        list_engagements,
         list_edges,
         list_findings,
         list_nodes,
@@ -25,9 +27,11 @@ try:
 except ImportError:
     from campaign.runner import run_campaign
     from graph.store import (
+        get_engagement,
         get_finding,
         get_finding_chain,
         list_campaigns,
+        list_engagements,
         list_edges,
         list_findings,
         list_nodes,
@@ -93,6 +97,21 @@ def post_campaigns_compare(req: CampaignCompareRequest) -> dict[str, Any]:
     except ValueError as err:
         raise HTTPException(status_code=404, detail=str(err))
 
+
+
+@router.get("/engagements")
+def get_engagements() -> list[dict[str, Any]]:
+    """List stored engagement records, newest first."""
+    return list_engagements()
+
+
+@router.get("/engagements/{id}")
+def get_engagement_by_id(id: str) -> dict[str, Any]:
+    """Retrieve a single engagement record."""
+    record = get_engagement(id)
+    if record is None:
+        raise HTTPException(status_code=404, detail=f"Engagement '{id}' not found")
+    return record
 
 
 @router.get("/findings", response_model=list[Finding])
