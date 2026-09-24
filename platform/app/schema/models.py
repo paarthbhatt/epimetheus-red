@@ -87,7 +87,7 @@ class SecurityNode(BaseModel):
     node_id: str
     kind: Literal[
         "component", "agent", "tool", "endpoint", "permission", "policy",
-        "data", "integration", "model",
+        "data", "integration", "model", "engagement",
     ]
     label: str
     attributes: dict[str, Any] = Field(default_factory=dict)

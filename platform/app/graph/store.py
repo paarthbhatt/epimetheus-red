@@ -87,6 +87,19 @@ def init_db(path: str | Path | None = None) -> None:
         conn.execute("CREATE INDEX IF NOT EXISTS idx_edges_src ON edges(src);")
         conn.execute("CREATE INDEX IF NOT EXISTS idx_edges_dst ON edges(dst);")
 
+        conn.execute("""
+            CREATE TABLE IF NOT EXISTS engagements (
+                engagement_id TEXT PRIMARY KEY,
+                client TEXT,
+                campaign_id TEXT,
+                created_at TEXT,
+                updated_at TEXT,
+                json_blob TEXT
+            );
+        """)
+        conn.execute("CREATE INDEX IF NOT EXISTS idx_engagements_client ON engagements(client);")
+        conn.execute("CREATE INDEX IF NOT EXISTS idx_engagements_campaign ON engagements(campaign_id);")
+
 
 def upsert_finding(finding: Finding, path: str | Path | None = None) -> None:
     """Store or update a Finding in the database."""
@@ -393,4 +406,84 @@ def list_campaigns(path: str | Path | None = None) -> list[dict[str, Any]]:
                 pass
 
     return sorted(campaigns.values(), key=lambda c: c["campaign_id"])
+
+
+def save_engagement(record: dict[str, Any], path: str | Path | None = None) -> None:
+    """Store or update an engagement record in the database and security graph."""
+    init_db(path)
+    eid = record["engagement_id"]
+    client = record.get("client", "")
+    campaign_id = record.get("campaign_id", "")
+    created_at = record.get("created_at", "")
+    updated_at = record.get("updated_at", "")
+    blob = json.dumps(record)
+
+    with get_connection(path) as conn:
+        conn.execute(
+            """
+            INSERT INTO engagements (engagement_id, client, campaign_id, created_at, updated_at, json_blob)
+            VALUES (?, ?, ?, ?, ?, ?)
+            ON CONFLICT(engagement_id) DO UPDATE SET
+                client=excluded.client,
+                campaign_id=excluded.campaign_id,
+                created_at=excluded.created_at,
+                updated_at=excluded.updated_at,
+                json_blob=excluded.json_blob;
+            """,
+            (eid, client, campaign_id, created_at, updated_at, blob),
+        )
+
+    # Persist as a SecurityNode in graph for visual and causal linkage
+    node = SecurityNode(
+        node_id=eid,
+        kind="engagement",
+        label=f"Engagement: {client or eid}",
+        attributes=record,
+        links=[f"node-comp-{campaign_id}"] if campaign_id else [],
+    )
+    upsert_node(node, path=path)
+
+
+def get_engagement(engagement_id: str, path: str | Path | None = None) -> dict[str, Any] | None:
+    """Retrieve an engagement record by engagement ID."""
+    init_db(path)
+    with get_connection(path) as conn:
+        row = conn.execute(
+            "SELECT json_blob FROM engagements WHERE engagement_id = ?",
+            (engagement_id,),
+        ).fetchone()
+        if row and row[0]:
+            try:
+                return json.loads(row[0])
+            except Exception:
+                pass
+
+    # Fallback to nodes table
+    node = get_node(engagement_id, path=path)
+    if node and node.kind == "engagement":
+        return node.attributes
+
+    # Fallback search by prefix or attribute in nodes
+    with get_connection(path) as conn:
+        cur = conn.execute(
+            "SELECT json_blob FROM nodes WHERE kind = 'engagement' AND (node_id = ? OR json_blob LIKE ?)",
+            (engagement_id, f"%{engagement_id}%"),
+        )
+        for r in cur.fetchall():
+            try:
+                data = json.loads(r[0])
+                attrs = data.get("attributes", {})
+                if attrs.get("engagement_id") == engagement_id or data.get("node_id") == engagement_id:
+                    return attrs
+            except Exception:
+                pass
+    return None
+
+
+def list_engagements(path: str | Path | None = None) -> list[dict[str, Any]]:
+    """Return all stored engagement records ordered by creation date."""
+    init_db(path)
+    with get_connection(path) as conn:
+        cur = conn.execute("SELECT json_blob FROM engagements ORDER BY created_at DESC")
+        return [json.loads(row[0]) for row in cur.fetchall() if row[0]]
 

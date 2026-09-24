@@ -201,18 +201,19 @@ async def scan(target: dict[str, Any]) -> list[Finding]:
                     "Ensure 'guardiant' is in PATH or set GUARDIANT_BIN / GUARDIANT_PATH."
                 )
 
-        # Build subprocess env: inherit current env, then overlay Guardiant's
-        # own .env (the CLI has no dotenv loader, so LLM provider keys must be
-        # injected here or the AI agents silently fall back to static mode).
+        # Build subprocess env: inherit current env. Only overlay Guardiant's
+        # own .env if GUARDIANT_ENABLE_AI is set (documented in README.md),
+        # allowing deterministic fast static scans without hanging on external LLM calls.
         scan_env = dict(os.environ)
-        dotenv_path = guardiant_dir / ".env"
-        if dotenv_path.exists():
-            for line in dotenv_path.read_text(encoding="utf-8").splitlines():
-                line = line.strip()
-                if not line or line.startswith("#") or "=" not in line:
-                    continue
-                key, _, val = line.partition("=")
-                scan_env.setdefault(key.strip(), val.strip())
+        if os.environ.get("GUARDIANT_ENABLE_AI") == "1":
+            dotenv_path = guardiant_dir / ".env"
+            if dotenv_path.exists():
+                for line in dotenv_path.read_text(encoding="utf-8").splitlines():
+                    line = line.strip()
+                    if not line or line.startswith("#") or "=" not in line:
+                        continue
+                    key, _, val = line.partition("=")
+                    scan_env.setdefault(key.strip(), val.strip())
 
         proc = await asyncio.create_subprocess_exec(
             *cmd,

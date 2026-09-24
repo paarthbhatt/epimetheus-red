@@ -38,6 +38,7 @@ engines/_rerun-*.txt
 
 # Platform local runtime data
 platform/data/
+platform/reports/
 platform/.venv/
 platform/__pycache__/
 platform/.pytest_cache/
