@@ -1,7 +1,6 @@
 """Trust Center — public-safe, shareable HTML proof page for AI security posture."""
 from __future__ import annotations
 
-import html
 import re
 from datetime import datetime, timezone
 from pathlib import Path
@@ -10,51 +9,38 @@ from typing import Any
 try:
     from app.graph.store import get_connection
     from app.report.generator import ALL_ENGINES, ENGINE_ROLES, SEVERITY_ORDER, load_campaign_findings
+    from app.report.brand import (
+        BASE_CSS,
+        SEV_WEIGHT,
+        SEVERITIES,
+        compute_posture as _compute_posture,
+        esc,
+        inject_logo,
+        lockup,
+        posture_band as _posture_band,
+        severity_badge,
+    )
     from app.report.html import redact_secrets
     from app.schema.models import Finding, FindingStatus, Severity
 except ImportError:
     from graph.store import get_connection
     from report.generator import ALL_ENGINES, ENGINE_ROLES, SEVERITY_ORDER, load_campaign_findings
+    from report.brand import (
+        BASE_CSS,
+        SEV_WEIGHT,
+        SEVERITIES,
+        compute_posture as _compute_posture,
+        esc,
+        inject_logo,
+        lockup,
+        posture_band as _posture_band,
+        severity_badge,
+    )
     from report.html import redact_secrets
     from schema.models import Finding, FindingStatus, Severity
 
-# Same weights as app/web/app.js SEV_WEIGHT
-SEV_WEIGHT: dict[str, int] = {
-    "critical": 15,
-    "high": 8,
-    "medium": 3,
-    "low": 1,
-    "info": 0,
-}
-
 # Internal path pattern — strip anything that looks like an absolute filesystem path
 _INTERNAL_PATH_RE = re.compile(r"(?:/[\w._-]+){3,}")
-
-
-def _compute_posture(by_severity: dict[str, int]) -> int:
-    penalty = 0
-    for sev, count in by_severity.items():
-        penalty += SEV_WEIGHT.get(sev, 0) * count
-    return max(0, 100 - penalty)
-
-
-def _posture_band(score: int) -> str:
-    if score >= 90:
-        return "Excellent"
-    if score >= 75:
-        return "Good"
-    if score >= 50:
-        return "Fair"
-    return "Needs Improvement"
-
-
-def _band_color(band: str) -> str:
-    return {
-        "Excellent": "#166534",
-        "Good": "#1e40af",
-        "Fair": "#854d0e",
-        "Needs Improvement": "#991b1b",
-    }.get(band, "#374151")
 
 
 def _scrub_paths(text: str) -> str:
@@ -90,7 +76,6 @@ def build_trust_center(
     # Posture score
     posture_score = _compute_posture(by_severity)
     band = _posture_band(posture_score)
-    band_color = _band_color(band)
 
     # Engines exercised
     engines_fired: set[str] = set()
@@ -120,221 +105,229 @@ def build_trust_center(
     if not last_assessed:
         last_assessed = datetime.now(timezone.utc).strftime("%Y-%m-%d")
 
-    # Build engine rows
-    engine_rows = []
+    client_name = metadata.get("client")
+    n_exercised = sum(1 for e in ALL_ENGINES if e in engines_fired)
+    n_reproduced = sum(1 for f in findings if f.status == FindingStatus.REPRODUCED)
+
+    # Engine tiles: all five platform engines, exercised or not
+    engine_tiles = []
     for eng_name in ALL_ENGINES:
         role = ENGINE_ROLES.get(eng_name, "")
         eng_count = sum(1 for f in findings if (f.engine.value if hasattr(f.engine, "value") else str(f.engine)) == eng_name)
-        status_str = f"{eng_count} finding{'s' if eng_count != 1 else ''}" if eng_name in engines_fired else "not exercised"
-        engine_rows.append(f"""<tr>
-<td>{html.escape(eng_name.title())}</td>
-<td>{html.escape(role)}</td>
-<td>{html.escape(status_str)}</td>
-</tr>""")
-
-    engine_table = "\n".join(engine_rows)
+        exercised = eng_name in engines_fired
+        status_str = f"{eng_count} finding{'s' if eng_count != 1 else ''}" if exercised else "not exercised"
+        engine_tiles.append(
+            f'<div class="engine{" on" if exercised else ""}">'
+            f'<div class="engine-name">{esc(eng_name.title())}</div>'
+            f'<div class="engine-role">{esc(role)}</div>'
+            f'<div class="engine-status"><i></i>{esc(status_str)}</div>'
+            "</div>"
+        )
+    engine_grid = "\n".join(engine_tiles)
 
     # Severity rows
     sev_rows = []
-    for sev_name in ["critical", "high", "medium", "low", "info"]:
+    for sev_name in SEVERITIES:
         count = by_severity.get(sev_name, 0)
-        sev_rows.append(f"""<tr>
-<td><span class="badge badge-{sev_name}">{html.escape(sev_name.upper())}</span></td>
-<td>{count}</td>
-</tr>""")
+        share = (count / n_total * 100) if n_total else 0
+        sev_rows.append(
+            "<tr>"
+            f"<td>{severity_badge(sev_name)}</td>"
+            f'<td class="n num">{count}</td>'
+            f'<td><span class="meter"><i class="m-{sev_name}" style="width:{share:.2f}%"></i></span></td>'
+            "</tr>"
+        )
     sev_table = "\n".join(sev_rows)
+
+    gauge = "".join(f'<span class="{"on" if i * 5 < posture_score else ""}"></span>' for i in range(20))
+    subject = esc(client_name) if client_name else "AI Security Posture"
+    title_subject = f"{client_name} - " if client_name else ""
+    stamp = (
+        f'<div class="stamp">{verified_fix_count} fix{"es" if verified_fix_count != 1 else ""} verified by replay retest</div>'
+        if verified_fix_count > 0
+        else ""
+    )
+    weights = ", ".join(f"{k} {v}" for k, v in SEV_WEIGHT.items() if v)
+    loop_steps = "".join(
+        f'<li><span class="step-n">{i:02d}</span>{name}</li>'
+        for i, name in enumerate(["Discover", "Attack", "Reproduce", "Fix", "Retest", "Prove"], start=1)
+    )
 
     page_html = f"""<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Trust Center - {html.escape(campaign_id)}</title>
-  <style>
-    :root {{
-      --font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-      --bg-color: #ffffff;
-      --text-main: #1f2937;
-      --text-muted: #4b5563;
-      --border-color: #e5e7eb;
-      --table-border: #d1d5db;
-      --table-header-bg: #f9fafb;
-      --code-bg: #f3f4f6;
+  <meta name="color-scheme" content="dark light">
+  <meta name="robots" content="noindex">
+  <meta property="og:title" content="Trust Center - {subject}">
+  <meta property="og:description" content="Posture score {posture_score}/100 ({esc(band)}). {verified_fix_count} fixes verified. Last assessed {esc(last_assessed)}.">
+  <title>Trust Center - {esc(title_subject)}{esc(campaign_id)}</title>
+  <style>{BASE_CSS}
+    .trust-container {{ max-width: 1040px; margin: 0 auto; padding: 0 32px 64px; }}
+    .topbar {{
+      display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap;
+      padding: 22px 0; border-bottom: 1px solid var(--er-border);
     }}
-    * {{ box-sizing: border-box; }}
-    body {{
-      font-family: var(--font-family);
-      color: var(--text-main);
-      background-color: var(--bg-color);
-      line-height: 1.6;
-      margin: 0;
-      padding: 2.5rem 1.5rem;
+    .topbar .asof {{ font-family: var(--font-mono); font-size: 12px; color: var(--er-text-dim); }}
+    .topbar .asof b {{ color: var(--er-silver); font-weight: 500; }}
+    .hero {{
+      display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(280px, 1fr); gap: 40px;
+      align-items: end; padding: 64px 0 40px; position: relative;
     }}
-    .trust-container {{
-      max-width: 900px;
-      margin: 0 auto;
+    .hero h1 {{
+      margin: 12px 0 14px; font-family: var(--font-display); font-weight: 600;
+      font-size: 44px; line-height: 1.05; letter-spacing: 0.04em; text-transform: uppercase;
+      color: var(--er-silver-hi);
     }}
-    h1 {{
-      font-size: 2.1rem;
-      border-bottom: 2px solid var(--border-color);
-      padding-bottom: 0.6rem;
-      margin-top: 0;
-      color: #111827;
-      letter-spacing: -0.02em;
-    }}
-    h2 {{
-      font-size: 1.45rem;
-      border-bottom: 1px solid var(--border-color);
-      padding-bottom: 0.35rem;
-      margin-top: 2.2rem;
-      margin-bottom: 0.8rem;
-      color: #1f2937;
-    }}
-    .posture-score {{
-      text-align: center;
-      margin: 2rem 0;
-    }}
+    .hero p {{ margin: 0; color: var(--er-text-dim); max-width: 520px; }}
+    .hero p code {{ font-size: 12.5px; color: var(--er-silver-mid); }}
+    .hero .stamp {{ margin-top: 24px; }}
+    .posture-score {{ background: var(--er-surface); border: 1px solid var(--er-border); padding: 24px 26px 22px; position: relative; }}
+    .posture-score::before {{ content: ""; position: absolute; left: -1px; top: -1px; width: 56px; height: 2px; background: var(--er-silver-mid); }}
     .posture-score .score {{
-      font-size: 4rem;
-      font-weight: 700;
-      color: {band_color};
+      font-family: var(--font-display); font-weight: 600; font-size: 76px; line-height: 1;
+      color: var(--er-silver-hi); margin: 10px 0 4px;
     }}
+    .posture-score .score small {{ font-size: 20px; color: var(--er-text-faint); margin-left: 6px; }}
     .posture-score .band {{
-      font-size: 1.4rem;
-      font-weight: 600;
-      color: {band_color};
+      font-family: var(--font-display); text-transform: uppercase; letter-spacing: 0.16em;
+      font-size: 14px; color: var(--er-silver); margin-bottom: 16px;
     }}
-    .posture-score .label {{
-      font-size: 0.9rem;
-      color: var(--text-muted);
-      margin-top: 0.3rem;
-    }}
-    table {{
-      width: 100%;
-      border-collapse: collapse;
-      margin: 1.2rem 0;
-      font-size: 0.92rem;
-    }}
-    th, td {{
-      border: 1px solid var(--table-border);
-      padding: 0.6rem 0.85rem;
-      text-align: left;
-    }}
-    th {{
-      background-color: var(--table-header-bg);
-      font-weight: 600;
-      color: #111827;
-    }}
-    tr:nth-child(even) {{
-      background-color: #f9fafb;
-    }}
+    .posture-score .label {{ font-size: 11.5px; color: var(--er-text-faint); margin-top: 12px; }}
     .stat-grid {{
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-      gap: 1rem;
-      margin: 1.5rem 0;
+      display: grid; grid-template-columns: repeat(5, 1fr); gap: 1px;
+      background: var(--er-border); border: 1px solid var(--er-border);
     }}
-    .stat-card {{
-      border: 1px solid var(--border-color);
-      border-radius: 8px;
-      padding: 1rem 1.2rem;
-      text-align: center;
+    .stat-card {{ background: var(--er-bg); padding: 18px 20px; }}
+    .stat-card .stat-value {{ font-family: var(--font-display); font-weight: 600; font-size: 32px; line-height: 1.1; color: var(--er-silver-hi); }}
+    .stat-card .stat-label {{ font-size: 12px; color: var(--er-text-dim); margin-top: 4px; }}
+    .loop {{ list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(6, 1fr); border: 1px solid var(--er-border); }}
+    .loop li {{
+      padding: 14px 16px; border-right: 1px solid var(--er-border);
+      font-family: var(--font-display); text-transform: uppercase; letter-spacing: 0.14em;
+      font-size: 12px; color: var(--er-silver);
     }}
-    .stat-card .stat-value {{
-      font-size: 2rem;
-      font-weight: 700;
-      color: #111827;
-    }}
-    .stat-card .stat-label {{
-      font-size: 0.85rem;
-      color: var(--text-muted);
-    }}
-    .badge {{
-      display: inline-block;
-      padding: 0.15rem 0.5rem;
-      font-size: 0.75rem;
-      font-weight: 600;
-      border-radius: 4px;
-      text-transform: uppercase;
-      letter-spacing: 0.04em;
-    }}
-    .badge-critical {{ background-color: #fee2e2; color: #991b1b; border: 1px solid #f87171; }}
-    .badge-high {{ background-color: #ffedd5; color: #9a3412; border: 1px solid #fb923c; }}
-    .badge-medium {{ background-color: #fef9c3; color: #854d0e; border: 1px solid #facc15; }}
-    .badge-low {{ background-color: #dbeafe; color: #1e40af; border: 1px solid #60a5fa; }}
-    .badge-info {{ background-color: #f3f4f6; color: #374151; border: 1px solid #d1d5db; }}
+    .loop li:last-child {{ border-right: none; }}
+    .loop .step-n {{ display: block; font-family: var(--font-mono); font-size: 11px; color: var(--er-text-faint); letter-spacing: 0.04em; margin-bottom: 4px; }}
+    .two-col {{ display: grid; grid-template-columns: 1fr 1fr; gap: 32px; }}
+    .engines {{ display: grid; gap: 1px; background: var(--er-border); border: 1px solid var(--er-border); }}
+    .engine {{ background: var(--er-bg); padding: 12px 16px; display: grid; grid-template-columns: 1fr auto; gap: 2px 16px; }}
+    .engine-name {{ font-family: var(--font-display); text-transform: uppercase; letter-spacing: 0.14em; font-size: 13px; color: var(--er-text-faint); }}
+    .engine.on .engine-name {{ color: var(--er-silver-hi); }}
+    .engine-role {{ grid-column: 1; font-size: 12px; color: var(--er-text-faint); }}
+    .engine-status {{ grid-column: 2; grid-row: 1 / span 2; align-self: center; font-family: var(--font-mono); font-size: 12px; color: var(--er-text-faint); display: flex; align-items: center; gap: 8px; }}
+    .engine-status i {{ width: 7px; height: 7px; transform: rotate(45deg); box-shadow: inset 0 0 0 1px var(--er-text-faint); }}
+    .engine.on .engine-status {{ color: var(--er-silver-mid); }}
+    .engine.on .engine-status i {{ background: var(--er-silver-mid); box-shadow: none; }}
+    .verify {{ background: var(--er-surface); border: 1px solid var(--er-border); padding: 20px 22px; font-size: 15px; }}
+    .verify strong {{ color: var(--er-silver-hi); }}
+    .method {{ font-size: 13px; color: var(--er-text-dim); max-width: 780px; }}
+    .method p {{ margin: 0 0 8px; }}
     .footer {{
-      margin-top: 3rem;
-      padding-top: 1rem;
-      border-top: 1px solid var(--border-color);
-      font-size: 0.85rem;
-      color: var(--text-muted);
-      text-align: center;
+      margin-top: 56px; padding-top: 18px; border-top: 1px solid var(--er-border);
+      display: flex; justify-content: space-between; flex-wrap: wrap; gap: 12px;
+      font-size: 12px; color: var(--er-text-faint);
+    }}
+    @media screen and (max-width: 820px) {{
+      .trust-container {{ padding: 0 18px 48px; }}
+      .hero, .two-col {{ grid-template-columns: 1fr; }}
+      .hero {{ padding-top: 40px; }}
+      .hero h1 {{ font-size: 32px; }}
+      .stat-grid {{ grid-template-columns: repeat(2, 1fr); }}
+      .loop {{ grid-template-columns: repeat(3, 1fr); }}
+      .loop li:nth-child(3) {{ border-right: none; }}
+      .loop li:nth-child(-n+3) {{ border-bottom: 1px solid var(--er-border); }}
     }}
     @media print {{
-      body {{ padding: 0; font-size: 10pt; }}
-      .trust-container {{ max-width: 100%; }}
+      :root {{
+        --er-bg: #FFFFFF; --er-surface: #FFFFFF; --er-surface-2: #F1F2F4; --er-border: #C9CDD2;
+        --er-text: #111316; --er-text-dim: #3C4148; --er-text-faint: #5E646C;
+        --er-silver-hi: #0B0C0E; --er-silver: #16181C; --er-silver-mid: #1F2227; --er-silver-lo: #4A4F57;
+      }}
+      * {{ -webkit-print-color-adjust: exact; print-color-adjust: exact; }}
+      body {{ font-size: 10pt; }}
+      .trust-container {{ max-width: 100%; padding: 0; }}
+      .topbar {{ background: #0B0C0E; padding: 14px 18px; --er-silver: #E8E8E8; --er-text-dim: #A8AEB5; }}
+      .section, .stat-grid, .posture-score, .engines {{ break-inside: avoid; page-break-inside: avoid; }}
     }}
   </style>
 </head>
 <body>
   <div class="trust-container">
-    <h1>Trust Center</h1>
-    <p>AI Security Posture — Campaign <code>{html.escape(campaign_id)}</code></p>
+    <header class="topbar">
+      {lockup("Trust Center")}
+      <div class="asof">Last tested <b>{esc(last_assessed)}</b></div>
+    </header>
 
-    <div class="posture-score">
-      <div class="score">{posture_score}</div>
-      <div class="band">{html.escape(band)}</div>
-      <div class="label">Posture Score (0–100)</div>
-    </div>
+    <section class="hero">
+      <div>
+        <div class="eyebrow">Trust Center &middot; AI security posture</div>
+        <h1>{subject}</h1>
+        <p>Security posture measured by an Epimetheus Red assessment. Campaign <code>{esc(campaign_id)}</code>.</p>
+        {stamp}
+      </div>
+      <div class="posture-score">
+        <div class="eyebrow">Posture score</div>
+        <div class="score num">{posture_score}<small>/ 100</small></div>
+        <div class="band">{esc(band)}</div>
+        <div class="gauge" aria-hidden="true">{gauge}</div>
+        <div class="label">Posture Score (0&ndash;100)</div>
+      </div>
+    </section>
 
     <div class="stat-grid">
-      <div class="stat-card">
-        <div class="stat-value">{n_total}</div>
-        <div class="stat-label">Total Findings</div>
-      </div>
-      <div class="stat-card">
-        <div class="stat-value">{n_fixed}</div>
-        <div class="stat-label">Fixes Applied</div>
-      </div>
-      <div class="stat-card">
-        <div class="stat-value">{verified_fix_count}</div>
-        <div class="stat-label">Fixes Verified</div>
-      </div>
-      <div class="stat-card">
-        <div class="stat-value">{len(engines_fired)}</div>
-        <div class="stat-label">Engines Exercised</div>
-      </div>
+      <div class="stat-card"><div class="stat-value num">{n_total}</div><div class="stat-label">Total Findings</div></div>
+      <div class="stat-card"><div class="stat-value num">{n_fixed}</div><div class="stat-label">Fixes Applied</div></div>
+      <div class="stat-card"><div class="stat-value num">{verified_fix_count}</div><div class="stat-label">Fixes Verified</div></div>
+      <div class="stat-card"><div class="stat-value num">{n_reproduced}</div><div class="stat-label">Still Reproducible</div></div>
+      <div class="stat-card"><div class="stat-value num">{n_exercised}</div><div class="stat-label">Engines Exercised (of {len(ALL_ENGINES)})</div></div>
     </div>
 
-    <h2>Severity Breakdown</h2>
-    <table>
-      <thead><tr><th>Severity</th><th>Count</th></tr></thead>
-      <tbody>
+    <section class="section">
+      <div class="section-head"><span class="section-index">01</span><h2>How posture is proven</h2></div>
+      <ol class="loop">{loop_steps}</ol>
+      <div class="verify" style="margin-top:16px">
+        <strong>Attack &rarr; Fix &rarr; Verified:</strong> {verified_fix_count} of {n_total} findings have verified fixes &mdash;
+        the original exploit input was replayed after the fix and no longer succeeded.
+      </div>
+    </section>
+
+    <div class="two-col">
+      <section class="section">
+        <div class="section-head"><span class="section-index">02</span><h2>Severity Breakdown</h2></div>
+        <div class="table-wrap"><table>
+          <thead><tr><th>Severity</th><th class="n">Count</th><th>Share</th></tr></thead>
+          <tbody>
 {sev_table}
-      </tbody>
-    </table>
+          </tbody>
+        </table></div>
+      </section>
 
-    <h2>Engine Coverage</h2>
-    <table>
-      <thead><tr><th>Engine</th><th>Role</th><th>Status</th></tr></thead>
-      <tbody>
-{engine_table}
-      </tbody>
-    </table>
+      <section class="section">
+        <div class="section-head"><span class="section-index">03</span><h2>Engine Coverage</h2></div>
+        <div class="engines">
+{engine_grid}
+        </div>
+      </section>
+    </div>
 
-    <h2>Fix Verification</h2>
-    <p><strong>Attack → Fix → Verified:</strong> {verified_fix_count} of {n_total} findings have verified fixes.</p>
+    <section class="section method">
+      <div class="section-head"><span class="section-index">04</span><h2>Method</h2></div>
+      <p>Posture score is 100 minus a weighted count of findings recorded in this campaign ({esc(weights)}), floored at 0.</p>
+      <p>Every figure on this page is computed from recorded campaign data. Finding details, internal paths and credentials are withheld from this public page; the full evidence lives in the private assessment report.</p>
+    </section>
 
     <div class="footer">
-      Last assessed: {html.escape(last_assessed)}<br>
-      Generated by Epimetheus Red Platform
+      <span>Last assessed: {esc(last_assessed)}</span>
+      <span>Generated by Epimetheus Red Platform</span>
     </div>
   </div>
 </body>
 </html>
 """
-    # Scrub secrets and internal paths
+    # Scrub secrets and internal paths, then embed the logo (after scrubbing,
+    # so the base64 payload is never touched by the path/secret patterns).
     page_html = redact_secrets(page_html)
     page_html = _scrub_paths(page_html)
-    return page_html
+    return inject_logo(page_html)

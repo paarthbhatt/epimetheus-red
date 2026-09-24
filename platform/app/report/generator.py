@@ -17,11 +17,11 @@ from typing import Any
 
 try:
     from app.graph.store import get_connection, get_finding
-    from app.report.html import render_html
+    from app.report.html import render_report_html
     from app.schema.models import Engine, Finding, FindingStatus, Severity
 except ImportError:
     from graph.store import get_connection, get_finding
-    from report.html import render_html
+    from report.html import render_report_html
     from schema.models import Engine, Finding, FindingStatus, Severity
 
 # Canonical 5 platform engines and their assessment roles
@@ -167,7 +167,7 @@ def load_campaign_findings(
     return metadata, findings
 
 
-def build_report(
+def _report_context(
     campaign_id: str,
     *,
     client: str | None = None,
@@ -175,20 +175,8 @@ def build_report(
     scope: str | None = None,
     date: str | None = None,
     path: str | Path | None = None,
-) -> str:
-    """Generate a deterministic Markdown assessment report for a campaign.
-
-    Args:
-        campaign_id: Identifier of the campaign.
-        client: Optional client override for report header.
-        target: Optional target override for report header.
-        scope: Optional scope override for report header.
-        date: Optional date override for report header.
-        path: Optional SQLite database path.
-
-    Returns:
-        Full markdown report as a string.
-    """
+) -> dict[str, Any]:
+    """Load a campaign and resolve everything both report renderers need."""
     metadata, raw_findings = load_campaign_findings(campaign_id, path=path)
 
     # Deterministic sorting: severity rank first, then finding_id
@@ -249,6 +237,58 @@ def build_report(
         report_scope = f"Automated Security Evaluation ({engine_list})"
     else:
         report_scope = "Automated Security Evaluation"
+
+    return {
+        "campaign_id": campaign_id,
+        "findings": findings,
+        "severity_counts": severity_counts,
+        "engine_counts": engine_counts,
+        "status_counts": status_counts,
+        "client": report_client,
+        "target": report_target,
+        "date": report_date,
+        "scope": report_scope,
+    }
+
+
+def build_report(
+    campaign_id: str,
+    *,
+    client: str | None = None,
+    target: str | None = None,
+    scope: str | None = None,
+    date: str | None = None,
+    path: str | Path | None = None,
+) -> str:
+    """Generate a deterministic Markdown assessment report for a campaign.
+
+    Args:
+        campaign_id: Identifier of the campaign.
+        client: Optional client override for report header.
+        target: Optional target override for report header.
+        scope: Optional scope override for report header.
+        date: Optional date override for report header.
+        path: Optional SQLite database path.
+
+    Returns:
+        Full markdown report as a string.
+    """
+    ctx = _report_context(
+        campaign_id,
+        client=client,
+        target=target,
+        scope=scope,
+        date=date,
+        path=path,
+    )
+    findings: list[Finding] = ctx["findings"]
+    severity_counts: dict[str, int] = ctx["severity_counts"]
+    engine_counts: dict[str, int] = ctx["engine_counts"]
+    status_counts: dict[str, int] = ctx["status_counts"]
+    report_client = ctx["client"]
+    report_target = ctx["target"]
+    report_date = ctx["date"]
+    report_scope = ctx["scope"]
 
     md_lines: list[str] = []
 
@@ -475,8 +515,8 @@ def build_html_report(
     date: str | None = None,
     path: str | Path | None = None,
 ) -> str:
-    """Generate a clean printable HTML assessment report for a campaign."""
-    md = build_report(
+    """Generate the branded, print-ready HTML assessment report for a campaign."""
+    ctx = _report_context(
         campaign_id,
         client=client,
         target=target,
@@ -484,5 +524,8 @@ def build_html_report(
         date=date,
         path=path,
     )
+    ctx["engine_roles"] = ENGINE_ROLES
+    ctx["all_engines"] = ALL_ENGINES
+    ctx["remediation"] = {f.finding_id: _get_remediation(f) for f in ctx["findings"]}
     title = f"Security Assessment Report - {campaign_id}"
-    return render_html(md, title=title)
+    return render_report_html(ctx, title=title)
