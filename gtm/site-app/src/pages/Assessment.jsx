@@ -9,11 +9,12 @@ import { href } from '../site/links.js';
 function Offer() {
   return (
     <div className="offer chamfer">
-      <p className="mono faint">Baseline assessment</p>
+      <p className="mono faint">{BASELINE.offer}</p>
       <p className="offer-price">
         {BASELINE.price}
         <span className="mono">{BASELINE.unit}</span>
       </p>
+      <p className="offer-standard">{BASELINE.standard}</p>
       <p className="offer-turn mono">{BASELINE.turnaround}</p>
       <a className="btn" href={CONTACT}>
         {CTA_LABEL}
@@ -29,7 +30,7 @@ export default function Assessment() {
       <PageHero
         label="Assessment"
         title="Start with one verified finding."
-        lede="We sell the assessment first and the platform second. A fixed-price baseline on your AI application: five engines, real reproduction, and a retest that shows whether your fix actually closed the path."
+        lede="We sell the assessment first and the platform second. A fixed-scope baseline on your AI application: five engines, real reproduction, and a retest that shows whether your fix actually closed the path. Our first five clients get it at a founding design-partner rate."
         aside={<Offer />}
       />
 
@@ -103,6 +104,7 @@ export default function Assessment() {
                   <p className="tier-price">{t.price}</p>
                   <p className="mono tier-note">{t.note}</p>
                   <p className="dim">{t.body}</p>
+                  {t.partner && <p className="tier-partner mono">{t.partner}</p>}
                 </div>
               </Reveal>
             ))}

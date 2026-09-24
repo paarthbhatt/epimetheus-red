@@ -11,7 +11,7 @@ export default function Research() {
     <Layout>
       <PageHero
         label="Research"
-        accent="helmet"
+        accent="findings"
         title="Attacks, written up so you can check them."
         lede="Every teardown carries the payload, the output, the graph path, the fix and the retest that proved it. Findings in someone else's system are published only with the owner's approval."
       />

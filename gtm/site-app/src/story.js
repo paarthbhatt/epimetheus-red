@@ -5,6 +5,7 @@ export const story = {
   ignite: 0, // hero: red signal travelling through the helmet, 0..1
   engine: -1, // engines: focused engine index, -1 for none
   trace: 0, // graph: attack path traced, 0..1
+  walk: -1, // How it works: attack-path steps read, 0..1; -1 when the page has no step walk
   pointerX: 0,
   pointerY: 0,
 };
