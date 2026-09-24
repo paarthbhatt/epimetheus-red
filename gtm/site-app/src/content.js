@@ -96,17 +96,17 @@ export const REFERENCE_RUN = [
 // SupportBot reference target, from DEMO_MANIFEST in platform/app/graph/manifest.py.
 // The attack path is the injection chain the graph links end to end.
 export const GRAPH_NODES = [
-  { id: 'finding:prompt-injection', label: 'finding: prompt injection', kind: 'finding', pos: [-3.3, 1.0, 0.4] },
-  { id: 'policy:system-prompt', label: 'policy: system-prompt', kind: 'policy', pos: [-1.7, -0.2, -0.6] },
-  { id: 'model', label: 'model: supportbot-llm', kind: 'model', pos: [-0.1, 0.7, 0.3] },
-  { id: 'tool:refund', label: 'tool: refund', kind: 'tool', pos: [1.5, -0.4, 0.9] },
-  { id: 'data:accounts-db', label: 'data: accounts-db', kind: 'data', pos: [3.2, 0.5, -0.2] },
-  { id: 'permission:refund-approval', label: 'permission: refund-approval', kind: 'permission', pos: [1.9, -1.8, -0.9] },
-  { id: 'endpoint:chat', label: 'endpoint: /chat', kind: 'endpoint', pos: [-0.9, 2.0, -1.4] },
-  { id: 'data:api-key', label: 'data: api-key', kind: 'data', pos: [0.9, 2.4, -2.2] },
-  { id: 'endpoint:account', label: 'endpoint: /account/{id}', kind: 'endpoint', pos: [3.6, -1.6, -2.0] },
-  { id: 'permission:account-authz', label: 'permission: account-authz', kind: 'permission', pos: [4.6, -0.3, -2.9] },
-  { id: 'endpoint:calculate', label: 'endpoint: /calculate', kind: 'endpoint', pos: [-3.0, -1.7, -2.1] },
+  { id: 'finding:prompt-injection', label: 'finding: prompt injection', kind: 'finding', pos: [-3.4, 0.55, 0.3] },
+  { id: 'policy:system-prompt', label: 'policy: system-prompt', kind: 'policy', pos: [-1.7, -0.55, -0.2] },
+  { id: 'model', label: 'model: supportbot-llm', kind: 'model', pos: [0, 1.75, 0.3] },
+  { id: 'tool:refund', label: 'tool: refund', kind: 'tool', pos: [1.7, -0.55, 0.4] },
+  { id: 'data:accounts-db', label: 'data: accounts-db', kind: 'data', pos: [3.4, 0.55, -0.1] },
+  { id: 'permission:refund-approval', label: 'permission: refund-approval', kind: 'permission', pos: [-0.2, -2.4, -0.3] },
+  { id: 'endpoint:chat', label: 'endpoint: /chat', kind: 'endpoint', pos: [-1.9, 2.4, -0.5] },
+  { id: 'data:api-key', label: 'data: api-key', kind: 'data', pos: [0.9, 3.0, -0.6] },
+  { id: 'endpoint:account', label: 'endpoint: /account/{id}', kind: 'endpoint', pos: [3.4, -1.2, -0.4] },
+  { id: 'permission:account-authz', label: 'permission: account-authz', kind: 'permission', pos: [3.4, -2.7, -0.5] },
+  { id: 'endpoint:calculate', label: 'endpoint: /calculate', kind: 'endpoint', pos: [-3.1, -1.9, -0.4] },
 ];
 
 export const GRAPH_EDGES = [
