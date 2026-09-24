@@ -14,6 +14,7 @@ try:
         ingest_manifest,
         link_findings_to_surfaces,
     )
+    from app.discovery.scanner import discover_surface
 except ImportError:
     from schema.models import Finding, SecurityNode, Severity
     from graph.store import link_finding_to_node, upsert_finding, upsert_node
@@ -23,6 +24,10 @@ except ImportError:
         ingest_manifest,
         link_findings_to_surfaces,
     )
+    try:
+        from discovery.scanner import discover_surface
+    except ImportError:
+        discover_surface = None
 
 try:
     from app.adapters import entropy
@@ -277,6 +282,16 @@ async def run_campaign(target: dict[str, Any]) -> dict[str, Any]:
     # Determine the authoritative attack-surface manifest, if any.
     manifest = target.get("manifest")
     repo_path = target.get("repo_path")
+    if manifest is None and repo_path:
+        target_path = str(repo_path) if not isinstance(repo_path, dict) else None
+        if target_path and discover_surface is not None:
+            try:
+                discovered = discover_surface(target_path)
+                if any(discovered.get(k) for k in ("endpoints", "tools", "data", "policies", "models", "model")):
+                    manifest = discovered
+            except Exception:
+                manifest = None
+
     # repo_path may legitimately be a dict/None when the caller passes a
     # structured target; only the string form can name the demo target.
     if manifest is None and isinstance(repo_path, str) and repo_path.endswith("/demo-target"):
