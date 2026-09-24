@@ -91,6 +91,7 @@ export default function How() {
     <Layout>
       <PageHero
         label="How it works"
+        accent="path"
         title="Discover. Attack. Verify. Prove. Watch."
         lede="Security for an AI app is not a report, it is a loop. Here is every stage, with the real artifact each one produces on our reference target."
       >

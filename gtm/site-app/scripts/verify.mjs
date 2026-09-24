@@ -1,6 +1,8 @@
 // Headless check of the built site: serves gtm/site/ via `vite preview`, loads every
 // page, scrolls it, and fails on console errors, broken internal links, a missing or
 // duplicate h1, images without alt, or horizontal overflow. Screenshots go to .verify/.
+// 3D: pages in ACCENTED must end on a live stage (webgpu, or webgl2 under --webgl) with
+// a canvas mounted; under --reduced every page must render with no canvas at all.
 // Usage: npm run verify [-- --webgl] [-- --reduced] [-- --mobile] [-- --page=home]
 // Needs a local Chromium; set CHROME_PATH if it is not /usr/bin/chromium.
 import { preview } from 'vite';
@@ -16,6 +18,11 @@ const PAGES = {
   assessment: 'assessment/',
   about: 'about/',
 };
+
+// Pages that carry a 3D layer: Home's hero stage, and one ambient accent per sub-page.
+// Below 900px the hero accents (platform, how, research, about) are off by design.
+const ACCENTED = new Set(['home', 'platform', 'how', 'research', 'assessment', 'about']);
+const MOBILE_ACCENTED = new Set(['home', 'assessment']);
 
 const argv = process.argv.slice(2);
 const args = new Set(argv);
@@ -64,7 +71,7 @@ for (const [name, path] of Object.entries(PAGES)) {
     }).observe({ type: 'largest-contentful-paint', buffered: true });
   });
 
-  const url = origin + path + (args.has('--webgl') && name === 'home' ? '?webgl' : '');
+  const url = origin + path + (args.has('--webgl') ? '?webgl' : '');
   await page.goto(url, { waitUntil: 'networkidle0', timeout: 60000 });
   await new Promise((r) => setTimeout(r, name === 'home' ? 3500 : 1200));
 
@@ -93,6 +100,29 @@ for (const [name, path] of Object.entries(PAGES)) {
   }
   const late = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
   if (late > 1) errors.push(`horizontal overflow of ${late}px after scrolling`);
+
+  // 3D contract. Accents mount lazily near the viewport, so check after the scroll pass.
+  const reduced = args.has('--reduced');
+  const expect3D = !reduced && (mobile ? MOBILE_ACCENTED : ACCENTED).has(name);
+  if (expect3D) {
+    await page
+      .waitForFunction(() => ['webgpu', 'webgl2'].includes(document.documentElement.dataset.stage), { timeout: 30000 })
+      .catch(() => {});
+  }
+  const end = await page.evaluate(() => ({
+    stage: document.documentElement.dataset.stage ?? '-',
+    canvases: document.querySelectorAll('canvas').length,
+  }));
+  console.log(`[${tag}] ${name}: stage after scroll=${end.stage} canvases=${end.canvases}`);
+  if (expect3D) {
+    const want = args.has('--webgl') ? ['webgl2'] : ['webgpu', 'webgl2'];
+    if (!want.includes(end.stage)) errors.push(`expected a live 3D stage (${want.join('/')}), got ${end.stage}`);
+    if (!end.canvases) errors.push('expected a 3D canvas, found none');
+  }
+  if (reduced) {
+    if (end.canvases) errors.push(`reduced motion must render no 3D, found ${end.canvases} canvas`);
+    if (!['poster', 'static', '-'].includes(end.stage)) errors.push(`reduced motion stage should be static, got ${end.stage}`);
+  }
 
   if (errors.length) failures.push(`${name}:\n    ${errors.join('\n    ')}`);
   await page.close();

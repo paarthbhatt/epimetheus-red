@@ -18,6 +18,7 @@ export default function About() {
     <Layout>
       <PageHero
         label="About"
+        accent="backdrop"
         title="Calm vigilance. Sudden readiness."
         lede="Epimetheus Red builds continuous security testing for AI applications and autonomous agents: attack the app, prove the fix, and keep proving it as the app changes."
       />

@@ -1,4 +1,5 @@
 import * as m from 'motion/react-m';
+import Accent from './Accent.jsx';
 
 const rise = (i) => ({
   initial: { opacity: 0, y: 20 },
@@ -7,9 +8,11 @@ const rise = (i) => ({
 });
 
 // Sub-page opener: section label, display headline, lede, optional actions/aside.
-export default function PageHero({ label, title, lede, children, aside }) {
+// `accent` names an ambient 3D scene drawn behind the right half of the hero.
+export default function PageHero({ label, title, lede, children, aside, accent }) {
   return (
     <section className="page-hero" aria-labelledby="page-title">
+      {accent && <Accent scene={accent} className="accent-hero" />}
       <div className="wrap page-hero-grid">
         <div>
           <m.p className="eyebrow" {...rise(0)}>

@@ -4,6 +4,9 @@ import { createHelmetGeometry } from './helmetGeometry.js';
 import { createFacetMaterial } from './facetMaterial.js';
 import { story } from '../story.js';
 import { damp } from './damp.js';
+import Embers from './Embers.jsx';
+
+const EMBERS = typeof window !== 'undefined' && window.matchMedia('(max-width: 760px)').matches ? 40 : 90;
 
 // Per-station pose: [x, y, z, rotY, scale]. Wide = desktop, narrow = portrait.
 const WIDE = {
@@ -24,7 +27,7 @@ export default function Helmet() {
   const spin = useRef();
   const { geo, mats } = useMemo(() => {
     const geo = createHelmetGeometry();
-    const shell = createFacetMaterial({ origin: [0, 0.12, 1.05], span: 2.7 });
+    const shell = createFacetMaterial({ origin: [0, 0.12, 1.05], span: 2.7, sheen: 0.3 });
     const crest = createFacetMaterial({ origin: [0, 0.12, 1.05], span: 2.7, doubleSided: false, base: '#5f656d', roughness: 0.5, rim: 0.2 });
     return { geo, mats: [shell, crest] };
   }, []);
@@ -62,6 +65,7 @@ export default function Helmet() {
         <mesh geometry={geo.shell} material={mats[0].material} />
         <mesh geometry={geo.crest} material={mats[1].material} />
       </group>
+      <Embers level={s} count={EMBERS} />
     </group>
   );
 }

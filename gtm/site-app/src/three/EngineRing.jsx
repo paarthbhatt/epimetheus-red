@@ -16,7 +16,7 @@ const RED = new Color('#E8232A');
 
 // One distinct faceted solid per engine, arranged as a carousel around the
 // campaign core. The focused engine rotates to the front and ignites red.
-function engineGeometries() {
+export function engineGeometries() {
   return [
     new OctahedronGeometry(0.42, 0),
     new IcosahedronGeometry(0.4, 0),

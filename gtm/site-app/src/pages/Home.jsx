@@ -1,6 +1,7 @@
-import { Component, Suspense, lazy, useEffect, useState } from 'react';
+import { Suspense, lazy, useEffect, useState } from 'react';
 import { usePrefersReducedMotion } from '../useReducedMotion.js';
 import { useStoryScroll } from '../scroll.js';
+import { StageBoundary, hasWebGL2, usePageVisible, whenIdle } from '../stageSupport.jsx';
 import Header from '../site/Header.jsx';
 import Footer from '../site/Footer.jsx';
 import Hero from '../sections/Hero.jsx';
@@ -18,28 +19,6 @@ import Cta from '../sections/Cta.jsx';
 // The 3D bundle (three, R3F, drei) is split out and only fetched once the page is idle.
 const Stage = lazy(() => import('../three/Stage.jsx'));
 
-class StageBoundary extends Component {
-  state = { failed: false };
-  static getDerivedStateFromError() {
-    return { failed: true };
-  }
-  componentDidCatch(err) {
-    console.warn('[stage] 3D disabled, showing static poster:', err?.message ?? err);
-    this.props.onFail();
-  }
-  render() {
-    return this.state.failed ? null : this.props.children;
-  }
-}
-
-function hasWebGL2() {
-  try {
-    return !!(navigator.gpu || document.createElement('canvas').getContext('webgl2'));
-  } catch {
-    return false;
-  }
-}
-
 export default function Home() {
   const reduced = usePrefersReducedMotion();
   const [load3D, setLoad3D] = useState(false);
@@ -49,15 +28,11 @@ export default function Home() {
 
   useStoryScroll(!reduced);
 
+  const visible = usePageVisible();
+
   useEffect(() => {
     if (still) return;
-    const start = () => setLoad3D(true);
-    if ('requestIdleCallback' in window) {
-      const id = requestIdleCallback(start, { timeout: 1200 });
-      return () => cancelIdleCallback(id);
-    }
-    const id = setTimeout(start, 400);
-    return () => clearTimeout(id);
+    return whenIdle(() => setLoad3D(true));
   }, [still]);
 
   useEffect(() => {
@@ -73,7 +48,7 @@ export default function Home() {
         {!still && load3D && (
           <StageBoundary onFail={() => setFailed(true)}>
             <Suspense fallback={null}>
-              <Stage onBackend={setBackend} />
+              <Stage onBackend={setBackend} paused={!visible} />
             </Suspense>
           </StageBoundary>
         )}
