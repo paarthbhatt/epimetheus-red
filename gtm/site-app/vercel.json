@@ -1,0 +1,6 @@
+{
+  "buildCommand": "vite build --outDir dist --emptyOutDir",
+  "outputDirectory": "dist",
+  "framework": "vite",
+  "installCommand": "npm install"
+}
