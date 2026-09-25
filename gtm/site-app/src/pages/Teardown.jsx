@@ -5,7 +5,7 @@ import { TEARDOWN } from '../content.js';
 import { href } from '../site/links.js';
 import Icon from '../site/Icon.jsx';
 // Rendered at build time from the repo doc itself (see markdownArticle in vite.config.js).
-import article from '../../../content/demo-teardown.md?article';
+import article from '../content/demo-teardown.md?article';
 
 function useActiveHeading(ids) {
   const [active, setActive] = useState(ids[0]);
