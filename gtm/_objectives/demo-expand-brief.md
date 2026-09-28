@@ -72,3 +72,17 @@ DELIVERABLES:
 
 ACCEPTANCE GATE: all tests green + a live campaign finds the new vulns + graph shows new paths.
 No fabricated results - if something cannot be made to work, say so explicitly in the report.
+
+=== REPO MAPPING (CRITICAL - commit each file to the CORRECT repo) ===
+The demo target lives in TWO separate git repos. Do the code work at the same file
+paths as before, but COMMIT each to the right repo, each on branch feat/demo-expand.
+Do NOT push to master/main on either - leave both on feat/demo-expand for review.
+
+1. demo-target/app.py -> this folder is its OWN git repo
+   (remote github.com/paarthbhatt/epimetheus-red-demo-target.git). Commit the expanded
+   app.py + any new requirements THERE.
+2. demo-target-hardened/app.py + platform/app/graph/manifest.py + platform/tests/* ->
+   these belong to the MAIN repo (github.com/paarthbhatt/epimetheus-red.git, parent).
+   Commit them THERE.
+In your final report, state which repo each commit went to.
+
