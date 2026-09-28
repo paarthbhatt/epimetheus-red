@@ -1,0 +1,5 @@
+work/node_modules/
+work/stills/
+work/*.mp4
+work/*.wav
+work/chk*.png
