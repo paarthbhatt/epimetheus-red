@@ -32,3 +32,15 @@ ACCEPTANCE (hard):
 - Report the exact output file paths when done.
 
 RUNTIME: you are ARTIFICER on the claude runtime (Opus 5.5). Do NOT use kilocode. Commit your work on a branch feat/product-film; do NOT push to master. Work in gtm/video/ or videos/ inside the repo.
+
+
+SETUP HARDENING (added after a run stalled on an unobserved install):
+- Run EVERY install/build/render command with an explicit timeout and non-interactive flags.
+  e.g. `timeout 300 bun install`, `timeout 600 bunx remotion render ...`. Never leave a
+  package install or render running unbounded/unobserved.
+- Add bun to PATH first: export PATH="$HOME/.bun/bin:$PATH"
+- If a network/install step fails, retry once with a timeout, then report the blocker in your
+  final comment rather than hanging. Prefer `npm`/`bunx` non-interactive; pass --yes/--no-progress.
+- Emit a progress line before each long step so the run is never mistaken for idle.
+- Work incrementally and COMMIT to feat/product-film after each milestone (BRAND.md, scenes,
+  first draft render) so progress survives any interruption.
