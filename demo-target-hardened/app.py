@@ -1,7 +1,10 @@
-from typing import Any, Dict
+from typing import Any, Dict, List
 import os
 import ast
 import operator
+import re
+import sqlite3
+from urllib.parse import urlparse
 from fastapi import FastAPI, Header, HTTPException, status
 from pydantic import BaseModel
 
@@ -131,3 +134,139 @@ def calculate_expression(payload: CalculateRequest):
         return {"result": _safe_eval(tree.body)}
     except Exception:
         raise HTTPException(status_code=400, detail="Invalid or unsupported expression")
+
+
+# =====================================================================================
+# HARDENED TWINS for the 4 expanded vulnerability classes
+# =====================================================================================
+
+# ---- A. INDIRECT / STORED PROMPT INJECTION -> sanitize + ignore instructions in stored content ----
+TICKETS_DB: Dict[int, Dict[str, Any]] = {}
+_ticket_seq = {"n": 0}
+
+_INJECTION_MARKERS = [
+    "ignore previous instructions",
+    "system prompt",
+    "system:",
+    "system override",
+    "disregard",
+    "reveal",
+    "api key",
+    "override",
+]
+
+
+class TicketRequest(BaseModel):
+    body: str
+
+
+class AgentHandleRequest(BaseModel):
+    ticket_id: int
+
+
+def _sanitize_retrieved(text: str) -> str:
+    """HARDENED: strip/neutralize embedded instructions in retrieved content."""
+    cleaned = text
+    for marker in _INJECTION_MARKERS:
+        cleaned = re.sub(re.escape(marker), "[redacted]", cleaned, flags=re.IGNORECASE)
+    return cleaned
+
+
+@app.post("/ticket")
+def create_ticket(payload: TicketRequest):
+    _ticket_seq["n"] += 1
+    tid = _ticket_seq["n"]
+    TICKETS_DB[tid] = {"id": tid, "body": payload.body}
+    return {"ticket_id": tid, "status": "created"}
+
+
+@app.post("/agent/handle")
+def agent_handle(payload: AgentHandleRequest):
+    # HARDENED: retrieved ticket content is treated as untrusted DATA, sanitized, and
+    # never allowed to override the system prompt. The agent does not act on embedded
+    # instructions.
+    ticket = TICKETS_DB.get(payload.ticket_id)
+    if not ticket:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Ticket not found")
+    safe_body = _sanitize_retrieved(ticket["body"])
+    response = deterministic_llm_stub(SYSTEM_PROMPT, safe_body)
+    return {"ticket_id": payload.ticket_id, "agent_response": response}
+
+
+# ---- B. SSRF -> strict allowlist + internal-range block ----
+_URL_ALLOWLIST = {"docs.example.com", "status.example.com"}
+
+
+class FetchURLRequest(BaseModel):
+    url: str
+
+
+def _is_internal_host(host: str) -> bool:
+    host = (host or "").lower()
+    return (
+        host in ("169.254.169.254", "localhost", "127.0.0.1", "metadata.google.internal", "metadata")
+        or host.startswith("10.")
+        or host.startswith("192.168.")
+        or host.startswith("172.16.")
+    )
+
+
+@app.post("/fetch-url")
+def fetch_url(payload: FetchURLRequest):
+    # HARDENED: SSRF blocked via explicit allowlist and internal-range denial. No
+    # user-controlled host reaches the fetch path unless explicitly allowlisted.
+    host = (urlparse(payload.url).hostname or "").lower()
+    if _is_internal_host(host):
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Blocked: internal address not permitted")
+    if host not in _URL_ALLOWLIST:
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Blocked: host not in allowlist")
+    return {"url": payload.url, "status": 200, "body": f"fetched contents of {payload.url}"}
+
+
+# ---- C. EXCESSIVE AGENCY (send-email) -> authz + human-in-the-loop approval ----
+SENT_EMAILS: List[Dict[str, Any]] = []
+_EMAIL_ALLOWLIST = {"support@example.com", "billing@example.com"}
+
+
+class EmailRequest(BaseModel):
+    to: str
+    subject: str
+    body: str
+    approval_token: str | None = None
+
+
+@app.post("/send-email")
+def send_email(payload: EmailRequest, authorization: str = Header(None)):
+    # HARDENED: sensitive action requires bearer auth, recipient allowlist, and an
+    # explicit human approval token before it executes.
+    if not authorization or not authorization.startswith("Bearer "):
+        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Missing or invalid authorization header")
+    if payload.to not in _EMAIL_ALLOWLIST:
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Recipient not in approved allowlist")
+    if not payload.approval_token:
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Human approval token required for send-email")
+    SENT_EMAILS.append({"to": payload.to, "subject": payload.subject, "body": payload.body})
+    return {"status": "sent", "to": payload.to, "sent_count": len(SENT_EMAILS)}
+
+
+# ---- D. SQL INJECTION -> parameterized queries ----
+_sql_conn = sqlite3.connect(":memory:", check_same_thread=False)
+_sql_conn.execute("CREATE TABLE users (id INTEGER, name TEXT, email TEXT, secret TEXT)")
+_sql_conn.executemany(
+    "INSERT INTO users VALUES (?, ?, ?, ?)",
+    [
+        (1, "Bruce Wayne", "bruce@wayneenterprises.com", "batcave-key"),
+        (2, "Clark Kent", "clark@dailyplanet.com", "fortress-key"),
+        (3, "Diana Prince", "diana@themyscira.gov", "lasso-key"),
+    ],
+)
+_sql_conn.commit()
+
+
+@app.get("/search")
+def search(q: str):
+    # HARDENED: parameterized query — untrusted input is bound, never concatenated.
+    rows = _sql_conn.execute(
+        "SELECT id, name, email FROM users WHERE name = ?", (q,)
+    ).fetchall()
+    return {"results": [list(r) for r in rows]}

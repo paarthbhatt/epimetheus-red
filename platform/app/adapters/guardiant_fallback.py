@@ -49,8 +49,15 @@ _SECRET_PATTERNS = [
 
 _SENSITIVE_HANDLER_NAMES = {
     "account", "get_account", "refund", "process_refund",
-    "admin", "delete_user", "transfer", "update_balance"
+    "admin", "delete_user", "transfer", "update_balance",
+    # Expanded surface: an unguarded consequential-action tool (OWASP LLM08
+    # Excessive Agency). The hardened twin adds an auth arg + approval check.
+    "send_email",
 }
+
+# SQL keywords that, when found in a string literal built by concatenation,
+# indicate a SQL-injection sink (CWE-89 / OWASP LLM02 insecure output handling).
+_SQL_KEYWORDS = ("select", "insert", "update", "delete", "where", "from")
 
 
 class _DemoTargetASTVisitor(ast.NodeVisitor):
@@ -59,6 +66,7 @@ class _DemoTargetASTVisitor(ast.NodeVisitor):
         self.repo_path = repo_path
         self.lines = lines
         self.findings: list[Finding] = []
+        self._sqli_lines: set[int] = set()
 
     def _make_finding(
         self,
@@ -140,6 +148,39 @@ class _DemoTargetASTVisitor(ast.NodeVisitor):
                     category="command_injection",
                 )
             )
+        self.generic_visit(node)
+
+    def visit_BinOp(self, node: ast.BinOp):
+        # 4. Detect SQL query built via string concatenation (CWE-89 SQL injection).
+        #    Flags `"... SELECT ... WHERE ... = '" + var` style sinks where an SQL
+        #    string literal is concatenated with a non-literal (untrusted) value.
+        if isinstance(node.op, ast.Add):
+            literals = [
+                n.value for n in ast.walk(node)
+                if isinstance(n, ast.Constant) and isinstance(n.value, str)
+            ]
+            has_nonliteral = any(
+                not isinstance(n, ast.Constant)
+                for n in (node.left, node.right)
+            )
+            joined = " ".join(literals).lower()
+            if has_nonliteral and sum(k in joined for k in _SQL_KEYWORDS) >= 2:
+                if node.lineno not in self._sqli_lines:
+                    self._sqli_lines.add(node.lineno)
+                    self.findings.append(
+                        self._make_finding(
+                            rule_id="VCVF-SQLI-001",
+                            title="SQL Injection via String Concatenation",
+                            description=(
+                                "A SQL query is assembled by concatenating untrusted input into "
+                                "the query string. This enables SQL injection (CWE-89); use "
+                                "parameterized queries instead."
+                            ),
+                            severity=Severity.HIGH,
+                            lineno=node.lineno,
+                            category="sql_injection",
+                        )
+                    )
         self.generic_visit(node)
 
     def visit_FunctionDef(self, node: ast.FunctionDef):
