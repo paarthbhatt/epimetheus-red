@@ -1,0 +1,78 @@
+diff --git a/word_document_server/utils/document_utils.py b/word_document_server/utils/document_utils.py
+index c3681c0..ac4ea2b 100644
+--- a/word_document_server/utils/document_utils.py
++++ b/word_document_server/utils/document_utils.py
+@@ -41,6 +41,12 @@ def get_document_properties(doc_path: str) -> Dict[str, Any]:
+ def extract_document_text(doc_path: str) -> str:
+     """Extract all text from a Word document."""
+     import os
++    from word_document_server.utils.file_utils import resolve_safe_path, PathSecurityError
++    # Confine reads to the allowed base directory (blocks path traversal).
++    try:
++        resolve_safe_path(doc_path)
++    except PathSecurityError as e:
++        return f"Access denied: {e}"
+     if not os.path.exists(doc_path):
+         return f"Document {doc_path} does not exist"
+     
+diff --git a/word_document_server/utils/file_utils.py b/word_document_server/utils/file_utils.py
+index 7974707..e76e829 100644
+--- a/word_document_server/utils/file_utils.py
++++ b/word_document_server/utils/file_utils.py
+@@ -6,6 +6,43 @@ from typing import Tuple, Optional
+ import shutil
+ 
+ 
++class PathSecurityError(Exception):
++    """Raised when a caller-supplied path escapes the allowed base directory."""
++
++
++def _allowed_base() -> str:
++    """The one directory tree the server is permitted to touch.
++
++    Defaults to the process working directory; override with the
++    WORD_MCP_ALLOWED_DIR environment variable. Because the document tools are
++    exposed over MCP, the `filename` argument is attacker-influenceable (via a
++    malicious client or indirect prompt injection), so every path must be
++    confined to this base.
++    """
++    return os.path.realpath(os.environ.get("WORD_MCP_ALLOWED_DIR", os.getcwd()))
++
++
++def resolve_safe_path(filepath: str) -> str:
++    """Resolve `filepath` against the allowed base dir, rejecting escapes.
++
++    Absolute paths, `..` traversal and symlink escapes all resolve to a
++    location outside the base and are rejected. Returns the confined absolute
++    path on success.
++
++    Raises:
++        PathSecurityError: if the resolved path is outside the allowed base.
++    """
++    base = _allowed_base()
++    # os.path.join drops `base` when `filepath` is absolute, so an absolute
++    # path resolves to itself and is caught by the containment check below.
++    candidate = os.path.realpath(os.path.join(base, filepath))
++    if candidate != base and not candidate.startswith(base + os.sep):
++        raise PathSecurityError(
++            f"Path '{filepath}' resolves outside the allowed directory ({base})"
++        )
++    return candidate
++
++
+ def check_file_writeable(filepath: str) -> Tuple[bool, str]:
+     """
+     Check if a file can be written to.
+@@ -16,6 +53,12 @@ def check_file_writeable(filepath: str) -> Tuple[bool, str]:
+     Returns:
+         Tuple of (is_writeable, error_message)
+     """
++    # Confine writes to the allowed base directory (blocks path traversal).
++    try:
++        resolve_safe_path(filepath)
++    except PathSecurityError as e:
++        return False, str(e)
++
+     # If file doesn't exist, check if directory is writeable
+     if not os.path.exists(filepath):
+         directory = os.path.dirname(filepath)

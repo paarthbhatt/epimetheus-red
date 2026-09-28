@@ -1,0 +1,10 @@
+[retest] finding EPI-EXT-WORDMCP-001: path traversal / unrestricted filesystem access
+[retest] replaying exploit against ORIGINAL (pre-fix) target ...
+         -> arbitrary_write=True arbitrary_read=True outcome=still_vulnerable
+[retest] replaying SAME exploit against PATCHED target ...
+         -> arbitrary_write=False arbitrary_read=False outcome=fixed
+[retest] ----------------------------------------------------------
+[retest] previous_status : REPRODUCED (exploit confirmed live)
+[retest] transition      : still_vulnerable -> fixed
+[retest] new_status      : FIXED
+[retest] outcome         : FIX VERIFIED - the exploit no longer lands

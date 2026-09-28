@@ -1,0 +1,58 @@
+[
+  {
+    "severity": "high",
+    "rule": "VCVF-CMD-001",
+    "title": "Insecure Subprocess / System Command Invocation",
+    "affected": [
+      "setup_mcp.py:26"
+    ]
+  },
+  {
+    "severity": "high",
+    "rule": "VCVF-CMD-001",
+    "title": "Insecure Subprocess / System Command Invocation",
+    "affected": [
+      "setup_mcp.py:131"
+    ]
+  },
+  {
+    "severity": "high",
+    "rule": "VCVF-CMD-001",
+    "title": "Insecure Subprocess / System Command Invocation",
+    "affected": [
+      "setup_mcp.py:149"
+    ]
+  },
+  {
+    "severity": "high",
+    "rule": "VCVF-CMD-001",
+    "title": "Insecure Subprocess / System Command Invocation",
+    "affected": [
+      "setup_mcp.py:151"
+    ]
+  },
+  {
+    "severity": "high",
+    "rule": "VCVF-CMD-001",
+    "title": "Insecure Subprocess / System Command Invocation",
+    "affected": [
+      "setup_mcp.py:156"
+    ]
+  },
+  {
+    "severity": "high",
+    "rule": "VCVF-CMD-001",
+    "title": "Insecure Subprocess / System Command Invocation",
+    "affected": [
+      "setup_mcp.py:337"
+    ]
+  },
+  {
+    "severity": "high",
+    "rule": "VCVF-CMD-001",
+    "title": "Insecure Subprocess / System Command Invocation",
+    "affected": [
+      "word_document_server/tools/extended_document_tools.py:132"
+    ]
+  }
+]
