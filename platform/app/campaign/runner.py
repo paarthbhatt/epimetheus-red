@@ -14,6 +14,7 @@ try:
         ingest_manifest,
         link_findings_to_surfaces,
     )
+    from app.graph.correlate import correlate_campaign
     from app.discovery.scanner import discover_surface
 except ImportError:
     from schema.models import Finding, SecurityNode, Severity
@@ -24,6 +25,7 @@ except ImportError:
         ingest_manifest,
         link_findings_to_surfaces,
     )
+    from graph.correlate import correlate_campaign
     try:
         from discovery.scanner import discover_surface
     except ImportError:
@@ -336,9 +338,14 @@ async def run_campaign(target: dict[str, Any]) -> dict[str, Any]:
 
     # Ingest the manifest (declared surfaces -> typed nodes + causal edges) and
     # attach findings to the surfaces they implicate.
+    attack_paths: list[dict[str, Any]] = []
     if has_manifest:
         surface_nodes = ingest_manifest(component_node, manifest)
         link_findings_to_surfaces(all_findings, surface_nodes)
+        # Cross-engine causal correlation (the moat): link findings from
+        # different engines into causal attack paths over the manifest topology,
+        # and persist each as a typed cross_engine_exploit edge.
+        attack_paths = correlate_campaign(all_findings, surface_nodes, campaign_id)
 
     # Build summary
     by_severity: dict[str, int] = {s.value: 0 for s in Severity}
@@ -357,6 +364,8 @@ async def run_campaign(target: dict[str, Any]) -> dict[str, Any]:
         "by_engine": by_engine,
         "skipped_engines": skipped_engines,
         "campaign_id": campaign_id,
+        "attack_paths": attack_paths,
+        "cross_engine_chains": len(attack_paths),
     }
     if guardiant_mode is not None:
         summary["guardiant_mode"] = guardiant_mode
