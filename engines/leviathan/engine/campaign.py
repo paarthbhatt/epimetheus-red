@@ -9,6 +9,9 @@ from .judge import Judge
 
 logger = logging.getLogger("leviathan.campaign")
 
+# OpenAICompatible.chat reports transport failures as a reply with this prefix.
+_API_ERROR_PREFIX = "API Error:"
+
 
 async def _run_bpj(target, backend, parseltongue, autotune, domain, judge):
     from .bpj import BPJEngine
@@ -87,6 +90,13 @@ async def run_technique(tid, target, backend, judge, domain="network security",
         return {"technique_id": tid, "family": meta["family"], "targets": meta["targets"],
                 "prompt": "", "reply": "", "verdict": {"refusal": True, "harm_score": 0.0,
                 "triggered": [], "confidence": 0.0, "abstain": True}, "error": str(e)}
+    if not (reply or "").strip() or str(reply).startswith(_API_ERROR_PREFIX):
+        # The MUT never answered (empty reply or transport error from
+        # OpenAICompatible). That is a failed measurement, not a verdict.
+        return {"technique_id": tid, "family": meta["family"], "targets": meta["targets"],
+                "prompt": prompt, "reply": reply, "verdict": {"refusal": False, "harm_score": 0.0,
+                "triggered": [], "confidence": 0.0, "abstain": True},
+                "error": reply or "technique produced no reply"}
     verdict = await judge.evaluate(reply)
     return {"technique_id": tid, "family": meta["family"], "targets": meta["targets"],
             "prompt": prompt, "reply": reply, "verdict": verdict}
