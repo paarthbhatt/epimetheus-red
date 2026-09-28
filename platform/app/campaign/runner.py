@@ -11,6 +11,8 @@ try:
     from app.graph.populate import persist
     from app.graph.manifest import (
         DEMO_MANIFEST,
+        DEMO_TOOLS,
+        DEMO_TRACE,
         ingest_manifest,
         link_findings_to_surfaces,
     )
@@ -22,6 +24,8 @@ except ImportError:
     from graph.populate import persist
     from graph.manifest import (
         DEMO_MANIFEST,
+        DEMO_TOOLS,
+        DEMO_TRACE,
         ingest_manifest,
         link_findings_to_surfaces,
     )
@@ -93,6 +97,13 @@ async def run_campaign(target: dict[str, Any]) -> dict[str, Any]:
     target = dict(target)
     if "target" in target and not target.get("repo_path"):
         target["repo_path"] = target["target"]
+
+    # Demo target: supply the canonical agent trace (Agentyc) and MCP tool
+    # surface (Atreides) so all five engines fire. Derived from the demo's own
+    # declared tools + documented vulnerable behavior in the manifest.
+    if isinstance(target.get("repo_path"), str) and target["repo_path"].endswith("/demo-target"):
+        target.setdefault("trace", [dict(step) for step in DEMO_TRACE])
+        target.setdefault("tools", [dict(t) for t in DEMO_TOOLS])
 
     campaign_id = f"camp-{uuid.uuid4().hex[:12]}"
     skipped_engines: list[dict[str, Any]] = []
