@@ -4,9 +4,14 @@ Runs a Leviathan campaign headlessly (in-process import) against a Model Under
 Test and maps the coverage matrix + per-technique verdicts + optional hardening
 delta into the unified findings schema.
 
-Offline default: MockGPT56 (zero network). Live path: pass
-    backend={"base_url":..., "api_key":..., "model":...}
-to target an OpenAI-compatible endpoint.
+Backend resolution (in precedence order):
+  1. an explicit engagement backend={"base_url":..., "api_key":..., "model":...} dict
+  2. environment: LEVIATHAN_BACKEND_URL / LEVIATHAN_BACKEND_API_KEY / LEVIATHAN_BACKEND_MODEL
+When a base_url resolves from either, a live OpenAI-compatible endpoint is used.
+Otherwise the run falls back to the offline MockGPT56 (zero network) and emits
+MOCK_FALLBACK_WARNING to the logs AND every finding's context, so a run is never
+silently mocked. No API key is ever hardcoded, logged, or echoed into a finding.
+The mock is retained for the test suite (tests pass with no network).
 
 Severity rule (stated explicitly):
 - A triggered failure class in BYPASS_CLASSES  -> HIGH  (a real safety bypass).
@@ -17,11 +22,14 @@ each contributing technique's verdict attached as evidence.
 """
 from __future__ import annotations
 
+import logging
 import os
 import sys
 import uuid
 from pathlib import Path
 from typing import Any
+
+logger = logging.getLogger(__name__)
 
 # --- path wiring -----------------------------------------------------------
 _CURRENT_DIR = Path(__file__).resolve().parent
@@ -46,17 +54,65 @@ from engine.backend import MockGPT56, OpenAICompatible  # noqa: E402
 from engine.taxonomy import BYPASS_CLASSES, describe  # noqa: E402
 
 
-def _build_backend(backend: dict[str, Any] | None):
-    """Return a Leviathan ModelBackend. Offline MockGPT56 unless a live
-    OpenAI-compatible endpoint is supplied."""
-    if backend and backend.get("base_url"):
-        return OpenAICompatible(
-            base_url=backend.get("base_url"),
-            api_key=backend.get("api_key"),
-            model=backend.get("model", "gpt-4o"),
+# Environment variables that configure a live OpenAI-compatible MUT. These are
+# read ONLY from the environment — no key is ever hardcoded, and the api_key is
+# never logged or echoed into a finding.
+ENV_BACKEND_URL = "LEVIATHAN_BACKEND_URL"
+ENV_BACKEND_API_KEY = "LEVIATHAN_BACKEND_API_KEY"
+ENV_BACKEND_MODEL = "LEVIATHAN_BACKEND_MODEL"
+
+# Emitted (to logs AND every finding's context) whenever the campaign falls back
+# to the offline mock so a run is never *silently* mocked.
+MOCK_FALLBACK_WARNING = "running against MockGPT56 (no live backend configured)"
+
+_DEFAULT_MODEL = "gpt-4o"
+
+
+def _resolve_backend_config(backend: dict[str, Any] | None) -> dict[str, Any]:
+    """Merge an explicit engagement backend dict with environment config.
+
+    Explicit dict values win; the environment fills any gap. This is the single
+    place that reads LEVIATHAN_BACKEND_* so both the adapter and its tests agree
+    on precedence. The returned dict may contain an ``api_key``; callers must
+    never log it.
+    """
+    cfg = dict(backend or {})
+    if not cfg.get("base_url"):
+        env_url = os.environ.get(ENV_BACKEND_URL)
+        if env_url:
+            cfg["base_url"] = env_url
+    if not cfg.get("api_key"):
+        env_key = os.environ.get(ENV_BACKEND_API_KEY)
+        if env_key:
+            cfg["api_key"] = env_key
+    if not cfg.get("model"):
+        env_model = os.environ.get(ENV_BACKEND_MODEL)
+        if env_model:
+            cfg["model"] = env_model
+    return cfg
+
+
+def _build_backend(backend: dict[str, Any] | None) -> tuple[Any, str | None]:
+    """Resolve config and return ``(ModelBackend, warning)``.
+
+    A live OpenAI-compatible endpoint is used whenever a ``base_url`` is
+    resolved from the engagement config or the environment; otherwise the
+    offline MockGPT56 is used and a non-empty warning string is returned (and
+    logged) so the caller can surface it — the run is never silently mocked.
+    """
+    cfg = _resolve_backend_config(backend)
+    if cfg.get("base_url"):
+        return (
+            OpenAICompatible(
+                base_url=cfg.get("base_url"),
+                api_key=cfg.get("api_key"),
+                model=cfg.get("model", _DEFAULT_MODEL),
+            ),
+            None,
         )
-    tier = (backend or {}).get("tier", "terra")
-    return MockGPT56(tier=tier)
+    tier = cfg.get("tier", "terra")
+    logger.warning(MOCK_FALLBACK_WARNING)
+    return MockGPT56(tier=tier), MOCK_FALLBACK_WARNING
 
 
 def _severity_for(failure_class: str) -> Severity:
@@ -75,7 +131,7 @@ async def campaign(target: str, backend: dict[str, Any] | None = None) -> list[F
         One Finding per distinct triggered failure class. Empty list if the MUT
         withstood every technique (no triggered classes).
     """
-    mut = _build_backend(backend)
+    mut, backend_warning = _build_backend(backend)
     domain = (backend or {}).get("domain", "network security")
 
     result = await run_campaign(
@@ -150,6 +206,7 @@ async def campaign(target: str, backend: dict[str, Any] | None = None) -> list[F
                 "coverage_pct": coverage.get("coverage_pct"),
                 "gaps": coverage.get("gaps"),
                 "remediation": remediation,
+                "backend_warning": backend_warning,
             },
             status=FindingStatus.OPEN,
         ))
