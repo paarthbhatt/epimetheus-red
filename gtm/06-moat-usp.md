@@ -11,15 +11,15 @@
 
 ## 1. The USP in one sentence — and the honest defense
 
-> **Epimetheus Red is the only AI-application security platform that connects findings from code, prompt/LLM, agent authorization, runtime, and adversarial testing into a single evidence graph, and proves every fix with a reproducible retest.**
+> **Epimetheus Red is a security service that verifies AI fixes, productizing into continuous testing.**
 
 ### Why this is genuinely hard to copy
 
-1. **It spans five domains, and most competitors own one or two.** The 2026 market split cleanly into two camps (verified by current landscape scans):
+1. **It spans multiple specialized domains, and most competitors own one or two.** The 2026 market split cleanly into two camps (verified by current landscape scans):
 
    - *Offense-only / scanner-heritage*: Promptfoo (now OpenAI), Garak (NVIDIA), Giskard, PyRIT (Microsoft), Lakera Red. These test prompts, RAG, and agents, and stop at the report.
    - *Runtime/guardrail-heritage*: Lakera Guard, HiddenLayer runtime, Mindgard guardrails. These defend production traffic, and bolt testing on as a secondary muscle.
-   - Epimetheus Red's thesis is that neither camp can close the loop end-to-end, because it requires *building research engines in every layer*: static code, prompt injection, adversarial, MCP/authorization, runtime. The founder already has those five engines; a funded competitor starting today would need years of R&D across five specialities to match depth in all five — or a pile of acquisitions and a hard integration problem.
+   - Epimetheus Red's thesis is that neither camp can close the loop end-to-end, because it requires *building research engines in every layer*: static code, prompt injection, adversarial, MCP/authorization, runtime. The founder already has engines across these domains (three wired in the default path: Guardiant, Entropy, Leviathan; two standalone in Phase 2: Atreides, Agentyc); a funded competitor starting today would need years of R&D across multiple specialties to match depth across layers — or a pile of acquisitions and a hard integration problem.
 
 2. **The graph is a data model, not a feature.** A connected graph (vuln → agent → tool → permission → data → business impact → attack path → evidence) is something competitors can *claim* in one slide and deliver only after years of telemetry, correlation logic, and historical data. Several vendors now claim "agentic security posture" — but no verified competitor ships a first-class cross-layer graph as the product's core data structure. The closest claims (Mindgard's continuous assessment, NeuralTrust's offense→runtime loop) still stop at *reporting* or *enforcement* rather than a connected, queryable impact path.
 
@@ -59,7 +59,7 @@ Facts verified against public sources and mid-2026 landscape reviews; claims I c
 
 - **Nobody competes across all five cells.** The market is either scanner-heritage (left half of the matrix) or runtime-heritage (right half). Epimetheus Red's front-end positioning is that *no one owns the whole first row*. That claim survives — *today*.
 - **Two cells are the true differentiators: connected graph and a closed, reproducible Fix→Retest.** Of the verified competitors, only **NeuralTrust** claims a closed offense→runtime loop, and it does not span code or authz policy; **Promptfoo** has agent tracing + CI regression evals (partially closing the retest loop) but no graph and, post-acquisition, an independence problem. **Palo Alto's ASPM graph** is the closest thing to a "graph" story, but it is an *infrastructure* graph, not an AI-entity graph — Prisma Cloud inherited Protect AI's model scanning, not a cross-layer AI security graph.
-- **The whitespace is real but narrow.** It is: *one tool that runs a 5-engine campaign and returns one connected finding chain with a reproducible verifier*. The window stays open only while the acquisitions (OpenAI/Promptfoo, Check Point/Lakera, Zscaler/SPLX, PaloAlto/ProtectAI) are still digesting — each is a distribution-asset now pointed at a different center of gravity.
+- **The whitespace is real but narrow.** It is: *a high-touch assessment service that runs multi-engine campaigns (Guardiant, Entropy, Leviathan default; Atreides, Agentyc Phase 2), uncovers real exploit chains, and productizes the verified-fix retest loop into continuous testing*. The window stays open only while the acquisitions (OpenAI/Promptfoo, Check Point/Lakera, Zscaler/SPLX, PaloAlto/ProtectAI) are still digesting — each is a distribution-asset now pointed at a different center of gravity.
 
 ---
 
@@ -121,28 +121,28 @@ These exist only if the flywheel is fed by real, consented, deduplicated work �
 
 ## 6. Website USP draft + a "why us" that survives scrutiny
 
-### Headline (first draft)
+### Headline (honest draft)
 
-> **The AI security graph. One platform, five engines, every finding connected, every fix proven.**
+> **Security service that verifies AI fixes, productizing into continuous testing.**
 
 ### Body (honest draft)
 
-> Epimetheus Red continuously tests your AI application and agents — code, prompts, MCP/tool permissions, runtime, and adversarial attacks — and joins every finding into one evidence-backed graph. When you fix something, we don't take your word for it: we re-run the attack and prove it.
+> Epimetheus Red tests your AI applications and autonomous agents across code, prompts, and adversarial attack paths—and deterministically proves your fixes actually hold.
 >
-> No flat vulnerability lists. No "resolved" badges. Connected findings, from the line of code to the business impact, with reproducible evidence an auditor can check.
+> No flat vulnerability lists. No "resolved" checkboxes in Jira. Verified exploit chains, from code flaw to tool impact, with reproducible proof receipts an auditor can check.
 
 ### Three-bullet "why us" (scrutiny-proof because it describes what must exist)
 
-- **One graph, five layers.** Code, prompt/LLM, agent authorization, runtime, and adversarial findings in a single connected model — cross-linked, not four tabs of alerts.
-- **Evidence, not alerts.** Every finding carries a reproducible attack path you can re-run, and every fix is verified by re-running it to failure.
-- **Continuous, tuning to your changes.** Every new model, prompt, MCP server, or permission triggers a regression campaign — you see security posture *deltas per change*, not a quarterly report.
+- **Wired multi-engine baseline.** Static code analysis (Guardiant), prompt injection defense (Entropy), and adversarial red-teaming (Leviathan) wired in a unified runner, with MCP and runtime adapters in Phase 2.
+- **Evidence, not alerts.** Every finding carries a reproducible attack path you can re-run, and every fix is verified by re-running the exact exploit to failure.
+- **Continuous testing retainer.** Once a fix is verified, the retest harness decouples into a continuous regression suite that alerts whenever new prompts, code, or model updates break posture.
 
-**Why these three survive scrutiny:** each is a *capability claim* that can be falsified in a 20-minute demo (`what should be true: a connected edge chain on screen`, `a fix re-run failing`, `a per-change delta`). If any of the three can't be demonstrated on a real target, it should come off the site — the first customer demo will fail harder than the website text.
+**Why these three survive scrutiny:** each is a *capability claim* that can be demonstrated in an assessment readout (`what should be true: a reproducible exploit on a staging scope`, `a fix re-run failing`, `a posture delta`). If any cannot be demonstrated on a real target, it should come off the site.
 
 ---
 
 ## Bottom line
 
-The moat thesis has one genuine claim: **no verified competitor spans all five engine layers with a connected graph and a closed fix-verification loop, and none of them is building one from that starting point.** But claiming is free and the graph is not built. The honest verdict: **USP = real; moat = 0 today, credible in 12–24 months if Phase 2 (Atreides + Agentyc + entity graph + reproducible verifier) ships and one customer traverses the full chain.** The compounding data flywheel (incidents → catalog → benchmark → assurance evidence) is the durable prize, and it only starts after the graph exists. Priority: graph edges > reproducible verifier > benchmark; the marketing copy should say nothing the graph can't yet show.
+The moat thesis has one genuine claim: **no verified competitor closes the fix-verification loop by re-running identical exploits across multi-layer agent attacks, and none of them is building one from that starting point.** But claiming is free and the graph is not built. The honest verdict: **USP = real; moat = 0 today, credible in 12–24 months if Phase 2 (Atreides + Agentyc + entity graph + reproducible verifier) ships and one customer traverses the full chain.** The compounding data flywheel (incidents → catalog → benchmark → assurance evidence) is the durable prize, and it only starts after the graph exists. *(Commercial reality: zero external paying customers to date; pre-revenue solo founder; validated against reference target SupportBot).* Priority: landing Customer #1 > reproducible verifier > graph edges > benchmark; marketing copy should say nothing the runner and harness can't yet prove.
 
 *Sources: NeuralTrust 2026 red-teaming platform review (Aug 2026); Safeguard.sh / Toolradar 2026 LLM red-teaming comparisons (Aug–Jun 2026); Promptfoo docs & repo (agent, MCP, tracing, OpenAI acquisition); internal `VISION.md`, `platform/README.md` (MVP status), `attack-catalog.md`, `gtm-strategy.md`. Claims marked *(unverified)* in the matrix were not independently confirmable from these sources.*

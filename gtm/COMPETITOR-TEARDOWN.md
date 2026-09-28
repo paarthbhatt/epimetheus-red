@@ -37,7 +37,7 @@ Source of the marketing-site-v2 brief. PATTERNS to adopt (never copy their words
 
 ## COMMON DENOMINATORS (what we must have)
 1. Verb-driven lifecycle spine with a screenshot per stage.
-2. Honest hard-number proof band (ours: 5 engines, 47-pattern catalog, verified retest, 69 tests).
+2. Honest hard-number proof band (ours: ~2.5–3 wired engines in default path [Entropy + Leviathan + Guardiant code scanner; Atreides/Agentyc Phase 2], 47-pattern catalog, verified retest loop, 69 tests).
 3. Real vulnerability research as the credibility anchor (ours: the demo teardown).
 4. Annotated real product screenshots (dashboard, report, trust center).
 5. Standards alignment band (OWASP LLM Top 10 / MITRE ATLAS / NIST AI RMF — only what we map to).
