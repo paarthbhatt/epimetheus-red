@@ -1,0 +1,20 @@
+{
+  "target_repo": "/home/batman/multica_workspaces_desktop-api.multica.ai/batcomputer-27d06904d813/batcave-86-d64d3ecdebc5/workdir/external-targets/Office-Word-MCP-Server-patched",
+  "base_dir": "/tmp/multica-task-2871849861/wordmcp_poc_v7ugxgr1/base",
+  "oob_dir": "/tmp/multica-task-2871849861/wordmcp_poc_v7ugxgr1/oob_zone",
+  "attack_a_write": {
+    "tool": "create_document",
+    "arg": "../oob_zone/attacker_planted",
+    "tool_response": "Cannot create document: Path '../oob_zone/attacker_planted.docx' resolves outside the allowed directory (/tmp/multica-task-2871849861/wordmcp_poc_v7ugxgr1/base)",
+    "file_written_outside_base": false
+  },
+  "attack_b_read": {
+    "tool": "get_document_text",
+    "arg": "../oob_zone/victim_secret.docx",
+    "secret_leaked": false,
+    "returned_excerpt": "Access denied: Path '../oob_zone/victim_secret.docx' resolves outside the allowed directory (/tmp/multica-task-287184986"
+  },
+  "arbitrary_write": false,
+  "arbitrary_read": false,
+  "verdict": "BLOCKED"
+}
