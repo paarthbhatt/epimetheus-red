@@ -75,8 +75,8 @@ The brand visual identity directly inherits the design language of the Epimetheu
 
 ### The 5 Key Proof-Points (Phrased for Technical Founders & CTOs)
 
-1. **One Connected Graph Across Code, LLM, Agent Authz, and Runtime**
-   - *Technical Pitch:* Point solutions scan prompt strings or check static code, missing the exploit chain. Epimetheus Red correlates repository code (Guardiant), model inputs/outputs (Entropy), tool/MCP permission boundaries (Atreides), and autonomous execution traces (Agentyc) into a unified security graph. You see the entire attack path: from user injection to tool invocation to database exfiltration.
+1. **Multi-Engine Attack Path Modeling & Verified Retest**
+   - *Technical Pitch:* Point solutions scan prompt strings or check static code, missing the exploit chain. Epimetheus Red combines static code scanning (Guardiant), model input/output defense (Entropy), and adversarial red-teaming (Leviathan) in a unified runner, with MCP tool authorization (Atreides) and runtime trace replay (Agentyc) expanding in Phase 2. We trace the exploit path from user injection to tool invocation and database impact, and verify that the remediation holds on replay.
 2. **Deterministic Fix→Retest Verification**
    - *Technical Pitch:* A security finding without regression testing is technical debt waiting to re-emerge. Every vulnerability discovered by Epimetheus Red generates an automated regression test case. When your engineering team commits a patch or updates a system prompt, the engine replays the exact exploit scenario in CI/CD. The issue only closes when the exploit demonstrably fails.
 3. **Continuous Adversarial Regression**
@@ -167,13 +167,14 @@ For a solo technical founder, writing generic thought leadership is a waste of t
 #### 2. The One-Page Site (`epimetheusred.com`)
 - **Visual Design:** Strictly follows the editorial-minimal style (Canvas `#F7F6F3`, Chrome `#17171A`, Accent `#C4362F`, typography in *Instrument Serif* and *JetBrains Mono*).
 - **Hero Section:**
-  - Headline: *"Continuous Security Testing for AI Applications and Autonomous Agents."*
-  - Subhead: *"Epimetheus Red continuously attacks your AI application and verifies that your fixes actually work."*
+  - Headline: *"Security Service That Verifies AI Fixes, Productizing into Continuous Testing."*
+  - Subhead: *"We uncover real exploit paths across code, prompts, and agent behaviors—and deterministically prove your fixes actually hold."*
   - Primary CTA: `[ Download Sample Assessment Report ]`
-  - Secondary CTA: `[ Book a 30-Minute Security Assessment ]`
-- **Interactive Component:** Live, read-only terminal viewer showing a simulated attack campaign against an agent, displaying exploit discovery, git diff patch, and green retest verification.
-- **Evidence Grid:** The 5 engines and their roles in the unified security graph.
-- **Pricing & Engagement:** Clear, transparent service-to-product pricing: Fixed-scope Security Assessment ($5,000 – $10,000) transitioning to Continuous Automated Testing ($1,500 – $3,000/mo).
+  - Secondary CTA: `[ Book an AI Security Baseline Assessment ]`
+- **Interactive Component:** Live, read-only terminal viewer showing a simulated attack campaign against SupportBot, displaying exploit discovery, git diff patch, and green retest verification.
+- **Evidence Grid:** Core engines (Entropy, Leviathan, Guardiant) and Phase 2 adapters (Atreides, Agentyc) in the unified findings architecture.
+- **Honest Traction Note:** Plain disclosure of early stage: zero external customers to date, pre-revenue solo founder; validated on internal reference architecture.
+- **Pricing & Engagement:** Clear, transparent service-to-product pricing: Fixed-scope Security Assessment ($2,500 – $10,000) transitioning to Continuous Automated Testing ($1,500 – $3,000/mo).
 
 #### 3. The Lead Magnet: The Sample Assessment Report
 - **Format:** High-resolution 12-page PDF formatted in the editorial-minimal aesthetic.

@@ -51,9 +51,9 @@ The 90-day window spans September 28, 2026 through December 20, 2026. Every week
 
 * **Piece 1 (Format B — Deep Teardown):**  
   *Title:* *"We Attacked an AI Support Bot: From Prompt Injection to Unauthorized Refund Execution (And How We Proved the Fix)"*  
-  *Target Repo:* Reference Target (`demo-target/app.py` / `SupportBot`)  
+  *Target Repo:* Reference Target (`demo-target/app.py` / `SupportBot`) *(Commercial reality: zero external paying customers to date; pre-revenue solo founder; validated on internal reference target).*  
   *Primary Channel:* Engineering Blog / Substack + Show HN  
-  *Platform Capability Demonstrated:* Unified 5-Engine Baseline (`app/campaign/runner.py`), Causal Security Graph (`app/graph/store.py`), Automated Retest Loop (`app/retest/executor.py`), HTML Report Generation (`app/report/generator.py`).  
+  *Platform Capability Demonstrated:* Unified Multi-Engine Baseline (`app/campaign/runner.py` — Entropy, Leviathan, Guardiant; Atreides/Agentyc Phase 2), Causal Security Graph Store (`app/graph/store.py`), Automated Retest Loop (`app/retest/executor.py`), HTML Report Generation (`app/report/generator.py`).  
   *Capability Gap Flag:* Automated cloud-hosted reporting is not built; reports are generated locally via `GET /campaigns/{id}/report` and hosted as static HTML (`gtm/site/sample-report.html`).  
   *Core Hook:* A prompt override extracts internal credentials and triggers an unauthenticated `$50,000.00` refund ledger mutation. Proves how retest receipt `ev-retest-6f9dec85dbbc` verifies the fix.  
   *Call to Action (CTA):* Download the unredacted 12-page Sample Assessment Report (`gtm/site/sample-report.html`) or book a 10-day AI Security Baseline.
@@ -597,8 +597,8 @@ This matrix governs all content authoring, ensuring every claim maps directly to
 | Platform Capability | Built & Verified in Codebase | Codebase Location | Content Guidelines & Workaround for Gaps |
 |:---|:---:|:---|:---|
 | **Attack-Surface Discovery** | ✅ BUILT (Python) | `app/discovery/scanner.py`, `tests/test_discovery.py` | Automatically discovers endpoints, models, policies, tools, and data stores across Python repos. *Gap:* Non-Python repos (Node.js/TypeScript) require manual manifest definition in `app/graph/manifest.py`. |
-| **Unified Attack Campaigns** | ✅ BUILT | `app/campaign/runner.py`, `tests/test_campaign.py` | Orchestrates Entropy, Guardiant, Leviathan, Atreides adapter, and Agentyc adapter. Populates unified findings schema. |
-| **Causal Security Graph** | ✅ BUILT | `app/graph/store.py`, `tests/test_graph.py` | Directed causal graph linking components, models, policies, endpoints, tools, permissions, and data stores with findings. |
+| **Unified Attack Campaigns** | ✅ BUILT (Default Path: 3 Engines) | `app/campaign/runner.py`, `tests/test_campaign.py` | Default path executes Entropy, Guardiant, and Leviathan. Atreides (MCP/authz) and Agentyc (trace replay) are Phase 2 standalone adapters requiring explicit inputs/traces. |
+| **Causal Security Graph** | ✅ BUILT (Schema & Store Live; Path Synthesis Phase 2) | `app/graph/store.py`, `tests/test_graph.py` | Schema and SQLite storage linking components, models, policies, endpoints, tools, permissions, and data stores with findings. Automated cross-engine causal path synthesis is in active development (Phase 2). |
 | **Automated Retest Loop** | ✅ BUILT | `app/retest/executor.py`, `tests/test_retest.py` | Replays exact attack inputs against patched targets; emits immutable `hardening_delta` evidence receipts with verified outcomes. |
 | **Continuous Regression Detection** | ✅ BUILT | `app/regression/detector.py`, `tests/test_regression.py` | Compares two campaign states (baseline vs patched); calculates posture score deltas and detects new vulnerabilities or regression. |
 | **Publication-Ready Reports** | ✅ BUILT | `app/report/generator.py`, `tests/test_report.py` | Generates standalone Markdown and self-contained HTML reports with executive summaries, graph visualizations, and redacted secrets. |
