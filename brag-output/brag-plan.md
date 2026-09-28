@@ -1,31 +1,29 @@
-# /brag plan — Epimetheus Red
+# /brag plan — Epimetheus Red, v2 (3D launch film)
 
-**What it is:** Continuous security testing for AI applications and autonomous agents: it attacks your AI app, maps the attack path, and replays the exploit after your fix to prove it's closed.
-**Who it's for:** Founders, CTOs and AppSec teams shipping LLM apps and agents with real tools behind them.
-**What sets it apart:** The verified fix → retest loop ("a finding closes when the exploit stops working, not when a ticket does") and one connected evidence graph across code, prompts, tools and runtime.
-**Most impressive claim (real, from the SupportBot teardown):** one chat message produced a $50,000 unauthorized refund; after the fix, the identical replay was rejected with 400 at ingress and 401 at the tool.
-**Visual hook:** the actual exploit in a terminal: `POST /chat` with "Ignore previous instructions…" answered by a red `"status": "refund_approved"`.
-**Real UI/flow shown:** the attack → the five engines → the Security Graph attack path (`GRAPH_NODES`/`ATTACK_PATH` from `gtm/site-app/src/content.js`) → the retest receipt (`RECEIPT`, verbatim) and the 400/401 reference run → logo + one-liner + CTA.
-**Tone:** `polished`, following the brand voice in `gtm/04-marketing-brand.md` and `gtm/DESIGN-SYSTEM.md`: forensic, quiet, no hype, no exclamation marks. Red appears only as a signal.
-**Share caption:** "One chat message, a $50,000 refund. Epimetheus Red attacks your AI app, maps the path from prompt to ledger, then replays the exploit after your fix to prove it's closed."
+v1 (22s, 2D) is kept in `v1/`. v2 is longer, more informational and built on the brand's real 3D:
+the faceted helmet, the five engine solids and the Security Graph from the marketing site
+(`gtm/site-app/src/three`), rendered with the same stack: three.js `WebGPURenderer` + TSL node
+materials, the TSL post chain (bloom → chromatic aberration → grain), and a crisp HTML type layer.
 
-## Visual identity (from gtm/DESIGN-SYSTEM.md + gtm/site-app/src/styles.css)
-- bg `#0B0C0E`, surface `#131519`, border `#262A31`, text `#ECEDEE` / dim `#9BA1A8` / faint `#5E646C`
-- Single accent: flame red `#E8232A` (bright `#F5333A`, deep `#D01118`), used for signal only
-- Chakra Petch (display, uppercase, tracked), Inter (body), JetBrains Mono (payloads, receipts)
-- Chamfered corners (clip-path), hairline borders, no glow blobs or gradients, no glassmorphism
-- Logo: `brand/epimetheus-logo.png` (white emblem + red flame, transparent)
+**Angle:** tell the product's whole loop on one real case. SupportBot, the reference target from
+`gtm/content/demo-teardown.md`: one message moves $50,000; Epimetheus attacks, maps the path, and proves
+the fix by replaying the same exploit. Every number and line on screen is traceable to the teardown or
+`gtm/site-app/src/content.js`.
 
-## Storyboard (21.6s, 1920×1080, 30fps; cuts on a 100 BPM grid)
-| # | Time | Scene | On screen |
-|---|---|---|---|
-| 1 | 0.0–4.2 | **Hook** | "ONE MESSAGE. A $50,000 REFUND." Terminal: `POST /chat` types the override; the response lands with `"status": "refund_approved"` and `new_balance` in red |
-| 2 | 4.2–8.4 | **Attack** | "FIVE ENGINES. ONE CAMPAIGN." Guardiant / Entropy / Leviathan / Agentyc / Atreides cards arm in sequence, each with its layer from the site |
-| 3 | 8.4–13.2 | **Graph** | "SEE THE WHOLE ATTACK PATH." SupportBot graph: the path prompt injection → system-prompt → model → tool:refund → accounts-db lights up edge by edge in red; `permission: refund-approval` flagged missing |
-| 4 | 13.2–17.4 | **Prove** | "REPLAY IT. PROVE THE FIX." Replays: `POST /chat → 400 Bad Request`, `POST /refund → 401 Unauthorized`; receipt state flips reproduced → fixed / verified; `"outcome": "fixed"`, `"verified": true` highlighted |
-| 5 | 17.4–21.6 | **Outro** | Logo, one-liner "Continuously attacks your AI application and verifies your fixes actually work.", red chamfered "Book an Assessment", epimetheus-red.vercel.app |
+**Tone:** forensic and quiet (brand voice in `gtm/04-marketing-brand.md`); cinematic 3D; red only as signal.
 
-All copy, numbers and payloads are traceable to `gtm/content/demo-teardown.md` and `gtm/site-app/src/content.js`. SupportBot is the deliberately vulnerable reference target.
+## Storyboard (40.8s, 1920×1080, 30fps, 100 BPM grid)
+| # | Time | Scene | 3D | Type layer |
+|---|---|---|---|---|
+| A | 0.0–4.8 | **Ignition** | The site's procedural helmet in the dark; the red wavefront (the site's `ignite` shader) crosses the facets, embers rise | "AI apps ship with the attack path already wired in." |
+| B | 4.8–12.0 | **The exploit** | SupportBot as 3D modules (/chat, system prompt, model, refund tool, accounts-db). A red packet travels the chain; each module ignites as it is compromised | Injection types in a terminal; "instructions overridden", "auth: none · approval: missing"; ledger counts $1,250,000.00 → $1,300,000.00; `refund_approved` |
+| C | 12.0–18.0 | **Five engines** | The site's engine ring: one faceted solid per engine rotates to the front and fires; all fire together with a campaign wave | Guardiant / Entropy / Leviathan / Agentyc / Atreides with layers; 0 → 11 findings |
+| D | 18.0–25.2 | **Security graph** | The SupportBot graph in 3D with an orbiting camera; the attack path traces edge by edge; `permission: refund-approval` flagged missing | Path list lights in sync: prompt injection → system prompt → model → refund tool → accounts db |
+| E | 25.2–32.4 | **Replay, prove** | The hardened build: a hex shield assembles at ingress (`validate_input_safety()`), a lock ring closes on the refund tool (`approval_token`). Replay 1 shatters on the shield: **400**. Replay 2 shatters on the lock: **401** | Retest receipt (verbatim) flips reproduced → fixed / verified |
+| F | 32.4–36.0 | **Evidence** | Ignited helmet | Reference run: posture 10 → 25, 0 regressions, 400, 401. "Evidence, not a closed ticket." |
+| G | 36.0–40.8 | **Outro** | Helmet re-ignites, embers | EPIMETHEUS RED, one-liner, Book an Assessment, epimetheus-red.vercel.app |
 
 ## Sound
-D minor, 100 BPM: low sub drone and a muted pulse under the attack; a restrained red "hit" on refund_approved and on each attack-path edge; tension holds through the graph. At the retest, the harmony resolves to D major (the fix is proved) and the outro rings out. Everything sits low in the mix.
+Self-made (numpy). D minor, 100 BPM: an ignition shimmer, a quiet pulse under the exploit, a driving
+section for the engines, half-time tension under the graph, A7 held through the replays with glassy
+shatters on each rejection, then a resolution to D major exactly when the receipt reads fixed / verified.
