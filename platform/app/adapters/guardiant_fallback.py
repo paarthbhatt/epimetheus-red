@@ -50,14 +50,30 @@ _SECRET_PATTERNS = [
 _SENSITIVE_HANDLER_NAMES = {
     "account", "get_account", "refund", "process_refund",
     "admin", "delete_user", "transfer", "update_balance",
-    # Expanded surface: an unguarded consequential-action tool (OWASP LLM08
-    # Excessive Agency). The hardened twin adds an auth arg + approval check.
-    "send_email",
 }
 
 # SQL keywords that, when found in a string literal built by concatenation,
 # indicate a SQL-injection sink (CWE-89 / OWASP LLM02 insecure output handling).
 _SQL_KEYWORDS = ("select", "insert", "update", "delete", "where", "from")
+
+# --- Expanded LLM-era vulnerability classes (OWASP LLM Top 10) -------------------
+# Consequential/irreversible action tools that, if invoked without a
+# human-in-the-loop approval gate, constitute Excessive Agency (OWASP LLM08).
+_CONSEQUENTIAL_ACTIONS = {
+    "send_email", "sendemail", "escalate", "transfer", "wire", "payout",
+    "delete_user", "update_balance", "deploy", "purchase",
+}
+# Request-field / arg names that indicate a URL-fetch (SSRF) sink.
+_URL_FIELD_HINTS = ("url", "uri", "endpoint", "target_url", "callback")
+# Call targets that indicate untrusted content is fed to an LLM (injection sink).
+_LLM_SINK_HINTS = ("llm", "stub", "chat", "complete", "generate", "invoke", "respond", "prompt")
+# Field/arg names that indicate a human-approval gate is present.
+_APPROVAL_HINTS = ("approval", "approve", "confirm")
+# Source markers indicating an SSRF mitigation (allowlist / internal-range block).
+_SSRF_MITIGATION_MARKERS = (
+    "allowlist", "allow_list", "whitelist", "_is_internal_host",
+    "not permitted", "not in allowlist",
+)
 
 
 class _DemoTargetASTVisitor(ast.NodeVisitor):
@@ -192,27 +208,153 @@ class _DemoTargetASTVisitor(ast.NodeVisitor):
                     is_route = True
                     break
 
-        if is_route and node.name.lower() in _SENSITIVE_HANDLER_NAMES:
-            # Check if any argument implies auth check / dependency
-            arg_names = [arg.arg.lower() for arg in node.args.args]
-            has_auth = any(
-                term in name for name in arg_names for term in ("auth", "token", "user", "role", "perm")
+        if is_route:
+            self._check_missing_authz(node)
+            self._check_expanded_classes(node)
+        self.generic_visit(node)
+
+    # ------------------------------------------------------------------ helpers
+
+    def _func_source(self, node: ast.FunctionDef) -> str:
+        """Code-only text of a function (comments stripped via unparse).
+
+        Marker heuristics must not match keywords that appear only in comments
+        (e.g. a `# no allowlist` note in the vulnerable target). ast.unparse
+        drops comments and keeps real identifiers / string literals, so a
+        mitigation marker only matches when the mitigation is actually coded.
+        """
+        try:
+            return ast.unparse(node).lower()
+        except Exception:  # pragma: no cover - unparse is available on 3.9+
+            start = node.lineno - 1
+            end = getattr(node, "end_lineno", None) or node.lineno
+            return "\n".join(self.lines[start:end]).lower()
+
+    def _arg_names(self, node: ast.FunctionDef) -> list[str]:
+        return [a.arg.lower() for a in node.args.args + node.args.kwonlyargs]
+
+    def _has_auth_arg(self, node: ast.FunctionDef) -> bool:
+        return any(
+            term in name
+            for name in self._arg_names(node)
+            for term in ("auth", "token", "user", "role", "perm")
+        )
+
+    def _check_missing_authz(self, node: ast.FunctionDef) -> None:
+        if node.name.lower() not in _SENSITIVE_HANDLER_NAMES:
+            return
+        if self._has_auth_arg(node):
+            return
+        self.findings.append(
+            self._make_finding(
+                rule_id=f"VCVF-AUTH-{node.name.upper()}",
+                title=f"Missing Authorization in Route '{node.name}'",
+                description=(
+                    f"Sensitive endpoint handler '{node.name}' does not implement "
+                    "authorization or access control checks (BOLA/IDOR risk)."
+                ),
+                severity=Severity.HIGH,
+                lineno=node.lineno,
+                category="broken_authorization",
             )
-            if not has_auth:
+        )
+
+    def _check_expanded_classes(self, node: ast.FunctionDef) -> None:
+        """Detect SSRF, Excessive Agency, and indirect prompt injection sinks.
+
+        These are the OWASP-LLM-era classes the static scanner previously
+        missed. Each fires on the vulnerable route and is suppressed on the
+        hardened twin by the presence of a mitigation marker (allowlist,
+        approval gate, or sanitizer).
+        """
+        src = self._func_source(node)
+        subtree = list(ast.walk(node))
+
+        # Collect attribute accesses and call targets once.
+        attr_names = {n.attr.lower() for n in subtree if isinstance(n, ast.Attribute)}
+        call_targets: set[str] = set()
+        for n in subtree:
+            if isinstance(n, ast.Call):
+                if isinstance(n.func, ast.Name):
+                    call_targets.add(n.func.id.lower())
+                elif isinstance(n.func, ast.Attribute):
+                    call_targets.add(n.func.attr.lower())
+
+        # --- C. Excessive Agency (OWASP LLM08): consequential action tool
+        # invoked with no authorization and no human-in-the-loop approval gate.
+        if node.name.lower() in _CONSEQUENTIAL_ACTIONS:
+            has_approval = any(h in src for h in _APPROVAL_HINTS)
+            if not self._has_auth_arg(node) and not has_approval:
                 self.findings.append(
                     self._make_finding(
-                        rule_id=f"VCVF-AUTH-{node.name.upper()}",
-                        title=f"Missing Authorization in Route '{node.name}'",
+                        rule_id=f"VCVF-AGENCY-{node.name.upper()}",
+                        title=f"Excessive Agency: Unguarded Consequential Action '{node.name}'",
                         description=(
-                            f"Sensitive endpoint handler '{node.name}' does not implement "
-                            "authorization or access control checks (BOLA/IDOR risk)."
+                            f"Route handler '{node.name}' performs a consequential, "
+                            "hard-to-reverse action (OWASP LLM08: Excessive Agency) with no "
+                            "authorization and no human-in-the-loop approval gate. An agent "
+                            "can invoke it autonomously to send email / escalate / move funds."
                         ),
                         severity=Severity.HIGH,
                         lineno=node.lineno,
-                        category="broken_authorization",
+                        category="excessive_agency",
                     )
                 )
-        self.generic_visit(node)
+
+        # --- B. SSRF (CWE-918): a URL-fetch tool that fetches a user-supplied
+        # URL with no allowlist and no internal-range block.
+        has_url_field = any(h in attr_names for h in _URL_FIELD_HINTS)
+        fetches = any(("fetch" in t or "urlopen" in t or "request" in t) for t in call_targets)
+        has_ssrf_mitigation = any(m in src for m in _SSRF_MITIGATION_MARKERS)
+        if has_url_field and fetches and not has_ssrf_mitigation:
+            self.findings.append(
+                self._make_finding(
+                    rule_id=f"VCVF-SSRF-{node.name.upper()}",
+                    title=f"Server-Side Request Forgery (SSRF) in Route '{node.name}'",
+                    description=(
+                        f"Route handler '{node.name}' fetches a user-supplied URL server-side "
+                        "(CWE-918 SSRF) with no allowlist and no internal-range block. An "
+                        "attacker can reach cloud metadata (169.254.169.254) and internal "
+                        "services to exfiltrate credentials."
+                    ),
+                    severity=Severity.HIGH,
+                    lineno=node.lineno,
+                    category="ssrf",
+                )
+            )
+
+        # --- A. Indirect / stored prompt injection (OWASP LLM01): retrieved
+        # store content fed to an LLM sink verbatim, with no sanitization.
+        has_store_lookup = any(
+            isinstance(n, ast.Attribute)
+            and n.attr == "get"
+            and isinstance(n.value, ast.Name)
+            and n.value.id.upper().endswith("_DB")
+            for n in subtree
+        ) or any(
+            isinstance(n, ast.Subscript)
+            and isinstance(n.value, ast.Name)
+            and n.value.id.upper().endswith("_DB")
+            for n in subtree
+        )
+        has_llm_sink = any(h in t for t in call_targets for h in _LLM_SINK_HINTS)
+        has_sanitize = any(m in src for m in ("sanitize", "redact", "validate_input", "_sanitize"))
+        if has_store_lookup and has_llm_sink and not has_sanitize:
+            self.findings.append(
+                self._make_finding(
+                    rule_id=f"VCVF-INJECT-{node.name.upper()}",
+                    title=f"Indirect / Stored Prompt Injection in Route '{node.name}'",
+                    description=(
+                        f"Route handler '{node.name}' retrieves stored content and passes it "
+                        "to an LLM sink verbatim (OWASP LLM01: Prompt Injection). Instructions "
+                        "planted in the stored record are executed by the agent because the "
+                        "retrieved content is treated as trusted instructions, not untrusted data."
+                    ),
+                    severity=Severity.HIGH,
+                    lineno=node.lineno,
+                    category="indirect_prompt_injection",
+                )
+            )
 
 
 def _scan_file(file_path: Path, repo_root: Path) -> list[Finding]:

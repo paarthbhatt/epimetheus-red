@@ -218,7 +218,7 @@ def test_run_campaign_all_three_engines(monkeypatch, tmp_path):
         assert summary["by_engine"]["guardiant"] > 0
         assert summary["by_engine"]["entropy"] > 0
         assert summary["by_engine"]["leviathan"] > 0
-        assert summary.get("guardiant_mode") in ("cli", "fallback")
+        assert summary.get("guardiant_mode") in ("cli", "fallback", "cli+fallback")
 
         stored = list_findings(path=db_path)
         assert len(stored) == summary["findings"]

@@ -114,20 +114,48 @@ async def run_campaign(target: dict[str, Any]) -> dict[str, Any]:
             "error": "guardiant adapter not available",
         })
     else:
+        def _merge_findings(*groups: list[Finding]) -> list[Finding]:
+            """Union findings from multiple scanners, deduped by engine_finding_id
+            (falling back to (title, file_path) when no id is present)."""
+            merged: list[Finding] = []
+            seen: set[Any] = set()
+            for group in groups:
+                for f in group or []:
+                    fid = getattr(f, "engine_finding_id", None)
+                    if fid:
+                        key = ("id", fid)
+                    else:
+                        loc = (getattr(f, "context", None) or {}).get("file_path", "")
+                        key = ("tl", getattr(f, "title", ""), loc)
+                    if key in seen:
+                        continue
+                    seen.add(key)
+                    merged.append(f)
+            return merged
+
         async def _run_guardiant(scan_target: dict[str, Any]) -> list[Finding]:
             nonlocal guardiant_mode
+            has_fallback = guardiant_fallback is not None and hasattr(guardiant_fallback, "scan")
             if guardiant is not None and hasattr(guardiant, "scan"):
                 try:
-                    res = await guardiant.scan(scan_target)
+                    cli_res = await guardiant.scan(scan_target)
+                    # The CLI catches secrets/dependency issues; the fallback AST
+                    # scanner adds route-level classes (authz, eval, SQLi, SSRF,
+                    # excessive-agency, indirect-injection). Run both and merge so
+                    # a campaign surfaces every class, not just whichever ran first.
+                    if has_fallback:
+                        fb_res = await guardiant_fallback.scan(scan_target)
+                        guardiant_mode = "cli+fallback"
+                        return _merge_findings(cli_res, fb_res)
                     guardiant_mode = "cli"
-                    return res
+                    return cli_res
                 except Exception as cli_err:
-                    if guardiant_fallback is not None and hasattr(guardiant_fallback, "scan"):
+                    if has_fallback:
                         res = await guardiant_fallback.scan(scan_target)
                         guardiant_mode = "fallback"
                         return res
                     raise cli_err
-            elif guardiant_fallback is not None and hasattr(guardiant_fallback, "scan"):
+            elif has_fallback:
                 res = await guardiant_fallback.scan(scan_target)
                 guardiant_mode = "fallback"
                 return res
