@@ -167,6 +167,42 @@ def load_campaign_findings(
     return metadata, findings
 
 
+def load_attack_paths(campaign_id: str, path: str | Path | None = None) -> list[dict[str, Any]]:
+    """Load the cross-engine causal attack paths persisted for a campaign.
+
+    Reads the ``cross_engine_exploit`` edges (the moat edge kind) the correlation
+    pass wrote, and joins each hop back to its node label for rendering.
+    """
+    chains: list[dict[str, Any]] = []
+    with get_connection(path) as conn:
+        edge_rows = conn.execute(
+            "SELECT src, dst, json_blob FROM edges WHERE relation = ? ORDER BY src, dst",
+            ("cross_engine_exploit",),
+        ).fetchall()
+        labels: dict[str, str] = {}
+        for row in conn.execute("SELECT node_id, label FROM nodes").fetchall():
+            labels[row["node_id"]] = row["label"]
+
+    for row in edge_rows:
+        try:
+            attrs = json.loads(row["json_blob"]) if row["json_blob"] else {}
+        except (TypeError, ValueError):
+            attrs = {}
+        if attrs.get("campaign_id") != campaign_id:
+            continue
+        node_path = attrs.get("path") or [row["src"], row["dst"]]
+        chains.append({
+            "chain_id": attrs.get("chain_id", ""),
+            "engines": attrs.get("engines", []),
+            "edge_kinds": attrs.get("edge_kinds", []),
+            "narrative": attrs.get("narrative", ""),
+            "path": [{"node_id": nid, "label": labels.get(nid, nid)} for nid in node_path],
+        })
+    # Widest chains (most engines) first, then stable.
+    chains.sort(key=lambda c: (-len(c["engines"]), c["chain_id"]))
+    return chains
+
+
 def _report_context(
     campaign_id: str,
     *,
@@ -345,6 +381,33 @@ def build_report(
             count = engine_counts[eng_key]
             md_lines.append(f"| {eng_key.capitalize()} | custom engine | {count} |")
     md_lines.append("")
+    md_lines.append("---")
+    md_lines.append("")
+
+    # 2b. Cross-Engine Attack Paths (the correlation moat)
+    attack_paths = load_attack_paths(campaign_id, path=path)
+    md_lines.append("## Cross-Engine Attack Paths")
+    md_lines.append("")
+    if attack_paths:
+        md_lines.append(
+            "Findings from different engines, correlated into causal chains over the "
+            "target's attack surface. Each path links an attacker-controlled input "
+            "surface to a high-value impact through a code/authorization weakness a "
+            "*different* engine found — evidence no single engine produces alone."
+        )
+        md_lines.append("")
+        for chain in attack_paths:
+            engines = ", ".join(chain["engines"])
+            md_lines.append(f"### `{chain['chain_id']}` — engines: {engines}")
+            md_lines.append("")
+            md_lines.append(f"{chain['narrative']}")
+            md_lines.append("")
+    else:
+        md_lines.append(
+            "No cross-engine causal chains were correlated for this campaign "
+            "(fewer than two engines implicated a shared, connected surface path)."
+        )
+        md_lines.append("")
     md_lines.append("---")
     md_lines.append("")
 
