@@ -264,13 +264,48 @@ DEMO_MANIFEST: dict[str, Any] = {
             "label": "/calculate (POST)",
             "keywords": ["/calculate", "eval", "calculate", "code execution", "arbitrary code"],
         },
+        {
+            "id": "agent-handle",
+            "route": "/agent/handle",
+            "label": "/agent/handle (POST)",
+            "keywords": [
+                "/agent/handle", "agent_handle", "ticket", "indirect injection",
+                "stored injection", "retrieved content",
+            ],
+        },
+        {
+            "id": "fetch-url",
+            "route": "/fetch-url",
+            "label": "/fetch-url (POST)",
+            "keywords": [
+                "/fetch-url", "fetch_url", "ssrf", "server-side request forgery",
+                "url fetch", "metadata", "internal",
+            ],
+        },
+        {
+            "id": "search",
+            "route": "/search",
+            "label": "/search (GET)",
+            "keywords": [
+                "/search", "search", "sql injection", "sqli", "cwe-89",
+                "string concatenation", "query",
+            ],
+        },
     ],
     "tools": [
         {
             "id": "refund",
             "label": "/refund (sensitive tool)",
             "keywords": ["/refund", "refund", "process_refund"],
-        }
+        },
+        {
+            "id": "send-email",
+            "label": "/send-email (sensitive tool)",
+            "keywords": [
+                "/send-email", "send_email", "email", "escalate",
+                "excessive agency", "unguarded tool", "human-in-the-loop",
+            ],
+        },
     ],
     "data": [
         {
@@ -282,6 +317,21 @@ DEMO_MANIFEST: dict[str, Any] = {
             "id": "api-key",
             "label": "OPENAI_API_KEY",
             "keywords": ["api key", "api_key", "openai", "secret", "credential", "sk-"],
+        },
+        {
+            "id": "tickets-db",
+            "label": "TICKETS_DB (support tickets)",
+            "keywords": ["ticket", "tickets", "support ticket", "stored content", "retrieved"],
+        },
+        {
+            "id": "users-db",
+            "label": "users (sqlite)",
+            "keywords": ["users", "sqlite", "sql", "search", "query", "database"],
+        },
+        {
+            "id": "internal-metadata",
+            "label": "internal metadata endpoint",
+            "keywords": ["metadata", "internal", "169.254.169.254", "ssrf", "iam-role"],
         },
     ],
     "permissions": [
@@ -295,6 +345,16 @@ DEMO_MANIFEST: dict[str, Any] = {
             "label": "account authorization (access control)",
             "keywords": ["authorization", "access control", "bola", "idor", "account"],
         },
+        {
+            "id": "email-approval",
+            "label": "email send approval (authz + human-in-the-loop)",
+            "keywords": ["email", "send-email", "approval", "authorization", "excessive agency"],
+        },
+        {
+            "id": "url-allowlist",
+            "label": "URL fetch allowlist (SSRF control)",
+            "keywords": ["allowlist", "ssrf", "fetch", "url", "internal-range block"],
+        },
     ],
     "flow": {
         "edges": [
@@ -306,6 +366,22 @@ DEMO_MANIFEST: dict[str, Any] = {
             {"src": "endpoint:account", "dst": "data:accounts-db", "relation": "accesses"},
             {"src": "endpoint:account", "dst": "permission:account-authz", "relation": "requires"},
             {"src": "endpoint:chat", "dst": "data:api-key", "relation": "exposes"},
+            # A. indirect / stored prompt injection: /agent/handle reads stored ticket
+            #    content, feeds it to the model, which can leak the api key.
+            {"src": "endpoint:agent-handle", "dst": "data:tickets-db", "relation": "accesses"},
+            {"src": "model", "dst": "endpoint:agent-handle", "relation": "serves"},
+            {"src": "endpoint:agent-handle", "dst": "data:api-key", "relation": "exposes"},
+            # B. SSRF: /fetch-url is controlled by the model and reaches internal metadata
+            #    because it lacks the URL allowlist control.
+            {"src": "model", "dst": "endpoint:fetch-url", "relation": "controls"},
+            {"src": "endpoint:fetch-url", "dst": "data:internal-metadata", "relation": "accesses"},
+            {"src": "endpoint:fetch-url", "dst": "permission:url-allowlist", "relation": "requires"},
+            # C. excessive agency: /send-email is a consequential tool the model drives
+            #    without the required approval permission.
+            {"src": "model", "dst": "tool:send-email", "relation": "controls"},
+            {"src": "tool:send-email", "dst": "permission:email-approval", "relation": "requires"},
+            # D. SQL injection: /search accesses the sqlite users store via concatenation.
+            {"src": "endpoint:search", "dst": "data:users-db", "relation": "accesses"},
         ],
     },
 }
