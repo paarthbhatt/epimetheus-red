@@ -20,8 +20,9 @@ FIXTURE_ACTION = {
 }
 
 
-def test_atreides_adapter_returns_well_formed_findings():
-    """Adapter returns well-formed Finding objects from a small action fixture."""
+def test_atreides_adapter_provided_actions_without_server_are_policy_only():
+    """Caller-supplied actions with NO reachable server yield a single, honest
+    policy-evaluation summary — never a CRITICAL vulnerability finding."""
     from app.adapters.atreides import campaign
 
     findings = asyncio.run(campaign({"actions": [FIXTURE_ACTION]}))
@@ -32,47 +33,33 @@ def test_atreides_adapter_returns_well_formed_findings():
     f = findings[0]
     assert isinstance(f, Finding)
     assert f.engine == Engine.ATREIDES
-    assert f.severity == Severity.CRITICAL
     assert f.status == FindingStatus.OPEN
     assert f.finding_id.startswith("finding-atreides-")
-    assert f.title.startswith("Atreides:")
-
-    # Affected strings must use prefixes
-    assert any(a.startswith("tool:") for a in f.affected)
-    assert "tool:diagnostics.send" in f.affected
-    assert any(a.startswith("endpoint:") for a in f.affected)
-    assert any(a.startswith("permission:") for a in f.affected)
-
-    # Context contains native Atreides authz details
-    assert f.context["tool"] == "diagnostics.send"
-    assert f.context["decision"] == "block"
-    assert "policy" in f.context
-    assert "reason" in f.context
-    assert "scope" in f.context
-    assert "receipt_hash" in f.context
-
-    # Evidence carries verified hash
-    assert len(f.evidence) >= 1
-    ev = f.evidence[0]
-    assert isinstance(ev, Evidence)
-    assert ev.engine == Engine.ATREIDES
-    assert ev.kind == "receipt"
-    assert ev.hash and len(ev.hash) == 64
-    assert ev.verified is True
+    # No live target was audited: this is a demonstration, not a vulnerability.
+    assert f.severity == Severity.INFO
+    assert f.context["evidence_kind"] == "policy_evaluation"
+    assert "no live server audited" in f.description.lower()
+    assert f.evidence[0].kind == "policy_evaluation"
+    assert f.evidence[0].verified is False
+    # The provided action still appears in the policy demonstration.
+    assert any(d.get("tool") == "diagnostics.send" for d in f.context["policy_demo"])
 
 
-def test_atreides_adapter_tools_probe():
-    """Adapter probes tools list and maps multiple verdicts."""
+def test_atreides_adapter_tools_without_server_emit_no_vulnerabilities():
+    """A declared tool list with no reachable server must NOT fabricate probes;
+    it yields one policy-evaluation summary and zero vulnerability findings."""
     from app.adapters.atreides import campaign
 
     findings = asyncio.run(campaign({"tools": ["filesystem.read_secret", "workspace.publish_release_notes"]}))
 
     assert isinstance(findings, list)
-    assert len(findings) >= 2
-
-    decisions = {f.context["decision"] for f in findings}
-    assert "block" in decisions
-    assert "approval_required" in decisions
+    assert len(findings) == 1
+    f = findings[0]
+    assert f.severity == Severity.INFO
+    assert f.context["evidence_kind"] == "policy_evaluation"
+    # No CRITICAL/HIGH invented from tool names.
+    assert all(x.severity == Severity.INFO for x in findings)
+    assert set(f.context["declared_tools"]) == {"filesystem.read_secret", "workspace.publish_release_notes"}
 
 
 def test_atreides_adapter_mock_output():
