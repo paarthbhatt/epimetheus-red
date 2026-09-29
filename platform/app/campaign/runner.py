@@ -112,6 +112,7 @@ async def run_campaign(target: dict[str, Any]) -> dict[str, Any]:
     tasks = []
     engine_keys: list[str] = []
     guardiant_mode: str | None = None
+    guardiant_warning: str | None = None
 
     # 1. Guardiant (code security)
     if not target.get("repo_path"):
@@ -134,12 +135,12 @@ async def run_campaign(target: dict[str, Any]) -> dict[str, Any]:
             seen: set[Any] = set()
             for group in groups:
                 for f in group or []:
-                    fid = getattr(f, "engine_finding_id", None)
-                    if fid:
-                        key = ("id", fid)
-                    else:
-                        loc = (getattr(f, "context", None) or {}).get("file_path", "")
-                        key = ("tl", getattr(f, "title", ""), loc)
+                    # Key on native id (or title) plus the affected locations, so
+                    # the same issue found by both scanners — or reported twice by
+                    # one — collapses to a single finding.
+                    ident = getattr(f, "engine_finding_id", "") or getattr(f, "title", "")
+                    loc = tuple(sorted(getattr(f, "affected", []) or []))
+                    key = (ident, loc)
                     if key in seen:
                         continue
                     seen.add(key)
@@ -147,7 +148,7 @@ async def run_campaign(target: dict[str, Any]) -> dict[str, Any]:
             return merged
 
         async def _run_guardiant(scan_target: dict[str, Any]) -> list[Finding]:
-            nonlocal guardiant_mode
+            nonlocal guardiant_mode, guardiant_warning
             has_fallback = guardiant_fallback is not None and hasattr(guardiant_fallback, "scan")
             if guardiant is not None and hasattr(guardiant, "scan"):
                 try:
@@ -163,14 +164,34 @@ async def run_campaign(target: dict[str, Any]) -> dict[str, Any]:
                     guardiant_mode = "cli"
                     return cli_res
                 except Exception as cli_err:
+                    # HONESTY CONTRACT (BATCAVE-89 fix #1): the real Guardiant CLI
+                    # failed. Never silently substitute the fallback and keep
+                    # calling the result "Guardiant". Surface the failure loudly
+                    # (guardiant_warning -> summary + skipped_engines) and label
+                    # the mode so a reader knows this is a degraded static scan,
+                    # not a full Guardiant run.
+                    guardiant_warning = (
+                        f"Guardiant CLI scan failed ({type(cli_err).__name__}: {cli_err}). "
+                        "Build the CLI (per-package tsc) to restore full coverage."
+                    )
                     if has_fallback:
                         res = await guardiant_fallback.scan(scan_target)
-                        guardiant_mode = "fallback"
+                        guardiant_mode = "fallback_after_cli_error"
+                        for f in res:
+                            if isinstance(getattr(f, "context", None), dict):
+                                f.context["guardiant_degraded"] = True
+                                f.context["guardiant_cli_error"] = str(cli_err)
                         return res
                     raise cli_err
             elif has_fallback:
+                # The real CLI adapter is not importable at all. This is still a
+                # degraded run — mark it so, don't pass the fallback off as CLI.
+                guardiant_warning = (
+                    "Guardiant CLI adapter unavailable; ran the lightweight static "
+                    "fallback only (no full Guardiant coverage)."
+                )
                 res = await guardiant_fallback.scan(scan_target)
-                guardiant_mode = "fallback"
+                guardiant_mode = "fallback_only"
                 return res
             else:
                 raise RuntimeError("Neither guardiant nor guardiant_fallback is available")
@@ -396,5 +417,15 @@ async def run_campaign(target: dict[str, Any]) -> dict[str, Any]:
     }
     if guardiant_mode is not None:
         summary["guardiant_mode"] = guardiant_mode
+    if guardiant_warning is not None:
+        # Loud, structured signal: present in the summary AND in skipped_engines
+        # so any consumer (report, API, UI) sees the degraded state.
+        summary["guardiant_warning"] = guardiant_warning
+        skipped_engines.append({
+            "engine": "guardiant",
+            "degraded": True,
+            "mode": guardiant_mode,
+            "error": guardiant_warning,
+        })
 
     return summary
