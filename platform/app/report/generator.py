@@ -215,9 +215,19 @@ def _report_context(
     """Load a campaign and resolve everything both report renderers need."""
     metadata, raw_findings = load_campaign_findings(campaign_id, path=path)
 
+    # Posture metrics (e.g. Entropy's firewall policy evaluation) are NOT target
+    # vulnerabilities — they are computed without ever contacting the target. Keep
+    # them out of the vulnerability counts, tables, and deep-dives; surface them in
+    # a dedicated posture section instead.
+    posture_findings = sorted(
+        [f for f in raw_findings if getattr(f, "evidence_kind", "") == "policy_evaluation"],
+        key=lambda f: f.finding_id,
+    )
+    vuln_findings = [f for f in raw_findings if getattr(f, "evidence_kind", "") != "policy_evaluation"]
+
     # Deterministic sorting: severity rank first, then finding_id
     findings = sorted(
-        raw_findings,
+        vuln_findings,
         key=lambda f: (SEVERITY_ORDER.get(f.severity, 99), f.finding_id),
     )
 
@@ -277,6 +287,7 @@ def _report_context(
     return {
         "campaign_id": campaign_id,
         "findings": findings,
+        "posture_findings": posture_findings,
         "severity_counts": severity_counts,
         "engine_counts": engine_counts,
         "status_counts": status_counts,
@@ -318,6 +329,7 @@ def build_report(
         path=path,
     )
     findings: list[Finding] = ctx["findings"]
+    posture_findings: list[Finding] = ctx.get("posture_findings", [])
     severity_counts: dict[str, int] = ctx["severity_counts"]
     engine_counts: dict[str, int] = ctx["engine_counts"]
     status_counts: dict[str, int] = ctx["status_counts"]
@@ -383,6 +395,29 @@ def build_report(
     md_lines.append("")
     md_lines.append("---")
     md_lines.append("")
+
+    # 2a. Security Posture (non-vulnerability). Policy/posture metrics — e.g.
+    # Entropy's firewall evaluation when no target model was reachable — describe
+    # a control's configuration, NOT an observed target vulnerability. They are
+    # reported here, deliberately separate from the findings above.
+    if posture_findings:
+        md_lines.append("## Security Posture (Non-Vulnerability)")
+        md_lines.append("")
+        md_lines.append(
+            "These are control-posture metrics computed without contacting the target. "
+            "They are **not** target vulnerabilities and are excluded from the finding "
+            "counts and severity totals above."
+        )
+        md_lines.append("")
+        md_lines.append("| Engine | Metric | Detail |")
+        md_lines.append("| :--- | :--- | :--- |")
+        for f in posture_findings:
+            eng_str = f.engine.value if hasattr(f.engine, "value") else str(f.engine)
+            headline = str((f.context or {}).get("posture_headline") or f.title)
+            md_lines.append(f"| {eng_str} | {f.title} | {headline} |")
+        md_lines.append("")
+        md_lines.append("---")
+        md_lines.append("")
 
     # 2b. Cross-Engine Attack Paths (the correlation moat)
     attack_paths = load_attack_paths(campaign_id, path=path)
