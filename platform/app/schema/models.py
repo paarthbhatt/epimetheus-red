@@ -46,7 +46,7 @@ class Evidence(BaseModel):
     """
     evidence_id: str
     kind: Literal[
-        "reproduction", "receipt", "replay", "scan_output", "verdict",
+        "reproduction", "receipt", "replay", "trace_replay", "scan_output", "verdict",
         "hardening_delta",
     ]
     engine: Engine
