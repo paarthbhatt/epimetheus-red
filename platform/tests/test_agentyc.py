@@ -62,7 +62,8 @@ def test_agentyc_adapter_returns_findings():
         for ev in f.evidence:
             assert isinstance(ev, Evidence)
             assert ev.engine == Engine.AGENTYC
-            assert ev.kind == "replay"
+            assert ev.kind == "trace_replay"
+            assert ev.verified is False
             assert ev.hash  # stable hash present
         # affected uses prefixed format
         for a in f.affected:
