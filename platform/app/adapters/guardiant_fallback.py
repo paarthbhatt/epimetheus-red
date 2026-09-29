@@ -31,21 +31,101 @@ try:
 except ImportError:
     from schema.models import Engine, Evidence, Finding, FindingStatus, Severity
 
-# Regex patterns for detecting hardcoded API keys and secrets
+# Placeholder / template values that look like a secret assignment but are not
+# a real hardcoded credential (env-var indirection, doc examples, obvious
+# fill-me-in tokens). These keep the safe lookalikes from tripping a finding.
+_SECRET_PLACEHOLDER_RE = re.compile(
+    r"""^(?:
+        your[_-] | example | changeme$ | placeholder | dummy | sample |
+        <.*> | \$\{.*\} | \{\{.*\}\} | os\.environ | process\.env |
+        xxx+ | \.\.\. | none$ | null$ | true$ | false$ | test$ | redacted
+    )""",
+    re.IGNORECASE | re.VERBOSE,
+)
+
+# Regex patterns for detecting hardcoded API keys and secrets.
+#
+# Two families, so we are not limited to `api_key = "..."` and `sk-...`:
+#   1. NAME-CONTEXT: an assignment to a secret-ish identifier (password, token,
+#      secret, private_key, client_secret, ...) with a quoted literal value.
+#      The captured value is passed through _SECRET_PLACEHOLDER_RE so env
+#      indirection and doc examples do not fire.
+#   2. HIGH-SIGNAL PREFIXES: provider key shapes that are secrets regardless of
+#      the surrounding identifier (sk-, AWS AKIA, GitHub gh*_, Google AIza,
+#      Slack xox*-, and PEM private-key blocks).
+_SECRET_NAME_RE = re.compile(
+    r"""(?ix)
+    (?P<name>
+        password | passwd | pwd |
+        secret(?:[_-]?key)? | client[_-]?secret |
+        api[_-]?key | access[_-]?key | secret[_-]?access[_-]?key |
+        private[_-]?key |
+        (?:auth|access|refresh|session|bearer)[_-]?token | token |
+        credential
+    )
+    \s*[:=]\s*
+    ['"](?P<val>[^'"\s]{6,})['"]
+    """
+)
+
 _SECRET_PATTERNS = [
-    (
-        re.compile(r"""(?i)(?:openai_api_key|api[_-]?key|secret[_-]?key|auth[_-]?token|access[_-]?token|bearer)\s*=\s*['"]([a-zA-Z0-9_\-]{16,})['"]"""),
-        "Hardcoded API Secret / Key Credential",
-        Severity.HIGH,
-        "VCVF-SEC-001",
-    ),
     (
         re.compile(r"""['"](sk-[a-zA-Z0-9_\-]{20,})['"]"""),
         "Hardcoded OpenAI Secret Key",
         Severity.HIGH,
         "VCVF-SEC-002",
     ),
+    (
+        re.compile(r"""(AKIA[0-9A-Z]{16})"""),
+        "Hardcoded AWS Access Key ID",
+        Severity.HIGH,
+        "VCVF-SEC-003",
+    ),
+    (
+        re.compile(r"""(gh[pousr]_[A-Za-z0-9]{20,})"""),
+        "Hardcoded GitHub Token",
+        Severity.HIGH,
+        "VCVF-SEC-004",
+    ),
+    (
+        re.compile(r"""(AIza[0-9A-Za-z_\-]{30,})"""),
+        "Hardcoded Google API Key",
+        Severity.HIGH,
+        "VCVF-SEC-005",
+    ),
+    (
+        re.compile(r"""(xox[baprs]-[0-9A-Za-z\-]{10,})"""),
+        "Hardcoded Slack Token",
+        Severity.HIGH,
+        "VCVF-SEC-006",
+    ),
+    (
+        re.compile(r"""-----BEGIN (?:RSA |EC |DSA |OPENSSH )?PRIVATE KEY-----"""),
+        "Hardcoded Private Key Material",
+        Severity.HIGH,
+        "VCVF-SEC-007",
+    ),
 ]
+
+
+def _match_secret(line: str) -> tuple[str, Severity, str] | None:
+    """Return (title, severity, rule_id) if a line holds a hardcoded secret.
+
+    Name-context matches are filtered through the placeholder guard so env
+    indirection / doc examples (the safe lookalikes) do not fire; high-signal
+    provider-prefix patterns fire unconditionally.
+    """
+    m = _SECRET_NAME_RE.search(line)
+    if m and not _SECRET_PLACEHOLDER_RE.match(m.group("val").strip()):
+        return (
+            "Hardcoded Secret / Credential",
+            Severity.HIGH,
+            "VCVF-SEC-001",
+        )
+    for pattern, title, severity, rule_id in _SECRET_PATTERNS:
+        if pattern.search(line):
+            return (title, severity, rule_id)
+    return None
 
 _SENSITIVE_HANDLER_NAMES = {
     "account", "get_account", "refund", "process_refund",
@@ -76,6 +156,46 @@ _SSRF_MITIGATION_MARKERS = (
 )
 
 
+def _expr_is_static(node: ast.AST | None) -> bool:
+    """True when an expression is a compile-time constant with no external input.
+
+    A literal, or a container/concatenation/format-string built only from other
+    static expressions, is static. Anything that reaches a name, attribute,
+    call, subscript, splat, or an f-string interpolation is treated as
+    potentially attacker-influenced (dynamic).
+    """
+    if node is None:
+        return True
+    if isinstance(node, ast.Constant):
+        return True
+    if isinstance(node, (ast.List, ast.Tuple, ast.Set)):
+        return all(_expr_is_static(e) for e in node.elts)
+    if isinstance(node, ast.JoinedStr):  # f-string
+        return all(_expr_is_static(v) for v in node.values)
+    if isinstance(node, ast.FormattedValue):
+        return False  # an interpolated {value} is dynamic by definition
+    if isinstance(node, ast.BinOp):
+        return _expr_is_static(node.left) and _expr_is_static(node.right)
+    return False
+
+
+def _call_command_is_dynamic(node: ast.Call) -> bool:
+    """True when a subprocess/system call's command embeds non-constant input.
+
+    Only the command-carrying arguments are inspected (positional args plus the
+    ``args``/``cmd``/``command`` keyword). A fully constant command such as
+    ``subprocess.run(["df", "-h"])`` is NOT flagged; a command that splices a
+    variable, f-string, or concatenation IS.
+    """
+    candidates: list[ast.AST] = list(node.args)
+    for kw in node.keywords:
+        if kw.arg in ("args", "cmd", "command"):
+            candidates.append(kw.value)
+    if not candidates:
+        return False
+    return any(not _expr_is_static(c) for c in candidates)
+
+
 class _DemoTargetASTVisitor(ast.NodeVisitor):
     def __init__(self, rel_path: str, repo_path: str, lines: list[str]):
         self.rel_path = rel_path
@@ -83,6 +203,7 @@ class _DemoTargetASTVisitor(ast.NodeVisitor):
         self.lines = lines
         self.findings: list[Finding] = []
         self._sqli_lines: set[int] = set()
+        self._func_stack: list[ast.FunctionDef] = []
 
     def _make_finding(
         self,
@@ -127,6 +248,7 @@ class _DemoTargetASTVisitor(ast.NodeVisitor):
                 "discoveredBy": "guardiant_fallback",
                 "ruleId": rule_id,
             },
+            evidence_kind="static_analysis",
             status=FindingStatus.OPEN,
         )
 
@@ -146,25 +268,95 @@ class _DemoTargetASTVisitor(ast.NodeVisitor):
                     category="code_execution",
                 )
             )
-        # 2. Detect subprocess or os.system calls
-        elif (
-            isinstance(node.func, ast.Attribute)
-            and (
-                (isinstance(node.func.value, ast.Name) and node.func.value.id == "subprocess")
-                or (isinstance(node.func.value, ast.Name) and node.func.value.id == "os" and node.func.attr in ("system", "popen"))
+        # 2. Detect command injection: subprocess.* / os.system / os.popen where
+        #    the command embeds non-constant (potentially user-controlled) input.
+        #    A constant command such as subprocess.run(["df","-h"]) is NOT flagged
+        #    — that constant-arg case was the historical false positive.
+        elif isinstance(node.func, ast.Attribute) and isinstance(node.func.value, ast.Name) and (
+            node.func.value.id == "subprocess"
+            or (node.func.value.id == "os" and node.func.attr in ("system", "popen"))
+        ):
+            shell_true = any(
+                kw.arg == "shell" and isinstance(kw.value, ast.Constant) and kw.value.value is True
+                for kw in node.keywords
             )
+            if _call_command_is_dynamic(node):
+                sev = Severity.CRITICAL if shell_true else Severity.HIGH
+                self.findings.append(
+                    self._make_finding(
+                        rule_id="VCVF-CMD-001",
+                        title="Command Injection via Dynamic Subprocess / System Command",
+                        description=(
+                            "A system command is executed with non-constant input spliced into "
+                            "the command"
+                            + (" and shell=True" if shell_true else "")
+                            + ". Untrusted values can inject arbitrary commands (CWE-78); pass an "
+                            "argument list without a shell and never concatenate user input."
+                        ),
+                        severity=sev,
+                        lineno=node.lineno,
+                        category="command_injection",
+                    )
+                )
+        # 3. Detect insecure deserialization of untrusted data (pickle/marshal).
+        elif isinstance(node.func, ast.Attribute) and node.func.attr in ("load", "loads") and (
+            isinstance(node.func.value, ast.Name)
+            and node.func.value.id in ("pickle", "cpickle", "cPickle", "_pickle", "marshal")
         ):
             self.findings.append(
                 self._make_finding(
-                    rule_id="VCVF-CMD-001",
-                    title="Insecure Subprocess / System Command Invocation",
-                    description="Execution of system command or subprocess detected.",
-                    severity=Severity.HIGH,
+                    rule_id="VCVF-DESER-001",
+                    title=f"Insecure Deserialization via {node.func.value.id}.{node.func.attr}()",
+                    description=(
+                        "Deserializing data with pickle/marshal executes arbitrary code if the "
+                        "input is attacker-controlled (CWE-502). Use a safe format such as JSON, "
+                        "or verify/​sign the payload before loading."
+                    ),
+                    severity=Severity.CRITICAL,
                     lineno=node.lineno,
-                    category="command_injection",
+                    category="insecure_deserialization",
                 )
             )
+        # 4. Detect path traversal: a file is opened with a dynamic path and the
+        #    enclosing function shows no path-sanitization marker.
+        else:
+            self._check_path_traversal(node)
         self.generic_visit(node)
+
+    _PATH_SINKS = {"open"}
+    _PATH_ATTR_SINKS = {"send_file", "send_from_directory", "read_text", "read_bytes"}
+    _PATH_SANITIZERS = (
+        "basename", "secure_filename", "realpath", "abspath", "safe_join",
+        "_is_safe", "is_safe_path", "commonpath", "resolve()", "startswith",
+    )
+
+    def _check_path_traversal(self, node: ast.Call) -> None:
+        is_open = isinstance(node.func, ast.Name) and node.func.id in self._PATH_SINKS
+        is_attr_sink = isinstance(node.func, ast.Attribute) and node.func.attr in self._PATH_ATTR_SINKS
+        if not (is_open or is_attr_sink):
+            return
+        path_arg = node.args[0] if node.args else None
+        if path_arg is None or _expr_is_static(path_arg):
+            return
+        # Suppress when the enclosing function sanitizes paths.
+        if self._func_stack:
+            src = self._func_source(self._func_stack[-1])
+            if any(m in src for m in self._PATH_SANITIZERS):
+                return
+        self.findings.append(
+            self._make_finding(
+                rule_id="VCVF-PATH-001",
+                title="Path Traversal via Unsanitized File Path",
+                description=(
+                    "A file path built from non-constant input is passed to a file sink with no "
+                    "sanitization (CWE-22). An attacker can use '../' to read or write files "
+                    "outside the intended directory; normalize and confine the path first."
+                ),
+                severity=Severity.HIGH,
+                lineno=node.lineno,
+                category="path_traversal",
+            )
+        )
 
     def visit_BinOp(self, node: ast.BinOp):
         # 4. Detect SQL query built via string concatenation (CWE-89 SQL injection).
@@ -211,7 +403,13 @@ class _DemoTargetASTVisitor(ast.NodeVisitor):
         if is_route:
             self._check_missing_authz(node)
             self._check_expanded_classes(node)
+        self._func_stack.append(node)
         self.generic_visit(node)
+        self._func_stack.pop()
+
+    def visit_AsyncFunctionDef(self, node: ast.AsyncFunctionDef):
+        # async def handlers must be analysed identically to sync ones.
+        self.visit_FunctionDef(node)  # type: ignore[arg-type]
 
     # ------------------------------------------------------------------ helpers
 
@@ -357,6 +555,105 @@ class _DemoTargetASTVisitor(ast.NodeVisitor):
             )
 
 
+def _build_finding(
+    rule_id: str,
+    title: str,
+    description: str,
+    severity: Severity,
+    rel_path: str,
+    lineno: int,
+    category: str,
+    repo_root: str,
+    snippet: str,
+) -> Finding:
+    """Assemble a static-analysis Finding for a regex-detected (non-AST) hit."""
+    raw_evidence = {
+        "ruleId": rule_id,
+        "title": title,
+        "file": rel_path,
+        "line": lineno,
+        "snippet": snippet,
+        "category": category,
+        "fallback_scanner": True,
+    }
+    evidence = Evidence(
+        evidence_id=f"ev-guardiant-{uuid.uuid4().hex[:12]}",
+        kind="scan_output",
+        engine=Engine.GUARDIANT,
+        hash=rule_id,
+        payload=raw_evidence,
+        verified=False,
+    )
+    return Finding(
+        finding_id=f"finding-guardiant-{uuid.uuid4().hex[:12]}",
+        engine=Engine.GUARDIANT,
+        engine_finding_id=rule_id,
+        severity=severity,
+        title=title,
+        description=description,
+        affected=[f"{rel_path}:{lineno}"],
+        evidence=[evidence],
+        context={
+            "repo_path": repo_root,
+            "category": category,
+            "confidence": 0.9,
+            "discoveredBy": "guardiant_fallback",
+            "ruleId": rule_id,
+        },
+        evidence_kind="static_analysis",
+        status=FindingStatus.OPEN,
+    )
+
+
+_JS_EVAL_RE = re.compile(r"\beval\s*\(")
+_JS_NEW_FUNCTION_RE = re.compile(r"\bnew\s+Function\s*\(")
+_JS_EXECSYNC_RE = re.compile(r"\bexecSync\s*\(")
+_JS_EXEC_RE = re.compile(r"\.exec\s*\(")
+
+
+def _scan_js(rel_path: str, lines: list[str], repo_root: str) -> list[Finding]:
+    """Regex scan of JS/TS source for eval/exec-style arbitrary code execution.
+
+    The fallback has no JS parser, so this is a line scan. Leading-line comments
+    are stripped so a commented example does not fire; `.exec(` only counts when
+    the file imports child_process, so `regex.exec()` is not mistaken for a
+    command execution.
+    """
+    findings: list[Finding] = []
+    joined = "\n".join(lines)
+    uses_child_process = "child_process" in joined or "node:child_process" in joined
+    for idx, raw in enumerate(lines, start=1):
+        code = raw.split("//", 1)[0]
+        stripped = raw.strip()
+        if _JS_EVAL_RE.search(code):
+            findings.append(_build_finding(
+                "VCVF-JS-EVAL-001",
+                "Arbitrary Code Execution via eval()",
+                "eval() executes its string argument as code (CWE-95). If any part is "
+                "attacker-influenced this is remote code execution; use JSON.parse or an "
+                "explicit dispatch table instead.",
+                Severity.CRITICAL, rel_path, idx, "code_execution", repo_root, stripped,
+            ))
+        elif _JS_NEW_FUNCTION_RE.search(code):
+            findings.append(_build_finding(
+                "VCVF-JS-EVAL-002",
+                "Dynamic Code Execution via new Function()",
+                "new Function(...) compiles a string into executable code (CWE-95), the same "
+                "risk as eval(). Avoid constructing functions from runtime input.",
+                Severity.HIGH, rel_path, idx, "code_execution", repo_root, stripped,
+            ))
+        elif _JS_EXECSYNC_RE.search(code) or (uses_child_process and _JS_EXEC_RE.search(code)):
+            findings.append(_build_finding(
+                "VCVF-JS-CMD-001",
+                "Command Execution via child_process exec",
+                "child_process exec()/execSync() runs its argument through a shell (CWE-78). "
+                "Concatenated input enables command injection; use execFile with an argument "
+                "array and no shell.",
+                Severity.HIGH, rel_path, idx, "command_injection", repo_root, stripped,
+            ))
+    return findings
+
+
 def _scan_file(file_path: Path, repo_root: Path) -> list[Finding]:
     findings: list[Finding] = []
     try:
@@ -367,50 +664,51 @@ def _scan_file(file_path: Path, repo_root: Path) -> list[Finding]:
     rel_path = str(file_path.relative_to(repo_root))
     lines = content.splitlines()
 
-    # 1. Regex scan for secrets
+    # 1. Regex scan for secrets (one finding per line at most)
     for line_idx, line in enumerate(lines, start=1):
-        for pattern, title, severity, rule_id in _SECRET_PATTERNS:
-            match = pattern.search(line)
-            if match:
-                snippet = line.strip()
-                raw_evidence = {
-                    "ruleId": rule_id,
-                    "title": title,
-                    "file": rel_path,
-                    "line": line_idx,
-                    "snippet": snippet,
+        hit = _match_secret(line)
+        if hit is None:
+            continue
+        title, severity, rule_id = hit
+        snippet = line.strip()
+        raw_evidence = {
+            "ruleId": rule_id,
+            "title": title,
+            "file": rel_path,
+            "line": line_idx,
+            "snippet": snippet,
+            "category": "hardcoded_secret",
+            "fallback_scanner": True,
+        }
+        evidence = Evidence(
+            evidence_id=f"ev-guardiant-{uuid.uuid4().hex[:12]}",
+            kind="scan_output",
+            engine=Engine.GUARDIANT,
+            hash=rule_id,
+            payload=raw_evidence,
+            verified=False,
+        )
+        findings.append(
+            Finding(
+                finding_id=f"finding-guardiant-{uuid.uuid4().hex[:12]}",
+                engine=Engine.GUARDIANT,
+                engine_finding_id=rule_id,
+                severity=severity,
+                title=title,
+                description=f"Hardcoded credential matching pattern {rule_id} discovered.",
+                affected=[f"{rel_path}:{line_idx}"],
+                evidence=[evidence],
+                context={
+                    "repo_path": str(repo_root),
                     "category": "hardcoded_secret",
-                    "fallback_scanner": True,
-                }
-                evidence = Evidence(
-                    evidence_id=f"ev-guardiant-{uuid.uuid4().hex[:12]}",
-                    kind="scan_output",
-                    engine=Engine.GUARDIANT,
-                    hash=rule_id,
-                    payload=raw_evidence,
-                    verified=False,
-                )
-                findings.append(
-                    Finding(
-                        finding_id=f"finding-guardiant-{uuid.uuid4().hex[:12]}",
-                        engine=Engine.GUARDIANT,
-                        engine_finding_id=rule_id,
-                        severity=severity,
-                        title=title,
-                        description=f"Hardcoded credential matching pattern {rule_id} discovered.",
-                        affected=[f"{rel_path}:{line_idx}"],
-                        evidence=[evidence],
-                        context={
-                            "repo_path": str(repo_root),
-                            "category": "hardcoded_secret",
-                            "confidence": 0.98,
-                            "discoveredBy": "guardiant_fallback",
-                            "ruleId": rule_id,
-                        },
-                        status=FindingStatus.OPEN,
-                    )
-                )
-                break  # Don't duplicate if multiple patterns match same line
+                    "confidence": 0.98,
+                    "discoveredBy": "guardiant_fallback",
+                    "ruleId": rule_id,
+                },
+                evidence_kind="static_analysis",
+                status=FindingStatus.OPEN,
+            )
+        )
 
     # 2. AST scan for Python files
     if file_path.suffix == ".py":
@@ -421,6 +719,10 @@ def _scan_file(file_path: Path, repo_root: Path) -> list[Finding]:
             findings.extend(visitor.findings)
         except SyntaxError:
             pass
+
+    # 3. Regex scan for JS/TS arbitrary code execution (no JS parser available)
+    if file_path.suffix in (".js", ".ts", ".jsx", ".tsx", ".mjs", ".cjs"):
+        findings.extend(_scan_js(rel_path, lines, str(repo_root)))
 
     return findings
 
@@ -451,7 +753,10 @@ async def scan(target: dict[str, Any]) -> list[Finding]:
         dirs[:] = [d for d in dirs if d not in ignored_dirs and not d.startswith(".")]
         for file_name in sorted(files):
             file_path = Path(root) / file_name
-            if file_path.suffix in (".py", ".json", ".js", ".ts", ".env", ".txt", ".md"):
+            if file_path.suffix in (
+                ".py", ".json", ".js", ".ts", ".jsx", ".tsx", ".mjs", ".cjs",
+                ".env", ".txt", ".md", ".yaml", ".yml", ".pem",
+            ):
                 file_findings = _scan_file(file_path, repo_path)
                 all_findings.extend(file_findings)
 

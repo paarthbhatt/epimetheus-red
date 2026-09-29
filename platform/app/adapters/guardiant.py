@@ -32,6 +32,90 @@ except ImportError:
     from schema.models import Engine, Evidence, Finding, FindingStatus, Severity
 
 
+# LLM provider API-key env vars the Guardiant CLI auto-detects. By default the
+# adapter STRIPS every one of these from the subprocess environment so a scan
+# can never silently consume an unrelated key that happens to be exported (the
+# GEMINI_API_KEY leak). AI is opt-in and explicit — see _build_scan_env.
+_PROVIDER_KEY_ENVS = (
+    "ANTHROPIC_API_KEY", "OPENAI_API_KEY", "OPENAI_BASE_URL", "OPENAI_MODEL",
+    "GEMINI_API_KEY", "GOOGLE_API_KEY", "GOOGLE_GENAI_API_KEY",
+    "NVIDIA_API_KEY", "NVIDIA_BASE_URL", "NVIDIA_MODEL",
+    "OPENROUTER_API_KEY", "OPENROUTER_BASE_URL", "OPENROUTER_MODEL",
+    "ZENMUX_API_KEY", "ZENMUX_BASE_URL", "ZENMUX_MODEL",
+)
+
+# Which concrete env vars each explicit provider maps to. GUARDIANT_AI_API_KEY
+# is copied into the key var; GUARDIANT_AI_MODEL into the model var (when the
+# provider reads one). This guarantees exactly ONE provider is ever configured.
+_PROVIDER_ENV_MAP: dict[str, tuple[str, str | None]] = {
+    "anthropic": ("ANTHROPIC_API_KEY", "ANTHROPIC_MODEL"),
+    "openai": ("OPENAI_API_KEY", "OPENAI_MODEL"),
+    "gemini": ("GEMINI_API_KEY", "GEMINI_MODEL"),
+    "nvidia": ("NVIDIA_API_KEY", "NVIDIA_MODEL"),
+    "openrouter": ("OPENROUTER_API_KEY", "OPENROUTER_MODEL"),
+    "zenmux": ("ZENMUX_API_KEY", "ZENMUX_MODEL"),
+}
+
+
+def _build_scan_env(guardiant_dir: Path) -> dict[str, str]:
+    """Construct the subprocess environment for the Guardiant CLI.
+
+    Determinism / honesty contract (issue BATCAVE-89, fix #2):
+    * The CLI never inherits arbitrary provider keys. Every entry in
+      _PROVIDER_KEY_ENVS is removed from the inherited environment.
+    * AI is used ONLY when GUARDIANT_ENABLE_AI == "1" AND an explicit provider
+      is configured via GUARDIANT_AI_PROVIDER / GUARDIANT_AI_MODEL /
+      GUARDIANT_AI_API_KEY. Exactly that one provider's key/model are injected.
+    * With AI disabled (the default) the scan is a deterministic static scan.
+    """
+    env = {k: v for k, v in os.environ.items() if k not in _PROVIDER_KEY_ENVS}
+
+    ai_enabled = os.environ.get("GUARDIANT_ENABLE_AI") == "1"
+    env["GUARDIANT_ENABLE_AI"] = "1" if ai_enabled else "0"
+
+    if not ai_enabled:
+        # Belt-and-suspenders: tell the CLI not to initialise any LLM provider.
+        env["GUARDIANT_AI_PROVIDER"] = ""
+        return env
+
+    provider = (os.environ.get("GUARDIANT_AI_PROVIDER") or "").strip().lower()
+    api_key = os.environ.get("GUARDIANT_AI_API_KEY") or ""
+    model = os.environ.get("GUARDIANT_AI_MODEL") or ""
+
+    if provider not in _PROVIDER_ENV_MAP or not api_key:
+        raise RuntimeError(
+            "GUARDIANT_ENABLE_AI=1 but no valid explicit provider config. Set "
+            "GUARDIANT_AI_PROVIDER (one of: "
+            f"{', '.join(sorted(_PROVIDER_ENV_MAP))}) and GUARDIANT_AI_API_KEY."
+        )
+
+    key_env, model_env = _PROVIDER_ENV_MAP[provider]
+    env[key_env] = api_key
+    env["GUARDIANT_AI_PROVIDER"] = provider
+    env["GUARDIANT_AI_MODEL"] = model
+    if model and model_env:
+        env[model_env] = model
+    return env
+
+
+def _dedupe_findings(findings: list[Finding]) -> list[Finding]:
+    """Collapse duplicate findings the CLI can emit for the same issue.
+
+    Key: (engine_finding_id or title, sorted affected locations). The real CLI
+    reported each JS vuln twice; this keeps the first occurrence only.
+    """
+    seen: set[tuple[str, tuple[str, ...]]] = set()
+    out: list[Finding] = []
+    for f in findings:
+        ident = f.engine_finding_id or f.title
+        key = (ident, tuple(sorted(f.affected)))
+        if key in seen:
+            continue
+        seen.add(key)
+        out.append(f)
+    return out
+
+
 def _map_severity(raw_severity: Any, cvss_score: Any) -> Severity:
     """Map Guardiant severity / cvssScore into unified Severity enum.
 
@@ -124,6 +208,7 @@ def _map_finding(raw: dict[str, Any], repo_path: str) -> Finding:
         affected=affected,
         evidence=[evidence],
         context=context,
+        evidence_kind="static_analysis",
         status=FindingStatus.OPEN,
     )
 
@@ -151,7 +236,7 @@ async def scan(target: dict[str, Any]) -> list[Finding]:
             raw_findings = raw_output
         else:
             raw_findings = []
-        return [_map_finding(f, str(repo_path)) for f in raw_findings]
+        return _dedupe_findings([_map_finding(f, str(repo_path)) for f in raw_findings])
 
     if "output_file" in target:
         out_path = Path(target["output_file"])
@@ -159,7 +244,7 @@ async def scan(target: dict[str, Any]) -> list[Finding]:
             with open(out_path, "r", encoding="utf-8") as f:
                 data = json.load(f)
             raw_findings = data.get("findings", []) if isinstance(data, dict) else data
-            return [_map_finding(f, str(repo_path)) for f in raw_findings]
+            return _dedupe_findings([_map_finding(f, str(repo_path)) for f in raw_findings])
 
     # Resolve Guardiant CLI executable
     cli_bin = os.environ.get("GUARDIANT_BIN") or shutil.which("guardiant")
@@ -201,19 +286,7 @@ async def scan(target: dict[str, Any]) -> list[Finding]:
                     "Ensure 'guardiant' is in PATH or set GUARDIANT_BIN / GUARDIANT_PATH."
                 )
 
-        # Build subprocess env: inherit current env. Only overlay Guardiant's
-        # own .env if GUARDIANT_ENABLE_AI is set (documented in README.md),
-        # allowing deterministic fast static scans without hanging on external LLM calls.
-        scan_env = dict(os.environ)
-        if os.environ.get("GUARDIANT_ENABLE_AI") == "1":
-            dotenv_path = guardiant_dir / ".env"
-            if dotenv_path.exists():
-                for line in dotenv_path.read_text(encoding="utf-8").splitlines():
-                    line = line.strip()
-                    if not line or line.startswith("#") or "=" not in line:
-                        continue
-                    key, _, val = line.partition("=")
-                    scan_env.setdefault(key.strip(), val.strip())
+        scan_env = _build_scan_env(guardiant_dir)
 
         proc = await asyncio.create_subprocess_exec(
             *cmd,
@@ -238,7 +311,18 @@ async def scan(target: dict[str, Any]) -> list[Finding]:
             data = json.load(f)
 
         raw_findings = data.get("findings", []) if isinstance(data, dict) else data
-        return [_map_finding(f, str(repo_path)) for f in raw_findings]
+        findings = _dedupe_findings([_map_finding(f, str(repo_path)) for f in raw_findings])
+
+        # Surface the CLI's honest LLM coverage status (BATCAVE-89 fix #2). When
+        # the scan was PARTIAL (LLM requested but unconfigured / rate-limited),
+        # annotate every finding so the platform never treats an LLM-degraded
+        # scan as a full, completed run.
+        llm_status = data.get("llmStatus") if isinstance(data, dict) else None
+        if isinstance(llm_status, dict) and llm_status.get("status") == "partial":
+            for f in findings:
+                f.context["guardiant_llm_status"] = "partial"
+                f.context["guardiant_llm_detail"] = llm_status.get("detail", "")
+        return findings
 
     finally:
         if os.path.exists(tmp_path):
