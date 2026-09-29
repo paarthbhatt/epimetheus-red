@@ -192,20 +192,33 @@ async def run_campaign(target: dict[str, Any]) -> dict[str, Any]:
         # Normalize endpoint: adapters expect a dict of metadata. A bare
         # string (e.g. "prompts-only" or a URL) is coerced, not passed raw.
         _ep = target.get("endpoint")
-        entropy_ctx: dict[str, Any] | None
+        entropy_ctx: dict[str, Any] = {}
         if isinstance(_ep, dict):
-            entropy_ctx = _ep
+            entropy_ctx = dict(_ep)
+            entropy_ctx["endpoint"] = _ep
         elif isinstance(_ep, str) and _ep:
-            entropy_ctx = {"endpoint": _ep}
-        else:
-            entropy_ctx = None
+            entropy_ctx["endpoint"] = _ep
+        # A caller may hand Entropy a live target sender directly.
+        if callable(target.get("target_model")):
+            entropy_ctx["target_model"] = target["target_model"]
+
+        # These probe strings are attacks by construction, so the target is
+        # tested even for obfuscation the firewall's own layers would miss.
+        entropy_ctx["is_attack_probe"] = True
 
         async def _run_entropy(probe_prompts: list[str]) -> list[Finding]:
-            res: list[Finding] = []
-            for p in probe_prompts:
-                f_list = await entropy.evaluate(p, context=entropy_ctx)
-                res.extend(f_list)
-            return res
+            # Is a live target reachable? If so, SEND each attack probe and grade
+            # the observed response (target-verified findings). If not, emit ZERO
+            # per-string findings and report a single firewall posture metric
+            # instead — never grade our own probe strings as target vulnerabilities.
+            target_reachable = entropy._resolve_target(entropy_ctx) is not None
+            if target_reachable:
+                res: list[Finding] = []
+                for p in probe_prompts:
+                    res.extend(await entropy.evaluate(p, context=entropy_ctx))
+                return res
+            posture = await entropy.firewall_posture(probe_prompts, context=entropy_ctx)
+            return [posture] if posture is not None else []
 
         tasks.append(_run_entropy(prompts))
         engine_keys.append("entropy")
@@ -291,11 +304,14 @@ async def run_campaign(target: dict[str, Any]) -> dict[str, Any]:
     # Graph nodes creation:
     comp_node_id = f"node-comp-{campaign_id}"
     comp_label = str(target.get("repo_path") or target.get("target") or "target-system")
+    # Strip non-serializable values (e.g. a target_model callable an adapter uses
+    # to reach the live target) before persisting the target into graph attributes.
+    persisted_target = {k: v for k, v in target.items() if not callable(v)}
     component_node = SecurityNode(
         node_id=comp_node_id,
         kind="component",
         label=comp_label,
-        attributes={"target": target, "campaign_id": campaign_id},
+        attributes={"target": persisted_target, "campaign_id": campaign_id},
         links=[],
     )
     upsert_node(component_node)

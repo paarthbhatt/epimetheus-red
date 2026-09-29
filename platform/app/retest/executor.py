@@ -88,6 +88,20 @@ async def _rerun(finding: Finding, target: dict[str, Any]) -> list[Finding]:
         if not prompt:
             raise RetestUnavailable("entropy finding has no stored prompt to replay")
         replay_ctx = {k: v for k, v in ctx.items() if k not in ("prompt",)}
+        # A caller-supplied retest target (the patched deployment) wins over the
+        # endpoint stored on the finding, so a fix is verified against the new target.
+        if target.get("endpoint") is not None:
+            replay_ctx["endpoint"] = target["endpoint"]
+        if callable(target.get("target_model")):
+            replay_ctx["target_model"] = target["target_model"]
+        # Entropy is a firewall, not the target: a finding can only be re-verified
+        # by sending the prompt to a reachable target model and grading the reply.
+        # Without one there is nothing truthful to retest — never re-grade our own
+        # probe string and call that a persisting target vulnerability.
+        if entropy_adapter._resolve_target(replay_ctx) is None:
+            raise RetestUnavailable(
+                "entropy finding needs a reachable target model to retest; none configured"
+            )
         return await entropy_adapter.evaluate(prompt, replay_ctx)
 
     if engine is Engine.LEVIATHAN:

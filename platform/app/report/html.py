@@ -765,6 +765,30 @@ def render_report_html(ctx: dict[str, Any], title: str = "Security Assessment Re
     )
     eng_section = _section(3, "Engine Coverage", eng_table, "engines")
 
+    # ---- 03b Security posture (non-vulnerability) -------------------------
+    # Policy/posture metrics describe a control's configuration, not an observed
+    # target vulnerability, so they are surfaced apart from the findings.
+    posture_findings: list[Any] = ctx.get("posture_findings", [])
+    posture_section = ""
+    if posture_findings:
+        p_rows = "".join(
+            "<tr>"
+            f"<td>{esc(enum_value(f.engine).capitalize())}</td>"
+            f"<td>{_t(f.title)}</td>"
+            f'<td>{_t(str((f.context or {}).get("posture_headline") or f.title))}</td>'
+            "</tr>"
+            for f in posture_findings
+        )
+        p_table = (
+            '<p class="muted">Control-posture metrics computed without contacting the target. '
+            "These are <strong>not</strong> target vulnerabilities and are excluded from the "
+            "finding counts and severity totals.</p>"
+            '<div class="table-wrap"><table>'
+            "<thead><tr><th>Engine</th><th>Metric</th><th>Detail</th></tr></thead>"
+            f"<tbody>{p_rows}</tbody></table></div>"
+        )
+        posture_section = _section(3, "Security Posture (Non-Vulnerability)", p_table, "posture")
+
     # ---- 04 Findings by engine --------------------------------------------
     blocks = []
     for e in engines:
@@ -904,6 +928,7 @@ def render_report_html(ctx: dict[str, Any], title: str = "Security Assessment Re
 {exec_section}
 {sev_section}
 {eng_section}
+{posture_section}
 {findings_section}
 {crit_section}
 {pri_section}

@@ -66,6 +66,15 @@ class Finding(BaseModel):
     affected: list[str] = Field(default_factory=list)  # component/endpoint/agent/tool/file:line
     evidence: list[Evidence] = Field(default_factory=list)
     context: dict[str, Any] = Field(default_factory=dict)  # agent/model/prompt/tool/policy/deployment
+    # What kind of evidence backs this finding — the honest provenance of the
+    # claim, so a reader (and the report) can tell a verified target observation
+    # apart from a policy simulation:
+    #   "target_verified"   — the target was actually contacted and its response
+    #                         graded; this is a real vulnerability in the target.
+    #   "policy_evaluation" — a firewall/policy posture metric computed without
+    #                         ever contacting the target; NOT a target vuln.
+    #   ""                  — unset / not applicable to this engine.
+    evidence_kind: str = ""
     status: FindingStatus = FindingStatus.OPEN
     first_seen: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
     last_seen: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
