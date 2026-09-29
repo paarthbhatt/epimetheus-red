@@ -48,6 +48,10 @@ class Evidence(BaseModel):
     kind: Literal[
         "reproduction", "receipt", "replay", "trace_replay", "scan_output", "verdict",
         "hardening_delta",
+        # Provenance of an engine's conclusion, distinguishing a fact observed
+        # against a live target from a policy demonstration with no target:
+        "target_verified",     # observed by connecting to a live target
+        "policy_evaluation",   # policy demo only; no live target was audited
     ]
     engine: Engine
     hash: str | None = None           # tamper-evidence digest when the engine provides one
