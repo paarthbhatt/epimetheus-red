@@ -34,6 +34,20 @@ for pkg in shared queue database core; do
 done
 pnpm --filter @guardiant/cli build
 
+# Verify the REAL CLI built and runs. If it did not, fail loudly — the platform
+# must never silently fall back to the lightweight static scanner and keep
+# calling the result "Guardiant" (issue BATCAVE-89 fix #1).
+CLI_ENTRY="$ROOT/engines/Guardiant/apps/cli/dist/index.js"
+if [[ ! -f "$CLI_ENTRY" ]]; then
+  echo "FATAL: Guardiant CLI build produced no $CLI_ENTRY — refusing to continue." >&2
+  exit 1
+fi
+if ! node "$CLI_ENTRY" --version >/dev/null 2>&1; then
+  echo "FATAL: Guardiant CLI built but does not run ($CLI_ENTRY --version failed)." >&2
+  exit 1
+fi
+echo "Guardiant CLI verified: $(node "$CLI_ENTRY" --version)"
+
 echo
 echo "Setup complete. Configure local engine provider credentials in:"
 echo "  $ROOT/engines/Guardiant/.env"
