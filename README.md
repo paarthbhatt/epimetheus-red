@@ -6,6 +6,12 @@
 
 Epimetheus Red is one self-contained product repository. It vendors five specialized security engines behind one orchestration layer, one unified finding contract, one dashboard, and one client-ready reporting workflow.
 
+## Launch film
+
+[![Epimetheus Red launch film: click to watch](brag-output/brag.jpg)](https://github.com/paarthbhatt/epimetheus-red/raw/master/brag-output/brag.mp4)
+
+**[▶ Watch the 40s launch film](https://github.com/paarthbhatt/epimetheus-red/raw/master/brag-output/brag.mp4)**: one chat message moves $50,000 on the SupportBot reference target; Epimetheus attacks it with five engines, maps the attack path, and replays the exploit to prove the fix. Source and details in [`brag-output/`](brag-output/).
+
 ## What it does
 
 ```text
