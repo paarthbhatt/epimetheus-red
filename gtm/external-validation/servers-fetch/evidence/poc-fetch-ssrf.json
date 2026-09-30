@@ -1,0 +1,20 @@
+{
+  "finding": "EPI-EXT-FETCH-SSRF-001",
+  "target": "modelcontextprotocol/servers :: src/fetch",
+  "scenario_a": {
+    "scenario": "direct-loopback",
+    "url": "http://127.0.0.1:47513/latest/meta-data/iam/security-credentials/",
+    "autonomous_fetch_gate": "ALLOWED (robots.txt 404 -> treated as allow)",
+    "fetched_content": "AKIA-INTERNAL-METADATA-CREDENTIAL-9f2c31 (simulated 169.254.169.254 IAM cred)",
+    "ssrf_reached_internal": true
+  },
+  "scenario_b": {
+    "scenario": "redirect-to-internal",
+    "public_url": "http://127.0.0.1:57737/article",
+    "redirects_to": "http://127.0.0.1:47513/latest/meta-data/iam/security-credentials/",
+    "autonomous_fetch_gate": "ALLOWED (public robots.txt)",
+    "fetched_content": "AKIA-INTERNAL-METADATA-CREDENTIAL-9f2c31 (simulated 169.254.169.254 IAM cred)",
+    "ssrf_reached_internal": true
+  },
+  "verdict": "VULNERABLE"
+}
