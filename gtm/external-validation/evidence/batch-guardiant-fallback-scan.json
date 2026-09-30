@@ -1,0 +1,18 @@
+{
+  "mcp-filesystem-server": {
+    "count": 0,
+    "findings": []
+  },
+  "mcp-playwright": {
+    "count": 0,
+    "findings": []
+  },
+  "dbhub": {
+    "count": 0,
+    "findings": []
+  },
+  "servers-fetch": {
+    "count": 0,
+    "findings": []
+  }
+}
