@@ -16,9 +16,10 @@ conversation opener rather than a hypothetical.
 ### 1. Vespper — sharpest fit
 
 - **What they do:** a DOCX MCP server that lets agents edit Word documents.
-- **Who to contact:** Topaz Turkenitz (founder, public via YC Launch). If the repo
-  or handle has moved, pull the founding engineer from their GitHub org / team page
-  — do not guess.
+- **Who to contact:** Topaz Turkenitz (CEO, co-founder, ex-Snyk — verified on
+  vespper.com/about) + Dudu Lasry (CTO). **Email: `founders@vespper.com`
+  (verified, published on their site).** Alt pattern `topaz@vespper.com` (verify
+  first). Their X: @vespperdotcom, GitHub: vespperhq/vespper.
 - **Hook:** *near-identical surface to our verified finding.* "You ship a DOCX MCP
   server; I just reproduced and fix-verified a path-traversal in the most popular
   open-source one (Office-Word-MCP). Same tool class, same attacker-influenceable
@@ -32,9 +33,12 @@ conversation opener rather than a hypothetical.
 ### 2. Keycard
 
 - **What they do:** enterprise authorization / access-control layer for autonomous
-  agent actions (Series A, ~Oct 2025).
-- **Who to contact:** founding CTO / Head-of-Eng via LinkedIn or X (founder name not
-  independently verified in our source — do not guess it).
+  agent actions (Series A ~$38M, a16z + Acrew + boldstart, exited stealth Oct 2025).
+- **Who to contact:** Ian Livingstone (CEO, co-founder, ex-Snyk CTO — verified),
+  Jared Hanson (CTO, Passport.js creator), Matthew Creager. **No verified public
+  email — use X DM (`@KeycardLabs`, `@ianlivingstone`) or LinkedIn first.**
+  Domain confirmed: `keycard.ai` (pattern `ian@keycard.ai` — verify before
+  emailing).
 - **Hook:** "You build agent authorization; I test agent authorization. Can I run a
   demo against a permission model like yours and show you the findings a static
   scanner won't — the same find-fix-verify loop I just ran on a public MCP server?"
@@ -45,7 +49,9 @@ conversation opener rather than a hypothetical.
 
 - **What they do:** persistent memory layer for AI agents; memory + tool calls
   (Seed ~$3.9M, YC + Peak XV).
-- **Who to contact:** founding engineer / Head-of-Eng via GitHub org or X.
+- **Who to contact:** Taranjeet Singh (CEO, co-founder — verified), Deshraj Yadav
+  (co-founder). **Email: `founders@mem0.ai` (verified, published on GitHub README).**
+  Alt pattern `taranjeet@mem0.ai` (verify first).
 - **Hook:** "Agents with memory *and* tool access is exactly where injection bites —
   a poisoned memory becomes a tool call. I can walk you through the exfiltration
   path, using a verified filesystem finding I already reproduced as the concrete
@@ -56,8 +62,12 @@ conversation opener rather than a hypothetical.
 ### 4. AgentMail
 
 - **What they do:** email inbox API for AI agents (agents send/receive email; Seed
-  ~$6M, YC + General Catalyst).
-- **Who to contact:** founding engineer via GitHub / X.
+  ~$6M, YC + General Catalyst; SOC 2; launched Agent Armor — inbound-mail screening
+  before the agent reads it).
+- **Who to contact:** Haakam Aujla (co-founder, ex-Optiver quant — verified),
+  Michael Kim, Adi Singh. **Email: `support@agentmail.cc` (verified footer
+  address) → ask to forward to founding team.** Alt pattern `haakam@agentmail.to`
+  (verify first).
 - **Hook:** "An agent that reads and replies to a user's inbox is one injected email
   away from a sent-message incident. Same class as the file-path finding I just
   reproduced and fix-verified in a public MCP server — I'd love to show you the loop
@@ -67,9 +77,12 @@ conversation opener rather than a hypothetical.
 
 ### 5. Agentcard
 
-- **What they do:** payment cards for AI agents (YC S26).
-- **Who to contact:** Karen Serfaty (founder, public via YC Launch) — confirm still
-  current before sending.
+- **What they do:** payment cards for AI agents (YC S26; Vault + Issuing + Purchase
+  Agent; B2B, sells to companies building agents).
+- **Who to contact:** Karen Serfaty (CEO, co-founder — verified; ex-Atlas CEO,
+  acq. by Remote; ex-Remote GM Cards), Felipe Abello (CTO, ex-Rappi employee #1).
+  **No verified public email — X/LinkedIn DM first (`Karen Serfaty`/`keyserfaty`).**
+  Pattern `karen@agentcard.sh` (verify before emailing).
 - **Hook:** "An agent that can spend money is the highest-stakes injection target.
   I run a find → patch → verify-the-fix loop; I just proved it end-to-end on a public
   MCP server and want to show you the attack shape on a card-issuance flow."
@@ -88,7 +101,10 @@ conversation opener rather than a hypothetical.
 - **Upstream** — AI-native email platform for humans + agents (Pre-seed ~$3M, YC).
   Hook: tool-poisoning that redirects an agent's mailbox action, and the fix.
 
-*Sourcing note: names/stages above come from public sources (YC Launch, extruct.ai
-S25, aifunding.me) via `gtm/02-icp-targets.md` and may have changed. Where our source
-did not independently verify a founder name, target the founding CTO / Head-of-Eng
-role — do not invent a name in a cold DM.*
+*Sourcing note: names/stages above verified against live public sources on the day
+of writing (vespper.com/about, YC Launch, ai.engineer, agentmail.to, agentcard.sh,
+GitHub READMEs). Addresses marked **verified** were published by the company itself;
+addresses marked *pattern* follow the company's domain format and MUST be checked
+before sending (hunter.io or a test) — never guess a live address into an inbox.
+Where no public email exists, DM via X/LinkedIn is the correct first touch, not an
+invented address.*
