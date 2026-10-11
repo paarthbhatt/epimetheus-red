@@ -1,0 +1,20 @@
+[submodule "engines/Atreides"]
+	path = engines/Atreides
+	url = https://github.com/paarthbhatt/Atreides.git
+	branch = main
+[submodule "engines/entropy-firewall"]
+	path = engines/entropy-firewall
+	url = https://github.com/paarthbhatt/entropy-firewall.git
+	branch = main
+[submodule "engines/Agentyc"]
+	path = engines/Agentyc
+	url = https://github.com/paarthbhatt/Agentyc.git
+	branch = main
+[submodule "engines/Guardiant"]
+	path = engines/Guardiant
+	url = https://github.com/paarthbhatt/Guardiant.git
+	branch = main
+[submodule "engines/leviathan"]
+	path = engines/leviathan
+	url = https://github.com/paarthbhatt/leviathan.git
+	branch = main

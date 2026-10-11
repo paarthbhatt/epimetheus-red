@@ -25,12 +25,7 @@ coverage/
 *.db
 *.db-*
 
-# Engine working trees — these are separate repos; do NOT embed
-engines/Agentyc/
-engines/Atreides/
-engines/Guardiant/
-engines/entropy-firewall/
-engines/leviathan/
+# Engine working trees are tracked as git submodules (separate repos, pinned).
 engines/_iss-*.json
 engines/_reviews/
 engines/_task-*.md
@@ -51,3 +46,10 @@ secrets-governance/technical-feasibility.md
 secrets-governance/market-sizing.md
 secrets-governance/gtm-strategy.md
 gtm/site-app/dist/
+
+# Agent scratch / audit tooling (not part of the product)
+engines/.audit-snapshots/
+engines/wo-*.md
+engines/snapshot-guard.sh
+.dispatch/
+.patches/
