@@ -6,16 +6,47 @@
   const REDUCED_MOTION = window.matchMedia("(prefers-reduced-motion: reduce)");
 
   /* ── Fetch wrapper ─────────────────────────────────── */
+  // Control-plane writes require a bearer token when EPIM_API_TOKEN is set on
+  // the server (BATCAVE-126). On the default loopback dev bind no token is
+  // configured and this stays empty. An operator on a token-protected deploy
+  // sets it once via the console (localStorage key "epim_api_token").
+  function writeToken() {
+    try { return window.localStorage.getItem("epim_api_token") || ""; }
+    catch (_e) { return ""; }
+  }
+
   async function api(method, path, body) {
     const opts = { method, headers: {} };
     if (body !== undefined) {
       opts.headers["Content-Type"] = "application/json";
       opts.body = JSON.stringify(body);
     }
+    if (method !== "GET" && method !== "HEAD") {
+      const tok = writeToken();
+      if (tok) opts.headers["Authorization"] = `Bearer ${tok}`;
+    }
     const res = await fetch(API + path, opts);
-    if (!res.ok) throw new Error(`${method} ${path}: ${res.status}`);
+    if (!res.ok) {
+      if (res.status === 401) {
+        throw new Error(
+          `${method} ${path}: 401 — control-plane write auth required. ` +
+          `Set a token with epimToken('<EPIM_API_TOKEN>') in the console.`
+        );
+      }
+      throw new Error(`${method} ${path}: ${res.status}`);
+    }
     return res.json();
   }
+
+  // Console helper so an operator can store/clear the write token without a
+  // rebuild: epimToken('abc') to set, epimToken(null) to clear.
+  window.epimToken = function (value) {
+    try {
+      if (value === null || value === "") window.localStorage.removeItem("epim_api_token");
+      else if (value !== undefined) window.localStorage.setItem("epim_api_token", String(value));
+      return window.localStorage.getItem("epim_api_token") ? "token set" : "no token";
+    } catch (_e) { return "localStorage unavailable"; }
+  };
 
   /* ── State ─────────────────────────────────────────── */
   let findings = [];

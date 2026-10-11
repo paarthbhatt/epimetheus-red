@@ -3,10 +3,11 @@ from __future__ import annotations
 
 from typing import Any
 
-from fastapi import APIRouter, HTTPException, Query, Request, Response
+from fastapi import APIRouter, Depends, HTTPException, Query, Request, Response
 from pydantic import BaseModel
 
 try:
+    from app.security.auth import require_write_auth
     from app.campaign.runner import run_campaign
     from app.graph.store import (
         get_engagement,
@@ -25,6 +26,7 @@ try:
     from app.retest.executor import retest_campaign, retest_finding
     from app.schema.models import Edge, Finding, FindingStatus, SecurityNode
 except ImportError:
+    from security.auth import require_write_auth
     from campaign.runner import run_campaign
     from graph.store import (
         get_engagement,
@@ -67,7 +69,7 @@ def get_campaigns() -> list[dict[str, Any]]:
     return list_campaigns()
 
 
-@router.post("/campaigns")
+@router.post("/campaigns", dependencies=[Depends(require_write_auth)])
 async def post_campaign(body: dict[str, Any]) -> dict[str, Any]:
     """Trigger a security campaign against a target and return the summary."""
     # Accept either a bare target object or an envelope like
@@ -82,7 +84,7 @@ async def post_campaign(body: dict[str, Any]) -> dict[str, Any]:
     return summary
 
 
-@router.post("/campaigns/compare")
+@router.post("/campaigns/compare", dependencies=[Depends(require_write_auth)])
 def post_campaigns_compare(req: CampaignCompareRequest) -> dict[str, Any]:
     """Compare two campaigns and return regression detection diff."""
     baseline = req.baseline or req.baseline_id or req.baseline_campaign_id
@@ -147,7 +149,7 @@ def get_finding_attack_chain(id: str) -> list[SecurityNode]:
     return get_finding_chain(id)
 
 
-@router.post("/findings/{id}/status", response_model=Finding)
+@router.post("/findings/{id}/status", response_model=Finding, dependencies=[Depends(require_write_auth)])
 def post_finding_status(id: str, req: StatusUpdateRequest) -> Finding:
     """Update finding status (retest hook)."""
     try:
@@ -164,7 +166,7 @@ def post_finding_status(id: str, req: StatusUpdateRequest) -> Finding:
     return updated
 
 
-@router.post("/findings/{id}/retest")
+@router.post("/findings/{id}/retest", dependencies=[Depends(require_write_auth)])
 async def post_finding_retest(id: str, body: dict[str, Any] | None = None) -> dict[str, Any]:
     """Replay a single finding through its engine to verify whether a fix works.
 
@@ -177,7 +179,7 @@ async def post_finding_retest(id: str, body: dict[str, Any] | None = None) -> di
         raise HTTPException(status_code=404, detail=str(err))
 
 
-@router.post("/campaigns/retest")
+@router.post("/campaigns/retest", dependencies=[Depends(require_write_auth)])
 async def post_campaign_retest(body: dict[str, Any] | None = None) -> dict[str, Any]:
     """Retest every live finding (optionally filtered by engine/status).
 
