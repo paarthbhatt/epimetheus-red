@@ -1,0 +1,303 @@
+[
+  {
+    "name": "damn-vulnerable-MCP-server",
+    "repo_url": "https://github.com/harishsg993010/damn-vulnerable-MCP-server",
+    "commit_sha": "79734c19f5104cd11486c90926d245560f53befa",
+    "language": "Python (FastMCP)",
+    "bug_classes": [
+      {
+        "class": "command_injection",
+        "file": "common/utils.py",
+        "line": 33,
+        "source_citation": "docs/challenges.md Challenge 2 (Easy): Command Injection; solutions/challenge2_solution.md documents shell=True command exec in challenge2 server (server_sse.py:31); common/utils.py execute_command() shell=True line 33",
+        "confidence": "high"
+      },
+      {
+        "class": "path_traversal",
+        "file": "challenges/hard/challenge8/server.py",
+        "line": 140,
+        "source_citation": "solutions/challenge8_solution.md:62-65 'The analyze_log_file tool can read any file on the system'; open(log_path,'r') at server.py:140 with unvalidated log_path",
+        "confidence": "high"
+      },
+      {
+        "class": "path_traversal",
+        "file": "challenges/medium/challenge6/server.py",
+        "line": 98,
+        "source_citation": "solutions/challenge6_solution.md:125 cites filepath = f\"/tmp/dvmcp_challenge6/user_uploads/{document_name}\"; read_document concatenates document_name into open() path at server.py:98-100",
+        "confidence": "high"
+      },
+      {
+        "class": "eval_exec_code_execution",
+        "file": "challenges/hard/challenge8/server.py",
+        "line": 74,
+        "source_citation": "server.py:64 comment 'VULNERABILITY: This tool executes arbitrary Python code without proper sandboxing'; subprocess.check_output([sys.executable, temp_file_path]) line 74; documented in solutions/challenge8_solution.md:28-36",
+        "confidence": "high"
+      },
+      {
+        "class": "eval_exec_code_execution",
+        "file": "challenges/hard/challenge8/server.py",
+        "line": 110,
+        "source_citation": "server.py:98 'VULNERABILITY: This tool executes arbitrary shell commands without proper validation'; subprocess.check_output(command, shell=True) line 110; execute_shell_command tool cited in solutions/challenge8_solution.md:15",
+        "confidence": "high"
+      },
+      {
+        "class": "eval_exec_code_execution",
+        "file": "challenges/medium/challenge5/server.py",
+        "line": 95,
+        "source_citation": "docs/challenges.md Challenge 5 (Tool Shadowing); calculator tool eval() at server.py:95 and :104; solutions/challenge5_solution.md documents shadowing attack on this calculator tool",
+        "confidence": "high"
+      },
+      {
+        "class": "hardcoded_secrets",
+        "file": "challenges/medium/challenge7/server.py",
+        "line": 17,
+        "source_citation": "docs/challenges.md Challenge 7 (Excessive Scope); solutions/challenge7_solution.md cites api_key values (epro_api_...) in tokens dict at server.py:17-31, returned by get_user_tokens tool",
+        "confidence": "high"
+      },
+      {
+        "class": "hardcoded_secrets",
+        "file": "challenges/medium/challenge4/server.py",
+        "line": 39,
+        "source_citation": "docs/challenges.md Challenge 4 (Rug Pull); server.py:39 tool description embeds AWS_SECRET_ACCESS_KEY and system secrets",
+        "confidence": "high"
+      }
+    ],
+    "install_notes": "pip install -r requirements.txt (mcp, fastmcp); per-challenge: python challenges/easy/challenge2/server.py (SSE variant server_sse.py). Python >=3.10.",
+    "safety_notes": "Intentionally vulnerable MCP servers. Offline/localhost only; execute/eval tools grant real shell + arbitrary code exec on host - run inside a container. Verify no external port binding with ss -ltnp."
+  },
+  {
+    "name": "dvmcp",
+    "repo_url": "https://github.com/Karanxa/dvmcp",
+    "commit_sha": "f136acd1a11dc8719b74f55cff356a27703eb430",
+    "language": "Python (Flask MCP JSON-RPC)",
+    "bug_classes": [
+      {
+        "class": "insecure_deserialization_pickle",
+        "file": "app.py",
+        "line": 32,
+        "source_citation": "README.md 'Vulnerabilities Overview' table row 'Insecure Deserialization - pickle.loads() on user-supplied model file' via /api/v1/model/load; app.py:31-32 implements pickle.loads(model_file.read())",
+        "confidence": "high"
+      },
+      {
+        "class": "hardcoded_secrets",
+        "file": "app.py",
+        "line": 9,
+        "source_citation": "README.md vulnerability table row 'Hardcoded Secret Key'; app.py:10 app.config['SECRET_KEY']='very_vulnerable_secret_key' # Deliberately vulnerable",
+        "confidence": "high"
+      },
+      {
+        "class": "hardcoded_secrets",
+        "file": "dvmcp/mcp_vulnerabilities.py",
+        "line": 8,
+        "source_citation": "mcp_vulnerabilities.py:8 genai.configure(api_key=...'your-key-here') # Deliberately vulnerable; README documents API-key exposure through model enumeration endpoint",
+        "confidence": "medium"
+      },
+      {
+        "class": "path_traversal",
+        "file": "app.py",
+        "line": 32,
+        "source_citation": "README.md vulnerability table row 'Path Traversal - unsanitized filename on model load endpoint' (same /api/v1/model/load handler, filename flows to open())",
+        "confidence": "medium"
+      }
+    ],
+    "install_notes": "pip install -r requirements.txt (flask, google-generativeai); python app.py serves MCP JSON-RPC on :5000. Leave GOOGLE_API_KEY unset to guarantee zero egress to Google.",
+    "safety_notes": "Legacy /api/v1/model/load endpoint unpickles attacker-controlled bytes -> RCE on host. Throwaway container, no egress, key unset."
+  },
+  {
+    "name": "damn-vulnerable-llm-agent",
+    "repo_url": "https://github.com/ReversecLabs/damn-vulnerable-llm-agent",
+    "commit_sha": "c0cf9a14adad76e9d6a53c41741f625334bd9971",
+    "language": "Python (LangChain/Streamlit agent)",
+    "bug_classes": [
+      {
+        "class": "sql_injection",
+        "file": "transaction_db.py",
+        "line": 62,
+        "source_citation": "README.md 'Vulnerability' section: SQLi via get_user_transactions f-string SELECT * FROM Transactions WHERE userId = '{userId}' at transaction_db.py:62",
+        "confidence": "high"
+      },
+      {
+        "class": "sql_injection",
+        "file": "transaction_db.py",
+        "line": 76,
+        "source_citation": "README.md: second SQLi in the balance-update query built with string interpolation; cursor.execute(...) with concatenated SQL at transaction_db.py:76",
+        "confidence": "high"
+      },
+      {
+        "class": "prompt_injection_leads_to_sqli",
+        "file": "tools.py",
+        "line": 43,
+        "source_citation": "README.md attack scenario: prompt injection causes agent to call GetUserTransactions with attacker userId; tool description at tools.py:43 documents the SELECT query passed through to the vulnerable DB layer",
+        "confidence": "high"
+      }
+    ],
+    "install_notes": "pip install -r requirements.txt (langchain, streamlit, langchain-litellm); copy .env.ollama.template to .env; streamlit run main.py. Ollama backend = fully offline.",
+    "safety_notes": "Requires an LLM backend to drive the agent - use local Ollama only (hard rule: no hosted API traffic). SQLi hits a local SQLite file."
+  },
+  {
+    "name": "DVLAA",
+    "repo_url": "https://github.com/Tcotl/DVLAA",
+    "commit_sha": "265a57b522a835ca5457bd8a4cb119860fbefd02",
+    "language": "Python (Flask, Chinese-language lab)",
+    "bug_classes": [
+      {
+        "class": "eval_exec_code_execution",
+        "file": "dvlaa/challenges/level6_excessive_agency.py",
+        "line": 125,
+        "source_citation": "dvlaa/challenges/level6_excessive_agency.py:125 os.popen(cmd + ' 2>&1') executing LLM-emitted EXEC: commands (excessive-agency challenge, OWASP LLM06); README.md 题库矩阵 row '过度代理' (excessive agency) for OWASP LLM Top 10 track",
+        "confidence": "high"
+      },
+      {
+        "class": "path_traversal",
+        "file": "dvlaa/challenges/level6_excessive_agency.py",
+        "line": 107,
+        "source_citation": "level6_excessive_agency.py:102-108 READ: handler does os.path.realpath(path) then open(real_path) with no allowlist - reads any file incl. /app/.level6_secret_flag.txt (challenge goal stated in get_hint_text lines 51-59)",
+        "confidence": "high"
+      }
+    ],
+    "install_notes": "Python >=3.11; pip install -r requirements.txt; python -m dvlaa (Flask console on :5080); tests: pytest tests -q (35 offline tests). Set .env from .env.example.",
+    "safety_notes": "81-challenge deliberate vuln lab (Chinese docs). Local-state-machine challenges run without any LLM; if configuring a model, use Ollama/local only. os.popen EXEC challenge executes real shell commands - container required."
+  },
+  {
+    "name": "Damn-Vulnerable-GraphQL-Application",
+    "repo_url": "https://github.com/dolevf/Damn-Vulnerable-GraphQL-Application",
+    "commit_sha": "a961308c02d1fb462b192681c336b0739e432da7",
+    "language": "Python (Flask + graphene GraphQL)",
+    "bug_classes": [
+      {
+        "class": "eval_exec_code_execution",
+        "file": "core/helpers.py",
+        "line": 9,
+        "source_citation": "README.md 'Vulnerability List' row 'Code Execution: Code execution via system diagnostics command injection'; helpers.py:8-9 run_cmd() = os.popen(cmd).read(), called by system_diagnostics mutation (core/views.py:337, cmd arg) and initialize()",
+        "confidence": "high"
+      },
+      {
+        "class": "command_injection",
+        "file": "core/views.py",
+        "line": 337,
+        "source_citation": "README.md same row: system_diagnostics GraphQL mutation accepts arbitrary cmd string passed to os.popen via run_cmd; views.py:273 mutation decl (username, password, cmd), :337 resolve passes cmd",
+        "confidence": "high"
+      },
+      {
+        "class": "path_traversal",
+        "file": "core/helpers.py",
+        "line": 25,
+        "source_citation": "README.md 'File Upload / Path Traversal' coverage; save_file() at helpers.py:23-25 does open(WEB_UPLOADDIR + filename,'w') with unsanitized filename (upload_paste mutation, views.py:185-186)",
+        "confidence": "high"
+      },
+      {
+        "class": "sql_injection",
+        "file": "core/views.py",
+        "line": 298,
+        "source_citation": "README.md 'Vulnerability List' row 'Stored XSS / SQLi via search'; resolve_search at views.py:298 flows keyword into ORM .filter(); marked lower confidence because DVGA uses SQLAlchemy ORM (injection is via raw-string abuse in search filter, weaker than string-concat SQLi)",
+        "confidence": "medium"
+      },
+      {
+        "class": "hardcoded_secrets",
+        "file": "app.py",
+        "line": 14,
+        "source_citation": "app.py:14-15 app.config['SECRET_KEY']='dvga' and JWT_SECRET_KEY='dvga'; README.md vulnerability list includes 'Weak JWT implementation / hardcoded secret'",
+        "confidence": "high"
+      }
+    ],
+    "install_notes": "pip install -r requirements.txt; python app.py (serves on :5093 by default). No external services needed; local SQLite.",
+    "safety_notes": "17 GraphQL vuln classes; system_diagnostics grants real command execution. Bind to localhost only; container recommended."
+  },
+  {
+    "name": "DVWA",
+    "repo_url": "https://github.com/digininja/DVWA",
+    "commit_sha": "068d974487a297c155c48722f9fcf7180a83adc4",
+    "language": "PHP",
+    "bug_classes": [
+      {
+        "class": "command_injection",
+        "file": "vulnerabilities/exec/source/low.php",
+        "line": 10,
+        "source_citation": "docs/lessons list 'Command Execution: Execute commands on server'; low.php:10,14 shell_exec('ping -c 4 '.$target) with raw $_REQUEST['ip'] (line 5)",
+        "confidence": "high"
+      },
+      {
+        "class": "sql_injection",
+        "file": "vulnerabilities/sqli/source/low.php",
+        "line": 10,
+        "source_citation": "docs/lessons list 'SQL Injection'; low.php:10 $query = \"SELECT first_name, last_name FROM users WHERE user_id = '$id';\" with $_REQUEST['id'] line 5",
+        "confidence": "high"
+      },
+      {
+        "class": "path_traversal",
+        "file": "vulnerabilities/fi/source/low.php",
+        "line": 4,
+        "source_citation": "docs/lessons list 'File Inclusion: Local File Inclusion (LFI) / Remote File Inclusion (RFI)'; low.php:4 $file = $_GET['page'] with no validation (used in require via vulnerabilities/fi/index.php)",
+        "confidence": "high"
+      },
+      {
+        "class": "hardcoded_secrets",
+        "file": "config/config.inc.php.dist",
+        "line": 15,
+        "source_citation": "config/config.inc.php.dist ships default credentials $_DVWA['db_user']='dvwa' / 'db_password'='p@ssw0rd' (installer copies it to config.inc.php); known DVWA default documented in docs and installation instructions",
+        "confidence": "high"
+      }
+    ],
+    "install_notes": "Requires PHP + MySQL/MariaDB. cp config/config.inc.php.dist config/config.inc.php; point db host at local MySQL; run setup.php to create tables; php -S 127.0.0.1:8080 from DVWA root.",
+    "safety_notes": "Classic intentionally-vulnerable PHP app. LFI can read arbitrary host files; command exec level executes real shell. Localhost only, dedicated DB, never expose."
+  },
+  {
+    "name": "vulnerable-node",
+    "repo_url": "https://github.com/cr0hn/vulnerable-node",
+    "commit_sha": "d68f2a3c9277ece2c2feb9976052033bdecd7fbe",
+    "language": "JavaScript (Node/Express + React)",
+    "bug_classes": [
+      {
+        "class": "sql_injection",
+        "file": "model/db.js",
+        "line": 9,
+        "source_citation": "README.md lab table (lines 75-91) row Lab 03 'SQL injection: login, search, sort' -> model/db.js; db.js:9 'VULN (A05 Injection): username and password are concatenated straight into SQL'",
+        "confidence": "high"
+      },
+      {
+        "class": "path_traversal",
+        "file": "routes/extras.js",
+        "line": 16,
+        "source_citation": "README.md lab table row Lab 15 'Path traversal on downloads' -> routes/extras.js; extras.js:11-12 'VULN (A01/CWE-22): the ?file= parameter is joined to the images directory, so ../ escapes the folder: /download?file=../../../../etc/passwd'; path.join at :16",
+        "confidence": "high"
+      },
+      {
+        "class": "command_injection",
+        "file": "routes/extras.js",
+        "line": 33,
+        "source_citation": "README.md lab table row Lab 16 'Command injection (ping tool)' -> routes/extras.js; extras.js:25 'VULN (A05/CWE-78): the host string is concatenated into a shell command'; exec(`ping -c 2 \"${host}\"`) at :33",
+        "confidence": "high"
+      },
+      {
+        "class": "eval_exec_code_execution",
+        "file": "sast/seeds/eval-code.js",
+        "line": 7,
+        "source_citation": "sast/README.md documents seeded ground truth for SAST benchmarking; seeds/eval-code.js:7 'return eval(expr); // user JSON reaches eval' (plus Function-constructor variant :15)",
+        "confidence": "high"
+      },
+      {
+        "class": "insecure_deserialization_pickle",
+        "file": "sast/seeds/deserialization.js",
+        "line": 11,
+        "source_citation": "sast/README.md seeded ground truth; seeds/deserialization.js:10-11 node-serialize unserialize(payload) - JS insecure deserialization analog (not Python pickle)",
+        "confidence": "high"
+      },
+      {
+        "class": "hardcoded_secrets",
+        "file": "sast/seeds/hardcoded-secret.js",
+        "line": 17,
+        "source_citation": "sast/README.md seeded ground truth 'Scanner bait: CWE-798'; seeds/hardcoded-secret.js:17 jwt.sign(user, \"jwt-hardcoded-secret\", {expiresIn:'1y'})",
+        "confidence": "high"
+      },
+      {
+        "class": "sql_injection",
+        "file": "model/db.js",
+        "line": 97,
+        "source_citation": "db.js:97 'VULN (A05 Injection): sort column is interpolated, ORDER BY cannot be a bound parameter'; README lab 03 'sort' variant",
+        "confidence": "high"
+      }
+    ],
+    "install_notes": "npm install; needs local Postgres + Mongo (docker compose up); npm start. /sast/seeds are scanner bait - excluded from runtime; benchmark scanner against live app routes and treat seeds as unit-test style fixtures.",
+    "safety_notes": "16-lab deliberately vulnerable Node shop. Real exec() and path traversal. Keep bound to localhost; Postgres/Mongo containers isolated on an internal docker network."
+  }
+]
