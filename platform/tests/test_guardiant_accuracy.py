@@ -77,7 +77,7 @@ PLANTED: dict[str, tuple[str, str]] = {
         "hardcoded_secret",
     ),
     "secret_aws.py": (
-        "aws_key = \"AKIAIOSFODNN7EXAMPLE\"\n",
+        "aws_key = \"AKIASOMES23R8A5RSDEY\"\n",
         "hardcoded_secret",
     ),
     "secret_github.py": (

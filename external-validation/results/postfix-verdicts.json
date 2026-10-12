@@ -1,0 +1,398 @@
+[
+ {
+  "id": "finding-guardiant-1f0909fc872c",
+  "title": "Path Traversal via Unsanitized File Path",
+  "ok": true,
+  "verdict": {
+   "verdict": "false_positive",
+   "confidence": 0.9,
+   "reason": "The logger writes the fixed filename hash.txt within its configured log directory, with no demonstrated attacker-controlled path component or filesystem boundary being bypassed.",
+   "adjusted_severity": "none"
+  }
+ },
+ {
+  "id": "finding-guardiant-1fdb40bdb7fb",
+  "title": "Path Traversal via Unsanitized File Path",
+  "ok": true,
+  "verdict": {
+   "verdict": "false_positive",
+   "confidence": 0.95,
+   "reason": "The benchmark template constructs log filenames solely from the internally controlled team index, with no attacker-controlled path component or demonstrated traversal boundary.",
+   "adjusted_severity": "none"
+  }
+ },
+ {
+  "id": "finding-guardiant-aeb245e219ec",
+  "title": "Path Traversal via Unsanitized File Path",
+  "ok": true,
+  "verdict": {
+   "verdict": "false_positive",
+   "confidence": 0.9,
+   "reason": "The method updates the Alembic env.py path supplied by the migration manager, with no demonstrated attacker control of that path across a security boundary.",
+   "adjusted_severity": "none"
+  }
+ },
+ {
+  "id": "finding-guardiant-ded4b3c0223c",
+  "title": "Path Traversal via Unsanitized File Path",
+  "ok": true,
+  "verdict": {
+   "verdict": "false_positive",
+   "confidence": 0.9,
+   "reason": "The benchmark utility reads the fixed console_log.txt filename from its supplied instance directory, with no demonstrated attacker-controlled path or filesystem boundary being bypassed.",
+   "adjusted_severity": "none"
+  }
+ },
+ {
+  "id": "finding-guardiant-f528978b97fa",
+  "title": "Path Traversal via Unsanitized File Path",
+  "ok": true,
+  "verdict": {
+   "verdict": "false_positive",
+   "confidence": 0.9,
+   "reason": "The benchmark utility reads the fixed log.jsonl filename from its supplied instance directory, with no demonstrated attacker-controlled path or filesystem boundary being bypassed.",
+   "adjusted_severity": "none"
+  }
+ },
+ {
+  "id": "finding-guardiant-7bde38d59749",
+  "title": "Path Traversal via Unsanitized File Path",
+  "ok": true,
+  "verdict": {
+   "verdict": "false_positive",
+   "confidence": 1.0,
+   "reason": "The versioned output path is confined to the script\u2019s schemas directory and uses a package-derived major version rather than attacker-controlled path input.",
+   "adjusted_severity": "none"
+  }
+ },
+ {
+  "id": "finding-guardiant-9cb99c631ae2",
+  "title": "Path Traversal via Unsanitized File Path",
+  "ok": true,
+  "verdict": {
+   "verdict": "false_positive",
+   "confidence": 0.9,
+   "reason": "This local benchmark utility reads the fixed file task_prompt.json from a supplied instance directory, with no demonstrated attacker-controlled input or filesystem confinement boundary to bypass.",
+   "adjusted_severity": "none"
+  }
+ },
+ {
+  "id": "finding-guardiant-79f94468087e",
+  "title": "Path Traversal via Unsanitized File Path",
+  "ok": true,
+  "verdict": {
+   "verdict": "false_positive",
+   "confidence": 0.9,
+   "reason": "The initialization routine writes its configured Alembic file as part of migration setup, with no demonstrated attacker-controlled path crossing a filesystem security boundary.",
+   "adjusted_severity": "none"
+  }
+ },
+ {
+  "id": "finding-guardiant-d20899eb228a",
+  "title": "Path Traversal via Unsanitized File Path",
+  "ok": true,
+  "verdict": {
+   "verdict": "false_positive",
+   "confidence": 0.9,
+   "reason": "The benchmark utility reads the fixed file console_log.txt from its supplied instance directory, with no demonstrated attacker-controlled path or filesystem restriction being bypassed.",
+   "adjusted_severity": "none"
+  }
+ },
+ {
+  "id": "finding-guardiant-9d14e39488cd",
+  "title": "Path Traversal via Unsanitized File Path",
+  "ok": true,
+  "verdict": {
+   "verdict": "false_positive",
+   "confidence": 1.0,
+   "reason": "The reported read opens the fixed redirects.json file beside the script using __file__, with no attacker-controlled path component.",
+   "adjusted_severity": "none"
+  }
+ },
+ {
+  "id": "finding-guardiant-44cedd160b73",
+  "title": "Exposed Database URL",
+  "ok": true,
+  "verdict": {
+   "verdict": "false_positive",
+   "confidence": 0.5,
+   "reason": "The provided workflow excerpt contains only triggers and no database URL or credentials, so an exposed attacker-accessible database connection cannot be verified.",
+   "adjusted_severity": "none"
+  }
+ },
+ {
+  "id": "finding-guardiant-096a8d0ae1fc",
+  "title": "Exposed Hardcoded Secret",
+  "ok": true,
+  "verdict": {
+   "verdict": "false_positive",
+   "confidence": 1.0,
+   "reason": "All shown API key values are commented-out documentation placeholders containing \"your_openai_api_key\", not actual credentials.",
+   "adjusted_severity": "none"
+  }
+ },
+ {
+  "id": "finding-guardiant-8fb68cfc6879",
+  "title": "Exposed Hardcoded Secret",
+  "ok": true,
+  "verdict": {
+   "verdict": "false_positive",
+   "confidence": 1.0,
+   "reason": "The shown API key and AWS credential values are documentation placeholders, with actual credentials obtained from configuration rather than hardcoded secrets.",
+   "adjusted_severity": "none"
+  }
+ },
+ {
+  "id": "finding-guardiant-d068369e3c03",
+  "title": "Exposed Private Key",
+  "ok": true,
+  "verdict": {
+   "verdict": "false_positive",
+   "confidence": 1.0,
+   "reason": "The shown AWS credential values are documentation placeholders, and no private key material appears in the provided code.",
+   "adjusted_severity": "none"
+  }
+ },
+ {
+  "id": "finding-guardiant-84fe3e2f930d",
+  "title": "Hardcoded GitHub Token",
+  "ok": true,
+  "verdict": {
+   "verdict": "false_positive",
+   "confidence": 1.0,
+   "reason": "The GitHub token is an obvious placeholder consisting only of repeated X characters in an example code block, not a usable personal access token.",
+   "adjusted_severity": "none"
+  }
+ },
+ {
+  "id": "finding-guardiant-4844c0f5579d",
+  "title": "Exposed Database URL",
+  "ok": true,
+  "verdict": {
+   "verdict": "false_positive",
+   "confidence": 1.0,
+   "reason": "The database URL is a localhost documentation example using conventional development credentials, not an exposed production connection string or credential.",
+   "adjusted_severity": "none"
+  }
+ },
+ {
+  "id": "finding-guardiant-f626f8779211",
+  "title": "Exposed JWT Token",
+  "ok": true,
+  "verdict": {
+   "verdict": "false_positive",
+   "confidence": 0.99,
+   "reason": "This is explicitly labeled a Supabase public anon API key for analytics and is intended for client-side exposure, not a privileged JWT secret.",
+   "adjusted_severity": "none"
+  }
+ },
+ {
+  "id": "finding-guardiant-6660538f7728",
+  "title": "Exposed Hardcoded Secret",
+  "ok": true,
+  "verdict": {
+   "verdict": "false_positive",
+   "confidence": 0.99,
+   "reason": "This is explicitly labeled a Supabase public anon API key for analytics and is intended for client-side exposure, not a privileged secret.",
+   "adjusted_severity": "none"
+  }
+ },
+ {
+  "id": "finding-guardiant-35cf94f13825",
+  "title": "Exposed Database URL",
+  "ok": true,
+  "verdict": {
+   "verdict": "false_positive",
+   "confidence": 0.99,
+   "reason": "The URI uses conventional development credentials for a Docker-internal Postgres service named langgraph-postgres, not an exposed production database endpoint.",
+   "adjusted_severity": "none"
+  }
+ },
+ {
+  "id": "finding-guardiant-1076dfbb4aa5",
+  "title": "Insecure Deserialization via pickle.load()",
+  "ok": true,
+  "verdict": {
+   "verdict": "false_positive",
+   "confidence": 0.6,
+   "reason": "The pickle is loaded from a local persistence file in a configured database directory, and the context does not establish attacker control over the serialized bytes.",
+   "adjusted_severity": "none"
+  }
+ },
+ {
+  "id": "finding-guardiant-c2238ff96295",
+  "title": "Command Injection via Dynamic Subprocess / System Command",
+  "ok": true,
+  "verdict": {
+   "verdict": "false_positive",
+   "confidence": 1.0,
+   "reason": "The subprocess uses a fixed interpreter and script path in an argument list without shell execution, so no untrusted value can inject commands.",
+   "adjusted_severity": "none"
+  }
+ },
+ {
+  "id": "finding-guardiant-54a8c5c8f613",
+  "title": "Insecure Deserialization via pickle.loads()",
+  "ok": true,
+  "verdict": {
+   "verdict": "false_positive",
+   "confidence": 0.55,
+   "reason": "The pickle path is explicitly gated by the opt-in pickle_fallback compatibility setting, and the provided context does not establish that untrusted serialized data can reach it.",
+   "adjusted_severity": "none"
+  }
+ },
+ {
+  "id": "finding-guardiant-aba9c3e1361c",
+  "title": "Arbitrary Code Execution via exec()",
+  "ok": true,
+  "verdict": {
+   "verdict": "false_positive",
+   "confidence": 1.0,
+   "reason": "The exec call runs a fixed test string solely to create a sourceless fixture, with no attacker-controlled code input.",
+   "adjusted_severity": "none"
+  }
+ },
+ {
+  "id": "finding-guardiant-3df0f2f8aa69",
+  "title": "Command Injection via Dynamic Subprocess / System Command",
+  "ok": true,
+  "verdict": {
+   "verdict": "false_positive",
+   "confidence": 1.0,
+   "reason": "The GitHub CLI command passes owner and repo as a single argument without shell interpretation, so their values cannot inject additional commands.",
+   "adjusted_severity": "none"
+  }
+ },
+ {
+  "id": "finding-guardiant-d6ab89d937d1",
+  "title": "SQL Injection via String Concatenation",
+  "ok": true,
+  "verdict": {
+   "verdict": "false_positive",
+   "confidence": 1.0,
+   "reason": "The concatenated SQL contains only internally generated numeric aliases and a fixed comparison operator, while all data values use parameter placeholders.",
+   "adjusted_severity": "none"
+  }
+ },
+ {
+  "id": "finding-guardiant-08db3aa3c841",
+  "title": "Arbitrary Code Execution via exec()",
+  "ok": true,
+  "verdict": {
+   "verdict": "false_positive",
+   "confidence": 0.97,
+   "reason": "The loader intentionally executes configured imports and function code and explicitly restricts loading to trusted configurations, with no attacker-controlled config source demonstrated.",
+   "adjusted_severity": "none"
+  }
+ },
+ {
+  "id": "finding-guardiant-ed3c41f345bf",
+  "title": "Command Injection via Dynamic Subprocess / System Command",
+  "ok": true,
+  "verdict": {
+   "verdict": "false_positive",
+   "confidence": 1.0,
+   "reason": "The editor is passed as a single executable argument without shell interpretation and is intentionally selected from the local operator\u2019s EDITOR environment variable.",
+   "adjusted_severity": "none"
+  }
+ },
+ {
+  "id": "finding-guardiant-31914164d97d",
+  "title": "Command Injection via Dynamic Subprocess / System Command",
+  "ok": true,
+  "verdict": {
+   "verdict": "false_positive",
+   "confidence": 1.0,
+   "reason": "The test passes env_dir as a single argument to the fixed uv executable without shell interpretation, so it cannot inject additional commands.",
+   "adjusted_severity": "none"
+  }
+ },
+ {
+  "id": "finding-guardiant-b3fb5881b366",
+  "title": "Command Injection via Dynamic Subprocess / System Command",
+  "ok": true,
+  "verdict": {
+   "verdict": "false_positive",
+   "confidence": 1.0,
+   "reason": "The GitHub CLI command uses an argument list without a shell, so owner and repo values cannot inject additional commands.",
+   "adjusted_severity": "none"
+  }
+ },
+ {
+  "id": "finding-guardiant-e3fadd45a60b",
+  "title": "Command Injection via Dynamic Subprocess / System Command",
+  "ok": true,
+  "verdict": {
+   "verdict": "false_positive",
+   "confidence": 1.0,
+   "reason": "The subprocess uses an argument list without a shell and passes only a system-generated temporary filename to the fixed pyright executable.",
+   "adjusted_severity": "none"
+  }
+ },
+ {
+  "id": "finding-guardiant-b66c26b29762",
+  "title": "Arbitrary Code Execution via exec()",
+  "ok": true,
+  "verdict": {
+   "verdict": "false_positive",
+   "confidence": 0.97,
+   "reason": "The loader intentionally executes function source from explicitly trusted component configurations, and the context provides no attacker-controlled configuration path or data flow.",
+   "adjusted_severity": "none"
+  }
+ },
+ {
+  "id": "finding-guardiant-e94873925b9b",
+  "title": "Command Injection via Dynamic Subprocess / System Command",
+  "ok": true,
+  "verdict": {
+   "verdict": "false_positive",
+   "confidence": 1.0,
+   "reason": "The subprocess uses a fixed grep executable with an argument list and no shell, so the environment-derived virtualenv path cannot inject commands.",
+   "adjusted_severity": "none"
+  }
+ },
+ {
+  "id": "finding-guardiant-abf384d72afc",
+  "title": "Command Injection via Dynamic Subprocess / System Command",
+  "ok": true,
+  "verdict": {
+   "verdict": "false_positive",
+   "confidence": 1.0,
+   "reason": "Both subprocess calls use fixed executables with argument lists and no shell, so the port and lsof-derived PIDs cannot inject additional commands.",
+   "adjusted_severity": "none"
+  }
+ },
+ {
+  "id": "finding-guardiant-c787a12f27bb",
+  "title": "Command Injection via Dynamic Subprocess / System Command",
+  "ok": true,
+  "verdict": {
+   "verdict": "false_positive",
+   "confidence": 1.0,
+   "reason": "The subprocess uses an argument list without a shell and passes only a system-generated temporary filename to the fixed pyright executable.",
+   "adjusted_severity": "none"
+  }
+ },
+ {
+  "id": "finding-guardiant-5754019fb49e",
+  "title": "Insecure Deserialization via pickle.load()",
+  "ok": true,
+  "verdict": {
+   "verdict": "false_positive",
+   "confidence": 0.55,
+   "reason": "The pickle is loaded from a local memory-bank persistence file under a configured directory, and the context does not show attacker control over the serialized bytes.",
+   "adjusted_severity": "none"
+  }
+ },
+ {
+  "id": "finding-guardiant-dcd6769db5e0",
+  "title": "Command Injection via Dynamic Subprocess / System Command",
+  "ok": true,
+  "verdict": {
+   "verdict": "false_positive",
+   "confidence": 1.0,
+   "reason": "Both subprocess calls use fixed executables with argument lists and no shell, so the port and lsof-derived PIDs cannot inject additional commands.",
+   "adjusted_severity": "none"
+  }
+ }
+]

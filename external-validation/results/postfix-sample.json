@@ -1,0 +1,290 @@
+[
+ {
+  "target": "autogen",
+  "id": "finding-guardiant-d4c93fa0dec1",
+  "title": "Path Traversal via Unsanitized File Path",
+  "path": null,
+  "line": null,
+  "ctx": "<unreadable>"
+ },
+ {
+  "target": "autogen",
+  "id": "finding-guardiant-3aa9b03700c8",
+  "title": "Path Traversal via Unsanitized File Path",
+  "path": null,
+  "line": null,
+  "ctx": "<unreadable>"
+ },
+ {
+  "target": "autogen",
+  "id": "finding-guardiant-965c41fe67db",
+  "title": "Path Traversal via Unsanitized File Path",
+  "path": null,
+  "line": null,
+  "ctx": "<unreadable>"
+ },
+ {
+  "target": "autogen",
+  "id": "finding-guardiant-be1469692df8",
+  "title": "Path Traversal via Unsanitized File Path",
+  "path": null,
+  "line": null,
+  "ctx": "<unreadable>"
+ },
+ {
+  "target": "autogen",
+  "id": "finding-guardiant-e269d7b63348",
+  "title": "Path Traversal via Unsanitized File Path",
+  "path": null,
+  "line": null,
+  "ctx": "<unreadable>"
+ },
+ {
+  "target": "autogen",
+  "id": "finding-guardiant-550b727a1ccf",
+  "title": "Path Traversal via Unsanitized File Path",
+  "path": null,
+  "line": null,
+  "ctx": "<unreadable>"
+ },
+ {
+  "target": "autogen",
+  "id": "finding-guardiant-69e4e8d062fd",
+  "title": "Path Traversal via Unsanitized File Path",
+  "path": null,
+  "line": null,
+  "ctx": "<unreadable>"
+ },
+ {
+  "target": "langgraph",
+  "id": "finding-guardiant-9e5ececb7112",
+  "title": "Path Traversal via Unsanitized File Path",
+  "path": null,
+  "line": null,
+  "ctx": "<unreadable>"
+ },
+ {
+  "target": "autogen",
+  "id": "finding-guardiant-992a484ab09f",
+  "title": "Path Traversal via Unsanitized File Path",
+  "path": null,
+  "line": null,
+  "ctx": "<unreadable>"
+ },
+ {
+  "target": "autogen",
+  "id": "finding-guardiant-001ff28c25f6",
+  "title": "Path Traversal via Unsanitized File Path",
+  "path": null,
+  "line": null,
+  "ctx": "<unreadable>"
+ },
+ {
+  "target": "autogen",
+  "id": "finding-guardiant-096a8d0ae1fc",
+  "title": "Exposed Hardcoded Secret",
+  "path": null,
+  "line": null,
+  "ctx": "<unreadable>"
+ },
+ {
+  "target": "autogen",
+  "id": "finding-guardiant-8fb68cfc6879",
+  "title": "Exposed Hardcoded Secret",
+  "path": null,
+  "line": null,
+  "ctx": "<unreadable>"
+ },
+ {
+  "target": "autogen",
+  "id": "finding-guardiant-d068369e3c03",
+  "title": "Exposed Private Key",
+  "path": null,
+  "line": null,
+  "ctx": "<unreadable>"
+ },
+ {
+  "target": "autogen",
+  "id": "finding-guardiant-84fe3e2f930d",
+  "title": "Hardcoded GitHub Token",
+  "path": null,
+  "line": null,
+  "ctx": "<unreadable>"
+ },
+ {
+  "target": "langgraph",
+  "id": "finding-guardiant-f626f8779211",
+  "title": "Exposed JWT Token",
+  "path": null,
+  "line": null,
+  "ctx": "<unreadable>"
+ },
+ {
+  "target": "langgraph",
+  "id": "finding-guardiant-6660538f7728",
+  "title": "Exposed Hardcoded Secret",
+  "path": null,
+  "line": null,
+  "ctx": "<unreadable>"
+ },
+ {
+  "target": "autogen",
+  "id": "finding-guardiant-44cedd160b73",
+  "title": "Exposed Database URL",
+  "path": null,
+  "line": null,
+  "ctx": "<unreadable>"
+ },
+ {
+  "target": "autogen",
+  "id": "finding-guardiant-e3fadd45a60b",
+  "title": "Command Injection via Dynamic Subprocess / System Command",
+  "path": null,
+  "line": null,
+  "ctx": "<unreadable>"
+ },
+ {
+  "target": "autogen",
+  "id": "finding-guardiant-c2238ff96295",
+  "title": "Command Injection via Dynamic Subprocess / System Command",
+  "path": null,
+  "line": null,
+  "ctx": "<unreadable>"
+ },
+ {
+  "target": "autogen",
+  "id": "finding-guardiant-c787a12f27bb",
+  "title": "Command Injection via Dynamic Subprocess / System Command",
+  "path": null,
+  "line": null,
+  "ctx": "<unreadable>"
+ },
+ {
+  "target": "autogen",
+  "id": "finding-guardiant-08db3aa3c841",
+  "title": "Arbitrary Code Execution via exec()",
+  "path": null,
+  "line": null,
+  "ctx": "<unreadable>"
+ },
+ {
+  "target": "autogen",
+  "id": "finding-guardiant-b66c26b29762",
+  "title": "Arbitrary Code Execution via exec()",
+  "path": null,
+  "line": null,
+  "ctx": "<unreadable>"
+ },
+ {
+  "target": "autogen",
+  "id": "finding-guardiant-5754019fb49e",
+  "title": "Insecure Deserialization via pickle.load()",
+  "path": null,
+  "line": null,
+  "ctx": "<unreadable>"
+ },
+ {
+  "target": "autogen",
+  "id": "finding-guardiant-1076dfbb4aa5",
+  "title": "Insecure Deserialization via pickle.load()",
+  "path": null,
+  "line": null,
+  "ctx": "<unreadable>"
+ },
+ {
+  "target": "autogen",
+  "id": "finding-guardiant-e94873925b9b",
+  "title": "Command Injection via Dynamic Subprocess / System Command",
+  "path": null,
+  "line": null,
+  "ctx": "<unreadable>"
+ },
+ {
+  "target": "autogen",
+  "id": "finding-guardiant-31914164d97d",
+  "title": "Command Injection via Dynamic Subprocess / System Command",
+  "path": null,
+  "line": null,
+  "ctx": "<unreadable>"
+ },
+ {
+  "target": "autogen",
+  "id": "finding-guardiant-abf384d72afc",
+  "title": "Command Injection via Dynamic Subprocess / System Command",
+  "path": null,
+  "line": null,
+  "ctx": "<unreadable>"
+ },
+ {
+  "target": "autogen",
+  "id": "finding-guardiant-dcd6769db5e0",
+  "title": "Command Injection via Dynamic Subprocess / System Command",
+  "path": null,
+  "line": null,
+  "ctx": "<unreadable>"
+ },
+ {
+  "target": "autogen",
+  "id": "finding-guardiant-ed3c41f345bf",
+  "title": "Command Injection via Dynamic Subprocess / System Command",
+  "path": null,
+  "line": null,
+  "ctx": "<unreadable>"
+ },
+ {
+  "target": "autogen",
+  "id": "finding-guardiant-b3fb5881b366",
+  "title": "Command Injection via Dynamic Subprocess / System Command",
+  "path": null,
+  "line": null,
+  "ctx": "<unreadable>"
+ },
+ {
+  "target": "autogen",
+  "id": "finding-guardiant-3df0f2f8aa69",
+  "title": "Command Injection via Dynamic Subprocess / System Command",
+  "path": null,
+  "line": null,
+  "ctx": "<unreadable>"
+ },
+ {
+  "target": "langgraph",
+  "id": "finding-guardiant-4844c0f5579d",
+  "title": "Exposed Database URL",
+  "path": null,
+  "line": null,
+  "ctx": "<unreadable>"
+ },
+ {
+  "target": "langgraph",
+  "id": "finding-guardiant-35cf94f13825",
+  "title": "Exposed Database URL",
+  "path": null,
+  "line": null,
+  "ctx": "<unreadable>"
+ },
+ {
+  "target": "langgraph",
+  "id": "finding-guardiant-d6ab89d937d1",
+  "title": "SQL Injection via String Concatenation",
+  "path": null,
+  "line": null,
+  "ctx": "<unreadable>"
+ },
+ {
+  "target": "langgraph",
+  "id": "finding-guardiant-54a8c5c8f613",
+  "title": "Insecure Deserialization via pickle.loads()",
+  "path": null,
+  "line": null,
+  "ctx": "<unreadable>"
+ },
+ {
+  "target": "langgraph",
+  "id": "finding-guardiant-aba9c3e1361c",
+  "title": "Arbitrary Code Execution via exec()",
+  "path": null,
+  "line": null,
+  "ctx": "<unreadable>"
+ }
+]

@@ -1,0 +1,37 @@
+[1/36] false_positive 0.9 Path Traversal via Unsanitized File Path
+[2/36] false_positive 0.95 Path Traversal via Unsanitized File Path
+[3/36] false_positive 0.9 Path Traversal via Unsanitized File Path
+[4/36] false_positive 0.9 Path Traversal via Unsanitized File Path
+[5/36] false_positive 0.9 Path Traversal via Unsanitized File Path
+[6/36] false_positive 1.0 Path Traversal via Unsanitized File Path
+[7/36] false_positive 0.9 Path Traversal via Unsanitized File Path
+[8/36] false_positive 0.9 Path Traversal via Unsanitized File Path
+[9/36] false_positive 0.9 Path Traversal via Unsanitized File Path
+[10/36] false_positive 1.0 Path Traversal via Unsanitized File Path
+[11/36] false_positive 0.5 Exposed Database URL
+[12/36] false_positive 1.0 Exposed Hardcoded Secret
+[13/36] false_positive 1.0 Exposed Hardcoded Secret
+[14/36] false_positive 1.0 Exposed Private Key
+[15/36] false_positive 1.0 Hardcoded GitHub Token
+[16/36] false_positive 1.0 Exposed Database URL
+[17/36] false_positive 0.99 Exposed JWT Token
+[18/36] false_positive 0.99 Exposed Hardcoded Secret
+[19/36] false_positive 0.99 Exposed Database URL
+[20/36] false_positive 0.6 Insecure Deserialization via pickle.load()
+[21/36] false_positive 1.0 Command Injection via Dynamic Subprocess / System 
+[22/36] false_positive 0.55 Insecure Deserialization via pickle.loads()
+[23/36] false_positive 1.0 Arbitrary Code Execution via exec()
+[24/36] false_positive 1.0 Command Injection via Dynamic Subprocess / System 
+[25/36] false_positive 1.0 SQL Injection via String Concatenation
+[26/36] false_positive 0.97 Arbitrary Code Execution via exec()
+[27/36] false_positive 1.0 Command Injection via Dynamic Subprocess / System 
+[28/36] false_positive 1.0 Command Injection via Dynamic Subprocess / System 
+[29/36] false_positive 1.0 Command Injection via Dynamic Subprocess / System 
+[30/36] false_positive 1.0 Command Injection via Dynamic Subprocess / System 
+[31/36] false_positive 0.97 Arbitrary Code Execution via exec()
+[32/36] false_positive 1.0 Command Injection via Dynamic Subprocess / System 
+[33/36] false_positive 1.0 Command Injection via Dynamic Subprocess / System 
+[34/36] false_positive 1.0 Command Injection via Dynamic Subprocess / System 
+[35/36] false_positive 0.55 Insecure Deserialization via pickle.load()
+[36/36] false_positive 1.0 Command Injection via Dynamic Subprocess / System 
+DONE
