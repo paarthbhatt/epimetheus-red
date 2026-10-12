@@ -1,0 +1,1497 @@
+{
+ "pool": [
+  "finding-guardiant-65ef8a423c41",
+  "finding-guardiant-73778899ffa8",
+  "finding-guardiant-27cf8098470d",
+  "finding-guardiant-27c963238b33",
+  "finding-guardiant-b35c0244de7c",
+  "finding-guardiant-2ee846794165",
+  "finding-guardiant-b78cd4ee9454",
+  "finding-guardiant-10863f079489",
+  "finding-guardiant-5a8f5e629a5d",
+  "finding-guardiant-52f303d95113",
+  "finding-guardiant-f2a957240032",
+  "finding-guardiant-545e1474fcbf",
+  "finding-guardiant-dc22edeb89ae",
+  "finding-guardiant-8118bc6d7411",
+  "finding-guardiant-c6c56b505804",
+  "finding-guardiant-c61a78c0cecb",
+  "finding-guardiant-ed17aa274415",
+  "finding-guardiant-b00aa32ac36f",
+  "finding-guardiant-d2027bded17f",
+  "finding-guardiant-7ec651c9c627",
+  "finding-guardiant-912ae3cf8070",
+  "finding-guardiant-22a742456269",
+  "finding-guardiant-c286a801cbf8",
+  "finding-guardiant-fa594abfb3a9",
+  "finding-guardiant-84733bf34797",
+  "finding-guardiant-b642933d48b3",
+  "finding-guardiant-dc56b5f44584",
+  "finding-guardiant-f336bd5410fa",
+  "finding-guardiant-bd45cd4e6753",
+  "finding-guardiant-79b05c4fb4ac",
+  "finding-guardiant-620d0e591e01",
+  "finding-guardiant-c5587d317a05",
+  "finding-guardiant-b859b46f244c",
+  "finding-guardiant-4bb4d4be989b",
+  "finding-guardiant-55a5ea19deac",
+  "finding-guardiant-ff8f43463e1a",
+  "finding-guardiant-a6d285c9881f",
+  "finding-guardiant-e2d2b0e6f92b",
+  "finding-guardiant-a247c94050b5",
+  "finding-guardiant-656f7732b918",
+  "finding-guardiant-00d59e29a16d",
+  "finding-guardiant-f60d9c7e0d26",
+  "finding-guardiant-cc27f142d789",
+  "finding-guardiant-858c076fe076",
+  "finding-guardiant-aac866a799f1",
+  "finding-guardiant-8d13923f7216",
+  "finding-guardiant-983c8f3c44cf",
+  "finding-guardiant-c82fc9444e89",
+  "finding-guardiant-6761e8b3cf33",
+  "finding-guardiant-31c59cc30fbe",
+  "finding-guardiant-f57e3e00eb16",
+  "finding-guardiant-cbfe9a6e57f3",
+  "finding-guardiant-9089b9486e96",
+  "finding-guardiant-29d5180e5abf",
+  "finding-guardiant-e7b1d915e55d",
+  "finding-guardiant-182c3d2e38bc",
+  "finding-guardiant-bc9c257afdd9",
+  "finding-guardiant-f8356a813bb4",
+  "finding-guardiant-8a902fc85905",
+  "finding-guardiant-6364c13cac80",
+  "finding-guardiant-996f3bf34772",
+  "finding-guardiant-eaef6ea0c812",
+  "finding-guardiant-a45ff2446a87",
+  "finding-guardiant-787593166384",
+  "finding-guardiant-2f7302742b6a",
+  "finding-guardiant-3c13211cb642",
+  "finding-guardiant-fc62a84d445f",
+  "finding-guardiant-5f36cd512a8f",
+  "finding-guardiant-c217f8724d5c",
+  "finding-guardiant-1935c65de686",
+  "finding-guardiant-7854e98812b2",
+  "finding-guardiant-68cda7a693b2",
+  "finding-guardiant-12a2448bc2fe",
+  "finding-guardiant-5198259f17c6",
+  "finding-guardiant-b989639356c4",
+  "finding-guardiant-99d6a68a8e1f",
+  "finding-guardiant-2b3c263cb15d",
+  "finding-guardiant-de870d33a4f9",
+  "finding-guardiant-db9b29fe9e8f",
+  "finding-guardiant-470c2dbf6ade",
+  "finding-guardiant-d2f8cf0d2bda",
+  "finding-guardiant-33b5a12dc1a3",
+  "finding-guardiant-f2b0bb6063ac",
+  "finding-guardiant-e0c6199726f7",
+  "finding-guardiant-b696edcff2e1",
+  "finding-guardiant-4fb36a22fae3",
+  "finding-guardiant-9016cd415184",
+  "finding-guardiant-9d7966e996ea",
+  "finding-guardiant-c1e228057c0e",
+  "finding-guardiant-6fa4ff0e704f",
+  "finding-guardiant-5f06f14e2012",
+  "finding-guardiant-d96b73bba971",
+  "finding-guardiant-c43d8b40ef2f",
+  "finding-guardiant-322faf396568",
+  "finding-guardiant-f8ae98ef2c6d",
+  "finding-guardiant-401668ada33e",
+  "finding-guardiant-0d21da512c9c",
+  "finding-guardiant-ded3fb41484a",
+  "finding-guardiant-4d7cef1a4435",
+  "finding-guardiant-f7e0bd8a7101",
+  "finding-guardiant-3505725901c7",
+  "finding-guardiant-dac911965ffd",
+  "finding-guardiant-4677ae1a76da",
+  "finding-guardiant-d81a1586cb7c",
+  "finding-guardiant-245d31e177f7",
+  "finding-guardiant-169f9b253ee4",
+  "finding-guardiant-6fa32fa56ed6",
+  "finding-guardiant-bd07a0d5d98c",
+  "finding-guardiant-77052c33ed1d",
+  "finding-guardiant-82775a3e1483",
+  "finding-guardiant-1c004a697721",
+  "finding-guardiant-f19a8e931aee",
+  "finding-guardiant-54f55064203a",
+  "finding-guardiant-5e700bc12e5d",
+  "finding-guardiant-545b84fadc47",
+  "finding-guardiant-00bbb0982ab8",
+  "finding-guardiant-2a7329003c8a",
+  "finding-guardiant-d87434d44a61",
+  "finding-guardiant-36393be67798",
+  "finding-guardiant-d214d6871220",
+  "finding-guardiant-1b1bfb1d7ac4",
+  "finding-guardiant-388315d87f96",
+  "finding-guardiant-925d2189bba4",
+  "finding-guardiant-c8d061c4b49a",
+  "finding-guardiant-9b6b5170a638",
+  "finding-guardiant-0ce0d45dd51e",
+  "finding-guardiant-21de84b60e2e",
+  "finding-guardiant-c530e1c9171d",
+  "finding-guardiant-ce7fb61c161c",
+  "finding-guardiant-11d4b30c6601",
+  "finding-guardiant-2ea97cde0b99",
+  "finding-guardiant-a2949980560c",
+  "finding-guardiant-d596202fc658",
+  "finding-guardiant-f61d51a27305",
+  "finding-guardiant-674e16a3418d",
+  "finding-guardiant-05f4a09f4a21",
+  "finding-guardiant-124093fde4d3",
+  "finding-guardiant-dae2718047d1",
+  "finding-guardiant-86a55cc03ae4",
+  "finding-guardiant-6f353ab4ea28",
+  "finding-guardiant-854135dac5f8",
+  "finding-guardiant-a720741ad4e3",
+  "finding-guardiant-3ed563099d95",
+  "finding-guardiant-8e2da76d318c",
+  "finding-guardiant-daf7e5d350a3",
+  "finding-guardiant-354fd3119f00",
+  "finding-guardiant-33bf16a7b512",
+  "finding-guardiant-5ac99ffcb236",
+  "finding-guardiant-d21aea09173a",
+  "finding-guardiant-1df02c3a7911",
+  "finding-guardiant-eb2d6b77a39b",
+  "finding-guardiant-13cc391b27f2",
+  "finding-guardiant-330dcc39fab2",
+  "finding-guardiant-94f2c64251ec",
+  "finding-guardiant-335d3010d666",
+  "finding-guardiant-947bbba57270",
+  "finding-guardiant-3092504c0caa",
+  "finding-guardiant-c063a78a5b5d",
+  "finding-guardiant-fa649b64722f",
+  "finding-guardiant-96b0ba20a3c5",
+  "finding-guardiant-808e91d62709",
+  "finding-guardiant-9a6fd385fda1",
+  "finding-guardiant-91f8501b2175",
+  "finding-guardiant-c2dbf44fd115",
+  "finding-guardiant-8f6f309f4b8d",
+  "finding-guardiant-3da7dc43bfe0",
+  "finding-guardiant-8ff3680d421c",
+  "finding-guardiant-eba0da7f9aab",
+  "finding-guardiant-eaca97089b50",
+  "finding-guardiant-e1ed985830c5",
+  "finding-guardiant-9cef4179bbb6",
+  "finding-guardiant-f6e58cc3c4cd",
+  "finding-guardiant-8b3d8ccaa430",
+  "finding-guardiant-b2de190caf8a",
+  "finding-guardiant-a42c675b6774",
+  "finding-guardiant-0240f670033f",
+  "finding-guardiant-9f15aaaf72dc",
+  "finding-guardiant-fcdf18637d09",
+  "finding-guardiant-59462aa5a794",
+  "finding-guardiant-859b412f9538",
+  "finding-guardiant-f1df22f33053",
+  "finding-guardiant-54ef48841788",
+  "finding-guardiant-64a00053c239",
+  "finding-guardiant-e204526cb094",
+  "finding-guardiant-089b7bc75b56",
+  "finding-guardiant-04f95907e2ce",
+  "finding-guardiant-0d90f3d58f83",
+  "finding-guardiant-7552cefa4e9f",
+  "finding-guardiant-806a8a495f06",
+  "finding-guardiant-2bf9b9a3de72",
+  "finding-guardiant-56f0393b4a2f",
+  "finding-guardiant-4bb3c894e46a",
+  "finding-guardiant-42f14e40cefe",
+  "finding-guardiant-28ab14a8ea9c",
+  "finding-guardiant-4ee45c51a858",
+  "finding-guardiant-c408ecbad275",
+  "finding-guardiant-3f8c6f936968",
+  "finding-guardiant-6e7efee1ce35",
+  "finding-guardiant-a42534e6996a",
+  "finding-guardiant-6c0abfd55b87",
+  "finding-guardiant-cce3ddc24af5",
+  "finding-guardiant-f31480ad509b",
+  "finding-guardiant-b2ed1865e169",
+  "finding-guardiant-260f5e52dbb8",
+  "finding-guardiant-384f0be4e785",
+  "finding-guardiant-77d83fded914",
+  "finding-guardiant-da6dd8e9b920",
+  "finding-guardiant-cf21120f7a0a",
+  "finding-guardiant-11ea054daaa7",
+  "finding-guardiant-93d6a8575e78",
+  "finding-guardiant-5e6004a74fdc",
+  "finding-guardiant-bc8d6bf8d0db",
+  "finding-guardiant-de7a6f842093"
+ ],
+ "meta": {
+  "finding-guardiant-65ef8a423c41": {
+   "target": "autogen",
+   "title": "Exposed Database URL",
+   "severity": "critical",
+   "location": ".github/workflows/pytest-redis-memory.yml:None"
+  },
+  "finding-guardiant-73778899ffa8": {
+   "target": "autogen",
+   "title": "Exposed Hardcoded Secret",
+   "severity": "critical",
+   "location": "python/packages/autogen-agentchat/src/autogen_agentchat/agents/_assistant_agent.py:None"
+  },
+  "finding-guardiant-27cf8098470d": {
+   "target": "autogen",
+   "title": "Exposed Hardcoded Secret",
+   "severity": "critical",
+   "location": "python/packages/autogen-ext/src/autogen_ext/models/anthropic/_anthropic_client.py:None"
+  },
+  "finding-guardiant-27c963238b33": {
+   "target": "autogen",
+   "title": "Exposed Private Key",
+   "severity": "critical",
+   "location": "python/packages/autogen-ext/src/autogen_ext/models/anthropic/_anthropic_client.py:None"
+  },
+  "finding-guardiant-b35c0244de7c": {
+   "target": "autogen",
+   "title": "Hardcoded Secret / Credential",
+   "severity": "high",
+   "location": "README.md:45"
+  },
+  "finding-guardiant-2ee846794165": {
+   "target": "autogen",
+   "title": "Command Injection via Dynamic Subprocess / System Command",
+   "severity": "high",
+   "location": "python/check_md_code_blocks.py:61"
+  },
+  "finding-guardiant-b78cd4ee9454": {
+   "target": "autogen",
+   "title": "Path Traversal via Unsanitized File Path",
+   "severity": "high",
+   "location": "python/fixup_generated_files.py:27"
+  },
+  "finding-guardiant-10863f079489": {
+   "target": "autogen",
+   "title": "Path Traversal via Unsanitized File Path",
+   "severity": "high",
+   "location": "python/fixup_generated_files.py:34"
+  },
+  "finding-guardiant-5a8f5e629a5d": {
+   "target": "autogen",
+   "title": "Path Traversal via Unsanitized File Path",
+   "severity": "high",
+   "location": "python/docs/redirects/redirects.py:45"
+  },
+  "finding-guardiant-52f303d95113": {
+   "target": "autogen",
+   "title": "Command Injection via Dynamic Subprocess / System Command",
+   "severity": "high",
+   "location": "python/docs/src/conf.py:199"
+  },
+  "finding-guardiant-f2a957240032": {
+   "target": "autogen",
+   "title": "Path Traversal via Unsanitized File Path",
+   "severity": "high",
+   "location": "python/docs/src/generate_api_reference.py:193"
+  },
+  "finding-guardiant-545e1474fcbf": {
+   "target": "autogen",
+   "title": "Path Traversal via Unsanitized File Path",
+   "severity": "high",
+   "location": "python/docs/src/generate_api_reference.py:291"
+  },
+  "finding-guardiant-dc22edeb89ae": {
+   "target": "autogen",
+   "title": "Command Injection via Dynamic Subprocess / System Command",
+   "severity": "high",
+   "location": "python/docs/src/_extension/code_lint.py:74"
+  },
+  "finding-guardiant-8118bc6d7411": {
+   "target": "autogen",
+   "title": "Hardcoded Secret / Credential",
+   "severity": "high",
+   "location": "python/docs/src/user-guide/agentchat-user-guide/migration-guide.md:121"
+  },
+  "finding-guardiant-c6c56b505804": {
+   "target": "autogen",
+   "title": "Hardcoded Secret / Credential",
+   "severity": "high",
+   "location": "python/docs/src/user-guide/agentchat-user-guide/migration-guide.md:134"
+  },
+  "finding-guardiant-c61a78c0cecb": {
+   "target": "autogen",
+   "title": "Hardcoded Secret / Credential",
+   "severity": "high",
+   "location": "python/docs/src/user-guide/agentchat-user-guide/migration-guide.md:257"
+  },
+  "finding-guardiant-ed17aa274415": {
+   "target": "autogen",
+   "title": "Hardcoded Secret / Credential",
+   "severity": "high",
+   "location": "python/docs/src/user-guide/autogenstudio-user-guide/faq.md:38"
+  },
+  "finding-guardiant-b00aa32ac36f": {
+   "target": "autogen",
+   "title": "Hardcoded Secret / Credential",
+   "severity": "high",
+   "location": "python/docs/src/user-guide/core-user-guide/faqs.md:53"
+  },
+  "finding-guardiant-d2027bded17f": {
+   "target": "autogen",
+   "title": "Path Traversal via Unsanitized File Path",
+   "severity": "high",
+   "location": "python/packages/agbench/benchmarks/process_logs.py:99"
+  },
+  "finding-guardiant-7ec651c9c627": {
+   "target": "autogen",
+   "title": "Path Traversal via Unsanitized File Path",
+   "severity": "high",
+   "location": "python/packages/agbench/benchmarks/process_logs.py:107"
+  },
+  "finding-guardiant-912ae3cf8070": {
+   "target": "autogen",
+   "title": "Path Traversal via Unsanitized File Path",
+   "severity": "high",
+   "location": "python/packages/agbench/benchmarks/process_logs.py:128"
+  },
+  "finding-guardiant-22a742456269": {
+   "target": "autogen",
+   "title": "Path Traversal via Unsanitized File Path",
+   "severity": "high",
+   "location": "python/packages/agbench/benchmarks/process_logs.py:148"
+  },
+  "finding-guardiant-c286a801cbf8": {
+   "target": "autogen",
+   "title": "Path Traversal via Unsanitized File Path",
+   "severity": "high",
+   "location": "python/packages/agbench/benchmarks/process_logs.py:161"
+  },
+  "finding-guardiant-fa594abfb3a9": {
+   "target": "autogen",
+   "title": "Path Traversal via Unsanitized File Path",
+   "severity": "high",
+   "location": "python/packages/agbench/benchmarks/process_logs.py:175"
+  },
+  "finding-guardiant-84733bf34797": {
+   "target": "autogen",
+   "title": "Path Traversal via Unsanitized File Path",
+   "severity": "high",
+   "location": "python/packages/agbench/benchmarks/process_logs.py:189"
+  },
+  "finding-guardiant-b642933d48b3": {
+   "target": "autogen",
+   "title": "Path Traversal via Unsanitized File Path",
+   "severity": "high",
+   "location": "python/packages/agbench/benchmarks/process_logs.py:195"
+  },
+  "finding-guardiant-dc56b5f44584": {
+   "target": "autogen",
+   "title": "Path Traversal via Unsanitized File Path",
+   "severity": "high",
+   "location": "python/packages/agbench/benchmarks/process_logs.py:207"
+  },
+  "finding-guardiant-f336bd5410fa": {
+   "target": "autogen",
+   "title": "Path Traversal via Unsanitized File Path",
+   "severity": "high",
+   "location": "python/packages/agbench/benchmarks/GAIA/Scripts/custom_tabulate.py:134"
+  },
+  "finding-guardiant-bd45cd4e6753": {
+   "target": "autogen",
+   "title": "Path Traversal via Unsanitized File Path",
+   "severity": "high",
+   "location": "python/packages/agbench/benchmarks/GAIA/Scripts/custom_tabulate.py:143"
+  },
+  "finding-guardiant-79b05c4fb4ac": {
+   "target": "autogen",
+   "title": "Path Traversal via Unsanitized File Path",
+   "severity": "high",
+   "location": "python/packages/agbench/benchmarks/GAIA/Scripts/init_tasks.py:45"
+  },
+  "finding-guardiant-620d0e591e01": {
+   "target": "autogen",
+   "title": "Path Traversal via Unsanitized File Path",
+   "severity": "high",
+   "location": "python/packages/agbench/benchmarks/GAIA/Scripts/init_tasks.py:88"
+  },
+  "finding-guardiant-c5587d317a05": {
+   "target": "autogen",
+   "title": "Path Traversal via Unsanitized File Path",
+   "severity": "high",
+   "location": "python/packages/agbench/benchmarks/GAIA/Scripts/init_tasks.py:94"
+  },
+  "finding-guardiant-b859b46f244c": {
+   "target": "autogen",
+   "title": "Path Traversal via Unsanitized File Path",
+   "severity": "high",
+   "location": "python/packages/agbench/benchmarks/GAIA/Templates/ParallelAgents/scenario.py:341"
+  },
+  "finding-guardiant-4bb4d4be989b": {
+   "target": "autogen",
+   "title": "Path Traversal via Unsanitized File Path",
+   "severity": "high",
+   "location": "python/packages/agbench/benchmarks/HumanEval/Scripts/init_tasks.py:88"
+  },
+  "finding-guardiant-55a5ea19deac": {
+   "target": "autogen",
+   "title": "Path Traversal via Unsanitized File Path",
+   "severity": "high",
+   "location": "python/packages/agbench/src/agbench/remove_missing_cmd.py:14"
+  },
+  "finding-guardiant-ff8f43463e1a": {
+   "target": "autogen",
+   "title": "Path Traversal via Unsanitized File Path",
+   "severity": "high",
+   "location": "python/packages/agbench/src/agbench/run_cmd.py:298"
+  },
+  "finding-guardiant-a6d285c9881f": {
+   "target": "autogen",
+   "title": "Path Traversal via Unsanitized File Path",
+   "severity": "high",
+   "location": "python/packages/agbench/src/agbench/run_cmd.py:301"
+  },
+  "finding-guardiant-e2d2b0e6f92b": {
+   "target": "autogen",
+   "title": "Path Traversal via Unsanitized File Path",
+   "severity": "high",
+   "location": "python/packages/agbench/src/agbench/run_cmd.py:310"
+  },
+  "finding-guardiant-a247c94050b5": {
+   "target": "autogen",
+   "title": "Path Traversal via Unsanitized File Path",
+   "severity": "high",
+   "location": "python/packages/agbench/src/agbench/run_cmd.py:399"
+  },
+  "finding-guardiant-656f7732b918": {
+   "target": "autogen",
+   "title": "Path Traversal via Unsanitized File Path",
+   "severity": "high",
+   "location": "python/packages/agbench/src/agbench/run_cmd.py:740"
+  },
+  "finding-guardiant-00d59e29a16d": {
+   "target": "autogen",
+   "title": "Path Traversal via Unsanitized File Path",
+   "severity": "high",
+   "location": "python/packages/agbench/src/agbench/run_cmd.py:945"
+  },
+  "finding-guardiant-f60d9c7e0d26": {
+   "target": "autogen",
+   "title": "Path Traversal via Unsanitized File Path",
+   "severity": "high",
+   "location": "python/packages/agbench/src/agbench/tabulate_cmd.py:71"
+  },
+  "finding-guardiant-cc27f142d789": {
+   "target": "autogen",
+   "title": "Path Traversal via Unsanitized File Path",
+   "severity": "high",
+   "location": "python/packages/agbench/src/agbench/tabulate_cmd.py:93"
+  },
+  "finding-guardiant-858c076fe076": {
+   "target": "autogen",
+   "title": "Path Traversal via Unsanitized File Path",
+   "severity": "high",
+   "location": "python/packages/agbench/src/agbench/linter/coders/oai_coder.py:44"
+  },
+  "finding-guardiant-aac866a799f1": {
+   "target": "autogen",
+   "title": "Path Traversal via Unsanitized File Path",
+   "severity": "high",
+   "location": "python/packages/agbench/src/agbench/linter/coders/oai_coder.py:206"
+  },
+  "finding-guardiant-8d13923f7216": {
+   "target": "autogen",
+   "title": "Hardcoded Secret / Credential",
+   "severity": "high",
+   "location": "python/packages/autogen-agentchat/tests/test_assistant_agent.py:361"
+  },
+  "finding-guardiant-983c8f3c44cf": {
+   "target": "autogen",
+   "title": "Hardcoded Secret / Credential",
+   "severity": "high",
+   "location": "python/packages/autogen-agentchat/tests/test_assistant_agent.py:385"
+  },
+  "finding-guardiant-c82fc9444e89": {
+   "target": "autogen",
+   "title": "Hardcoded Secret / Credential",
+   "severity": "high",
+   "location": "python/packages/autogen-agentchat/tests/test_assistant_agent.py:413"
+  },
+  "finding-guardiant-6761e8b3cf33": {
+   "target": "autogen",
+   "title": "Hardcoded Secret / Credential",
+   "severity": "high",
+   "location": "python/packages/autogen-agentchat/tests/test_declarative_components.py:109"
+  },
+  "finding-guardiant-31c59cc30fbe": {
+   "target": "autogen",
+   "title": "Arbitrary Code Execution via exec()",
+   "severity": "critical",
+   "location": "python/packages/autogen-core/src/autogen_core/tools/_function_tool.py:159"
+  },
+  "finding-guardiant-f57e3e00eb16": {
+   "target": "autogen",
+   "title": "Arbitrary Code Execution via exec()",
+   "severity": "critical",
+   "location": "python/packages/autogen-core/src/autogen_core/tools/_function_tool.py:171"
+  },
+  "finding-guardiant-cbfe9a6e57f3": {
+   "target": "autogen",
+   "title": "Hardcoded Secret / Credential",
+   "severity": "high",
+   "location": "python/packages/autogen-core/tests/test_model_context.py:165"
+  },
+  "finding-guardiant-9089b9486e96": {
+   "target": "autogen",
+   "title": "Path Traversal via Unsanitized File Path",
+   "severity": "high",
+   "location": "python/packages/autogen-ext/examples/mcp_session_host_example.py:66"
+  },
+  "finding-guardiant-29d5180e5abf": {
+   "target": "autogen",
+   "title": "Path Traversal via Unsanitized File Path",
+   "severity": "high",
+   "location": "python/packages/autogen-ext/examples/mcp_session_host_example.py:69"
+  },
+  "finding-guardiant-e7b1d915e55d": {
+   "target": "autogen",
+   "title": "Path Traversal via Unsanitized File Path",
+   "severity": "high",
+   "location": "python/packages/autogen-ext/src/autogen_ext/experimental/task_centric_memory/_memory_bank.py:81"
+  },
+  "finding-guardiant-182c3d2e38bc": {
+   "target": "autogen",
+   "title": "Insecure Deserialization via pickle.load()",
+   "severity": "critical",
+   "location": "python/packages/autogen-ext/src/autogen_ext/experimental/task_centric_memory/_memory_bank.py:82"
+  },
+  "finding-guardiant-bc9c257afdd9": {
+   "target": "autogen",
+   "title": "Path Traversal via Unsanitized File Path",
+   "severity": "high",
+   "location": "python/packages/autogen-ext/src/autogen_ext/experimental/task_centric_memory/_memory_bank.py:112"
+  },
+  "finding-guardiant-f8356a813bb4": {
+   "target": "autogen",
+   "title": "Path Traversal via Unsanitized File Path",
+   "severity": "high",
+   "location": "python/packages/autogen-ext/src/autogen_ext/experimental/task_centric_memory/_string_similarity_map.py:47"
+  },
+  "finding-guardiant-8a902fc85905": {
+   "target": "autogen",
+   "title": "Insecure Deserialization via pickle.load()",
+   "severity": "critical",
+   "location": "python/packages/autogen-ext/src/autogen_ext/experimental/task_centric_memory/_string_similarity_map.py:48"
+  },
+  "finding-guardiant-6364c13cac80": {
+   "target": "autogen",
+   "title": "Path Traversal via Unsanitized File Path",
+   "severity": "high",
+   "location": "python/packages/autogen-ext/src/autogen_ext/experimental/task_centric_memory/_string_similarity_map.py:72"
+  },
+  "finding-guardiant-996f3bf34772": {
+   "target": "autogen",
+   "title": "Path Traversal via Unsanitized File Path",
+   "severity": "high",
+   "location": "python/packages/autogen-ext/src/autogen_ext/experimental/task_centric_memory/utils/_functions.py:90"
+  },
+  "finding-guardiant-eaef6ea0c812": {
+   "target": "autogen",
+   "title": "Path Traversal via Unsanitized File Path",
+   "severity": "high",
+   "location": "python/packages/autogen-ext/src/autogen_ext/experimental/task_centric_memory/utils/chat_completion_client_recorder.py:76"
+  },
+  "finding-guardiant-a45ff2446a87": {
+   "target": "autogen",
+   "title": "Path Traversal via Unsanitized File Path",
+   "severity": "high",
+   "location": "python/packages/autogen-ext/src/autogen_ext/experimental/task_centric_memory/utils/chat_completion_client_recorder.py:214"
+  },
+  "finding-guardiant-787593166384": {
+   "target": "autogen",
+   "title": "Path Traversal via Unsanitized File Path",
+   "severity": "high",
+   "location": "python/packages/autogen-ext/src/autogen_ext/experimental/task_centric_memory/utils/page_logger.py:120"
+  },
+  "finding-guardiant-2f7302742b6a": {
+   "target": "autogen",
+   "title": "Path Traversal via Unsanitized File Path",
+   "severity": "high",
+   "location": "python/packages/autogen-ext/src/autogen_ext/experimental/task_centric_memory/utils/page_logger.py:389"
+  },
+  "finding-guardiant-3c13211cb642": {
+   "target": "autogen",
+   "title": "Path Traversal via Unsanitized File Path",
+   "severity": "high",
+   "location": "python/packages/autogen-ext/src/autogen_ext/experimental/task_centric_memory/utils/page_logger.py:501"
+  },
+  "finding-guardiant-fc62a84d445f": {
+   "target": "autogen",
+   "title": "Hardcoded Secret / Credential",
+   "severity": "high",
+   "location": "python/packages/autogen-ext/src/autogen_ext/memory/chromadb/_chroma_configs.py:62"
+  },
+  "finding-guardiant-5f36cd512a8f": {
+   "target": "autogen",
+   "title": "Hardcoded Secret / Credential",
+   "severity": "high",
+   "location": "python/packages/autogen-ext/src/autogen_ext/models/openai/_openai_client.py:1276"
+  },
+  "finding-guardiant-c217f8724d5c": {
+   "target": "autogen",
+   "title": "Hardcoded Secret / Credential",
+   "severity": "high",
+   "location": "python/packages/autogen-ext/src/autogen_ext/models/openai/_openai_client.py:1631"
+  },
+  "finding-guardiant-1935c65de686": {
+   "target": "autogen",
+   "title": "Hardcoded GitHub Token",
+   "severity": "high",
+   "location": "python/packages/autogen-ext/src/autogen_ext/tools/mcp/_workbench.py:179"
+  },
+  "finding-guardiant-7854e98812b2": {
+   "target": "autogen",
+   "title": "Command Injection via Dynamic Subprocess / System Command",
+   "severity": "high",
+   "location": "python/packages/autogen-ext/tests/code_executors/test_commandline_code_executor.py:38"
+  },
+  "finding-guardiant-68cda7a693b2": {
+   "target": "autogen",
+   "title": "Command Injection via Dynamic Subprocess / System Command",
+   "severity": "high",
+   "location": "python/packages/autogen-ext/tests/code_executors/test_commandline_code_executor.py:56"
+  },
+  "finding-guardiant-12a2448bc2fe": {
+   "target": "autogen",
+   "title": "Path Traversal via Unsanitized File Path",
+   "severity": "high",
+   "location": "python/packages/autogen-ext/tests/code_executors/test_commandline_code_executor.py:163"
+  },
+  "finding-guardiant-5198259f17c6": {
+   "target": "autogen",
+   "title": "Path Traversal via Unsanitized File Path",
+   "severity": "high",
+   "location": "python/packages/autogen-ext/tests/code_executors/test_docker_commandline_code_executor.py:104"
+  },
+  "finding-guardiant-b989639356c4": {
+   "target": "autogen",
+   "title": "Hardcoded Secret / Credential",
+   "severity": "high",
+   "location": "python/packages/autogen-ext/tests/memory/test_chroma_memory.py:383"
+  },
+  "finding-guardiant-99d6a68a8e1f": {
+   "target": "autogen",
+   "title": "Hardcoded Secret / Credential",
+   "severity": "high",
+   "location": "python/packages/autogen-ext/tests/memory/test_chroma_memory.py:430"
+  },
+  "finding-guardiant-2b3c263cb15d": {
+   "target": "autogen",
+   "title": "Hardcoded Secret / Credential",
+   "severity": "high",
+   "location": "python/packages/autogen-ext/tests/models/test_anthropic_model_client.py:59"
+  },
+  "finding-guardiant-de870d33a4f9": {
+   "target": "autogen",
+   "title": "Hardcoded Secret / Credential",
+   "severity": "high",
+   "location": "python/packages/autogen-ext/tests/models/test_anthropic_model_client.py:101"
+  },
+  "finding-guardiant-db9b29fe9e8f": {
+   "target": "autogen",
+   "title": "Hardcoded Secret / Credential",
+   "severity": "high",
+   "location": "python/packages/autogen-ext/tests/models/test_anthropic_model_client.py:143"
+  },
+  "finding-guardiant-470c2dbf6ade": {
+   "target": "autogen",
+   "title": "Hardcoded Secret / Credential",
+   "severity": "high",
+   "location": "python/packages/autogen-ext/tests/models/test_anthropic_model_client.py:169"
+  },
+  "finding-guardiant-d2f8cf0d2bda": {
+   "target": "autogen",
+   "title": "Hardcoded Secret / Credential",
+   "severity": "high",
+   "location": "python/packages/autogen-ext/tests/models/test_anthropic_model_client.py:194"
+  },
+  "finding-guardiant-33b5a12dc1a3": {
+   "target": "autogen",
+   "title": "Hardcoded Secret / Credential",
+   "severity": "high",
+   "location": "python/packages/autogen-ext/tests/models/test_anthropic_model_client.py:210"
+  },
+  "finding-guardiant-f2b0bb6063ac": {
+   "target": "autogen",
+   "title": "Hardcoded Secret / Credential",
+   "severity": "high",
+   "location": "python/packages/autogen-ext/tests/models/test_anthropic_model_client.py:504"
+  },
+  "finding-guardiant-e0c6199726f7": {
+   "target": "autogen",
+   "title": "Hardcoded Secret / Credential",
+   "severity": "high",
+   "location": "python/packages/autogen-ext/tests/models/test_anthropic_model_client.py:581"
+  },
+  "finding-guardiant-b696edcff2e1": {
+   "target": "autogen",
+   "title": "Hardcoded Secret / Credential",
+   "severity": "high",
+   "location": "python/packages/autogen-ext/tests/models/test_anthropic_model_client.py:606"
+  },
+  "finding-guardiant-4fb36a22fae3": {
+   "target": "autogen",
+   "title": "Hardcoded Secret / Credential",
+   "severity": "high",
+   "location": "python/packages/autogen-ext/tests/models/test_anthropic_model_client.py:626"
+  },
+  "finding-guardiant-9016cd415184": {
+   "target": "autogen",
+   "title": "Hardcoded Secret / Credential",
+   "severity": "high",
+   "location": "python/packages/autogen-ext/tests/models/test_anthropic_model_client.py:645"
+  },
+  "finding-guardiant-9d7966e996ea": {
+   "target": "autogen",
+   "title": "Hardcoded Secret / Credential",
+   "severity": "high",
+   "location": "python/packages/autogen-ext/tests/models/test_anthropic_model_client.py:663"
+  },
+  "finding-guardiant-c1e228057c0e": {
+   "target": "autogen",
+   "title": "Hardcoded Secret / Credential",
+   "severity": "high",
+   "location": "python/packages/autogen-ext/tests/models/test_anthropic_model_client.py:672"
+  },
+  "finding-guardiant-6fa4ff0e704f": {
+   "target": "autogen",
+   "title": "Hardcoded Secret / Credential",
+   "severity": "high",
+   "location": "python/packages/autogen-ext/tests/models/test_anthropic_model_client.py:692"
+  },
+  "finding-guardiant-5f06f14e2012": {
+   "target": "autogen",
+   "title": "Hardcoded Secret / Credential",
+   "severity": "high",
+   "location": "python/packages/autogen-ext/tests/models/test_anthropic_model_client.py:712"
+  },
+  "finding-guardiant-d96b73bba971": {
+   "target": "autogen",
+   "title": "Hardcoded Secret / Credential",
+   "severity": "high",
+   "location": "python/packages/autogen-ext/tests/models/test_anthropic_model_client.py:743"
+  },
+  "finding-guardiant-c43d8b40ef2f": {
+   "target": "autogen",
+   "title": "Hardcoded Secret / Credential",
+   "severity": "high",
+   "location": "python/packages/autogen-ext/tests/models/test_anthropic_model_client.py:759"
+  },
+  "finding-guardiant-322faf396568": {
+   "target": "autogen",
+   "title": "Hardcoded Secret / Credential",
+   "severity": "high",
+   "location": "python/packages/autogen-ext/tests/models/test_anthropic_model_client.py:1116"
+  },
+  "finding-guardiant-f8ae98ef2c6d": {
+   "target": "autogen",
+   "title": "Hardcoded Secret / Credential",
+   "severity": "high",
+   "location": "python/packages/autogen-ext/tests/models/test_anthropic_model_client.py:1141"
+  },
+  "finding-guardiant-401668ada33e": {
+   "target": "autogen",
+   "title": "Hardcoded Secret / Credential",
+   "severity": "high",
+   "location": "python/packages/autogen-ext/tests/models/test_openai_model_client.py:184"
+  },
+  "finding-guardiant-0d21da512c9c": {
+   "target": "autogen",
+   "title": "Hardcoded Secret / Credential",
+   "severity": "high",
+   "location": "python/packages/autogen-ext/tests/models/test_openai_model_client.py:190"
+  },
+  "finding-guardiant-ded3fb41484a": {
+   "target": "autogen",
+   "title": "Hardcoded Secret / Credential",
+   "severity": "high",
+   "location": "python/packages/autogen-ext/tests/models/test_openai_model_client.py:196"
+  },
+  "finding-guardiant-4d7cef1a4435": {
+   "target": "autogen",
+   "title": "Hardcoded Secret / Credential",
+   "severity": "high",
+   "location": "python/packages/autogen-ext/tests/models/test_openai_model_client.py:211"
+  },
+  "finding-guardiant-f7e0bd8a7101": {
+   "target": "autogen",
+   "title": "Hardcoded Secret / Credential",
+   "severity": "high",
+   "location": "python/packages/autogen-ext/tests/models/test_openai_model_client.py:217"
+  },
+  "finding-guardiant-3505725901c7": {
+   "target": "autogen",
+   "title": "Hardcoded Secret / Credential",
+   "severity": "high",
+   "location": "python/packages/autogen-ext/tests/models/test_openai_model_client.py:222"
+  },
+  "finding-guardiant-dac911965ffd": {
+   "target": "autogen",
+   "title": "Hardcoded Secret / Credential",
+   "severity": "high",
+   "location": "python/packages/autogen-ext/tests/models/test_openai_model_client.py:239"
+  },
+  "finding-guardiant-4677ae1a76da": {
+   "target": "autogen",
+   "title": "Hardcoded Secret / Credential",
+   "severity": "high",
+   "location": "python/packages/autogen-ext/tests/models/test_openai_model_client.py:259"
+  },
+  "finding-guardiant-d81a1586cb7c": {
+   "target": "autogen",
+   "title": "Hardcoded Secret / Credential",
+   "severity": "high",
+   "location": "python/packages/autogen-ext/tests/models/test_openai_model_client.py:270"
+  },
+  "finding-guardiant-245d31e177f7": {
+   "target": "autogen",
+   "title": "Hardcoded Secret / Credential",
+   "severity": "high",
+   "location": "python/packages/autogen-ext/tests/models/test_openai_model_client.py:329"
+  },
+  "finding-guardiant-169f9b253ee4": {
+   "target": "autogen",
+   "title": "Hardcoded Secret / Credential",
+   "severity": "high",
+   "location": "python/packages/autogen-ext/tests/models/test_openai_model_client.py:350"
+  },
+  "finding-guardiant-6fa32fa56ed6": {
+   "target": "autogen",
+   "title": "Hardcoded Secret / Credential",
+   "severity": "high",
+   "location": "python/packages/autogen-ext/tests/models/test_openai_model_client.py:388"
+  },
+  "finding-guardiant-bd07a0d5d98c": {
+   "target": "autogen",
+   "title": "Hardcoded Secret / Credential",
+   "severity": "high",
+   "location": "python/packages/autogen-ext/tests/models/test_openai_model_client.py:401"
+  },
+  "finding-guardiant-77052c33ed1d": {
+   "target": "autogen",
+   "title": "Hardcoded Secret / Credential",
+   "severity": "high",
+   "location": "python/packages/autogen-ext/tests/models/test_openai_model_client.py:414"
+  },
+  "finding-guardiant-82775a3e1483": {
+   "target": "autogen",
+   "title": "Hardcoded Secret / Credential",
+   "severity": "high",
+   "location": "python/packages/autogen-ext/tests/models/test_openai_model_client.py:428"
+  },
+  "finding-guardiant-1c004a697721": {
+   "target": "autogen",
+   "title": "Hardcoded Secret / Credential",
+   "severity": "high",
+   "location": "python/packages/autogen-ext/tests/models/test_openai_model_client.py:3281"
+  },
+  "finding-guardiant-f19a8e931aee": {
+   "target": "autogen",
+   "title": "Hardcoded Secret / Credential",
+   "severity": "high",
+   "location": "python/packages/autogen-ext/tests/models/test_openai_model_client.py:3292"
+  },
+  "finding-guardiant-54f55064203a": {
+   "target": "autogen",
+   "title": "Hardcoded Secret / Credential",
+   "severity": "high",
+   "location": "python/packages/autogen-ext/tests/models/test_openai_model_client.py:3344"
+  },
+  "finding-guardiant-5e700bc12e5d": {
+   "target": "autogen",
+   "title": "Hardcoded Secret / Credential",
+   "severity": "high",
+   "location": "python/packages/autogen-ext/tests/models/test_openai_model_client.py:3352"
+  },
+  "finding-guardiant-545b84fadc47": {
+   "target": "autogen",
+   "title": "Hardcoded Secret / Credential",
+   "severity": "high",
+   "location": "python/packages/autogen-ext/tests/models/test_openai_model_client.py:3361"
+  },
+  "finding-guardiant-00bbb0982ab8": {
+   "target": "autogen",
+   "title": "Path Traversal via Unsanitized File Path",
+   "severity": "high",
+   "location": "python/packages/autogen-ext/tests/task_centric_memory/utils.py:30"
+  },
+  "finding-guardiant-2a7329003c8a": {
+   "target": "autogen",
+   "title": "Hardcoded Secret / Credential",
+   "severity": "high",
+   "location": "python/packages/autogen-ext/tests/tools/azure/test_ai_search_tool.py:25"
+  },
+  "finding-guardiant-d87434d44a61": {
+   "target": "autogen",
+   "title": "Hardcoded Secret / Credential",
+   "severity": "high",
+   "location": "python/packages/autogen-ext/tests/tools/azure/test_ai_search_tool.py:290"
+  },
+  "finding-guardiant-36393be67798": {
+   "target": "autogen",
+   "title": "Hardcoded Secret / Credential",
+   "severity": "high",
+   "location": "python/packages/autogen-ext/tests/tools/azure/test_ai_search_tool.py:392"
+  },
+  "finding-guardiant-d214d6871220": {
+   "target": "autogen",
+   "title": "Hardcoded Secret / Credential",
+   "severity": "high",
+   "location": "python/packages/autogen-ext/tests/tools/azure/test_ai_search_tool.py:496"
+  },
+  "finding-guardiant-1b1bfb1d7ac4": {
+   "target": "autogen",
+   "title": "Hardcoded Secret / Credential",
+   "severity": "high",
+   "location": "python/packages/autogen-ext/tests/tools/graphrag/test_graphrag_tools.py:58"
+  },
+  "finding-guardiant-388315d87f96": {
+   "target": "autogen",
+   "title": "Hardcoded Secret / Credential",
+   "severity": "high",
+   "location": "python/packages/autogen-ext/tests/tools/graphrag/test_graphrag_tools.py:100"
+  },
+  "finding-guardiant-925d2189bba4": {
+   "target": "autogen",
+   "title": "Path Traversal via Unsanitized File Path",
+   "severity": "high",
+   "location": "python/packages/autogen-studio/autogenstudio/cli.py:72"
+  },
+  "finding-guardiant-c8d061c4b49a": {
+   "target": "autogen",
+   "title": "Path Traversal via Unsanitized File Path",
+   "severity": "high",
+   "location": "python/packages/autogen-studio/autogenstudio/database/schema_manager.py:78"
+  },
+  "finding-guardiant-9b6b5170a638": {
+   "target": "autogen",
+   "title": "Path Traversal via Unsanitized File Path",
+   "severity": "high",
+   "location": "python/packages/autogen-studio/autogenstudio/database/schema_manager.py:118"
+  },
+  "finding-guardiant-0ce0d45dd51e": {
+   "target": "autogen",
+   "title": "Path Traversal via Unsanitized File Path",
+   "severity": "high",
+   "location": "python/packages/autogen-studio/autogenstudio/database/schema_manager.py:190"
+  },
+  "finding-guardiant-21de84b60e2e": {
+   "target": "autogen",
+   "title": "Path Traversal via Unsanitized File Path",
+   "severity": "high",
+   "location": "python/packages/autogen-studio/autogenstudio/database/schema_manager.py:242"
+  },
+  "finding-guardiant-c530e1c9171d": {
+   "target": "autogen",
+   "title": "Path Traversal via Unsanitized File Path",
+   "severity": "high",
+   "location": "python/packages/autogen-studio/autogenstudio/database/schema_manager.py:251"
+  },
+  "finding-guardiant-ce7fb61c161c": {
+   "target": "autogen",
+   "title": "Path Traversal via Unsanitized File Path",
+   "severity": "high",
+   "location": "python/packages/autogen-studio/autogenstudio/database/schema_manager.py:268"
+  },
+  "finding-guardiant-11d4b30c6601": {
+   "target": "autogen",
+   "title": "Path Traversal via Unsanitized File Path",
+   "severity": "high",
+   "location": "python/packages/autogen-studio/autogenstudio/database/schema_manager.py:306"
+  },
+  "finding-guardiant-2ea97cde0b99": {
+   "target": "autogen",
+   "title": "Path Traversal via Unsanitized File Path",
+   "severity": "high",
+   "location": "python/packages/autogen-studio/autogenstudio/lite/studio.py:154"
+  },
+  "finding-guardiant-a2949980560c": {
+   "target": "autogen",
+   "title": "Command Injection via Dynamic Subprocess / System Command",
+   "severity": "high",
+   "location": "python/packages/autogen-studio/autogenstudio/lite/studio.py:236"
+  },
+  "finding-guardiant-d596202fc658": {
+   "target": "autogen",
+   "title": "Command Injection via Dynamic Subprocess / System Command",
+   "severity": "high",
+   "location": "python/packages/autogen-studio/autogenstudio/lite/studio.py:241"
+  },
+  "finding-guardiant-f61d51a27305": {
+   "target": "autogen",
+   "title": "Hardcoded Secret / Credential",
+   "severity": "high",
+   "location": "python/packages/autogen-studio/autogenstudio/web/auth/authroutes.py:109"
+  },
+  "finding-guardiant-674e16a3418d": {
+   "target": "autogen",
+   "title": "Path Traversal via Unsanitized File Path",
+   "severity": "high",
+   "location": "python/packages/autogen-studio/autogenstudio/web/auth/manager.py:120"
+  },
+  "finding-guardiant-05f4a09f4a21": {
+   "target": "autogen",
+   "title": "Path Traversal via Unsanitized File Path",
+   "severity": "high",
+   "location": "python/packages/autogen-studio/tests/test_lite_studio.py:21"
+  },
+  "finding-guardiant-124093fde4d3": {
+   "target": "autogen",
+   "title": "Path Traversal via Unsanitized File Path",
+   "severity": "high",
+   "location": "python/packages/autogen-studio/tests/test_lite_studio.py:38"
+  },
+  "finding-guardiant-dae2718047d1": {
+   "target": "autogen",
+   "title": "Path Traversal via Unsanitized File Path",
+   "severity": "high",
+   "location": "python/packages/autogen-studio/tests/test_lite_studio.py:104"
+  },
+  "finding-guardiant-86a55cc03ae4": {
+   "target": "autogen",
+   "title": "Path Traversal via Unsanitized File Path",
+   "severity": "high",
+   "location": "python/packages/autogen-studio/tests/test_lite_studio.py:275"
+  },
+  "finding-guardiant-6f353ab4ea28": {
+   "target": "autogen",
+   "title": "Path Traversal via Unsanitized File Path",
+   "severity": "high",
+   "location": "python/packages/autogen-studio/tests/test_team_manager.py:42"
+  },
+  "finding-guardiant-854135dac5f8": {
+   "target": "autogen",
+   "title": "Path Traversal via Unsanitized File Path",
+   "severity": "high",
+   "location": "python/packages/autogen-studio/tests/test_team_manager.py:52"
+  },
+  "finding-guardiant-a720741ad4e3": {
+   "target": "autogen",
+   "title": "Path Traversal via Unsanitized File Path",
+   "severity": "high",
+   "location": "python/packages/autogen-studio/tests/test_team_manager.py:61"
+  },
+  "finding-guardiant-3ed563099d95": {
+   "target": "autogen",
+   "title": "Path Traversal via Unsanitized File Path",
+   "severity": "high",
+   "location": "python/packages/magentic-one-cli/src/magentic_one_cli/_m1.py:100"
+  },
+  "finding-guardiant-8e2da76d318c": {
+   "target": "autogen",
+   "title": "Path Traversal via Unsanitized File Path",
+   "severity": "high",
+   "location": "python/packages/magentic-one-cli/src/magentic_one_cli/_m1.py:105"
+  },
+  "finding-guardiant-daf7e5d350a3": {
+   "target": "autogen",
+   "title": "Path Traversal via Unsanitized File Path",
+   "severity": "high",
+   "location": "python/samples/agentchat_graphrag/app.py:24"
+  },
+  "finding-guardiant-354fd3119f00": {
+   "target": "autogen",
+   "title": "Path Traversal via Unsanitized File Path",
+   "severity": "high",
+   "location": "python/samples/core_chess_game/main.py:278"
+  },
+  "finding-guardiant-33bf16a7b512": {
+   "target": "autogen",
+   "title": "Path Traversal via Unsanitized File Path",
+   "severity": "high",
+   "location": "python/samples/core_distributed-group-chat/_utils.py:14"
+  },
+  "finding-guardiant-5ac99ffcb236": {
+   "target": "autogen",
+   "title": "Path Traversal via Unsanitized File Path",
+   "severity": "high",
+   "location": "python/samples/core_streaming_handoffs_fastapi/agent_user.py:39"
+  },
+  "finding-guardiant-d21aea09173a": {
+   "target": "autogen",
+   "title": "Path Traversal via Unsanitized File Path",
+   "severity": "high",
+   "location": "python/samples/gitty/src/gitty/__main__.py:35"
+  },
+  "finding-guardiant-1df02c3a7911": {
+   "target": "autogen",
+   "title": "Command Injection via Dynamic Subprocess / System Command",
+   "severity": "high",
+   "location": "python/samples/gitty/src/gitty/__main__.py:39"
+  },
+  "finding-guardiant-eb2d6b77a39b": {
+   "target": "autogen",
+   "title": "Command Injection via Dynamic Subprocess / System Command",
+   "severity": "high",
+   "location": "python/samples/gitty/src/gitty/_db.py:85"
+  },
+  "finding-guardiant-13cc391b27f2": {
+   "target": "autogen",
+   "title": "Command Injection via Dynamic Subprocess / System Command",
+   "severity": "high",
+   "location": "python/samples/gitty/src/gitty/_github.py:65"
+  },
+  "finding-guardiant-330dcc39fab2": {
+   "target": "autogen",
+   "title": "Path Traversal via Unsanitized File Path",
+   "severity": "high",
+   "location": "python/samples/gitty/src/gitty/_gitty.py:69"
+  },
+  "finding-guardiant-94f2c64251ec": {
+   "target": "autogen",
+   "title": "Path Traversal via Unsanitized File Path",
+   "severity": "high",
+   "location": "python/samples/gitty/src/gitty/_gitty.py:80"
+  },
+  "finding-guardiant-335d3010d666": {
+   "target": "autogen",
+   "title": "Path Traversal via Unsanitized File Path",
+   "severity": "high",
+   "location": "python/samples/task_centric_memory/utils.py:30"
+  },
+  "finding-guardiant-947bbba57270": {
+   "target": "langgraph",
+   "title": "Exposed Database URL",
+   "severity": "critical",
+   "location": "libs/checkpoint-postgres/langgraph/checkpoint/postgres/__init__.py:None"
+  },
+  "finding-guardiant-3092504c0caa": {
+   "target": "langgraph",
+   "title": "Exposed JWT Token",
+   "severity": "medium",
+   "location": "libs/cli/langgraph_cli/constants.py:None"
+  },
+  "finding-guardiant-c063a78a5b5d": {
+   "target": "langgraph",
+   "title": "Exposed Hardcoded Secret",
+   "severity": "critical",
+   "location": "libs/cli/langgraph_cli/constants.py:None"
+  },
+  "finding-guardiant-fa649b64722f": {
+   "target": "langgraph",
+   "title": "Exposed Database URL",
+   "severity": "critical",
+   "location": "libs/cli/langgraph_cli/docker.py:None"
+  },
+  "finding-guardiant-96b0ba20a3c5": {
+   "target": "langgraph",
+   "title": "Path Traversal via Unsanitized File Path",
+   "severity": "high",
+   "location": "docs/generate_redirects.py:154"
+  },
+  "finding-guardiant-808e91d62709": {
+   "target": "langgraph",
+   "title": "Path Traversal via Unsanitized File Path",
+   "severity": "high",
+   "location": "examples/delta-channel-dump/dump.py:462"
+  },
+  "finding-guardiant-9a6fd385fda1": {
+   "target": "langgraph",
+   "title": "SQL Injection via String Concatenation",
+   "severity": "high",
+   "location": "libs/checkpoint-postgres/langgraph/checkpoint/postgres/base.py:271"
+  },
+  "finding-guardiant-91f8501b2175": {
+   "target": "langgraph",
+   "title": "Path Traversal via Unsanitized File Path",
+   "severity": "high",
+   "location": "libs/checkpoint/langgraph/checkpoint/memory/__init__.py:665"
+  },
+  "finding-guardiant-c2dbf44fd115": {
+   "target": "langgraph",
+   "title": "Path Traversal via Unsanitized File Path",
+   "severity": "high",
+   "location": "libs/checkpoint/langgraph/checkpoint/memory/__init__.py:697"
+  },
+  "finding-guardiant-8f6f309f4b8d": {
+   "target": "langgraph",
+   "title": "Insecure Deserialization via pickle.loads()",
+   "severity": "critical",
+   "location": "libs/checkpoint/langgraph/checkpoint/serde/jsonplus.py:310"
+  },
+  "finding-guardiant-3da7dc43bfe0": {
+   "target": "langgraph",
+   "title": "Path Traversal via Unsanitized File Path",
+   "severity": "high",
+   "location": "libs/cli/generate_schema.py:279"
+  },
+  "finding-guardiant-8ff3680d421c": {
+   "target": "langgraph",
+   "title": "Path Traversal via Unsanitized File Path",
+   "severity": "high",
+   "location": "libs/cli/generate_schema.py:284"
+  },
+  "finding-guardiant-eba0da7f9aab": {
+   "target": "langgraph",
+   "title": "Path Traversal via Unsanitized File Path",
+   "severity": "high",
+   "location": "libs/cli/examples/graphs_reqs_a/graphs_submod/agent.py:21"
+  },
+  "finding-guardiant-eaca97089b50": {
+   "target": "langgraph",
+   "title": "Path Traversal via Unsanitized File Path",
+   "severity": "high",
+   "location": "libs/cli/examples/graphs_reqs_a/graphs_submod/agent.py:22"
+  },
+  "finding-guardiant-e1ed985830c5": {
+   "target": "langgraph",
+   "title": "Path Traversal via Unsanitized File Path",
+   "severity": "high",
+   "location": "libs/cli/examples/graphs_reqs_b/graphs_submod/agent.py:21"
+  },
+  "finding-guardiant-9cef4179bbb6": {
+   "target": "langgraph",
+   "title": "Path Traversal via Unsanitized File Path",
+   "severity": "high",
+   "location": "libs/cli/examples/graphs_reqs_b/graphs_submod/agent.py:22"
+  },
+  "finding-guardiant-f6e58cc3c4cd": {
+   "target": "langgraph",
+   "title": "Path Traversal via Unsanitized File Path",
+   "severity": "high",
+   "location": "libs/cli/langgraph_cli/archive.py:58"
+  },
+  "finding-guardiant-8b3d8ccaa430": {
+   "target": "langgraph",
+   "title": "Path Traversal via Unsanitized File Path",
+   "severity": "high",
+   "location": "libs/cli/langgraph_cli/cli.py:579"
+  },
+  "finding-guardiant-b2de190caf8a": {
+   "target": "langgraph",
+   "title": "Path Traversal via Unsanitized File Path",
+   "severity": "high",
+   "location": "libs/cli/langgraph_cli/cli.py:595"
+  },
+  "finding-guardiant-a42c675b6774": {
+   "target": "langgraph",
+   "title": "Path Traversal via Unsanitized File Path",
+   "severity": "high",
+   "location": "libs/cli/langgraph_cli/cli.py:601"
+  },
+  "finding-guardiant-0240f670033f": {
+   "target": "langgraph",
+   "title": "Path Traversal via Unsanitized File Path",
+   "severity": "high",
+   "location": "libs/cli/langgraph_cli/cli.py:628"
+  },
+  "finding-guardiant-9f15aaaf72dc": {
+   "target": "langgraph",
+   "title": "Path Traversal via Unsanitized File Path",
+   "severity": "high",
+   "location": "libs/cli/langgraph_cli/cli.py:877"
+  },
+  "finding-guardiant-fcdf18637d09": {
+   "target": "langgraph",
+   "title": "Path Traversal via Unsanitized File Path",
+   "severity": "high",
+   "location": "libs/cli/langgraph_cli/config.py:1248"
+  },
+  "finding-guardiant-59462aa5a794": {
+   "target": "langgraph",
+   "title": "Hardcoded Secret / Credential",
+   "severity": "high",
+   "location": "libs/cli/langgraph_cli/constants.py:5"
+  },
+  "finding-guardiant-859b412f9538": {
+   "target": "langgraph",
+   "title": "Path Traversal via Unsanitized File Path",
+   "severity": "high",
+   "location": "libs/cli/langgraph_cli/dependency_tracking.py:50"
+  },
+  "finding-guardiant-f1df22f33053": {
+   "target": "langgraph",
+   "title": "Path Traversal via Unsanitized File Path",
+   "severity": "high",
+   "location": "libs/cli/langgraph_cli/deploy.py:1069"
+  },
+  "finding-guardiant-54ef48841788": {
+   "target": "langgraph",
+   "title": "Path Traversal via Unsanitized File Path",
+   "severity": "high",
+   "location": "libs/cli/langgraph_cli/deploy.py:1112"
+  },
+  "finding-guardiant-64a00053c239": {
+   "target": "langgraph",
+   "title": "Path Traversal via Unsanitized File Path",
+   "severity": "high",
+   "location": "libs/cli/tests/unit_tests/test_config.py:784"
+  },
+  "finding-guardiant-e204526cb094": {
+   "target": "langgraph",
+   "title": "Path Traversal via Unsanitized File Path",
+   "severity": "high",
+   "location": "libs/cli/tests/unit_tests/test_config.py:790"
+  },
+  "finding-guardiant-089b7bc75b56": {
+   "target": "langgraph",
+   "title": "Path Traversal via Unsanitized File Path",
+   "severity": "high",
+   "location": "libs/cli/tests/unit_tests/test_config.py:795"
+  },
+  "finding-guardiant-04f95907e2ce": {
+   "target": "langgraph",
+   "title": "Path Traversal via Unsanitized File Path",
+   "severity": "high",
+   "location": "libs/cli/tests/unit_tests/test_config.py:801"
+  },
+  "finding-guardiant-0d90f3d58f83": {
+   "target": "langgraph",
+   "title": "Path Traversal via Unsanitized File Path",
+   "severity": "high",
+   "location": "libs/cli/tests/unit_tests/test_config.py:807"
+  },
+  "finding-guardiant-7552cefa4e9f": {
+   "target": "langgraph",
+   "title": "Path Traversal via Unsanitized File Path",
+   "severity": "high",
+   "location": "libs/cli/tests/unit_tests/test_config.py:812"
+  },
+  "finding-guardiant-806a8a495f06": {
+   "target": "langgraph",
+   "title": "Path Traversal via Unsanitized File Path",
+   "severity": "high",
+   "location": "libs/cli/tests/unit_tests/test_config.py:822"
+  },
+  "finding-guardiant-2bf9b9a3de72": {
+   "target": "langgraph",
+   "title": "Path Traversal via Unsanitized File Path",
+   "severity": "high",
+   "location": "libs/cli/tests/unit_tests/test_config.py:833"
+  },
+  "finding-guardiant-56f0393b4a2f": {
+   "target": "langgraph",
+   "title": "Path Traversal via Unsanitized File Path",
+   "severity": "high",
+   "location": "libs/cli/tests/unit_tests/test_config.py:1127"
+  },
+  "finding-guardiant-4bb3c894e46a": {
+   "target": "langgraph",
+   "title": "Path Traversal via Unsanitized File Path",
+   "severity": "high",
+   "location": "libs/cli/tests/unit_tests/test_deploy_helpers.py:52"
+  },
+  "finding-guardiant-42f14e40cefe": {
+   "target": "langgraph",
+   "title": "Path Traversal via Unsanitized File Path",
+   "severity": "high",
+   "location": "libs/cli/tests/unit_tests/test_deploy_helpers.py:64"
+  },
+  "finding-guardiant-28ab14a8ea9c": {
+   "target": "langgraph",
+   "title": "Path Traversal via Unsanitized File Path",
+   "severity": "high",
+   "location": "libs/cli/tests/unit_tests/cli/test_cli.py:42"
+  },
+  "finding-guardiant-4ee45c51a858": {
+   "target": "langgraph",
+   "title": "Path Traversal via Unsanitized File Path",
+   "severity": "high",
+   "location": "libs/cli/tests/unit_tests/cli/test_cli.py:882"
+  },
+  "finding-guardiant-c408ecbad275": {
+   "target": "langgraph",
+   "title": "Path Traversal via Unsanitized File Path",
+   "severity": "high",
+   "location": "libs/cli/tests/unit_tests/cli/test_cli.py:1113"
+  },
+  "finding-guardiant-3f8c6f936968": {
+   "target": "langgraph",
+   "title": "Path Traversal via Unsanitized File Path",
+   "severity": "high",
+   "location": "libs/cli/tests/unit_tests/cli/test_cli.py:1153"
+  },
+  "finding-guardiant-6e7efee1ce35": {
+   "target": "langgraph",
+   "title": "Path Traversal via Unsanitized File Path",
+   "severity": "high",
+   "location": "libs/cli/tests/unit_tests/cli/test_cli.py:1189"
+  },
+  "finding-guardiant-a42534e6996a": {
+   "target": "langgraph",
+   "title": "Path Traversal via Unsanitized File Path",
+   "severity": "high",
+   "location": "libs/cli/tests/unit_tests/cli/test_cli.py:1356"
+  },
+  "finding-guardiant-6c0abfd55b87": {
+   "target": "langgraph",
+   "title": "Path Traversal via Unsanitized File Path",
+   "severity": "high",
+   "location": "libs/cli/tests/unit_tests/cli/test_cli.py:1389"
+  },
+  "finding-guardiant-cce3ddc24af5": {
+   "target": "langgraph",
+   "title": "Path Traversal via Unsanitized File Path",
+   "severity": "high",
+   "location": "libs/cli/tests/unit_tests/cli/test_cli.py:1424"
+  },
+  "finding-guardiant-f31480ad509b": {
+   "target": "langgraph",
+   "title": "Hardcoded Secret / Credential",
+   "severity": "high",
+   "location": "libs/cli/tests/unit_tests/cli/test_deploy_command.py:23"
+  },
+  "finding-guardiant-b2ed1865e169": {
+   "target": "langgraph",
+   "title": "Hardcoded Secret / Credential",
+   "severity": "high",
+   "location": "libs/langgraph/tests/test_runtime.py:42"
+  },
+  "finding-guardiant-260f5e52dbb8": {
+   "target": "langgraph",
+   "title": "Hardcoded Secret / Credential",
+   "severity": "high",
+   "location": "libs/langgraph/tests/test_runtime.py:65"
+  },
+  "finding-guardiant-384f0be4e785": {
+   "target": "langgraph",
+   "title": "Hardcoded Secret / Credential",
+   "severity": "high",
+   "location": "libs/langgraph/tests/test_runtime.py:337"
+  },
+  "finding-guardiant-77d83fded914": {
+   "target": "langgraph",
+   "title": "Hardcoded Secret / Credential",
+   "severity": "high",
+   "location": "libs/langgraph/tests/test_runtime.py:378"
+  },
+  "finding-guardiant-da6dd8e9b920": {
+   "target": "langgraph",
+   "title": "Hardcoded Secret / Credential",
+   "severity": "high",
+   "location": "libs/langgraph/tests/test_stream_events_v3_kwarg_forwarding.py:70"
+  },
+  "finding-guardiant-cf21120f7a0a": {
+   "target": "langgraph",
+   "title": "Hardcoded Secret / Credential",
+   "severity": "high",
+   "location": "libs/langgraph/tests/test_stream_events_v3_kwarg_forwarding.py:100"
+  },
+  "finding-guardiant-11ea054daaa7": {
+   "target": "langgraph",
+   "title": "Arbitrary Code Execution via exec()",
+   "severity": "critical",
+   "location": "libs/langgraph/tests/test_subgraph_detection.py:182"
+  },
+  "finding-guardiant-93d6a8575e78": {
+   "target": "langgraph",
+   "title": "Hardcoded Secret / Credential",
+   "severity": "high",
+   "location": "libs/sdk-py/langgraph_sdk/auth/types.py:341"
+  },
+  "finding-guardiant-5e6004a74fdc": {
+   "target": "langgraph",
+   "title": "Path Traversal via Unsanitized File Path",
+   "severity": "high",
+   "location": "libs/sdk-py/tests/test_client_stream.py:33"
+  },
+  "finding-guardiant-bc8d6bf8d0db": {
+   "target": "langgraph",
+   "title": "Hardcoded Secret / Credential",
+   "severity": "high",
+   "location": "libs/sdk-py/tests/test_skip_auto_load_api_key.py:37"
+  },
+  "finding-guardiant-de7a6f842093": {
+   "target": "langgraph",
+   "title": "Hardcoded Secret / Credential",
+   "severity": "high",
+   "location": "libs/sdk-py/tests/test_skip_auto_load_api_key.py:66"
+  }
+ }
+}

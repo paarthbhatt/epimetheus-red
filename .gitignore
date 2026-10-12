@@ -53,3 +53,6 @@ engines/wo-*.md
 engines/snapshot-guard.sh
 .dispatch/
 .patches/
+
+# external-validation: cloned targets stay local, results are committed
+external-validation/targets/

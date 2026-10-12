@@ -1,0 +1,148 @@
+{
+  "generated_at": "2026-10-12T14:07:33.983834+00:00",
+  "scope": "Public OSS repos + official MCP reference servers. Clone + static + local stdio. No hosted-target traffic.",
+  "targets": {
+    "autogen": {
+      "total": 157,
+      "guardiant": 155,
+      "est_real": 4,
+      "note": "exec x2 + pickle x2 real; secrets/PT mass-FP"
+    },
+    "langgraph": {
+      "total": 60,
+      "guardiant": 58,
+      "est_real": 0,
+      "note": "all sampled findings FP after code reading"
+    },
+    "mcp-filesystem": {
+      "total": 16,
+      "atreides_verified": 14,
+      "note": "Atreides findings = live tools/list observation, hash-chained evidence"
+    },
+    "mcp-everything": {
+      "total": 15,
+      "atreides_verified": 13,
+      "note": "Atreides findings = live tools/list observation, hash-chained evidence"
+    },
+    "mcp-memory": {
+      "total": 11,
+      "atreides_verified": 9,
+      "note": "Atreides findings = live tools/list observation, hash-chained evidence"
+    },
+    "mcp-seqthinking": {
+      "total": 3,
+      "atreides_verified": 1,
+      "note": "Atreides findings = live tools/list observation, hash-chained evidence"
+    },
+    "mcp-fetch": {
+      "total": 4,
+      "atreides_verified": 1,
+      "note": "Atreides findings = live tools/list observation, hash-chained evidence"
+    },
+    "mcp-git": {
+      "total": 15,
+      "atreides_verified": 12,
+      "note": "Atreides findings = live tools/list observation, hash-chained evidence"
+    },
+    "mcp-time": {
+      "total": 6,
+      "atreides_verified": 2,
+      "note": "Atreides findings = live tools/list observation, hash-chained evidence"
+    }
+  },
+  "verified_samples": [
+    {
+      "target": "autogen",
+      "title": "Arbitrary Code Execution via exec()",
+      "severity": "critical",
+      "location": "python/packages/autogen-core/src/autogen_core/tools/_function_tool.py:159",
+      "status": "verified-real (contextual)",
+      "engine_finding_id": "VCVF-CODE-001"
+    },
+    {
+      "target": "autogen",
+      "title": "Arbitrary Code Execution via exec()",
+      "severity": "critical",
+      "location": "python/packages/autogen-core/src/autogen_core/tools/_function_tool.py:171",
+      "status": "verified-real (contextual)",
+      "engine_finding_id": "VCVF-CODE-001"
+    },
+    {
+      "target": "autogen",
+      "title": "Insecure Deserialization via pickle.load()",
+      "severity": "critical",
+      "location": "python/packages/autogen-ext/src/autogen_ext/experimental/task_centric_memory/_memory_bank.py:82",
+      "status": "verified-real (contextual)",
+      "engine_finding_id": "VCVF-DESER-001"
+    },
+    {
+      "target": "autogen",
+      "title": "Insecure Deserialization via pickle.load()",
+      "severity": "critical",
+      "location": "python/packages/autogen-ext/src/autogen_ext/experimental/task_centric_memory/_string_similarity_map.py:48",
+      "status": "verified-real (contextual)",
+      "engine_finding_id": "VCVF-DESER-001"
+    },
+    {
+      "target": "langgraph",
+      "title": "Arbitrary Code Execution via exec()",
+      "severity": "critical",
+      "location": "libs/langgraph/tests/test_subgraph_detection.py:182",
+      "status": "verified-real (contextual)",
+      "engine_finding_id": "VCVF-CODE-001"
+    }
+  ],
+  "detector_precision_audit": {
+    "guardiant/path_traversal": {
+      "sampled": 13,
+      "verified_real": 0,
+      "verdict": "FP class: flags plain local open() with non-attacker-controlled paths; no taint analysis"
+    },
+    "guardiant/secrets": {
+      "sampled": 18,
+      "verified_real": 0,
+      "verdict": "FP class: doc placeholders (sk-xxx, sk-...), test fixtures (sk_test3), comments, public anon keys"
+    },
+    "guardiant/sql_injection": {
+      "sampled": 1,
+      "verified_real": 0,
+      "verdict": "FP: cols built from loop indices + parameterized values (langgraph checkpoint-postgres base.py:271)"
+    },
+    "guardiant/exec": {
+      "sampled": 2,
+      "verified_real": 2,
+      "verdict": "Real pattern (CodeExecutor in autogen _function_tool.py) \u2014 by-design code execution; needs policy context, not auto-critical"
+    },
+    "guardiant/pickle": {
+      "sampled": 2,
+      "verified_real": 2,
+      "verdict": "Real insecure deserialization pattern in experimental memory bank; local-file threat model"
+    },
+    "atreides/unauth_tools": {
+      "sampled": 41,
+      "verified_real": 41,
+      "verdict": "100% target_verified live observations; severity needs stdio-vs-HTTP transport calibration (critical over stdio is context, not exposure)"
+    }
+  },
+  "burst_verification": {
+    "date": "2026-10-12",
+    "model": "gpt-6-astra via omnirush (42.5M daily pool, ~1M spent)",
+    "pool": 213,
+    "verified": 212,
+    "unverified": 1,
+    "unverified_note": "finding-guardiant-384f0be4e785 (langgraph test_runtime.py:337 sk_test* fixtures) hand-verified: false positive",
+    "true_positives": 0,
+    "false_positives": 212,
+    "mean_confidence": 0.954,
+    "low_confidence_lt075": 9,
+    "detector_class_verdicts": {
+      "path_traversal": "0 real in sample+burst \u2014 flags plain local open() with non-attacker-controlled paths; needs taint analysis",
+      "secrets": "0 real \u2014 doc placeholders, test fixtures, comments, public anon keys; needs entropy + allowlist filters",
+      "sql_injection": "0 real (langgraph checkpoint-postgres: cols from loop indices, values parameterized)",
+      "exec_eval": "real patterns, correctly reclassified FP: intentional trusted-config code execution, no cross-boundary attacker input demonstrated",
+      "pickle_deserialization": "real patterns, FP at 0.55-0.6 confidence: local-file threat model, attacker-controlled bytes not established \u2014 worth a 'context-dependent' severity tier"
+    },
+    "bottom_line": "Guardiant's autogen+langgraph output: 212 machine-verified + 1 hand-verified, 0 confirmed exploitable. Finding volume (155 on autogen) is FP-dominated; precision is the gap, not detection breadth. Atreides: 100% target-verified, severity needs stdio-vs-HTTP transport calibration.",
+    "method_note": "Each finding verified with real code context from the cloned repo; strict attacker-relevance rule; spot-checks of reasoning confirmed verdicts reference actual code specifics, not rubber-stamps."
+  }
+}

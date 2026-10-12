@@ -1,0 +1,2339 @@
+[
+ {
+  "id": "finding-guardiant-65ef8a423c41",
+  "ok": true,
+  "verdict": {
+   "verdict": "false_positive",
+   "confidence": 0.5,
+   "reason": "The provided excerpt shows only GitHub Actions workflow triggers, with no database URL, credentials, or evidence of attacker-accessible services.",
+   "adjusted_severity": "none"
+  },
+  "raw_len": 230
+ },
+ {
+  "id": "finding-guardiant-73778899ffa8",
+  "ok": true,
+  "verdict": {
+   "verdict": "false_positive",
+   "confidence": 1.0,
+   "reason": "All shown API key values are commented-out documentation placeholders containing \"your_openai_api_key\", not actual credentials.",
+   "adjusted_severity": "none"
+  },
+  "raw_len": 214
+ },
+ {
+  "id": "finding-guardiant-27cf8098470d",
+  "ok": true,
+  "verdict": {
+   "verdict": "false_positive",
+   "confidence": 1.0,
+   "reason": "The literal credential values are documentation placeholders, while the implementation obtains AWS credentials from configuration rather than hardcoding or exposing secrets.",
+   "adjusted_severity": "none"
+  },
+  "raw_len": 258
+ },
+ {
+  "id": "finding-guardiant-27c963238b33",
+  "ok": true,
+  "verdict": {
+   "verdict": "false_positive",
+   "confidence": 1.0,
+   "reason": "The shown code contains only credential placeholders and configuration lookups, with no private key material or exposed secret.",
+   "adjusted_severity": "none"
+  },
+  "raw_len": 212
+ },
+ {
+  "id": "finding-guardiant-b35c0244de7c",
+  "ok": true,
+  "verdict": {
+   "verdict": "false_positive",
+   "confidence": 1.0,
+   "reason": "The README uses \"sk-...\" as an obvious placeholder instructing users to export their own OpenAI API key, not as an actual credential.",
+   "adjusted_severity": "none"
+  },
+  "raw_len": 220
+ },
+ {
+  "id": "finding-guardiant-2ee846794165",
+  "ok": true,
+  "verdict": {
+   "verdict": "false_positive",
+   "confidence": 1.0,
+   "reason": "The subprocess call uses an argument list without a shell and passes a system-generated temporary filename to pyright, providing no command-injection path.",
+   "adjusted_severity": "none"
+  },
+  "raw_len": 240
+ },
+ {
+  "id": "finding-guardiant-b78cd4ee9454",
+  "ok": true,
+  "verdict": {
+   "verdict": "false_positive",
+   "confidence": 0.98,
+   "reason": "The script processes a predefined list of generated-file paths relative to its own directory, with no attacker-controlled path input or traversal demonstrated.",
+   "adjusted_severity": "none"
+  },
+  "raw_len": 245
+ },
+ {
+  "id": "finding-guardiant-10863f079489",
+  "ok": true,
+  "verdict": {
+   "verdict": "false_positive",
+   "confidence": 0.98,
+   "reason": "The write targets come from the script's predefined generated-file list rather than attacker-controlled input, so the shown operation does not introduce path traversal.",
+   "adjusted_severity": "none"
+  },
+  "raw_len": 254
+ },
+ {
+  "id": "finding-guardiant-5a8f5e629a5d",
+  "ok": true,
+  "verdict": {
+   "verdict": "false_positive",
+   "confidence": 0.93,
+   "reason": "The reported read accesses REDIRECT_URLS_FILE in a local documentation-generation script, with no evidence that an attacker controls this path or can bypass an intended filesystem restriction.",
+   "adjusted_severity": "none"
+  },
+  "raw_len": 278
+ },
+ {
+  "id": "finding-guardiant-52f303d95113",
+  "ok": true,
+  "verdict": {
+   "verdict": "false_positive",
+   "confidence": 1.0,
+   "reason": "The subprocess uses an argument list without a shell to execute a fixed documentation script resolved relative to __file__, with no attacker-controlled command input.",
+   "adjusted_severity": "none"
+  },
+  "raw_len": 251
+ },
+ {
+  "id": "finding-guardiant-f2a957240032",
+  "ok": true,
+  "verdict": {
+   "verdict": "false_positive",
+   "confidence": 0.55,
+   "reason": "The excerpt shows a documentation generator writing an RST file but does not establish attacker control of rst_path or a violated filesystem boundary.",
+   "adjusted_severity": "none"
+  },
+  "raw_len": 236
+ },
+ {
+  "id": "finding-guardiant-545e1474fcbf",
+  "ok": true,
+  "verdict": {
+   "verdict": "false_positive",
+   "confidence": 0.55,
+   "reason": "The excerpt shows a local documentation generator writing its index but omits index_file construction and provides no evidence of attacker-controlled paths crossing a filesystem boundary.",
+   "adjusted_severity": "none"
+  },
+  "raw_len": 273
+ },
+ {
+  "id": "finding-guardiant-dc22edeb89ae",
+  "ok": true,
+  "verdict": {
+   "verdict": "false_positive",
+   "confidence": 1.0,
+   "reason": "The subprocess invokes pyright using an argument list without a shell and a system-generated temporary filename, so code-block contents are not interpolated into a command.",
+   "adjusted_severity": "none"
+  },
+  "raw_len": 257
+ },
+ {
+  "id": "finding-guardiant-8118bc6d7411",
+  "ok": true,
+  "verdict": {
+   "verdict": "false_positive",
+   "confidence": 1.0,
+   "reason": "The value \"sk-xxx\" is an obvious placeholder in documentation examples, not a usable API credential.",
+   "adjusted_severity": "none"
+  },
+  "raw_len": 187
+ },
+ {
+  "id": "finding-guardiant-c6c56b505804",
+  "ok": true,
+  "verdict": {
+   "verdict": "false_positive",
+   "confidence": 1.0,
+   "reason": "The API key \"sk-xxx\" and Azure endpoint are explicit documentation placeholders rather than real service credentials.",
+   "adjusted_severity": "none"
+  },
+  "raw_len": 204
+ },
+ {
+  "id": "finding-guardiant-c61a78c0cecb",
+  "ok": true,
+  "verdict": {
+   "verdict": "false_positive",
+   "confidence": 1.0,
+   "reason": "The value \"sk-xxx\" is a documentation placeholder in a migration example, not an actual API credential.",
+   "adjusted_severity": "none"
+  },
+  "raw_len": 190
+ },
+ {
+  "id": "finding-guardiant-ed17aa274415",
+  "ok": true,
+  "verdict": {
+   "verdict": "false_positive",
+   "confidence": 1.0,
+   "reason": "The value \"sk-...\" is an explicit placeholder alongside example deployment and endpoint values in documentation, not a real credential.",
+   "adjusted_severity": "none"
+  },
+  "raw_len": 222
+ },
+ {
+  "id": "finding-guardiant-b00aa32ac36f",
+  "ok": true,
+  "verdict": {
+   "verdict": "false_positive",
+   "confidence": 1.0,
+   "reason": "The value \"YourApiKey\" is an explicit documentation placeholder instructing users to supply their own credential, not an exposed secret.",
+   "adjusted_severity": "none"
+  },
+  "raw_len": 223
+ },
+ {
+  "id": "finding-guardiant-d2027bded17f",
+  "ok": true,
+  "verdict": {
+   "verdict": "false_positive",
+   "confidence": 0.9,
+   "reason": "This benchmark log-processing utility reads a fixed filename from the supplied instance directory, with no demonstrated attacker-controlled input or filesystem confinement boundary to bypass.",
+   "adjusted_severity": "none"
+  },
+  "raw_len": 276
+ },
+ {
+  "id": "finding-guardiant-7ec651c9c627",
+  "ok": true,
+  "verdict": {
+   "verdict": "false_positive",
+   "confidence": 0.9,
+   "reason": "The benchmark utility reads the fixed file console_log.txt from its supplied instance directory, with no demonstrated attacker-controlled path or filesystem restriction being bypassed.",
+   "adjusted_severity": "none"
+  },
+  "raw_len": 269
+ },
+ {
+  "id": "finding-guardiant-912ae3cf8070",
+  "ok": true,
+  "verdict": {
+   "verdict": "false_positive",
+   "confidence": 0.9,
+   "reason": "The benchmark utility reads the fixed file console_log.txt from its supplied instance directory, with no demonstrated attacker-controlled path or filesystem restriction being bypassed.",
+   "adjusted_severity": "none"
+  },
+  "raw_len": 269
+ },
+ {
+  "id": "finding-guardiant-22a742456269",
+  "ok": true,
+  "verdict": {
+   "verdict": "false_positive",
+   "confidence": 0.9,
+   "reason": "This local benchmark utility reads message files discovered in a supplied log directory, with no demonstrated attacker-controlled input or filesystem access boundary that traversal would bypass.",
+   "adjusted_severity": "none"
+  },
+  "raw_len": 279
+ },
+ {
+  "id": "finding-guardiant-c286a801cbf8",
+  "ok": true,
+  "verdict": {
+   "verdict": "false_positive",
+   "confidence": 0.9,
+   "reason": "This local benchmark utility reads the fixed file log.jsonl from a supplied instance directory, with no demonstrated attacker-controlled input or filesystem confinement boundary to bypass.",
+   "adjusted_severity": "none"
+  },
+  "raw_len": 273
+ },
+ {
+  "id": "finding-guardiant-fa594abfb3a9",
+  "ok": true,
+  "verdict": {
+   "verdict": "false_positive",
+   "confidence": 0.9,
+   "reason": "This local benchmark utility reads the fixed file log.jsonl from a supplied instance directory, with no demonstrated attacker-controlled input or filesystem confinement boundary to bypass.",
+   "adjusted_severity": "none"
+  },
+  "raw_len": 273
+ },
+ {
+  "id": "finding-guardiant-84733bf34797",
+  "ok": true,
+  "verdict": {
+   "verdict": "false_positive",
+   "confidence": 0.9,
+   "reason": "This local benchmark utility reads the fixed file prompt.txt from a supplied instance directory, with no demonstrated attacker-controlled input or filesystem confinement boundary to bypass.",
+   "adjusted_severity": "none"
+  },
+  "raw_len": 274
+ },
+ {
+  "id": "finding-guardiant-b642933d48b3",
+  "ok": true,
+  "verdict": {
+   "verdict": "false_positive",
+   "confidence": 0.9,
+   "reason": "This local benchmark utility reads the fixed file task_prompt.json from a supplied instance directory, with no demonstrated attacker-controlled input or filesystem confinement boundary to bypass.",
+   "adjusted_severity": "none"
+  },
+  "raw_len": 280
+ },
+ {
+  "id": "finding-guardiant-dc56b5f44584",
+  "ok": true,
+  "verdict": {
+   "verdict": "false_positive",
+   "confidence": 0.9,
+   "reason": "This local benchmark utility reads the fixed file log.jsonl from a supplied instance directory, with no demonstrated attacker-controlled input or filesystem confinement boundary to bypass.",
+   "adjusted_severity": "none"
+  },
+  "raw_len": 273
+ },
+ {
+  "id": "finding-guardiant-f336bd5410fa",
+  "ok": true,
+  "verdict": {
+   "verdict": "false_positive",
+   "confidence": 0.9,
+   "reason": "This local benchmark scorer reads the fixed file expected_answer.txt from a supplied instance directory, with no demonstrated attacker-controlled input or filesystem confinement boundary to bypass.",
+   "adjusted_severity": "none"
+  },
+  "raw_len": 282
+ },
+ {
+  "id": "finding-guardiant-bd45cd4e6753",
+  "ok": true,
+  "verdict": {
+   "verdict": "false_positive",
+   "confidence": 0.9,
+   "reason": "This local benchmark scorer reads the fixed file console_log.txt from a supplied instance directory, with no demonstrated attacker-controlled input or filesystem confinement boundary to bypass.",
+   "adjusted_severity": "none"
+  },
+  "raw_len": 278
+ },
+ {
+  "id": "finding-guardiant-79b05c4fb4ac",
+  "ok": true,
+  "verdict": {
+   "verdict": "false_positive",
+   "confidence": 0.55,
+   "reason": "The reported write occurs in a local benchmark setup script, and the excerpt does not establish attacker control of name or a filesystem security boundary that traversal would bypass.",
+   "adjusted_severity": "none"
+  },
+  "raw_len": 269
+ },
+ {
+  "id": "finding-guardiant-620d0e591e01",
+  "ok": true,
+  "verdict": {
+   "verdict": "false_positive",
+   "confidence": 0.98,
+   "reason": "The read path combines the configured GAIA repository directory with fixed components 2023, validation, and metadata.jsonl, with no attacker-controlled traversal input shown.",
+   "adjusted_severity": "none"
+  },
+  "raw_len": 260
+ },
+ {
+  "id": "finding-guardiant-c5587d317a05",
+  "ok": true,
+  "verdict": {
+   "verdict": "false_positive",
+   "confidence": 0.98,
+   "reason": "The read path combines the configured GAIA repository directory with fixed components 2023, test, and metadata.jsonl, with no attacker-controlled traversal input shown.",
+   "adjusted_severity": "none"
+  },
+  "raw_len": 254
+ },
+ {
+  "id": "finding-guardiant-b859b46f244c",
+  "ok": true,
+  "verdict": {
+   "verdict": "false_positive",
+   "confidence": 0.95,
+   "reason": "The benchmark template constructs a log filename using a team index, with no evidence that an attacker can supply path components or escape an intended directory.",
+   "adjusted_severity": "none"
+  },
+  "raw_len": 248
+ },
+ {
+  "id": "finding-guardiant-4bb4d4be989b",
+  "ok": true,
+  "verdict": {
+   "verdict": "false_positive",
+   "confidence": 0.55,
+   "reason": "The reported write occurs in a local benchmark setup script, and the excerpt does not establish attacker control of name or a filesystem security boundary that traversal would bypass.",
+   "adjusted_severity": "none"
+  },
+  "raw_len": 269
+ },
+ {
+  "id": "finding-guardiant-55a5ea19deac",
+  "ok": true,
+  "verdict": {
+   "verdict": "false_positive",
+   "confidence": 0.9,
+   "reason": "This local benchmark CLI reads the fixed file console_log.txt from a supplied instance directory, with no demonstrated attacker-controlled input or filesystem confinement boundary to bypass.",
+   "adjusted_severity": "none"
+  },
+  "raw_len": 275
+ },
+ {
+  "id": "finding-guardiant-ff8f43463e1a",
+  "ok": true,
+  "verdict": {
+   "verdict": "false_positive",
+   "confidence": 0.99,
+   "reason": "The reported read opens the CLI's predefined default YAML environment file rather than a path constructed from attacker-controlled input.",
+   "adjusted_severity": "none"
+  },
+  "raw_len": 223
+ },
+ {
+  "id": "finding-guardiant-a6d285c9881f",
+  "ok": true,
+  "verdict": {
+   "verdict": "false_positive",
+   "confidence": 0.99,
+   "reason": "The reported read opens the CLI's predefined default JSON environment file rather than a path constructed from attacker-controlled input.",
+   "adjusted_severity": "none"
+  },
+  "raw_len": 223
+ },
+ {
+  "id": "finding-guardiant-e2d2b0e6f92b",
+  "ok": true,
+  "verdict": {
+   "verdict": "false_positive",
+   "confidence": 0.97,
+   "reason": "The CLI intentionally reads an environment configuration file selected by its operator, with no demonstrated attacker-controlled input crossing a filesystem security boundary.",
+   "adjusted_severity": "none"
+  },
+  "raw_len": 261
+ },
+ {
+  "id": "finding-guardiant-a247c94050b5",
+  "ok": true,
+  "verdict": {
+   "verdict": "false_positive",
+   "confidence": 0.98,
+   "reason": "The reported write uses the constant filename run.sh in the scenario working directory, with no attacker-controlled traversal component or demonstrated filesystem boundary bypass.",
+   "adjusted_severity": "none"
+  },
+  "raw_len": 265
+ },
+ {
+  "id": "finding-guardiant-656f7732b918",
+  "ok": true,
+  "verdict": {
+   "verdict": "false_positive",
+   "confidence": 0.9,
+   "reason": "This benchmark CLI helper intentionally reads a caller-specified JSONL file, with no demonstrated attacker-controlled input or directory confinement requirement that traversal would bypass.",
+   "adjusted_severity": "none"
+  },
+  "raw_len": 274
+ },
+ {
+  "id": "finding-guardiant-00d59e29a16d",
+  "ok": true,
+  "verdict": {
+   "verdict": "false_positive",
+   "confidence": 0.99,
+   "reason": "The CLI intentionally checks readability of an operator-specified configuration file, so accepting arbitrary paths is expected behavior and does not bypass a filesystem security boundary.",
+   "adjusted_severity": "none"
+  },
+  "raw_len": 273
+ },
+ {
+  "id": "finding-guardiant-f60d9c7e0d26",
+  "ok": true,
+  "verdict": {
+   "verdict": "false_positive",
+   "confidence": 0.9,
+   "reason": "This local benchmark CLI reads the fixed file console_log.txt from a supplied instance directory, with no demonstrated attacker-controlled input or filesystem confinement boundary to bypass.",
+   "adjusted_severity": "none"
+  },
+  "raw_len": 275
+ },
+ {
+  "id": "finding-guardiant-cc27f142d789",
+  "ok": true,
+  "verdict": {
+   "verdict": "false_positive",
+   "confidence": 0.9,
+   "reason": "This local benchmark CLI reads the fixed file console_log.txt from a supplied instance directory, with no demonstrated attacker-controlled input or filesystem confinement boundary to bypass.",
+   "adjusted_severity": "none"
+  },
+  "raw_len": 275
+ },
+ {
+  "id": "finding-guardiant-858c076fe076",
+  "ok": true,
+  "verdict": {
+   "verdict": "false_positive",
+   "confidence": 0.99,
+   "reason": "The cache filename is derived from Python's integer hash(doc), which cannot contain traversal sequences, and no attacker control of the configured cache directory is shown.",
+   "adjusted_severity": "none"
+  },
+  "raw_len": 258
+ },
+ {
+  "id": "finding-guardiant-aac866a799f1",
+  "ok": true,
+  "verdict": {
+   "verdict": "false_positive",
+   "confidence": 0.99,
+   "reason": "As shown in the preceding context, cache_file uses an integer document hash as its filename under the configured cache directory, preventing document-controlled traversal sequences.",
+   "adjusted_severity": "none"
+  },
+  "raw_len": 267
+ },
+ {
+  "id": "finding-guardiant-8d13923f7216",
+  "ok": true,
+  "verdict": {
+   "verdict": "false_positive",
+   "confidence": 1.0,
+   "reason": "The literal \"API_KEY\" is a dummy credential used in a serialization unit test, not a real service secret.",
+   "adjusted_severity": "none"
+  },
+  "raw_len": 192
+ },
+ {
+  "id": "finding-guardiant-983c8f3c44cf",
+  "ok": true,
+  "verdict": {
+   "verdict": "false_positive",
+   "confidence": 1.0,
+   "reason": "The literal \"API_KEY\" is a dummy credential used in a workbench serialization unit test, not a real service secret.",
+   "adjusted_severity": "none"
+  },
+  "raw_len": 202
+ },
+ {
+  "id": "finding-guardiant-c82fc9444e89",
+  "ok": true,
+  "verdict": {
+   "verdict": "false_positive",
+   "confidence": 1.0,
+   "reason": "The literal \"API_KEY\" is a dummy credential used in a multiple-workbench serialization unit test, not a real service secret.",
+   "adjusted_severity": "none"
+  },
+  "raw_len": 211
+ },
+ {
+  "id": "finding-guardiant-6761e8b3cf33",
+  "ok": true,
+  "verdict": {
+   "verdict": "false_positive",
+   "confidence": 1.0,
+   "reason": "The literal \"test_key\" is a dummy credential used in a declarative-component serialization unit test, not a real service secret.",
+   "adjusted_severity": "none"
+  },
+  "raw_len": 215
+ },
+ {
+  "id": "finding-guardiant-31c59cc30fbe",
+  "ok": true,
+  "verdict": {
+   "verdict": "false_positive",
+   "confidence": 0.97,
+   "reason": "Executing imports and function code is intentional behavior of this explicitly trusted-config loader, and no attacker-controlled configuration reaching it across a security boundary is demonstrated.",
+   "adjusted_severity": "none"
+  },
+  "raw_len": 284
+ },
+ {
+  "id": "finding-guardiant-f57e3e00eb16",
+  "ok": true,
+  "verdict": {
+   "verdict": "false_positive",
+   "confidence": 0.97,
+   "reason": "Executing function source is the intended behavior of this loader, which explicitly requires trusted configurations, and no attacker-controlled configuration crossing that trust boundary is demonstrated.",
+   "adjusted_severity": "none"
+  },
+  "raw_len": 289
+ },
+ {
+  "id": "finding-guardiant-cbfe9a6e57f3",
+  "ok": true,
+  "verdict": {
+   "verdict": "false_positive",
+   "confidence": 1.0,
+   "reason": "The literal \"test_key\" is a dummy credential in a parametrized model-context unit test, not an actual service secret.",
+   "adjusted_severity": "none"
+  },
+  "raw_len": 204
+ },
+ {
+  "id": "finding-guardiant-9089b9486e96",
+  "ok": true,
+  "verdict": {
+   "verdict": "false_positive",
+   "confidence": 0.9,
+   "reason": "This example intentionally loads a model configuration from a caller-specified file path, with no demonstrated attacker-controlled input or directory restriction that traversal would bypass.",
+   "adjusted_severity": "none"
+  },
+  "raw_len": 275
+ },
+ {
+  "id": "finding-guardiant-29d5180e5abf",
+  "ok": true,
+  "verdict": {
+   "verdict": "false_positive",
+   "confidence": 0.95,
+   "reason": "This interactive CLI example intentionally loads a model configuration from a supplied file path, with no demonstrated attacker-controlled input or directory restriction that traversal would bypass.",
+   "adjusted_severity": "none"
+  },
+  "raw_len": 284
+ },
+ {
+  "id": "finding-guardiant-e7b1d915e55d",
+  "ok": true,
+  "verdict": {
+   "verdict": "false_positive",
+   "confidence": 0.9,
+   "reason": "The code reads a fixed persistence filename under the configured memory directory, with no demonstrated attacker control of that directory or filesystem confinement boundary to bypass.",
+   "adjusted_severity": "none"
+  },
+  "raw_len": 269
+ },
+ {
+  "id": "finding-guardiant-182c3d2e38bc",
+  "ok": true,
+  "verdict": {
+   "verdict": "false_positive",
+   "confidence": 0.55,
+   "reason": "The pickle is loaded from a local memory persistence file, and the provided context does not establish that an attacker can supply or modify its serialized bytes.",
+   "adjusted_severity": "none"
+  },
+  "raw_len": 248
+ },
+ {
+  "id": "finding-guardiant-bc9c257afdd9",
+  "ok": true,
+  "verdict": {
+   "verdict": "false_positive",
+   "confidence": 0.9,
+   "reason": "The write targets the fixed filename uid_memo_dict.pkl under the configured memory directory, with no demonstrated attacker-controlled path or filesystem confinement boundary to bypass.",
+   "adjusted_severity": "none"
+  },
+  "raw_len": 270
+ },
+ {
+  "id": "finding-guardiant-f8356a813bb4",
+  "ok": true,
+  "verdict": {
+   "verdict": "false_positive",
+   "confidence": 0.9,
+   "reason": "The read targets the fixed filename uid_text_dict.pkl under the configured database directory, with no demonstrated attacker-controlled path or filesystem confinement boundary to bypass.",
+   "adjusted_severity": "none"
+  },
+  "raw_len": 271
+ },
+ {
+  "id": "finding-guardiant-8a902fc85905",
+  "ok": true,
+  "verdict": {
+   "verdict": "false_positive",
+   "confidence": 0.55,
+   "reason": "The pickle is loaded from a local persistence file in the configured database directory, and the provided context does not establish that an attacker can supply or modify its serialized bytes.",
+   "adjusted_severity": "none"
+  },
+  "raw_len": 278
+ },
+ {
+  "id": "finding-guardiant-6364c13cac80",
+  "ok": true,
+  "verdict": {
+   "verdict": "false_positive",
+   "confidence": 0.9,
+   "reason": "The write targets the fixed filename uid_text_dict.pkl under the configured database directory, with no demonstrated attacker-controlled path or filesystem confinement boundary to bypass.",
+   "adjusted_severity": "none"
+  },
+  "raw_len": 272
+ },
+ {
+  "id": "finding-guardiant-996f3bf34772",
+  "ok": true,
+  "verdict": {
+   "verdict": "false_positive",
+   "confidence": 0.8,
+   "reason": "This utility intentionally hashes files within a caller-selected directory discovered by os.walk, with no evidence that an attacker controls the directory argument across a security boundary.",
+   "adjusted_severity": "none"
+  },
+  "raw_len": 276
+ },
+ {
+  "id": "finding-guardiant-eaef6ea0c812",
+  "ok": true,
+  "verdict": {
+   "verdict": "false_positive",
+   "confidence": 0.85,
+   "reason": "The recorder intentionally loads a caller-configured local replay-session file, with no evidence that an attacker controls the path across a security boundary or that confinement is required.",
+   "adjusted_severity": "none"
+  },
+  "raw_len": 277
+ },
+ {
+  "id": "finding-guardiant-a45ff2446a87",
+  "ok": true,
+  "verdict": {
+   "verdict": "false_positive",
+   "confidence": 0.85,
+   "reason": "The recorder intentionally writes to the caller-configured session file path, with no evidence that an attacker controls this configuration across a security boundary or that path confinement is required.",
+   "adjusted_severity": "none"
+  },
+  "raw_len": 290
+ },
+ {
+  "id": "finding-guardiant-787593166384",
+  "ok": true,
+  "verdict": {
+   "verdict": "false_positive",
+   "confidence": 0.9,
+   "reason": "The logger writes the fixed filename hash.txt within its configured log directory, with no demonstrated attacker-controlled path component or filesystem boundary being bypassed.",
+   "adjusted_severity": "none"
+  },
+  "raw_len": 262
+ },
+ {
+  "id": "finding-guardiant-2f7302742b6a",
+  "ok": true,
+  "verdict": {
+   "verdict": "false_positive",
+   "confidence": 0.85,
+   "reason": "The output filename is derived from the logger's configured name and written within its configured log directory, with no demonstrated attacker-controlled value crossing a security boundary.",
+   "adjusted_severity": "none"
+  },
+  "raw_len": 276
+ },
+ {
+  "id": "finding-guardiant-3c13211cb642",
+  "ok": true,
+  "verdict": {
+   "verdict": "false_positive",
+   "confidence": 0.8,
+   "reason": "The page logger writes an HTML file named from its internal page index under the configured log directory, with no demonstrated attacker-controlled traversal input or security boundary.",
+   "adjusted_severity": "none"
+  },
+  "raw_len": 270
+ },
+ {
+  "id": "finding-guardiant-fc62a84d445f",
+  "ok": true,
+  "verdict": {
+   "verdict": "false_positive",
+   "confidence": 1.0,
+   "reason": "The value \"sk-...\" is an explicit documentation placeholder in an example configuration, not a usable OpenAI API credential.",
+   "adjusted_severity": "none"
+  },
+  "raw_len": 211
+ },
+ {
+  "id": "finding-guardiant-5f36cd512a8f",
+  "ok": true,
+  "verdict": {
+   "verdict": "false_positive",
+   "confidence": 1.0,
+   "reason": "The value \"sk-...\" is a commented-out documentation placeholder, not an actual OpenAI API credential.",
+   "adjusted_severity": "none"
+  },
+  "raw_len": 188
+ },
+ {
+  "id": "finding-guardiant-c217f8724d5c",
+  "ok": true,
+  "verdict": {
+   "verdict": "false_positive",
+   "confidence": 1.0,
+   "reason": "The value \"sk-...\" is a commented-out documentation placeholder for key-based authentication, not an actual API credential.",
+   "adjusted_severity": "none"
+  },
+  "raw_len": 210
+ },
+ {
+  "id": "finding-guardiant-1935c65de686",
+  "ok": true,
+  "verdict": {
+   "verdict": "false_positive",
+   "confidence": 1.0,
+   "reason": "The GitHub token is an obvious placeholder consisting only of repeated X characters in an example code block, not a usable personal access token.",
+   "adjusted_severity": "none"
+  },
+  "raw_len": 230
+ },
+ {
+  "id": "finding-guardiant-7854e98812b2",
+  "ok": true,
+  "verdict": {
+   "verdict": "false_positive",
+   "confidence": 1.0,
+   "reason": "The test invokes a fixed grep executable with an argument list and no shell, so the environment-derived virtualenv path cannot inject additional commands.",
+   "adjusted_severity": "none"
+  },
+  "raw_len": 239
+ },
+ {
+  "id": "finding-guardiant-68cda7a693b2",
+  "ok": true,
+  "verdict": {
+   "verdict": "false_positive",
+   "confidence": 1.0,
+   "reason": "The test passes env_dir as a single argument to a fixed uv executable without shell interpretation, so it cannot inject additional commands.",
+   "adjusted_severity": "none"
+  },
+  "raw_len": 225
+ },
+ {
+  "id": "finding-guardiant-12a2448bc2fe",
+  "ok": true,
+  "verdict": {
+   "verdict": "false_positive",
+   "confidence": 1.0,
+   "reason": "The test reads the executor-generated code file path for assertion purposes, using locally generated test data rather than attacker-controlled path input.",
+   "adjusted_severity": "none"
+  },
+  "raw_len": 239
+ },
+ {
+  "id": "finding-guardiant-5198259f17c6",
+  "ok": true,
+  "verdict": {
+   "verdict": "false_positive",
+   "confidence": 1.0,
+   "reason": "The test reads the executor-generated code file path for assertion purposes, using locally generated test data rather than attacker-controlled path input.",
+   "adjusted_severity": "none"
+  },
+  "raw_len": 239
+ },
+ {
+  "id": "finding-guardiant-b989639356c4",
+  "ok": true,
+  "verdict": {
+   "verdict": "false_positive",
+   "confidence": 1.0,
+   "reason": "The literal \"test-key\" is explicitly used in a unit test that avoids any API call, so it is not a real embedding-service credential.",
+   "adjusted_severity": "none"
+  },
+  "raw_len": 219
+ },
+ {
+  "id": "finding-guardiant-99d6a68a8e1f",
+  "ok": true,
+  "verdict": {
+   "verdict": "false_positive",
+   "confidence": 1.0,
+   "reason": "The literal \"test-key\" is dummy data in a configuration-validation unit test and is not a real OpenAI credential.",
+   "adjusted_severity": "none"
+  },
+  "raw_len": 200
+ },
+ {
+  "id": "finding-guardiant-2b3c263cb15d",
+  "ok": true,
+  "verdict": {
+   "verdict": "false_positive",
+   "confidence": 1.0,
+   "reason": "The literal \"test-key\" is dummy data for a mocked Anthropic client test and is not a real API credential.",
+   "adjusted_severity": "none"
+  },
+  "raw_len": 192
+ },
+ {
+  "id": "finding-guardiant-de870d33a4f9",
+  "ok": true,
+  "verdict": {
+   "verdict": "false_positive",
+   "confidence": 1.0,
+   "reason": "The literal \"test-key\" is dummy data for a mocked Anthropic client test and is not a real API credential.",
+   "adjusted_severity": "none"
+  },
+  "raw_len": 192
+ },
+ {
+  "id": "finding-guardiant-db9b29fe9e8f",
+  "ok": true,
+  "verdict": {
+   "verdict": "false_positive",
+   "confidence": 1.0,
+   "reason": "The literal \"test-key\" is dummy data for a mocked Anthropic client test and is not a real API credential.",
+   "adjusted_severity": "none"
+  },
+  "raw_len": 192
+ },
+ {
+  "id": "finding-guardiant-470c2dbf6ade",
+  "ok": true,
+  "verdict": {
+   "verdict": "false_positive",
+   "confidence": 1.0,
+   "reason": "The literal \"test-key\" is dummy data in a unit test that validates tool-choice errors and is not a real API credential.",
+   "adjusted_severity": "none"
+  },
+  "raw_len": 206
+ },
+ {
+  "id": "finding-guardiant-d2f8cf0d2bda",
+  "ok": true,
+  "verdict": {
+   "verdict": "false_positive",
+   "confidence": 1.0,
+   "reason": "The literal \"sk-password\" is synthetic test data used to verify API-key redaction during serialization, not a real Anthropic credential.",
+   "adjusted_severity": "none"
+  },
+  "raw_len": 223
+ },
+ {
+  "id": "finding-guardiant-33b5a12dc1a3",
+  "ok": true,
+  "verdict": {
+   "verdict": "false_positive",
+   "confidence": 1.0,
+   "reason": "The literal \"sk-password\" is synthetic test data used to verify credential redaction, and the surrounding AWS values are also explicit placeholders rather than real secrets.",
+   "adjusted_severity": "none"
+  },
+  "raw_len": 260
+ },
+ {
+  "id": "finding-guardiant-f2b0bb6063ac",
+  "ok": true,
+  "verdict": {
+   "verdict": "false_positive",
+   "confidence": 1.0,
+   "reason": "The literal \"api-key\" is synthetic test data in a serialization unit test and is not a real Anthropic credential.",
+   "adjusted_severity": "none"
+  },
+  "raw_len": 200
+ },
+ {
+  "id": "finding-guardiant-e0c6199726f7",
+  "ok": true,
+  "verdict": {
+   "verdict": "false_positive",
+   "confidence": 1.0,
+   "reason": "The literal \"fake-api-key\" is explicitly synthetic test data used in a unit test and is not a real Anthropic credential.",
+   "adjusted_severity": "none"
+  },
+  "raw_len": 292
+ },
+ {
+  "id": "finding-guardiant-b696edcff2e1",
+  "ok": true,
+  "verdict": {
+   "verdict": "false_positive",
+   "confidence": 1.0,
+   "reason": "The literal \"fake-api-key\" is explicitly synthetic test data used in a unit test and is not a real Anthropic credential.",
+   "adjusted_severity": "none"
+  },
+  "raw_len": 207
+ },
+ {
+  "id": "finding-guardiant-4fb36a22fae3",
+  "ok": true,
+  "verdict": {
+   "verdict": "false_positive",
+   "confidence": 1.0,
+   "reason": "The literal \"fake-api-key\" is explicitly synthetic test data used in a unit test and is not a real Anthropic credential.",
+   "adjusted_severity": "none"
+  },
+  "raw_len": 207
+ },
+ {
+  "id": "finding-guardiant-9016cd415184",
+  "ok": true,
+  "verdict": {
+   "verdict": "false_positive",
+   "confidence": 1.0,
+   "reason": "The literal \"fake-api-key\" is explicitly synthetic test data used in a unit test and is not a real Anthropic credential.",
+   "adjusted_severity": "none"
+  },
+  "raw_len": 207
+ },
+ {
+  "id": "finding-guardiant-9d7966e996ea",
+  "ok": true,
+  "verdict": {
+   "verdict": "false_positive",
+   "confidence": 1.0,
+   "reason": "The literal \"fake-api-key\" is explicitly synthetic test data used in unit tests and is not a real Anthropic credential.",
+   "adjusted_severity": "none"
+  },
+  "raw_len": 206
+ },
+ {
+  "id": "finding-guardiant-c1e228057c0e",
+  "ok": true,
+  "verdict": {
+   "verdict": "false_positive",
+   "confidence": 1.0,
+   "reason": "The literal \"fake-api-key\" is explicitly synthetic test data used in unit tests and is not a real Anthropic credential.",
+   "adjusted_severity": "none"
+  },
+  "raw_len": 206
+ },
+ {
+  "id": "finding-guardiant-6fa4ff0e704f",
+  "ok": true,
+  "verdict": {
+   "verdict": "false_positive",
+   "confidence": 1.0,
+   "reason": "The literal \"fake-api-key\" is explicitly synthetic test data used in a unit test and is not a real Anthropic credential.",
+   "adjusted_severity": "none"
+  },
+  "raw_len": 207
+ },
+ {
+  "id": "finding-guardiant-5f06f14e2012",
+  "ok": true,
+  "verdict": {
+   "verdict": "false_positive",
+   "confidence": 1.0,
+   "reason": "The literal \"fake-api-key\" is explicitly synthetic test data used in a unit test and is not a real Anthropic credential.",
+   "adjusted_severity": "none"
+  },
+  "raw_len": 207
+ },
+ {
+  "id": "finding-guardiant-d96b73bba971",
+  "ok": true,
+  "verdict": {
+   "verdict": "false_positive",
+   "confidence": 1.0,
+   "reason": "The literal \"fake-api-key\" is explicitly synthetic test data used in a unit test and is not a real Anthropic credential.",
+   "adjusted_severity": "none"
+  },
+  "raw_len": 207
+ },
+ {
+  "id": "finding-guardiant-c43d8b40ef2f",
+  "ok": true,
+  "verdict": {
+   "verdict": "false_positive",
+   "confidence": 1.0,
+   "reason": "The literal \"fake-api-key\" is explicitly synthetic test data used in a unit test and is not a real Anthropic credential.",
+   "adjusted_severity": "none"
+  },
+  "raw_len": 207
+ },
+ {
+  "id": "finding-guardiant-322faf396568",
+  "ok": true,
+  "verdict": {
+   "verdict": "false_positive",
+   "confidence": 1.0,
+   "reason": "The literal \"fake-key\" is synthetic test data used for local thinking-configuration validation and is not a real Anthropic credential.",
+   "adjusted_severity": "none"
+  },
+  "raw_len": 221
+ },
+ {
+  "id": "finding-guardiant-f8ae98ef2c6d",
+  "ok": true,
+  "verdict": {
+   "verdict": "false_positive",
+   "confidence": 1.0,
+   "reason": "The literal \"fake-key\" is synthetic test data used for local thinking-configuration validation and is not a real Anthropic credential.",
+   "adjusted_severity": "none"
+  },
+  "raw_len": 221
+ },
+ {
+  "id": "finding-guardiant-401668ada33e",
+  "ok": true,
+  "verdict": {
+   "verdict": "false_positive",
+   "confidence": 1.0,
+   "reason": "The literals \"api_key\" and \"sk-password\" are synthetic values in unit tests and are not real OpenAI credentials.",
+   "adjusted_severity": "none"
+  },
+  "raw_len": 201
+ },
+ {
+  "id": "finding-guardiant-0d21da512c9c",
+  "ok": true,
+  "verdict": {
+   "verdict": "false_positive",
+   "confidence": 1.0,
+   "reason": "The literals \"api_key\" and \"sk-password\" are synthetic values in unit tests, including a serialization-redaction test, and are not real OpenAI credentials.",
+   "adjusted_severity": "none"
+  },
+  "raw_len": 244
+ },
+ {
+  "id": "finding-guardiant-ded3fb41484a",
+  "ok": true,
+  "verdict": {
+   "verdict": "false_positive",
+   "confidence": 1.0,
+   "reason": "The value \"sk-password\" is synthetic test data used to verify serialization redaction and is not a real OpenAI credential.",
+   "adjusted_severity": "none"
+  },
+  "raw_len": 209
+ },
+ {
+  "id": "finding-guardiant-4d7cef1a4435",
+  "ok": true,
+  "verdict": {
+   "verdict": "false_positive",
+   "confidence": 1.0,
+   "reason": "The literal \"api_key\" is synthetic test data used in unit tests and is not a real OpenAI credential.",
+   "adjusted_severity": "none"
+  },
+  "raw_len": 187
+ },
+ {
+  "id": "finding-guardiant-f7e0bd8a7101",
+  "ok": true,
+  "verdict": {
+   "verdict": "false_positive",
+   "confidence": 1.0,
+   "reason": "The literal \"api_key\" is synthetic test data used in unit tests and is not a real OpenAI credential.",
+   "adjusted_severity": "none"
+  },
+  "raw_len": 187
+ },
+ {
+  "id": "finding-guardiant-3505725901c7",
+  "ok": true,
+  "verdict": {
+   "verdict": "false_positive",
+   "confidence": 1.0,
+   "reason": "The literal \"api_key\" is synthetic test data used in unit tests and is not a real OpenAI credential.",
+   "adjusted_severity": "none"
+  },
+  "raw_len": 187
+ },
+ {
+  "id": "finding-guardiant-dac911965ffd",
+  "ok": true,
+  "verdict": {
+   "verdict": "false_positive",
+   "confidence": 1.0,
+   "reason": "The literal \"api_key\" is synthetic test data in an Azure client unit test, and the dummy endpoint confirms no real credential is present.",
+   "adjusted_severity": "none"
+  },
+  "raw_len": 224
+ },
+ {
+  "id": "finding-guardiant-4677ae1a76da",
+  "ok": true,
+  "verdict": {
+   "verdict": "false_positive",
+   "confidence": 1.0,
+   "reason": "The literal \"api_key\" is synthetic test data in a unit test with the OpenAI API mocked, so it is not a real credential.",
+   "adjusted_severity": "none"
+  },
+  "raw_len": 206
+ },
+ {
+  "id": "finding-guardiant-d81a1586cb7c",
+  "ok": true,
+  "verdict": {
+   "verdict": "false_positive",
+   "confidence": 1.0,
+   "reason": "The literal \"api_key\" is synthetic test data in a unit test with the OpenAI API mocked, so it is not a real credential.",
+   "adjusted_severity": "none"
+  },
+  "raw_len": 206
+ },
+ {
+  "id": "finding-guardiant-245d31e177f7",
+  "ok": true,
+  "verdict": {
+   "verdict": "false_positive",
+   "confidence": 1.0,
+   "reason": "The literal \"api_key\" is synthetic test data in a unit test with the OpenAI API mocked, so it is not a real credential.",
+   "adjusted_severity": "none"
+  },
+  "raw_len": 206
+ },
+ {
+  "id": "finding-guardiant-169f9b253ee4",
+  "ok": true,
+  "verdict": {
+   "verdict": "false_positive",
+   "confidence": 1.0,
+   "reason": "The literal \"api_key\" is synthetic test data in a unit test with the OpenAI API mocked, so it is not a real credential.",
+   "adjusted_severity": "none"
+  },
+  "raw_len": 206
+ },
+ {
+  "id": "finding-guardiant-6fa32fa56ed6",
+  "ok": true,
+  "verdict": {
+   "verdict": "false_positive",
+   "confidence": 1.0,
+   "reason": "The literal \"api_key\" is synthetic test data in a unit test with the OpenAI API mocked, so it is not a real credential.",
+   "adjusted_severity": "none"
+  },
+  "raw_len": 206
+ },
+ {
+  "id": "finding-guardiant-bd07a0d5d98c",
+  "ok": true,
+  "verdict": {
+   "verdict": "false_positive",
+   "confidence": 1.0,
+   "reason": "The literal \"api_key\" is synthetic test data in a unit test with the OpenAI API mocked, so it is not a real credential.",
+   "adjusted_severity": "none"
+  },
+  "raw_len": 206
+ },
+ {
+  "id": "finding-guardiant-77052c33ed1d",
+  "ok": true,
+  "verdict": {
+   "verdict": "false_positive",
+   "confidence": 1.0,
+   "reason": "The literal \"api_key\" is synthetic test data in a unit test with the OpenAI API mocked, so it is not a real credential.",
+   "adjusted_severity": "none"
+  },
+  "raw_len": 206
+ },
+ {
+  "id": "finding-guardiant-82775a3e1483",
+  "ok": true,
+  "verdict": {
+   "verdict": "false_positive",
+   "confidence": 1.0,
+   "reason": "The literal \"api_key\" is synthetic test data in a unit test and is not a real OpenAI credential.",
+   "adjusted_severity": "none"
+  },
+  "raw_len": 183
+ },
+ {
+  "id": "finding-guardiant-1c004a697721",
+  "ok": true,
+  "verdict": {
+   "verdict": "false_positive",
+   "confidence": 1.0,
+   "reason": "The values \"fake_key\" and \"fake_endpoint\" are explicit synthetic test fixtures used to validate configuration handling, not real credentials or service endpoints.",
+   "adjusted_severity": "none"
+  },
+  "raw_len": 251
+ },
+ {
+  "id": "finding-guardiant-f19a8e931aee",
+  "ok": true,
+  "verdict": {
+   "verdict": "false_positive",
+   "confidence": 1.0,
+   "reason": "The value \"fake_key\" is explicit synthetic test data used to validate reasoning-effort configuration and component loading, not a real credential.",
+   "adjusted_severity": "none"
+  },
+  "raw_len": 233
+ },
+ {
+  "id": "finding-guardiant-54f55064203a",
+  "ok": true,
+  "verdict": {
+   "verdict": "false_positive",
+   "confidence": 1.0,
+   "reason": "The value \"fake_key\" is explicit synthetic test data used in parameter validation tests and is not a real OpenAI credential.",
+   "adjusted_severity": "none"
+  },
+  "raw_len": 211
+ },
+ {
+  "id": "finding-guardiant-5e700bc12e5d",
+  "ok": true,
+  "verdict": {
+   "verdict": "false_positive",
+   "confidence": 1.0,
+   "reason": "The value \"fake_key\" is explicit synthetic test data used in parameter validation tests and is not a real OpenAI credential.",
+   "adjusted_severity": "none"
+  },
+  "raw_len": 211
+ },
+ {
+  "id": "finding-guardiant-545b84fadc47",
+  "ok": true,
+  "verdict": {
+   "verdict": "false_positive",
+   "confidence": 1.0,
+   "reason": "The value \"fake_key\" is explicit synthetic test data used in reasoning-effort validation and is not a real OpenAI credential.",
+   "adjusted_severity": "none"
+  },
+  "raw_len": 212
+ },
+ {
+  "id": "finding-guardiant-00bbb0982ab8",
+  "ok": true,
+  "verdict": {
+   "verdict": "false_positive",
+   "confidence": 0.85,
+   "reason": "This test utility intentionally loads a caller-supplied YAML fixture path, with no evidence that the path is attacker-controlled across a security boundary.",
+   "adjusted_severity": "none"
+  },
+  "raw_len": 242
+ },
+ {
+  "id": "finding-guardiant-2a7329003c8a",
+  "ok": true,
+  "verdict": {
+   "verdict": "false_positive",
+   "confidence": 1.0,
+   "reason": "\"MOCK_API_KEY = \\\"test-key\\\"\" is explicitly test fixture data used with a mock Azure Search endpoint and is not a real credential.",
+   "adjusted_severity": "none"
+  },
+  "raw_len": 221
+ },
+ {
+  "id": "finding-guardiant-d87434d44a61",
+  "ok": true,
+  "verdict": {
+   "verdict": "false_positive",
+   "confidence": 1.0,
+   "reason": "The value \"test-key\" is mock credential data used with mocked Azure services and test endpoints, not a real API key.",
+   "adjusted_severity": "none"
+  },
+  "raw_len": 203
+ },
+ {
+  "id": "finding-guardiant-36393be67798",
+  "ok": true,
+  "verdict": {
+   "verdict": "false_positive",
+   "confidence": 1.0,
+   "reason": "The value \"test-key\" is mock credential data in an Azure Search unit test with test endpoints, not a real API key.",
+   "adjusted_severity": "none"
+  },
+  "raw_len": 201
+ },
+ {
+  "id": "finding-guardiant-d214d6871220",
+  "ok": true,
+  "verdict": {
+   "verdict": "false_positive",
+   "confidence": 1.0,
+   "reason": "The value \"test-key\" is mock credential data in a unit test with the OpenAI client patched, not a real API key.",
+   "adjusted_severity": "none"
+  },
+  "raw_len": 198
+ },
+ {
+  "id": "finding-guardiant-1b1bfb1d7ac4",
+  "ok": true,
+  "verdict": {
+   "verdict": "false_positive",
+   "confidence": 1.0,
+   "reason": "The value \"mock-key\" is explicitly a mock credential in a test-only MockChatModel and is not a real API key.",
+   "adjusted_severity": "none"
+  },
+  "raw_len": 195
+ },
+ {
+  "id": "finding-guardiant-388315d87f96",
+  "ok": true,
+  "verdict": {
+   "verdict": "false_positive",
+   "confidence": 1.0,
+   "reason": "The value \"mock-key\" is explicitly a mock credential in a test-only MockEmbeddingModel and is not a real API key.",
+   "adjusted_severity": "none"
+  },
+  "raw_len": 200
+ },
+ {
+  "id": "finding-guardiant-925d2189bba4",
+  "ok": true,
+  "verdict": {
+   "verdict": "false_positive",
+   "confidence": 0.9,
+   "reason": "The write uses the internally returned environment-file path, while the shown user inputs are written as file contents rather than incorporated into the path.",
+   "adjusted_severity": "none"
+  },
+  "raw_len": 243
+ },
+ {
+  "id": "finding-guardiant-c8d061c4b49a",
+  "ok": true,
+  "verdict": {
+   "verdict": "false_positive",
+   "confidence": 0.9,
+   "reason": "The schema manager writes the application\u2019s configured Alembic file, with no evidence that an attacker controls alembic_ini_path across a security boundary or can exploit traversal.",
+   "adjusted_severity": "none"
+  },
+  "raw_len": 266
+ },
+ {
+  "id": "finding-guardiant-9b6b5170a638",
+  "ok": true,
+  "verdict": {
+   "verdict": "false_positive",
+   "confidence": 0.9,
+   "reason": "The initialization routine writes its internally configured Alembic file before creating the migration structure, with no demonstrated attacker-controlled path crossing a filesystem boundary.",
+   "adjusted_severity": "none"
+  },
+  "raw_len": 276
+ },
+ {
+  "id": "finding-guardiant-0ce0d45dd51e",
+  "ok": true,
+  "verdict": {
+   "verdict": "false_positive",
+   "confidence": 0.9,
+   "reason": "The code writes the internally selected Alembic env.py during migration setup, with no evidence that an attacker controls env_path across a security boundary.",
+   "adjusted_severity": "none"
+  },
+  "raw_len": 243
+ },
+ {
+  "id": "finding-guardiant-21de84b60e2e",
+  "ok": true,
+  "verdict": {
+   "verdict": "false_positive",
+   "confidence": 0.9,
+   "reason": "The migration setup reads and updates the fixed script.py.mako within its configured Alembic directory, with no demonstrated attacker-controlled path crossing a filesystem boundary.",
+   "adjusted_severity": "none"
+  },
+  "raw_len": 266
+ },
+ {
+  "id": "finding-guardiant-c530e1c9171d",
+  "ok": true,
+  "verdict": {
+   "verdict": "false_positive",
+   "confidence": 0.9,
+   "reason": "The migration setup reads and updates the fixed script.py.mako within its configured Alembic directory, with no demonstrated attacker-controlled path crossing a filesystem boundary.",
+   "adjusted_severity": "none"
+  },
+  "raw_len": 266
+ },
+ {
+  "id": "finding-guardiant-ce7fb61c161c",
+  "ok": true,
+  "verdict": {
+   "verdict": "false_positive",
+   "confidence": 0.9,
+   "reason": "The method updates the Alembic env.py path supplied by the migration manager, with no demonstrated attacker control of that path across a security boundary.",
+   "adjusted_severity": "none"
+  },
+  "raw_len": 241
+ },
+ {
+  "id": "finding-guardiant-11d4b30c6601",
+  "ok": true,
+  "verdict": {
+   "verdict": "false_positive",
+   "confidence": 0.9,
+   "reason": "The method writes the Alembic env.py path supplied by the migration manager, with no demonstrated attacker control of that path across a security boundary.",
+   "adjusted_severity": "none"
+  },
+  "raw_len": 240
+ },
+ {
+  "id": "finding-guardiant-2ea97cde0b99",
+  "ok": true,
+  "verdict": {
+   "verdict": "false_positive",
+   "confidence": 0.9,
+   "reason": "The write uses the studio\u2019s internally generated environment-file path, while user-configured values are written as contents rather than incorporated into the path.",
+   "adjusted_severity": "none"
+  },
+  "raw_len": 249
+ },
+ {
+  "id": "finding-guardiant-a2949980560c",
+  "ok": true,
+  "verdict": {
+   "verdict": "false_positive",
+   "confidence": 1.0,
+   "reason": "Both subprocess calls use fixed executables with argument lists and no shell, so the port and lsof-derived PIDs cannot inject additional commands.",
+   "adjusted_severity": "none"
+  },
+  "raw_len": 231
+ },
+ {
+  "id": "finding-guardiant-d596202fc658",
+  "ok": true,
+  "verdict": {
+   "verdict": "false_positive",
+   "confidence": 1.0,
+   "reason": "The kill invocation uses a fixed executable with an argument list and no shell, and its PID arguments come from lsof output rather than command syntax.",
+   "adjusted_severity": "none"
+  },
+  "raw_len": 236
+ },
+ {
+  "id": "finding-guardiant-f61d51a27305",
+  "ok": true,
+  "verdict": {
+   "verdict": "false_positive",
+   "confidence": 1.0,
+   "reason": "The reported token is dynamically generated by auth_manager.create_token(user) and is interpolated at runtime; no hardcoded credential appears in the shown code.",
+   "adjusted_severity": "none"
+  },
+  "raw_len": 246
+ },
+ {
+  "id": "finding-guardiant-674e16a3418d",
+  "ok": true,
+  "verdict": {
+   "verdict": "false_positive",
+   "confidence": 0.9,
+   "reason": "The method intentionally loads an operator-specified authentication configuration file, with no evidence that an attacker controls yaml_path across a security boundary.",
+   "adjusted_severity": "none"
+  },
+  "raw_len": 253
+ },
+ {
+  "id": "finding-guardiant-05f4a09f4a21",
+  "ok": true,
+  "verdict": {
+   "verdict": "false_positive",
+   "confidence": 1.0,
+   "reason": "The test fixture writes a fixed test_team.json file beneath pytest\u2019s isolated temporary directory, with no attacker-controlled path involved.",
+   "adjusted_severity": "none"
+  },
+  "raw_len": 226
+ },
+ {
+  "id": "finding-guardiant-124093fde4d3",
+  "ok": true,
+  "verdict": {
+   "verdict": "false_positive",
+   "confidence": 0.95,
+   "reason": "This test helper intentionally loads a fixture path supplied by the test, with no evidence that an attacker controls it across a security boundary.",
+   "adjusted_severity": "none"
+  },
+  "raw_len": 233
+ },
+ {
+  "id": "finding-guardiant-dae2718047d1",
+  "ok": true,
+  "verdict": {
+   "verdict": "false_positive",
+   "confidence": 1.0,
+   "reason": "The test reads the environment file path returned by LiteStudio\u2019s own setup method solely to verify generated contents, with no attacker-controlled path involved.",
+   "adjusted_severity": "none"
+  },
+  "raw_len": 247
+ },
+ {
+  "id": "finding-guardiant-86a55cc03ae4",
+  "ok": true,
+  "verdict": {
+   "verdict": "false_positive",
+   "confidence": 1.0,
+   "reason": "The test writes a fixed path_team.json file under pytest\u2019s isolated temporary directory to construct a fixture, with no attacker-controlled path involved.",
+   "adjusted_severity": "none"
+  },
+  "raw_len": 239
+ },
+ {
+  "id": "finding-guardiant-6f353ab4ea28",
+  "ok": true,
+  "verdict": {
+   "verdict": "false_positive",
+   "confidence": 1.0,
+   "reason": "The test fixture writes test_config.json beneath pytest\u2019s isolated temporary directory using controlled test data, with no attacker-controlled path involved.",
+   "adjusted_severity": "none"
+  },
+  "raw_len": 242
+ },
+ {
+  "id": "finding-guardiant-854135dac5f8",
+  "ok": true,
+  "verdict": {
+   "verdict": "false_positive",
+   "confidence": 1.0,
+   "reason": "The fixture writes controlled team1.json and team2.yaml files under pytest\u2019s isolated temporary directory, with no attacker-controlled path involved.",
+   "adjusted_severity": "none"
+  },
+  "raw_len": 234
+ },
+ {
+  "id": "finding-guardiant-a720741ad4e3",
+  "ok": true,
+  "verdict": {
+   "verdict": "false_positive",
+   "confidence": 1.0,
+   "reason": "The fixture writes a controlled team2.yaml file beneath pytest\u2019s isolated temporary directory, with no attacker-controlled path involved.",
+   "adjusted_severity": "none"
+  },
+  "raw_len": 222
+ },
+ {
+  "id": "finding-guardiant-3ed563099d95",
+  "ok": true,
+  "verdict": {
+   "verdict": "false_positive",
+   "confidence": 0.95,
+   "reason": "The CLI intentionally loads a configuration file selected by its local operator via --config, so arbitrary path selection is expected and no attacker-controlled filesystem boundary is shown.",
+   "adjusted_severity": "none"
+  },
+  "raw_len": 276
+ },
+ {
+  "id": "finding-guardiant-8e2da76d318c",
+  "ok": true,
+  "verdict": {
+   "verdict": "false_positive",
+   "confidence": 0.95,
+   "reason": "The CLI intentionally reads a configuration path supplied by its local operator via --config, so path selection is expected behavior rather than an attacker-controlled traversal sink.",
+   "adjusted_severity": "none"
+  },
+  "raw_len": 269
+ },
+ {
+  "id": "finding-guardiant-daf7e5d350a3",
+  "ok": true,
+  "verdict": {
+   "verdict": "false_positive",
+   "confidence": 0.93,
+   "reason": "This sample intentionally writes a fixed filename into the caller-selected input directory, with no evidence of attacker-controlled input or a required filesystem confinement boundary.",
+   "adjusted_severity": "none"
+  },
+  "raw_len": 270
+ },
+ {
+  "id": "finding-guardiant-354fd3119f00",
+  "ok": true,
+  "verdict": {
+   "verdict": "false_positive",
+   "confidence": 0.95,
+   "reason": "The sample CLI intentionally opens the model configuration path selected by its local operator via --model-config, with no attacker-controlled service input or filesystem boundary shown.",
+   "adjusted_severity": "none"
+  },
+  "raw_len": 272
+ },
+ {
+  "id": "finding-guardiant-33bf16a7b512",
+  "ok": true,
+  "verdict": {
+   "verdict": "false_positive",
+   "confidence": 0.95,
+   "reason": "This sample configuration loader intentionally accepts an optional local config path, defaulting to its bundled config.yaml, with no demonstrated attacker-controlled service input or confinement boundary.",
+   "adjusted_severity": "none"
+  },
+  "raw_len": 290
+ },
+ {
+  "id": "finding-guardiant-5ac99ffcb236",
+  "ok": true,
+  "verdict": {
+   "verdict": "false_positive",
+   "confidence": 0.6,
+   "reason": "Although topic_id.source is used without path sanitization, the sample provides no evidence that an attacker can control this runtime routing metadata or exploit it across a filesystem boundary.",
+   "adjusted_severity": "none"
+  },
+  "raw_len": 364
+ },
+ {
+  "id": "finding-guardiant-d21aea09173a",
+  "ok": true,
+  "verdict": {
+   "verdict": "false_positive",
+   "confidence": 0.9,
+   "reason": "This CLI helper intentionally creates or edits an operator-selected configuration file, and the snippet does not show attacker-controlled input crossing a filesystem security boundary.",
+   "adjusted_severity": "none"
+  },
+  "raw_len": 269
+ },
+ {
+  "id": "finding-guardiant-1df02c3a7911",
+  "ok": true,
+  "verdict": {
+   "verdict": "false_positive",
+   "confidence": 1.0,
+   "reason": "The editor is passed as a single executable argument without shell interpretation and is intentionally selected from the local operator\u2019s EDITOR environment variable.",
+   "adjusted_severity": "none"
+  },
+  "raw_len": 251
+ },
+ {
+  "id": "finding-guardiant-eb2d6b77a39b",
+  "ok": true,
+  "verdict": {
+   "verdict": "false_positive",
+   "confidence": 1.0,
+   "reason": "The GitHub CLI command uses an argument list without a shell, so owner and repo values cannot inject additional commands through shell metacharacters.",
+   "adjusted_severity": "none"
+  },
+  "raw_len": 235
+ },
+ {
+  "id": "finding-guardiant-13cc391b27f2",
+  "ok": true,
+  "verdict": {
+   "verdict": "false_positive",
+   "confidence": 1.0,
+   "reason": "The GitHub CLI command passes owner and repo as one list argument without shell interpretation, so repository values cannot inject additional commands.",
+   "adjusted_severity": "none"
+  },
+  "raw_len": 236
+ },
+ {
+  "id": "finding-guardiant-330dcc39fab2",
+  "ok": true,
+  "verdict": {
+   "verdict": "false_positive",
+   "confidence": 1.0,
+   "reason": "The code reads fixed global and repository-local configuration filenames derived from the application\u2019s own directories, with no attacker-controlled path component shown.",
+   "adjusted_severity": "none"
+  },
+  "raw_len": 255
+ },
+ {
+  "id": "finding-guardiant-94f2c64251ec",
+  "ok": true,
+  "verdict": {
+   "verdict": "false_positive",
+   "confidence": 1.0,
+   "reason": "The local configuration path uses the application\u2019s own gitty directory plus the fixed filename config, with no attacker-controlled traversal component shown.",
+   "adjusted_severity": "none"
+  },
+  "raw_len": 243
+ },
+ {
+  "id": "finding-guardiant-335d3010d666",
+  "ok": true,
+  "verdict": {
+   "verdict": "false_positive",
+   "confidence": 0.85,
+   "reason": "This sample utility intentionally loads a caller-supplied local YAML file, with no evidence that an attacker controls the path across a security boundary.",
+   "adjusted_severity": "none"
+  },
+  "raw_len": 240
+ },
+ {
+  "id": "finding-guardiant-947bbba57270",
+  "ok": true,
+  "verdict": {
+   "verdict": "false_positive",
+   "confidence": 1.0,
+   "reason": "The database URL is a localhost documentation example using the conventional postgres user and password, not an exposed production connection string or credential.",
+   "adjusted_severity": "none"
+  },
+  "raw_len": 248
+ },
+ {
+  "id": "finding-guardiant-3092504c0caa",
+  "ok": true,
+  "verdict": {
+   "verdict": "false_positive",
+   "confidence": 0.99,
+   "reason": "This is an explicitly named Supabase public anon API key embedded for analytics, which is designed for client-side exposure rather than being a privileged JWT secret.",
+   "adjusted_severity": "none"
+  },
+  "raw_len": 252
+ },
+ {
+  "id": "finding-guardiant-c063a78a5b5d",
+  "ok": true,
+  "verdict": {
+   "verdict": "false_positive",
+   "confidence": 0.99,
+   "reason": "The value is explicitly designated as a Supabase public anon API key for analytics and is intended for client-side exposure, not a privileged secret.",
+   "adjusted_severity": "none"
+  },
+  "raw_len": 235
+ },
+ {
+  "id": "finding-guardiant-fa649b64722f",
+  "ok": true,
+  "verdict": {
+   "verdict": "false_positive",
+   "confidence": 0.99,
+   "reason": "The URI uses conventional development credentials for a Docker-internal Postgres service named langgraph-postgres, not an exposed production database endpoint.",
+   "adjusted_severity": "none"
+  },
+  "raw_len": 245
+ },
+ {
+  "id": "finding-guardiant-96b0ba20a3c5",
+  "ok": true,
+  "verdict": {
+   "verdict": "false_positive",
+   "confidence": 1.0,
+   "reason": "The script reads the fixed redirects.json located beside itself, so no attacker-controlled path is used at the reported file operation.",
+   "adjusted_severity": "none"
+  },
+  "raw_len": 220
+ },
+ {
+  "id": "finding-guardiant-808e91d62709",
+  "ok": true,
+  "verdict": {
+   "verdict": "false_positive",
+   "confidence": 0.98,
+   "reason": "The CLI intentionally writes generated output to the path selected by its local operator via --output, so arbitrary path selection is expected behavior rather than an attacker-controlled traversal sink.",
+   "adjusted_severity": "none"
+  },
+  "raw_len": 288
+ },
+ {
+  "id": "finding-guardiant-9a6fd385fda1",
+  "ok": true,
+  "verdict": {
+   "verdict": "false_positive",
+   "confidence": 1.0,
+   "reason": "The SQL fragments contain only internally generated column indices and a boolean-selected comparison operator, while data values use parameter placeholders, so untrusted values are not concatenated into the query.",
+   "adjusted_severity": "none"
+  },
+  "raw_len": 298
+ },
+ {
+  "id": "finding-guardiant-91f8501b2175",
+  "ok": true,
+  "verdict": {
+   "verdict": "false_positive",
+   "confidence": 0.9,
+   "reason": "This persistence class intentionally writes to the filename supplied by its caller, with no evidence that an attacker controls that configuration across a security boundary.",
+   "adjusted_severity": "none"
+  },
+  "raw_len": 258
+ },
+ {
+  "id": "finding-guardiant-c2dbf44fd115",
+  "ok": true,
+  "verdict": {
+   "verdict": "false_positive",
+   "confidence": 0.9,
+   "reason": "This persistence class intentionally reads the filename supplied by its caller, with no evidence that an attacker controls that configuration across a security boundary.",
+   "adjusted_severity": "none"
+  },
+  "raw_len": 254
+ },
+ {
+  "id": "finding-guardiant-8f6f309f4b8d",
+  "ok": true,
+  "verdict": {
+   "verdict": "false_positive",
+   "confidence": 0.6,
+   "reason": "pickle deserialization is gated behind the explicit pickle_fallback option, and the context does not show attacker-controlled serialized data being passed to this compatibility path.",
+   "adjusted_severity": "none"
+  },
+  "raw_len": 267
+ },
+ {
+  "id": "finding-guardiant-3da7dc43bfe0",
+  "ok": true,
+  "verdict": {
+   "verdict": "false_positive",
+   "confidence": 1.0,
+   "reason": "The output path is confined to the script\u2019s schemas directory and its filename uses a package-derived version string rather than attacker-controlled path input.",
+   "adjusted_severity": "none"
+  },
+  "raw_len": 245
+ },
+ {
+  "id": "finding-guardiant-8ff3680d421c",
+  "ok": true,
+  "verdict": {
+   "verdict": "false_positive",
+   "confidence": 1.0,
+   "reason": "The latest schema path is a fixed schemas-directory path with a constant filename, so no attacker-controlled traversal input reaches this file sink.",
+   "adjusted_severity": "none"
+  },
+  "raw_len": 233
+ },
+ {
+  "id": "finding-guardiant-eba0da7f9aab",
+  "ok": true,
+  "verdict": {
+   "verdict": "false_positive",
+   "confidence": 1.0,
+   "reason": "Both files are opened using fixed paths relative to the module\u2019s own directory, with no attacker-controlled path component or traversal input.",
+   "adjusted_severity": "none"
+  },
+  "raw_len": 227
+ },
+ {
+  "id": "finding-guardiant-eaca97089b50",
+  "ok": true,
+  "verdict": {
+   "verdict": "false_positive",
+   "confidence": 1.0,
+   "reason": "The subprompt file is opened via a fixed path relative to the module\u2019s own directory, with no attacker-controlled path component or traversal input.",
+   "adjusted_severity": "none"
+  },
+  "raw_len": 233
+ },
+ {
+  "id": "finding-guardiant-e1ed985830c5",
+  "ok": true,
+  "verdict": {
+   "verdict": "false_positive",
+   "confidence": 1.0,
+   "reason": "Both prompt files are opened through fixed paths relative to the module\u2019s own directory, with no attacker-controlled path component or traversal input.",
+   "adjusted_severity": "none"
+  },
+  "raw_len": 236
+ },
+ {
+  "id": "finding-guardiant-9cef4179bbb6",
+  "ok": true,
+  "verdict": {
+   "verdict": "false_positive",
+   "confidence": 1.0,
+   "reason": "The subprompt file is opened through a fixed path relative to the module\u2019s own directory, with no attacker-controlled path component or traversal input.",
+   "adjusted_severity": "none"
+  },
+  "raw_len": 237
+ },
+ {
+  "id": "finding-guardiant-f6e58cc3c4cd",
+  "ok": true,
+  "verdict": {
+   "verdict": "false_positive",
+   "confidence": 0.9,
+   "reason": "The archive builder opens files discovered by os.walk under the selected project source directory, with no attacker-controlled path component or traversal input shown at this sink.",
+   "adjusted_severity": "none"
+  },
+  "raw_len": 265
+ },
+ {
+  "id": "finding-guardiant-8b3d8ccaa430",
+  "ok": true,
+  "verdict": {
+   "verdict": "false_positive",
+   "confidence": 0.98,
+   "reason": "The CLI intentionally writes the generated Dockerfile to the operator-selected save_path, so arbitrary path selection is expected behavior rather than an attacker-controlled traversal sink.",
+   "adjusted_severity": "none"
+  },
+  "raw_len": 275
+ },
+ {
+  "id": "finding-guardiant-b2de190caf8a",
+  "ok": true,
+  "verdict": {
+   "verdict": "false_positive",
+   "confidence": 0.98,
+   "reason": "These files are intentionally created beside the operator-selected Dockerfile path, so their location is determined by an explicit local output choice rather than attacker-controlled traversal input.",
+   "adjusted_severity": "none"
+  },
+  "raw_len": 285
+ },
+ {
+  "id": "finding-guardiant-a42c675b6774",
+  "ok": true,
+  "verdict": {
+   "verdict": "false_positive",
+   "confidence": 0.98,
+   "reason": "The docker-compose.yml path is intentionally derived from the operator-selected Dockerfile directory, so no attacker-controlled traversal input reaches this file sink.",
+   "adjusted_severity": "none"
+  },
+  "raw_len": 253
+ },
+ {
+  "id": "finding-guardiant-0240f670033f",
+  "ok": true,
+  "verdict": {
+   "verdict": "false_positive",
+   "confidence": 0.98,
+   "reason": "The empty .env file is intentionally created beside the operator-selected Dockerfile directory, and no attacker-controlled path component is shown at this sink.",
+   "adjusted_severity": "none"
+  },
+  "raw_len": 246
+ },
+ {
+  "id": "finding-guardiant-9f15aaaf72dc",
+  "ok": true,
+  "verdict": {
+   "verdict": "false_positive",
+   "confidence": 0.98,
+   "reason": "The validate command intentionally reads the configuration path selected by its local operator, so arbitrary path selection is expected behavior rather than an attacker-controlled traversal vulnerability.",
+   "adjusted_severity": "none"
+  },
+  "raw_len": 290
+ },
+ {
+  "id": "finding-guardiant-fcdf18637d09",
+  "ok": true,
+  "verdict": {
+   "verdict": "false_positive",
+   "confidence": 0.9,
+   "reason": "This package-manager detector intentionally reads package.json from the selected project directory, with no demonstrated attacker-controlled path crossing a filesystem security boundary.",
+   "adjusted_severity": "none"
+  },
+  "raw_len": 271
+ },
+ {
+  "id": "finding-guardiant-59462aa5a794",
+  "ok": true,
+  "verdict": {
+   "verdict": "false_positive",
+   "confidence": 0.99,
+   "reason": "The constant is explicitly a Supabase public anon API key for analytics and is intended for client-side exposure rather than being a privileged secret.",
+   "adjusted_severity": "none"
+  },
+  "raw_len": 237
+ },
+ {
+  "id": "finding-guardiant-859b412f9538",
+  "ok": true,
+  "verdict": {
+   "verdict": "false_positive",
+   "confidence": 0.85,
+   "reason": "This helper intentionally reads a caller-supplied dependency metadata path, with no evidence that an attacker controls it across a security boundary or that path confinement is required.",
+   "adjusted_severity": "none"
+  },
+  "raw_len": 272
+ },
+ {
+  "id": "finding-guardiant-f1df22f33053",
+  "ok": true,
+  "verdict": {
+   "verdict": "false_positive",
+   "confidence": 1.0,
+   "reason": "The file is written to a fixed config.json filename inside a freshly created temporary directory, so no attacker-controlled traversal path reaches the sink.",
+   "adjusted_severity": "none"
+  },
+  "raw_len": 241
+ },
+ {
+  "id": "finding-guardiant-54ef48841788",
+  "ok": true,
+  "verdict": {
+   "verdict": "false_positive",
+   "confidence": 0.95,
+   "reason": "The uploader intentionally reads the tarball path selected by the deployment workflow, with no evidence that an attacker controls file_path across a security boundary.",
+   "adjusted_severity": "none"
+  },
+  "raw_len": 253
+ },
+ {
+  "id": "finding-guardiant-64a00053c239",
+  "ok": true,
+  "verdict": {
+   "verdict": "false_positive",
+   "confidence": 1.0,
+   "reason": "The unit test writes controlled configuration fixtures inside a temporary directory, with no attacker-controlled path involved.",
+   "adjusted_severity": "none"
+  },
+  "raw_len": 212
+ },
+ {
+  "id": "finding-guardiant-e204526cb094",
+  "ok": true,
+  "verdict": {
+   "verdict": "false_positive",
+   "confidence": 1.0,
+   "reason": "The unit test writes a controlled package.json fixture inside a temporary directory, with no attacker-controlled path involved.",
+   "adjusted_severity": "none"
+  },
+  "raw_len": 212
+ },
+ {
+  "id": "finding-guardiant-089b7bc75b56",
+  "ok": true,
+  "verdict": {
+   "verdict": "false_positive",
+   "confidence": 1.0,
+   "reason": "The unit test writes a controlled package.json fixture inside a temporary directory, with no attacker-controlled path involved.",
+   "adjusted_severity": "none"
+  },
+  "raw_len": 212
+ },
+ {
+  "id": "finding-guardiant-04f95907e2ce",
+  "ok": true,
+  "verdict": {
+   "verdict": "false_positive",
+   "confidence": 1.0,
+   "reason": "The unit test writes a controlled package.json fixture inside a temporary directory, with no attacker-controlled path involved.",
+   "adjusted_severity": "none"
+  },
+  "raw_len": 212
+ },
+ {
+  "id": "finding-guardiant-0d90f3d58f83",
+  "ok": true,
+  "verdict": {
+   "verdict": "false_positive",
+   "confidence": 1.0,
+   "reason": "The unit test writes a controlled package.json fixture inside a temporary directory, with no attacker-controlled path involved.",
+   "adjusted_severity": "none"
+  },
+  "raw_len": 212
+ },
+ {
+  "id": "finding-guardiant-7552cefa4e9f",
+  "ok": true,
+  "verdict": {
+   "verdict": "false_positive",
+   "confidence": 1.0,
+   "reason": "The unit test writes a controlled invalid package.json fixture inside a temporary directory, with no attacker-controlled path involved.",
+   "adjusted_severity": "none"
+  },
+  "raw_len": 220
+ },
+ {
+  "id": "finding-guardiant-806a8a495f06",
+  "ok": true,
+  "verdict": {
+   "verdict": "false_positive",
+   "confidence": 1.0,
+   "reason": "The unit test writes the controlled config_path fixture inside a temporary directory, with no attacker-controlled path involved.",
+   "adjusted_severity": "none"
+  },
+  "raw_len": 213
+ },
+ {
+  "id": "finding-guardiant-2bf9b9a3de72",
+  "ok": true,
+  "verdict": {
+   "verdict": "false_positive",
+   "confidence": 1.0,
+   "reason": "The unit test writes a controlled package.json fixture inside a temporary directory, with no attacker-controlled path involved.",
+   "adjusted_severity": "none"
+  },
+  "raw_len": 212
+ },
+ {
+  "id": "finding-guardiant-56f0393b4a2f",
+  "ok": true,
+  "verdict": {
+   "verdict": "false_positive",
+   "confidence": 1.0,
+   "reason": "The unit test writes a controlled pyproject.toml fixture at a fixed test path and removes it afterward, with no attacker-controlled path involved.",
+   "adjusted_severity": "none"
+  },
+  "raw_len": 231
+ },
+ {
+  "id": "finding-guardiant-4bb3c894e46a",
+  "ok": true,
+  "verdict": {
+   "verdict": "false_positive",
+   "confidence": 1.0,
+   "reason": "The test reads config.json from a freshly created temporary directory produced by the helper, with no attacker-controlled path involved.",
+   "adjusted_severity": "none"
+  },
+  "raw_len": 221
+ },
+ {
+  "id": "finding-guardiant-42f14e40cefe",
+  "ok": true,
+  "verdict": {
+   "verdict": "false_positive",
+   "confidence": 1.0,
+   "reason": "The test reads config.json from a temporary directory created by the helper, with no attacker-controlled path involved.",
+   "adjusted_severity": "none"
+  },
+  "raw_len": 204
+ },
+ {
+  "id": "finding-guardiant-28ab14a8ea9c",
+  "ok": true,
+  "verdict": {
+   "verdict": "false_positive",
+   "confidence": 1.0,
+   "reason": "The test helper intentionally creates a config.json inside its own temporary directory, with the nesting depth controlled by test code rather than an attacker.",
+   "adjusted_severity": "none"
+  },
+  "raw_len": 244
+ },
+ {
+  "id": "finding-guardiant-4ee45c51a858",
+  "ok": true,
+  "verdict": {
+   "verdict": "false_positive",
+   "confidence": 1.0,
+   "reason": "The test reads the Dockerfile it just generated at a controlled temporary save_path, with no attacker-controlled path involved.",
+   "adjusted_severity": "none"
+  },
+  "raw_len": 212
+ },
+ {
+  "id": "finding-guardiant-c408ecbad275",
+  "ok": true,
+  "verdict": {
+   "verdict": "false_positive",
+   "confidence": 1.0,
+   "reason": "The test reads the Dockerfile it just generated at a controlled temporary save_path, with no attacker-controlled path involved.",
+   "adjusted_severity": "none"
+  },
+  "raw_len": 212
+ },
+ {
+  "id": "finding-guardiant-3f8c6f936968",
+  "ok": true,
+  "verdict": {
+   "verdict": "false_positive",
+   "confidence": 1.0,
+   "reason": "The test reads the Dockerfile it just generated at a controlled temporary save_path, with no attacker-controlled path involved.",
+   "adjusted_severity": "none"
+  },
+  "raw_len": 212
+ },
+ {
+  "id": "finding-guardiant-6e7efee1ce35",
+  "ok": true,
+  "verdict": {
+   "verdict": "false_positive",
+   "confidence": 1.0,
+   "reason": "The test reads the Dockerfile it just generated at a controlled temporary save_path, with no attacker-controlled path involved.",
+   "adjusted_severity": "none"
+  },
+  "raw_len": 212
+ },
+ {
+  "id": "finding-guardiant-a42534e6996a",
+  "ok": true,
+  "verdict": {
+   "verdict": "false_positive",
+   "confidence": 1.0,
+   "reason": "The test reads the Dockerfile it just generated at a controlled temporary save_path, with no attacker-controlled path involved.",
+   "adjusted_severity": "none"
+  },
+  "raw_len": 212
+ },
+ {
+  "id": "finding-guardiant-6c0abfd55b87",
+  "ok": true,
+  "verdict": {
+   "verdict": "false_positive",
+   "confidence": 1.0,
+   "reason": "The test reads the Dockerfile it just generated at a controlled temporary save_path, with no attacker-controlled path involved.",
+   "adjusted_severity": "none"
+  },
+  "raw_len": 212
+ },
+ {
+  "id": "finding-guardiant-cce3ddc24af5",
+  "ok": true,
+  "verdict": {
+   "verdict": "false_positive",
+   "confidence": 1.0,
+   "reason": "The test reads the Dockerfile it just generated at a controlled temporary save_path, with no attacker-controlled path involved.",
+   "adjusted_severity": "none"
+  },
+  "raw_len": 212
+ },
+ {
+  "id": "finding-guardiant-f31480ad509b",
+  "ok": true,
+  "verdict": {
+   "verdict": "false_positive",
+   "confidence": 1.0,
+   "reason": "The value \"push-token\" is synthetic test data used with example endpoints and registry names, not a real registry credential.",
+   "adjusted_severity": "none"
+  },
+  "raw_len": 212
+ },
+ {
+  "id": "finding-guardiant-b2ed1865e169",
+  "ok": true,
+  "verdict": {
+   "verdict": "false_positive",
+   "confidence": 1.0,
+   "reason": "The value \"sk_123456\" is synthetic data in a runtime-context unit test and is not a real API key.",
+   "adjusted_severity": "none"
+  },
+  "raw_len": 184
+ },
+ {
+  "id": "finding-guardiant-260f5e52dbb8",
+  "ok": true,
+  "verdict": {
+   "verdict": "false_positive",
+   "confidence": 1.0,
+   "reason": "The value \"sk_123456\" is synthetic data in a runtime-context unit test and is not a real API key.",
+   "adjusted_severity": "none"
+  },
+  "raw_len": 184
+ },
+ {
+  "id": "finding-guardiant-384f0be4e785",
+  "ok": false,
+  "verdict": null
+ },
+ {
+  "id": "finding-guardiant-77d83fded914",
+  "ok": true,
+  "verdict": {
+   "verdict": "false_positive",
+   "confidence": 1.0,
+   "reason": "The values \"sk_test\", \"sk_test2\", and \"sk_test3\" are synthetic test fixtures used to test context coercion, not real credentials.",
+   "adjusted_severity": "none"
+  },
+  "raw_len": 220
+ },
+ {
+  "id": "finding-guardiant-da6dd8e9b920",
+  "ok": true,
+  "verdict": {
+   "verdict": "false_positive",
+   "confidence": 1.0,
+   "reason": "The value \"sk_sync\" is synthetic data used to verify context forwarding in a unit test, not a real API credential.",
+   "adjusted_severity": "none"
+  },
+  "raw_len": 201
+ },
+ {
+  "id": "finding-guardiant-cf21120f7a0a",
+  "ok": true,
+  "verdict": {
+   "verdict": "false_positive",
+   "confidence": 1.0,
+   "reason": "The value \"sk_async\" is synthetic data used to verify asynchronous context forwarding in a unit test, not a real API credential.",
+   "adjusted_severity": "none"
+  },
+  "raw_len": 215
+ },
+ {
+  "id": "finding-guardiant-11ea054daaa7",
+  "ok": true,
+  "verdict": {
+   "verdict": "false_positive",
+   "confidence": 1.0,
+   "reason": "The exec call compiles a fixed string in a unit-test fixture to simulate a sourceless function, with no attacker-controlled code input.",
+   "adjusted_severity": "none"
+  },
+  "raw_len": 220
+ },
+ {
+  "id": "finding-guardiant-93d6a8575e78",
+  "ok": true,
+  "verdict": {
+   "verdict": "false_positive",
+   "confidence": 1.0,
+   "reason": "The value \"my-secret-key\" is a documentation example secret used to illustrate JWT verification, not a real credential.",
+   "adjusted_severity": "none"
+  },
+  "raw_len": 206
+ },
+ {
+  "id": "finding-guardiant-5e6004a74fdc",
+  "ok": true,
+  "verdict": {
+   "verdict": "false_positive",
+   "confidence": 1.0,
+   "reason": "The test reads a fixed response.txt fixture relative to the test module, with no attacker-controlled path component or traversal input.",
+   "adjusted_severity": "none"
+  },
+  "raw_len": 220
+ },
+ {
+  "id": "finding-guardiant-bc8d6bf8d0db",
+  "ok": true,
+  "verdict": {
+   "verdict": "false_positive",
+   "confidence": 1.0,
+   "reason": "The values \"test-key-from-env\" and \"explicit-key\" are synthetic fixtures in a unit test and are not real API credentials.",
+   "adjusted_severity": "none"
+  },
+  "raw_len": 210
+ },
+ {
+  "id": "finding-guardiant-de7a6f842093",
+  "ok": true,
+  "verdict": {
+   "verdict": "false_positive",
+   "confidence": 1.0,
+   "reason": "The values \"test-key-from-env\" and \"explicit-key\" are synthetic fixtures in a unit test and are not real API credentials.",
+   "adjusted_severity": "none"
+  },
+  "raw_len": 210
+ }
+]

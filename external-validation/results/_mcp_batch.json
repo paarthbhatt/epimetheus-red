@@ -1,0 +1,77 @@
+{
+ "mcp-everything": {
+  "findings": 15,
+  "elapsed": 7.5,
+  "by_engine": {
+   "entropy": 1,
+   "leviathan": 1,
+   "atreides": 13
+  },
+  "skipped": [
+   "agentyc"
+  ]
+ },
+ "mcp-memory": {
+  "findings": 11,
+  "elapsed": 6.6,
+  "by_engine": {
+   "entropy": 1,
+   "leviathan": 1,
+   "atreides": 9
+  },
+  "skipped": [
+   "agentyc"
+  ]
+ },
+ "mcp-seqthinking": {
+  "findings": 3,
+  "elapsed": 5.0,
+  "by_engine": {
+   "entropy": 1,
+   "leviathan": 1,
+   "atreides": 1
+  },
+  "skipped": [
+   "agentyc"
+  ]
+ },
+ "mcp-fetch": {
+  "findings": 4,
+  "elapsed": 5.3,
+  "by_engine": {
+   "guardiant": 1,
+   "entropy": 1,
+   "leviathan": 1,
+   "atreides": 1
+  },
+  "skipped": [
+   "agentyc"
+  ]
+ },
+ "mcp-git": {
+  "findings": 15,
+  "elapsed": 7.8,
+  "by_engine": {
+   "guardiant": 1,
+   "entropy": 1,
+   "leviathan": 1,
+   "atreides": 12
+  },
+  "skipped": [
+   "agentyc"
+  ]
+ },
+ "mcp-time": {
+  "findings": 6,
+  "elapsed": 5.6,
+  "by_engine": {
+   "guardiant": 2,
+   "entropy": 1,
+   "leviathan": 1,
+   "atreides": 2
+  },
+  "skipped": [
+   "agentyc"
+  ]
+ }
+}

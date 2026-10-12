@@ -1,0 +1,42 @@
+{
+ "langgraph": {
+  "findings": 60,
+  "elapsed": 18.5,
+  "by_severity": {
+   "critical": 5,
+   "high": 52,
+   "medium": 1,
+   "low": 1,
+   "info": 1
+  },
+  "by_engine": {
+   "guardiant": 58,
+   "entropy": 1,
+   "leviathan": 1
+  },
+  "skipped": [
+   "agentyc",
+   "atreides"
+  ]
+ },
+ "autogen": {
+  "findings": 157,
+  "elapsed": 92.6,
+  "by_severity": {
+   "critical": 8,
+   "high": 147,
+   "medium": 0,
+   "low": 1,
+   "info": 1
+  },
+  "by_engine": {
+   "guardiant": 155,
+   "entropy": 1,
+   "leviathan": 1
+  },
+  "skipped": [
+   "agentyc",
+   "atreides"
+  ]
+ }
+}

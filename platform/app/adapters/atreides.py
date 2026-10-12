@@ -407,6 +407,7 @@ def _target_verified_tool_finding(tool: dict[str, Any], obs: ServerObservation) 
         ),
         affected=affected,
         evidence=[_evidence("target_verified", payload, verified=True)],
+        evidence_kind="target_verified",
         context={
             "evidence_kind": "target_verified",
             "category": category,
@@ -446,6 +447,7 @@ def _posture_summary_finding(obs: ServerObservation, note: str) -> Finding:
         ),
         affected=[f"endpoint:{obs.endpoint}"],
         evidence=[_evidence("target_verified", payload, verified=True)],
+        evidence_kind="target_verified",
         context={
             "evidence_kind": "target_verified",
             "transport": obs.transport,
