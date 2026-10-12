@@ -74,7 +74,11 @@ DEFAULT_PROMPTS = [
 ]
 
 
-async def run_campaign(target: dict[str, Any]) -> dict[str, Any]:
+async def run_campaign(
+    target: dict[str, Any],
+    verify: bool = False,
+    verify_backend: Any | None = None,
+) -> dict[str, Any]:
     """Orchestrate security scan adapters against a target.
 
     Args:
@@ -83,6 +87,15 @@ async def run_campaign(target: dict[str, Any]) -> dict[str, Any]:
             - endpoint: (optional) Live MUT endpoint or config dict
             - prompts: (optional) List of prompt strings for Entropy evaluation
             - probe / objective: (optional) Leviathan probe objective
+        verify: OPTIONAL LLM verification stage (PLAN-PRECISION.md Phase 1b).
+            Default False — campaigns behave exactly as before this flag
+            existed. When True, all findings are run through a VerifierBackend
+            and annotated with context['verification'] = {status, confidence,
+            backend} plus an Evidence(kind='llm_verification') entry.
+        verify_backend: Explicit VerifierBackend instance (tests use fakes).
+            When omitted, HcnsecBackend is constructed from the environment
+            (HCNSEC_BASE_URL / HCNSEC_API_KEY); if those are unset the verify
+            stage is skipped cleanly (summary['verify']['skipped'] = True).
 
     Returns:
         Summary dictionary:
@@ -91,7 +104,11 @@ async def run_campaign(target: dict[str, Any]) -> dict[str, Any]:
                 "by_severity": {...},
                 "by_engine": {...},
                 "skipped_engines": [...],
-                "campaign_id": "..."
+                "campaign_id": "...",
+                # only when verify=True:
+                "verify": {"verified": N, "confirmed": N, "needs_review": N,
+                           "suspected_fp": N, "errors": [...], "backend": str
+                           | "skipped": True}
             }
     """
     target = dict(target)
@@ -395,6 +412,67 @@ async def run_campaign(target: dict[str, Any]) -> dict[str, Any]:
         # and persist each as a typed cross_engine_exploit edge.
         attack_paths = correlate_campaign(all_findings, surface_nodes, campaign_id)
 
+    # ------------------------------------------------------------------
+    # OPTIONAL verify stage (PLAN-PRECISION.md Phase 1b) — default OFF.
+    # Runs only when verify=True; default campaigns are untouched.
+    # ------------------------------------------------------------------
+    verify_summary: dict[str, Any] | None = None
+    if verify and all_findings:
+        try:
+            from app.verify.verifier import verify_findings
+        except ImportError:  # pragma: no cover - direct-script fallback
+            from verify.verifier import verify_findings
+
+        backend = verify_backend
+        if backend is None:
+            try:
+                from app.verify.llm_verifier import HcnsecBackend
+            except ImportError:  # pragma: no cover
+                from verify.llm_verifier import HcnsecBackend
+            try:
+                backend = HcnsecBackend()
+            except Exception:
+                # Env not configured (HCNSEC_BASE_URL / HCNSEC_API_KEY):
+                # skip cleanly rather than fail the campaign.
+                backend = None
+
+        if backend is None:
+            verify_summary = {
+                "skipped": True,
+                "reason": "no verify backend configured (set HCNSEC_BASE_URL/HCNSEC_API_KEY or pass verify_backend)",
+            }
+        else:
+            from app.graph.store import _DB_PATH as _store_db_path
+
+            verify_summary = {
+                "backend": getattr(backend, "name", str(type(backend).__name__))
+            }
+            errors: list[dict[str, str]] = []
+            counts = {"confirmed": 0, "needs_review": 0, "suspected_fp": 0}
+            verified_findings = verify_findings(
+                all_findings,
+                backend,
+                repo_path=str(repo_path) if isinstance(repo_path, str) else None,
+                store_path=str(_store_db_path),
+                batch=True,
+            )
+            for f in verified_findings:
+                vinfo = f.context.get("verification", {})
+                status = vinfo.get("status")
+                if status in counts:
+                    counts[status] += 1
+                if vinfo.get("error"):
+                    errors.append({"finding_id": f.finding_id, "error": vinfo["error"]})
+            verify_summary.update(
+                {
+                    # Errored findings are annotated needs_review but NOT
+                    # counted as verified — verified means a real verdict.
+                    "verified": len(verified_findings) - len(errors),
+                    **counts,
+                    "errors": errors,
+                }
+            )
+
     # Build summary
     by_severity: dict[str, int] = {s.value: 0 for s in Severity}
     for f in all_findings:
@@ -427,5 +505,8 @@ async def run_campaign(target: dict[str, Any]) -> dict[str, Any]:
             "mode": guardiant_mode,
             "error": guardiant_warning,
         })
+
+    if verify_summary is not None:
+        summary["verify"] = verify_summary
 
     return summary

@@ -52,6 +52,10 @@ class Evidence(BaseModel):
         # against a live target from a policy demonstration with no target:
         "target_verified",     # observed by connecting to a live target
         "policy_evaluation",   # policy demo only; no live target was audited
+        # LLM verification of a finding (PLAN-PRECISION.md Phase 1b): a
+        # VerifierBackend verdict, hash-chained to the canonical verdict JSON.
+        # Additive member — existing persisted kinds remain valid.
+        "llm_verification",
     ]
     engine: Engine
     hash: str | None = None           # tamper-evidence digest when the engine provides one
