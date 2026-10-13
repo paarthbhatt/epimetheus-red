@@ -628,6 +628,9 @@ def _cover_verification_rows(ctx: dict[str, Any]) -> str:
     summary = ctx.get("campaign_summary")
     if isinstance(summary, dict) and summary.get("posture_score") is not None:
         rows.append(f"<dt>Posture score</dt><dd class=\"num\">{_t(summary['posture_score'])}</dd>")
+    posture_detail = _gen().posture_breakdown(ctx.get("severity_counts", {}))
+    if posture_detail:
+        rows.append(f"<dt>Posture penalty</dt><dd>{_t(posture_detail)}</dd>")
     if isinstance(summary, dict) and summary.get("guardiant_mode"):
         rows.append(f"<dt>AI-mode attestation</dt><dd>Guardiant ran in <code>{_t(summary['guardiant_mode'])}</code> mode</dd>")
     verify = summary.get("verify") if isinstance(summary, dict) else None
@@ -736,6 +739,7 @@ def render_report_html(ctx: dict[str, Any], title: str = "Security Assessment Re
     n_untested = total - n_fixed - n_repro
     states = {f.finding_id: verification_state(f) for f in findings}
     n_proven = sum(1 for s in states.values() if s == "proven")
+    retest_note = ctx.get("retest_note")
 
     # ---- Cover -------------------------------------------------------------
     gauge = "".join(
@@ -782,10 +786,13 @@ def render_report_html(ctx: dict[str, Any], title: str = "Security Assessment Re
         found = f"recorded <strong>{total}</strong> finding{'s' if total != 1 else ''} ({sev_phrase})"
     else:
         found = "recorded no findings"
-    retest_phrase = (
-        f" Retesting: {n_fixed} fixed ({n_proven} backed by a verified replay receipt), "
-        f"{n_repro} still reproducible on replay, {n_untested} not yet retested."
-    )
+    if retest_note:
+        retest_phrase = f" {_t(retest_note)}"
+    else:
+        retest_phrase = (
+            f" Retesting: {n_fixed} fixed ({n_proven} backed by a verified replay receipt), "
+            f"{n_repro} still reproducible on replay, {n_untested} not yet retested."
+        )
     crit = [f for f in findings if enum_value(f.severity) == "critical"]
     priority = (
         f" Highest priority: <strong>{_t(crit[0].title)}</strong>." if crit else ""
@@ -971,7 +978,9 @@ def render_report_html(ctx: dict[str, Any], title: str = "Security Assessment Re
   <div class="tile"><div class="v num">{n_repro}</div><div class="k">Still vulnerable</div></div>
   <div class="tile"><div class="v num">{n_untested}</div><div class="k">Untested</div></div>
 </div>"""
-    if retested:
+    if retest_note:
+        ver_tiles = f'<p class="summary retest-note">{_t(retest_note)}</p>'
+    if retested and not retest_note:
         ver_rows = "".join(
             "<tr>"
             f'<td><span class="id">{_t(f.finding_id)}</span><br><span class="finding-title">{_t(f.title)}</span></td>'
@@ -987,8 +996,10 @@ def render_report_html(ctx: dict[str, Any], title: str = "Security Assessment Re
             "<thead><tr><th>Finding</th><th>Engine</th><th>Lifecycle</th><th>Status</th><th>Verification</th></tr></thead>"
             f"<tbody>{ver_rows}</tbody></table></div>"
         )
-    else:
+    elif not retest_note:
         ver_table = '<h3>Verification table</h3><div class="empty">No findings have been retested.</div>'
+    else:
+        ver_table = ""
 
     receipt_cards = []
     # Proven fixes lead; otherwise keep severity order (sorted() is stable).
@@ -1009,15 +1020,17 @@ def render_report_html(ctx: dict[str, Any], title: str = "Security Assessment Re
   <div class="chain">{chain_html}</div>
   <div class="receipt-body">{"".join(_evidence_block(ev, receipt=True) for ev in receipts)}</div>
 </div>""")
-    if receipt_cards:
+    if receipt_cards and not retest_note:
         receipts_html = (
             '<h3>Retest receipts</h3>'
             '<p class="muted">Each receipt is the hardening-delta record written when the original exploit input was '
             "replayed through the same engine against the patched target. It is reproduced here verbatim.</p>"
             + "".join(receipt_cards)
         )
-    else:
+    elif not retest_note:
         receipts_html = '<h3>Retest receipts</h3><div class="empty">No retest receipts recorded for this campaign.</div>'
+    else:
+        receipts_html = ""
     ver_section = _section(7, "Fix Verification & Retest", ver_tiles + ver_table + receipts_html, "verification")
 
     footer = (

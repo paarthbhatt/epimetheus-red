@@ -31,7 +31,12 @@ try:
     from app.campaign.runner import run_campaign
     from app.discovery.scanner import discover_surface
     from app.retest.executor import RetestUnavailable, retest_campaign
-    from app.report.generator import _get_remediation, build_html_report, load_campaign_findings
+    from app.report.generator import (
+        REPO_ONLY_RETEST_NOTE,
+        _get_remediation,
+        build_html_report,
+        load_campaign_findings,
+    )
     from app.trust.center import build_trust_center
     from app.graph.store import init_db, list_edges, list_nodes
     from app.regression.detector import compute_posture_score
@@ -40,7 +45,12 @@ except ImportError:  # pragma: no cover - flat-package fallback
     from campaign.runner import run_campaign
     from discovery.scanner import discover_surface
     from retest.executor import RetestUnavailable, retest_campaign
-    from report.generator import _get_remediation, build_html_report, load_campaign_findings
+    from report.generator import (
+        REPO_ONLY_RETEST_NOTE,
+        _get_remediation,
+        build_html_report,
+        load_campaign_findings,
+    )
     from trust.center import build_trust_center
     from graph.store import init_db, list_edges, list_nodes
     from regression.detector import compute_posture_score
@@ -131,7 +141,12 @@ def classify_target(
         )
     elif endpoint and _is_http_mcp_url(str(endpoint)):
         engines["atreides"] = f"MCP-over-HTTP endpoint provided ({endpoint})"
-    elif surface and (surface.get("tools") or surface.get("mcp_servers")):
+    elif surface and surface.get("mcp_servers"):
+        engines["atreides"] = (
+            f"MCP servers discovered in repo ({len(surface['mcp_servers'])} servers, "
+            f"{len(surface.get('tools', []))} tools) — auto-detected"
+        )
+    elif surface and surface.get("tools"):
         engines["atreides"] = "MCP tool surface discovered in repo manifest"
     else:
         skipped["atreides"] = "atreides requires mcp_command or an MCP-over-HTTP surface; none provided"
@@ -277,6 +292,7 @@ async def run_lifecycle(
     trace_file: str | None = None,
     db_path: str | Any = None,
     out_dir: str = "reports/lifecycle",
+    verify_backend: Any | None = None,
 ) -> dict[str, Any]:
     """Run the full Discover→Attack→Verify→Fix→Retest→Prove→Watch lifecycle.
 
@@ -322,7 +338,7 @@ async def run_lifecycle(
     # ---- 2. ATTACK (one campaign, verification inline) -----------------
     # run_campaign writes through the store's resolved DB path; init_db(db_path)
     # above already pointed app.graph.store._DB_PATH at the chosen database.
-    campaign_result = await run_campaign(target, verify=True)
+    campaign_result = await run_campaign(target, verify=True, verify_backend=verify_backend)
     campaign_id = campaign_result.get("campaign_id", "")
 
     # ---- 3. VERIFY (counts from inline verification) --------------------
@@ -457,7 +473,15 @@ async def run_lifecycle(
     artifacts: dict[str, str] = {}
     report_path = out_path / f"{campaign_id or lifecycle_id}-report.html"
     try:
-        report_path.write_text(build_html_report(campaign_id, path=db_path), encoding="utf-8")
+        retest_note = (
+            REPO_ONLY_RETEST_NOTE
+            if repo_path and not live_retestable and retest_result.get("status") == "not_available"
+            else None
+        )
+        report_path.write_text(
+            build_html_report(campaign_id, path=db_path, retest_note=retest_note),
+            encoding="utf-8",
+        )
         artifacts["report_html"] = str(report_path)
     except Exception as exc:
         artifacts["report_html_error"] = str(exc)
@@ -500,6 +524,19 @@ async def run_lifecycle(
                 "skipped_engines": campaign_result.get("skipped_engines", []),
                 "findings_total": campaign_result.get("findings", len(findings)),
                 "guardiant_mode": campaign_result.get("guardiant_mode"),
+                # Full per-finding detail (PLAN-PRECISION eval + sample reports):
+                # verification status/confidence per finding, not just counts.
+                "other_findings": [
+                    {
+                        "title": f.title,
+                        "affected": f.affected,
+                        "engine": str(getattr(f.engine, "value", f.engine)),
+                        "severity": str(getattr(f.severity, "value", f.severity)),
+                        "context": f.context if isinstance(f.context, dict) else {},
+                    }
+                    for f in findings
+                    if f not in confirmed
+                ],
             },
             "verify": {
                 "status": "completed",

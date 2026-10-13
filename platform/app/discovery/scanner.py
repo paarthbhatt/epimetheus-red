@@ -7,8 +7,8 @@ The emitted manifest matches the schema consumed by app.graph.manifest.ingest_ma
 from __future__ import annotations
 
 import ast
-from pathlib import Path
 import re
+from pathlib import Path
 from typing import Any
 
 
@@ -30,6 +30,7 @@ class RepoSurfaceScanner:
         self.root_path = Path(repo_path).resolve()
         self.endpoints: list[dict[str, Any]] = []
         self.tools: list[dict[str, Any]] = []
+        self.mcp_servers: list[dict[str, Any]] = []
         self.models: list[dict[str, Any]] = []
         self.data_stores: list[dict[str, Any]] = []
         self.policies: list[dict[str, Any]] = []
@@ -38,6 +39,8 @@ class RepoSurfaceScanner:
 
         self._endpoint_ids: set[str] = set()
         self._tool_ids: set[str] = set()
+        self._mcp_server_ids: set[tuple[str, str]] = set()
+        self._mcp_server_variables: set[str] = set()
         self._data_ids: set[str] = set()
         self._policy_ids: set[str] = set()
         self._permission_ids: set[str] = set()
@@ -49,13 +52,28 @@ class RepoSurfaceScanner:
 
     def scan(self) -> dict[str, Any]:
         target_files = self._collect_python_files()
+        parsed_files: list[tuple[ast.AST, str, str]] = []
         for fpath in target_files:
             try:
                 source = fpath.read_text(encoding="utf-8", errors="replace")
                 tree = ast.parse(source, filename=str(fpath))
             except Exception:
                 continue
-            self._scan_file(tree, source)
+            if self.root_path.is_file():
+                module = fpath.name
+            else:
+                module = fpath.relative_to(self.root_path).as_posix()
+            parsed_files.append((tree, source, module))
+
+        # Index server variables before looking for decorators or registrations;
+        # MCP servers and tools are often split across modules.
+        for tree, _, module in parsed_files:
+            for node in ast.walk(tree):
+                if isinstance(node, (ast.Assign, ast.AnnAssign)):
+                    self._check_mcp_server_assignment(node, module)
+
+        for tree, source, module in parsed_files:
+            self._scan_file(tree, source, module)
 
         self._infer_cross_surface_edges()
 
@@ -67,6 +85,8 @@ class RepoSurfaceScanner:
             "permissions": self.permissions,
             "flow": {"edges": self.flow_edges},
         }
+        if self.mcp_servers:
+            manifest["mcp_servers"] = self.mcp_servers
         if self.models:
             if len(self.models) == 1:
                 manifest["model"] = self.models[0]
@@ -92,7 +112,7 @@ class RepoSurfaceScanner:
                 py_files.append(item)
         return py_files
 
-    def _scan_file(self, tree: ast.AST, source: str) -> None:
+    def _scan_file(self, tree: ast.AST, source: str, module: str) -> None:
         for node in ast.walk(tree):
             if isinstance(node, ast.Call):
                 self._check_app_instantiation(node)
@@ -100,6 +120,14 @@ class RepoSurfaceScanner:
         for stmt in getattr(tree, "body", []):
             if isinstance(stmt, (ast.Assign, ast.AnnAssign)):
                 self._check_module_assignment(stmt)
+
+        for node in ast.walk(tree):
+            if isinstance(node, ast.Call):
+                self._check_mcp_tool_registration(node, module)
+
+        for node in ast.walk(tree):
+            if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
+                self._check_mcp_tool_decorator(node, module)
 
         self._scan_regex_data(source)
 
@@ -190,6 +218,96 @@ class RepoSurfaceScanner:
                     })
                     self._policy_ids.add(policy_id)
                 self._var_policy_map[name] = policy_id
+
+    def _check_mcp_server_assignment(self, stmt: ast.Assign | ast.AnnAssign, module: str) -> None:
+        value = stmt.value if isinstance(stmt, (ast.Assign, ast.AnnAssign)) else None
+        if not isinstance(value, ast.Call):
+            return
+
+        func_id = ""
+        if isinstance(value.func, ast.Name):
+            func_id = value.func.id
+        elif isinstance(value.func, ast.Attribute):
+            func_id = value.func.attr
+        if func_id not in ("FastMCP", "MCPServer"):
+            return
+
+        server_name: str | None = None
+        if value.args:
+            first_arg = value.args[0]
+            if isinstance(first_arg, ast.Constant) and isinstance(first_arg.value, str):
+                server_name = first_arg.value
+            else:
+                server_name = ast.unparse(first_arg)
+        for keyword in value.keywords:
+            if keyword.arg == "name":
+                if isinstance(keyword.value, ast.Constant) and isinstance(keyword.value.value, str):
+                    server_name = keyword.value.value
+                else:
+                    server_name = ast.unparse(keyword.value)
+                break
+
+        targets = stmt.targets if isinstance(stmt, ast.Assign) else [stmt.target]
+        for target in targets:
+            if not isinstance(target, ast.Name):
+                continue
+            variable = target.id
+            self._mcp_server_variables.add(variable)
+            server_id = (variable, module)
+            if server_id not in self._mcp_server_ids:
+                self.mcp_servers.append({
+                    "name": server_name or variable,
+                    "variable": variable,
+                    "module": module,
+                })
+                self._mcp_server_ids.add(server_id)
+
+    def _check_mcp_tool_registration(self, call: ast.Call, module: str) -> None:
+        """Record MCP tools registered with a known server variable."""
+        if not isinstance(call.func, ast.Attribute):
+            return
+        receiver = call.func.value
+        if not isinstance(receiver, ast.Name) or receiver.id not in self._mcp_server_variables:
+            return
+
+        if call.func.attr == "add_tool":
+            tool_name: str | None = None
+            if call.args:
+                first = call.args[0]
+                if isinstance(first, ast.Name):
+                    tool_name = first.id
+                elif isinstance(first, ast.Constant) and isinstance(first.value, str):
+                    tool_name = first.value
+            for keyword in call.keywords:
+                if keyword.arg in ("name", "tool_name") and isinstance(keyword.value, ast.Constant) and isinstance(keyword.value.value, str):
+                    tool_name = keyword.value.value
+                    break
+            if tool_name:
+                self._ensure_mcp_tool(tool_name, module)
+
+    def _ensure_mcp_tool(self, tool_name: str, module: str) -> None:
+        self.tools.append({
+            "id": tool_name,
+            "label": tool_name,
+            "module": module,
+        })
+        self._tool_ids.add(tool_name)
+
+    def _check_mcp_tool_decorator(
+        self,
+        func: ast.FunctionDef | ast.AsyncFunctionDef,
+        module: str,
+    ) -> None:
+        for decorator in func.decorator_list:
+            decorator_call = decorator if isinstance(decorator, ast.Call) else None
+            decorator_func = decorator_call.func if decorator_call else decorator
+            if (
+                isinstance(decorator_func, ast.Attribute)
+                and decorator_func.attr == "tool"
+                and isinstance(decorator_func.value, ast.Name)
+                and decorator_func.value.id in self._mcp_server_variables
+            ):
+                self._ensure_mcp_tool(func.name, module)
 
     def _scan_regex_data(self, source: str) -> None:
         db_uri_pattern = re.compile(r"""(?:postgres|postgresql|mysql|sqlite|mongodb|redis)://[^\s"']+""")

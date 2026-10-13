@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import asyncio
 from pathlib import Path
+
 import pytest
 
 from app.campaign.runner import run_campaign
@@ -15,6 +16,7 @@ from app.graph.store import (
     list_findings,
     list_nodes,
 )
+from app.lifecycle import classify_target
 from app.schema.models import SecurityNode
 
 
@@ -165,3 +167,47 @@ def test_discover_surface_graceful_empty_path(tmp_path: Path):
     assert manifest["data"] == []
     assert manifest["policies"] == []
     assert manifest["flow"]["edges"] == []
+
+
+def test_discover_surface_finds_mcp_servers_and_tools(tmp_path: Path):
+    """FastMCP servers, decorated tools, and add_tool registrations are surfaced."""
+    repo = tmp_path / "mcp_repo"
+    repo.mkdir()
+    module = repo / "server.py"
+    module.write_text(
+        """from mcp.server.fastmcp import FastMCP
+
+mcp = FastMCP('X')
+
+@mcp.tool()
+def alpha():
+    return 'alpha'
+
+mcp.add_tool('beta', lambda: 'beta')
+""",
+        encoding="utf-8",
+    )
+
+    manifest = discover_surface(repo)
+
+    assert manifest["mcp_servers"] == [{"name": "X", "variable": "mcp", "module": "server.py"}]
+    assert {tool["id"] for tool in manifest["tools"]} == {"alpha", "beta"}
+    assert {tool["id"]: tool for tool in manifest["tools"]} == {
+        "alpha": {"id": "alpha", "label": "alpha", "module": "server.py"},
+        "beta": {"id": "beta", "label": "beta", "module": "server.py"},
+    }
+
+    routing = classify_target({"repo_path": str(repo)}, surface=manifest)
+    assert routing["engines"]["atreides"] == (
+        "MCP servers discovered in repo (1 servers, 2 tools) — auto-detected"
+    )
+
+
+def test_discover_surface_non_mcp_manifest_keys_unchanged(tmp_path: Path):
+    """Adding MCP discovery does not alter manifests for non-MCP Python files."""
+    module = tmp_path / "plain.py"
+    module.write_text("def hello():\n    return 'hello'\n", encoding="utf-8")
+
+    manifest = discover_surface(tmp_path)
+
+    assert set(manifest) == {"policies", "endpoints", "tools", "data", "permissions", "flow"}

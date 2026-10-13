@@ -279,6 +279,63 @@ def test_build_html_report(seeded_campaign):
     assert "Still reproducible" in html_report
 
 
+def test_report_not_available_retest_note_replaces_zero_summary(tmp_path):
+    """A repo-only retest is explicit instead of presenting zero retest stats."""
+    db_path, campaign_id = _verified_findings_db(tmp_path)
+    note = (
+        "Retest: skipped — no live endpoint to replay against (repo-only target). "
+        "Retest becomes available when a staging endpoint or stdio MCP command is provided."
+    )
+
+    markdown = build_report(campaign_id, path=db_path, retest_note=note)
+    html_report = build_html_report(campaign_id, path=db_path, retest_note=note)
+
+    assert note in markdown
+    assert note in html_report
+    assert "Summary:** 0 fixed / 0 still vulnerable / 3 untested" not in markdown
+    assert "Retesting: 0 fixed" not in html_report
+    assert "not yet retested" not in html_report
+    assert "No findings have been retested." not in html_report
+
+
+def test_report_posture_breakdown_uses_weighted_severity_math(seeded_campaign):
+    """Markdown and HTML expose the weighted penalty without changing the gauge."""
+    campaign_id, db_path, _ = seeded_campaign
+    expected = "posture penalty: 1 critical (15) + 1 high (8) + 1 medium (3) + 1 low (1) = 27 -> score 73"
+
+    markdown = build_report(campaign_id, path=db_path)
+    html_report = build_html_report(campaign_id, path=db_path)
+
+    assert expected in markdown
+    assert expected.replace(">", "&gt;") in html_report
+    assert "<div class=\"score num\">73<small>/ 100</small>" in html_report
+
+
+def test_report_defaults_keep_zero_penalty_and_unannotated_retest_behavior(tmp_path):
+    """No retest note and no findings retain the existing default rendering."""
+    db_path = tmp_path / "empty_report_store.db"
+    init_db(db_path)
+    campaign_id = "camp-empty-report"
+    comp_node = SecurityNode(
+        node_id=f"node-comp-{campaign_id}",
+        kind="component",
+        label="empty-target",
+        attributes={"campaign_id": campaign_id},
+        links=[],
+    )
+    upsert_node(comp_node, path=db_path)
+
+    markdown = build_report(campaign_id, path=db_path)
+    html_report = build_html_report(campaign_id, path=db_path)
+
+    assert "**Posture score:** 100" in markdown
+    assert "posture penalty:" not in markdown
+    assert "Summary:** 0 fixed / 0 still vulnerable / 0 untested" in markdown
+    assert "<div class=\"score num\">100<small>/ 100</small>" in html_report
+    assert "posture penalty:" not in html_report
+    assert "Retesting: 0 fixed" in html_report
+
+
 def test_html_report_redacts_secrets(tmp_path):
     """Assert HTML report redacts real-looking credentials and API tokens with «REDACTED»."""
     db_path = tmp_path / "secret_store.db"

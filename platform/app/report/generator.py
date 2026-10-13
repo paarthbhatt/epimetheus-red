@@ -17,10 +17,12 @@ from typing import Any
 
 try:
     from app.graph.store import get_connection, get_finding
+    from app.regression.detector import SEVERITY_WEIGHTS
     from app.report.html import render_report_html
     from app.schema.models import Engine, Finding, FindingStatus, Severity
 except ImportError:
     from graph.store import get_connection, get_finding
+    from regression.detector import SEVERITY_WEIGHTS
     from report.html import render_report_html
     from schema.models import Engine, Finding, FindingStatus, Severity
 
@@ -49,6 +51,30 @@ SEVERITY_ORDER: dict[Severity, int] = {
     Severity.LOW: 3,
     Severity.INFO: 4,
 }
+
+REPO_ONLY_RETEST_NOTE = (
+    "Retest: skipped — no live endpoint to replay against (repo-only target). "
+    "Retest becomes available when a staging endpoint or stdio MCP command is provided."
+)
+
+
+def posture_breakdown(severity_counts: dict[str, int]) -> str:
+    """Explain the weighted posture penalty when findings reduce the score."""
+    penalty = sum(
+        int(severity_counts.get(severity, 0)) * weight
+        for severity, weight in SEVERITY_WEIGHTS.items()
+    )
+    if penalty <= 0:
+        return ""
+
+    terms = []
+    for severity in ("critical", "high", "medium", "low", "info"):
+        count = int(severity_counts.get(severity, 0))
+        if count:
+            contribution = count * SEVERITY_WEIGHTS.get(severity, 0)
+            terms.append(f"{count} {severity} ({contribution})")
+    score = max(0, 100 - penalty)
+    return f"posture penalty: {' + '.join(terms)} = {penalty} -> score {score}"
 
 
 def verification_info(finding: Finding) -> dict[str, Any] | None:
@@ -444,6 +470,7 @@ def build_report(
     path: str | Path | None = None,
     campaign_summary: dict[str, Any] | None = None,
     confirmed_only: bool = False,
+    retest_note: str | None = None,
 ) -> str:
     """Generate a deterministic Markdown assessment report for a campaign.
 
@@ -461,6 +488,9 @@ def build_report(
             ``suspected_fp`` are excluded from every section of the report.
             Default False keeps the historical behavior (all findings render,
             suspected false positives in a separate 'not shipped' section).
+        retest_note: Optional honest explanation for a retest that is not
+            available, such as a repo-only target with no live endpoint. When
+            omitted, the historical status summary is preserved.
 
     Returns:
         Full markdown report as a string.
@@ -508,11 +538,14 @@ def build_report(
     md_lines.append(f"- **Scope:** {report_scope}")
     md_lines.append(f"- **Campaign ID:** `{campaign_id}`")
     posture_score = _compute_posture(severity_counts)
+    posture_detail = posture_breakdown(severity_counts)
     attestation, posture_extra = _attestation_lines(campaign_summary)
     if posture_extra:
         md_lines.extend(posture_extra)
     else:
         md_lines.append(f"- **Posture score:** {posture_score}")
+    if posture_detail:
+        md_lines.append(f"- **{posture_detail}**")
     pstats = precision_stats(findings)
     md_lines.append(
         "- **Verification precision:** "
@@ -779,12 +812,15 @@ def build_report(
     n_fixed = status_counts.get("fixed", 0)
     n_still_vulnerable = status_counts.get("reproduced", 0)
     n_untested = len(findings) - n_fixed - n_still_vulnerable
-    md_lines.append(f"- **Summary:** {n_fixed} fixed / {n_still_vulnerable} still vulnerable / {n_untested} untested")
-    md_lines.append(f"- **Open (Pending Retest):** {status_counts.get('open', 0)}")
-    md_lines.append(f"- **Fixed / Verified:** {n_fixed}")
-    md_lines.append(f"- **Reproduced:** {n_still_vulnerable}")
-    md_lines.append(f"- **Rejected:** {status_counts.get('rejected', 0)}")
-    md_lines.append(f"- **False Positive:** {status_counts.get('false_positive', 0)}")
+    if retest_note:
+        md_lines.append(f"- **{retest_note}**")
+    else:
+        md_lines.append(f"- **Summary:** {n_fixed} fixed / {n_still_vulnerable} still vulnerable / {n_untested} untested")
+        md_lines.append(f"- **Open (Pending Retest):** {status_counts.get('open', 0)}")
+        md_lines.append(f"- **Fixed / Verified:** {n_fixed}")
+        md_lines.append(f"- **Reproduced:** {n_still_vulnerable}")
+        md_lines.append(f"- **Rejected:** {status_counts.get('rejected', 0)}")
+        md_lines.append(f"- **False Positive:** {status_counts.get('false_positive', 0)}")
     md_lines.append("")
     md_lines.append("### Fix Verification Table")
     md_lines.append("")
@@ -822,7 +858,7 @@ def build_report(
             md_lines.append(
                 f"| {finding_label} | {eng_str} | {status_transition} | {verif_str} |"
             )
-    else:
+    elif not retest_note:
         md_lines.append("No findings have been retested.")
     md_lines.append("")
 
@@ -839,6 +875,7 @@ def build_html_report(
     path: str | Path | None = None,
     campaign_summary: dict[str, Any] | None = None,
     confirmed_only: bool = False,
+    retest_note: str | None = None,
 ) -> str:
     """Generate the branded, print-ready HTML assessment report for a campaign."""
     ctx = _report_context(
@@ -859,6 +896,7 @@ def build_html_report(
         suspected = []
     ctx["suspected_findings"] = suspected
     ctx["campaign_summary"] = campaign_summary
+    ctx["retest_note"] = retest_note
     ctx["precision_stats"] = precision_stats(ctx["findings"])
     ctx["engine_roles"] = ENGINE_ROLES
     ctx["all_engines"] = ALL_ENGINES
