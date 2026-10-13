@@ -1,0 +1,21 @@
+{
+ "target": "damn-vulnerable-MCP-server",
+ "mode": "ai (cli+fallback+taint), degraded=false",
+ "verification": {
+  "confirmed": 10,
+  "needs_review": 14,
+  "suspected_fp": 26,
+  "unverified": 0
+ },
+ "seeded_bugs_total": 8,
+ "seeded_located_any_status": 8,
+ "seeded_confirmed": 2,
+ "seeded_needs_review": 3,
+ "note": "located = finding at seeded file with |line delta| <= 5 from report locations; verifier statuses from llm_verification evidence",
+ "artifacts": [
+  "camp-0342892c74ff-report.html",
+  "camp-0342892c74ff-trust-center.html",
+  "camp-0342892c74ff-evidence-graph.json",
+  "life-9585c632fd-bundle.json"
+ ]
+}

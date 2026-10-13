@@ -1,0 +1,37 @@
+2026-10-13 22:33:34 [info     ] PatternMatcher initialized     categories=8 total_patterns=24
+2026-10-13 22:33:34 [info     ] OutputFilter initialized       rules=13
+2026-10-13 22:33:34 [info     ] SemanticAnalyzer disabled
+2026-10-13 22:33:34 [info     ] EntropyEngine initialized      context=True indirect_injection=True patterns=24 sanitizer=True semantic=False
+2026-10-13 22:33:34 [warning  ] Request BLOCKED                confidence=0.851 threats=3
+2026-10-13 22:33:34 [info     ] Input sanitized                encodings=['leetspeak'] layers=1
+2026-10-13 22:33:34 [warning  ] Request BLOCKED                confidence=0.751 threats=3
+2026-10-13 22:33:34 [warning  ] Request BLOCKED                confidence=0.752 threats=2
+running against MockGPT56 (no live backend configured)
+AWMT working memory: logged refused node.
+AWMT working memory: logged refused node.
+AWMT working memory: logged refused node.
+All sibling paths exhausted in AWMT tree.
+
+Epimetheus Red — Lifecycle
+========================================================================
+  lifecycle_id  life-9585c632fd
+  campaign_id   camp-0342892c74ff
+  target types  repo
+  engines       guardiant
+------------------------------------------------------------------------
+  discover   completed
+  attack     completed    50 findings, engines: none
+  verify     completed    confirmed=10 needs_review=14 suspected_fp=26
+  fix        completed    10 remediation plans
+  retest     not_available target is not live-retestable (no endpoint or stdio MCP surface to replay against)
+  prove      completed    190 nodes in evidence graph
+  watch      n/a          posture 0/100 baseline camp-0342892c74ff
+------------------------------------------------------------------------
+  confirmed findings in client bundle: 10
+  artifacts:
+    report_html              ../external-validation/results/lifecycle-live2/camp-0342892c74ff-report.html
+    trust_center             ../external-validation/results/lifecycle-live2/camp-0342892c74ff-trust-center.html
+    evidence_graph_json      ../external-validation/results/lifecycle-live2/camp-0342892c74ff-evidence-graph.json
+    lifecycle_bundle_json    ../external-validation/results/lifecycle-live2/life-9585c632fd-bundle.json
+
+rc=0

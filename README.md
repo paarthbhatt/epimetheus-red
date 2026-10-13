@@ -113,6 +113,10 @@ Autonomous remediation is a later, approval-gated capability: Epimetheus may pro
 - [`docs/ENGINE-SOURCES.md`](docs/ENGINE-SOURCES.md) — upstream provenance and update policy
 - [`docs/engines/`](docs/engines/) — deep reviews of all five engines
 
+## Compliance & frameworks
+
+Epimetheus capabilities are mapped to SOC 2, ISO 27001:2022, OWASP LLM Top 10 2025, OWASP Agentic Top 10, MITRE ATLAS, NIST AI RMF, and PCI DSS 4.0 in [`docs/compliance-mapping.md`](docs/compliance-mapping.md) (machine-readable: [`docs/compliance-mapping.json`](docs/compliance-mapping.json)). Rows are honest about gaps: `full` / `partial` / `roadmap`, each tied to a measured evidence artifact. This is a capability mapping, not an attestation.
+
 ## License
 
 MIT (subject to each vendored engine's own license; see `docs/ENGINE-SOURCES.md`).

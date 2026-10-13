@@ -372,3 +372,177 @@ def test_non_existent_campaign_raises_error(tmp_path):
 
     with pytest.raises(ValueError, match="not found"):
         build_report("unknown-campaign-id", path=db_path)
+
+
+# ── Verification-aware report deliverables (A) ─────────────────────────
+
+
+def _verified_findings_db(tmp_path, campaign_id="camp-verif-01"):
+    """Seed a store with confirmed / needs_review / suspected_fp findings,
+    one of which carries a taint_path in its evidence payload."""
+    from app.graph.store import init_db, link_finding_to_node, upsert_finding, upsert_node
+
+    db_path = tmp_path / "verif_store.db"
+    init_db(db_path)
+    comp = SecurityNode(
+        node_id=f"node-comp-{campaign_id}",
+        kind="component",
+        label="verif-target",
+        attributes={"campaign_id": campaign_id, "target": {"client": "VerifCo", "target": "verif-target", "date": "2026-10-01", "scope": "Full"}},
+        links=[],
+    )
+    upsert_node(comp, path=db_path)
+
+    def mk(fid, status, conf, backend="hcnsec", model="m1", taint=None):
+        ev = [
+            Evidence(
+                evidence_id=f"ev-{fid}",
+                kind="scan_output",
+                engine=Engine.GUARDIANT,
+                hash="sha256:aaaabbbbccccddddeeeeffff00112233445566778899aabbccddeeff00112233",
+                payload={"taint_path": taint} if taint else {},
+                verified=True,
+            )
+        ]
+        return Finding(
+            finding_id=fid,
+            engine=Engine.GUARDIANT,
+            severity=Severity.CRITICAL,
+            title=f"{status} finding {fid}",
+            description="desc",
+            affected=["app/x.py:10"],
+            evidence=ev,
+            context={
+                "campaign_id": campaign_id,
+                "verification": {"status": status, "confidence": conf, "backend": backend, "model": model},
+            },
+            status=FindingStatus.OPEN,
+        )
+
+    fs = [
+        mk("F-CONF-1", "confirmed", 0.95, taint=["app/views.py:12 input()", "app/util.py:44 cmd = f-string", "app/util.py:45 subprocess.run(cmd)"]),
+        mk("F-REVIEW-1", "needs_review", 0.62),
+        mk("F-FP-1", "suspected_fp", 0.93),
+    ]
+    for f in fs:
+        upsert_finding(f, path=db_path)
+        link_finding_to_node(f.finding_id, comp.node_id, path=db_path)
+    return db_path, campaign_id
+
+
+def test_report_precision_header_and_not_shipped_section(tmp_path):
+    db_path, cid = _verified_findings_db(tmp_path)
+    md = build_report(cid, path=db_path)
+    assert "**Verification precision:** 1 confirmed / 1 needs review / 1 suspected false positive" in md
+    assert "Not Shipped (Suspected False Positives)" in md
+    assert "Accuracy is measured, not asserted" in md or "measured, not asserted" in md
+    # FP still listed, but only in the not-shipped section (count occurrences)
+    assert md.count("F-FP-1") >= 1
+
+
+def test_report_confirmed_only_excludes_suspected_fp(tmp_path):
+    db_path, cid = _verified_findings_db(tmp_path)
+    full = build_report(cid, path=db_path)
+    strict = build_report(cid, path=db_path, confirmed_only=True)
+    assert "F-FP-1" in full  # default keeps historical behavior
+    assert "F-FP-1" not in strict
+    assert "Not Shipped" not in strict
+    assert "No remediation actions required" not in strict  # others remain
+    assert "F-CONF-1" in strict and "F-REVIEW-1" in strict
+
+
+def test_report_repro_steps_from_taint_path(tmp_path):
+    db_path, cid = _verified_findings_db(tmp_path)
+    md = build_report(cid, path=db_path)
+    assert "Reproduction Guidance" in md
+    assert "source to sink" in md
+    assert "app/views.py:12 input()" in md  # taint hop rendered
+    assert "subprocess.run" in md
+    # non-taint finding gets generic verify steps
+    assert "Verify this finding manually" in md
+
+
+def test_report_evidence_hash_and_verification_lines(tmp_path):
+    db_path, cid = _verified_findings_db(tmp_path)
+    md = build_report(cid, path=db_path)
+    assert "sha256:aaaabbbbcccc" in md  # 12-char prefix
+    assert "AI verification" in md
+    assert "hcnsec" in md
+
+
+def test_report_campaign_summary_attestation_and_patches(tmp_path):
+    db_path, cid = _verified_findings_db(tmp_path)
+    summary = {
+        "guardiant_mode": "native_cli",
+        "verify": {"backend": "hcnsec"},
+        "posture_score": 57,
+        "fixPatches": {"F-CONF-1": ["--- a/app/util.py\n+++ b/app/util.py\n-sh(cmd)\n+shlex.split(cmd)"]},
+    }
+    md = build_report(cid, path=db_path, campaign_summary=summary)
+    assert "native_cli" in md
+    assert "Posture score" in md
+    assert "shlex.split(cmd)" in md
+    html_out = build_html_report(cid, path=db_path, campaign_summary=summary)
+    assert "native_cli" in html_out
+    assert "shlex.split" in html_out
+    assert "Reproduction guidance" in html_out
+
+
+def test_html_report_confirmed_only_and_not_shipped(tmp_path):
+    db_path, cid = _verified_findings_db(tmp_path)
+    html_full = build_html_report(cid, path=db_path)
+    assert "Not Shipped (Suspected False Positives)" in html_full
+    assert "not-shipped" in html_full
+    html_strict = build_html_report(cid, path=db_path, confirmed_only=True)
+    assert "Not Shipped" not in html_strict
+
+
+# ── Operator console passthrough (C) ───────────────────────────────────
+
+
+def test_findings_api_passthroughs_verification_context(tmp_path, monkeypatch):
+    db_path, _ = _verified_findings_db(tmp_path)
+    monkeypatch.setattr("app.main._DB_PATH", db_path)
+    monkeypatch.setattr("app.graph.store._DB_PATH", db_path)
+    from fastapi.testclient import TestClient
+
+    with TestClient(app) as client:
+        r = client.get("/findings")
+        assert r.status_code == 200
+        items = r.json()
+        assert items
+        verifs = {
+            f["finding_id"]: (f.get("context") or {}).get("verification")
+            for f in items
+        }
+        assert verifs["F-CONF-1"]["status"] == "confirmed"
+        assert verifs["F-FP-1"]["confidence"] == 0.93
+        assert verifs["F-CONF-1"]["backend"] == "hcnsec"
+
+
+def test_console_assets_contain_verification_markup():
+    from pathlib import Path
+
+    web = Path(__file__).resolve().parent.parent / "app" / "web"
+    js = (web / "app.js").read_text(encoding="utf-8")
+    css = (web / "styles.css").read_text(encoding="utf-8")
+    html_doc = (web / "index.html").read_text(encoding="utf-8")
+    # verification badge per finding from context.verification
+    assert "context.verification" in js
+    assert "vbadge" in js
+    for status in ("confirmed", "needs_review", "suspected_fp"):
+        assert status in js
+    # lifecycle-status line reads summary keys when present
+    assert "lifecycleLine" in js and "guardiant_mode" in js
+    # styling stays in the dark theme file
+    assert ".vbadge" in css
+    assert "[data-ver=\"confirmed\"]" in css
+    # static route serves the console assets
+    from fastapi.testclient import TestClient
+
+    with TestClient(app) as client:
+        r = client.get("/static/app.js")
+        assert r.status_code == 200
+        assert "vbadge" in r.text
+        r2 = client.get("/")
+        assert r2.status_code == 200

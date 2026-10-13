@@ -227,3 +227,61 @@ def test_trust_center_has_last_assessed(trust_campaign):
     html = build_trust_center(campaign_id, path=db_path)
     assert "2026-09-23" in html
     assert "Last assessed" in html
+
+
+# ── Public-safety scrub + methodology section (B) ──────────────────────
+
+
+def test_scrub_paths_home_dirs():
+    from app.trust.center import _scrub_paths
+
+    out = _scrub_paths("scan of /home/alice/projects/secret-app finished, plus /home/bob keys")
+    assert "/home/alice" not in out
+    assert "/home/bob" not in out
+    assert "«REDACTED»" in out
+
+
+def test_scrub_paths_key_like_strings():
+    from app.trust.center import _scrub_paths
+
+    out = _scrub_paths(
+        "api_key: ABCDEF0123456789abcdef and token='SuperSecretValue123' "
+        "plus hex deadbeefdeadbeefdeadbeefdeadbeefdeadbeef and "
+        "sk-proj-abcdefghijklmnopqrstuvwxyz123456"
+    )
+    assert "ABCDEF0123456789abcdef" not in out
+    assert "SuperSecretValue123" not in out
+    assert "deadbeefdeadbeef" not in out
+    assert "sk-proj-abcdefghij" not in out
+
+
+def test_scrub_paths_mcp_command_lines():
+    from app.trust.center import _scrub_paths
+
+    out = _scrub_paths('config: {"mcpServers": {"x": {"command": "npx -y @acme/mcp-server --token zzz"}}}')
+    assert "npx -y" not in out
+    assert "mcpServers" not in out
+
+
+def test_trust_center_public_safe_and_has_methodology(trust_campaign):
+    campaign_id, db_path, _ = trust_campaign
+    html_out = build_trust_center(campaign_id, path=db_path)
+    assert "/home/" not in html_out
+    assert "/srv/repos" not in html_out
+    # methodology + honest framing + policy statement
+    assert "Method" in html_out
+    assert "Engines used" in html_out
+    assert "no finding ships unverified" in html_out
+    assert "AI verification backend" in html_out or "Measured" in html_out
+
+
+def test_trust_center_renders_matrix_ranges(monkeypatch, trust_campaign):
+    campaign_id, db_path, _ = trust_campaign
+    matrix = [
+        {"target": "t1", "recall": 0.6, "verify": {"backend": "hcnsec", "confirmed": 24, "needs_review": 6, "suspected_fp": 18}},
+        {"target": "t2", "recall": 0.875, "verify": {"backend": "hcnsec", "confirmed": 10, "needs_review": 1, "suspected_fp": 2}},
+    ]
+    monkeypatch.setattr("app.trust.center._load_eval_matrix", lambda: matrix)
+    html_out = build_trust_center(campaign_id, path=db_path)
+    assert "60%" in html_out and "88%" in html_out  # recall range rendered
+    assert "no finding ships unverified" in html_out

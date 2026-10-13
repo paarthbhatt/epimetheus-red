@@ -51,6 +51,110 @@ SEVERITY_ORDER: dict[Severity, int] = {
 }
 
 
+def verification_info(finding: Finding) -> dict[str, Any] | None:
+    """Verification annotation written by app/verify/verifier.py.
+
+    Lives at context['verification'] = {status, confidence, backend, [model]}.
+    Returns None when the finding was never verified.
+    """
+    ver = (finding.context or {}).get("verification") if isinstance(finding.context, dict) else None
+    return ver if isinstance(ver, dict) else None
+
+
+def _first_evidence_hash(finding: Finding) -> str:
+    """First non-empty evidence hash (sha256), falling back to the
+    hash-chained llm_verification record."""
+    for ev in finding.evidence:
+        if ev.hash:
+            return str(ev.hash)
+    for ev in finding.evidence:
+        if ev.kind == "llm_verification" and ev.hash:
+            return str(ev.hash)
+    return ""
+
+
+def hash_prefix(evidence_hash: str, length: int = 12) -> str:
+    """12-char hex prefix of a sha256 evidence hash ('sha256:' prefix stripped)."""
+    h = str(evidence_hash or "")
+    if h.startswith("sha256:"):
+        h = h[len("sha256:"):]
+    hexpart = "".join(c for c in h if c in "0123456789abcdefABCDEF")
+    return hexpart[:length] if hexpart else h[:length]
+
+
+def taint_path_for(finding: Finding) -> list[str]:
+    """Source->sink taint chain recorded by the taint engine, if any.
+
+    Lives at evidence.payload['taint_path'] (kind='scan_output'). Returns []
+    when no evidence carries a usable chain.
+    """
+    path = None
+    for ev in finding.evidence:
+        payload = ev.payload if isinstance(ev.payload, dict) else None
+        if payload and isinstance(payload.get("taint_path"), list) and payload["taint_path"]:
+            path = payload["taint_path"]
+            break
+    if not path:
+        return []
+    return [str(x) for x in path]
+
+
+def repro_steps(finding: Finding) -> list[str]:
+    """Reproduction guidance: source->sink steps when a taint path exists,
+    otherwise generic verification steps anchored on affected file:line."""
+    path = taint_path_for(finding)
+    if path:
+        steps = [
+            f"Reproduce the taint path from source to sink ({len(path)} hops):",
+        ]
+        steps += [f"{i}. Review/trace `{hop}`" for i, hop in enumerate(path, 1)]
+        steps.append(f"Confirm the sink in `{path[-1]}` is reachable from the source in `{path[0]}` without an effective sanitizer.")
+        return steps
+    affected = [a for a in finding.affected if a]
+    steps = ["Verify this finding manually:"]
+    if affected:
+        steps.append(f"1. Inspect the affected component{'s' if len(affected) > 1 else ''}: {', '.join(f'`{a}`' for a in affected)}.")
+    steps.append("2. Replay the engine evidence recorded for this finding (see evidence payloads and hashes).")
+    steps.append("3. Confirm the vulnerable behavior is observable, then re-run this campaign to check the fix.")
+    return steps
+
+
+def fix_patches_for(
+    finding: Finding,
+    campaign_summary: dict[str, Any] | None,
+) -> list[str]:
+    """Guardiant fixPatches for this finding, taken from the campaign summary
+    when it is passed through (accepts several shapes; [] when absent)."""
+    if not isinstance(campaign_summary, dict):
+        return []
+    raw: Any = campaign_summary.get("fixPatches") or campaign_summary.get("fix_patches") or []
+    patches: list[Any] = []
+    if isinstance(raw, dict):
+        key = f"{finding.engine.value if hasattr(finding.engine, 'value') else finding.engine}:{finding.finding_id}"
+        for k in (finding.finding_id, key):
+            if k in raw:
+                v = raw[k]
+                patches = v if isinstance(v, list) else [v]
+                break
+        else:
+            patches = [v for v in raw.values() if isinstance(v, (str, dict))]
+    elif isinstance(raw, list):
+        for item in raw:
+            if isinstance(item, dict):
+                if item.get("finding_id") in (finding.finding_id, finding.engine_finding_id) or not item.get("finding_id"):
+                    patches.append(item)
+            elif isinstance(item, str):
+                patches.append(item)
+    out: list[str] = []
+    for p in patches:
+        if isinstance(p, dict):
+            text = p.get("patch") or p.get("diff") or p.get("suggestion") or json.dumps(p, sort_keys=True)
+            out.append(str(text))
+        else:
+            out.append(str(p))
+    return out
+
+
 def _get_remediation(finding: Finding) -> str:
     """Extract remediation guidance from finding attributes, context, or evidence."""
     if hasattr(finding, "remediation") and getattr(finding, "remediation"):
@@ -298,6 +402,38 @@ def _report_context(
     }
 
 
+def precision_stats(findings: list[Finding]) -> dict[str, int]:
+    """Count findings by AI-verification status (context['verification'])."""
+    stats = {"confirmed": 0, "needs_review": 0, "suspected_fp": 0, "unverified": 0}
+    for f in findings:
+        ver = verification_info(f)
+        status = str(ver.get("status") or "") if ver else ""
+        if status in stats:
+            stats[status] += 1
+        else:
+            stats["unverified"] += 1
+    return stats
+
+
+def _attestation_lines(
+    campaign_summary: dict[str, Any] | None,
+) -> tuple[list[str], list[str]]:
+    """(AI-mode attestation lines, extra posture lines) from the campaign summary."""
+    lines: list[str] = []
+    posture: list[str] = []
+    if isinstance(campaign_summary, dict):
+        mode = campaign_summary.get("guardiant_mode")
+        if mode:
+            lines.append(f"- **AI-mode attestation:** Guardiant ran in `{mode}` mode for this campaign.")
+        verify = campaign_summary.get("verify")
+        if isinstance(verify, dict) and verify.get("backend"):
+            lines.append(f"- **AI verification backend:** `{verify['backend']}`.")
+        posture_score = campaign_summary.get("posture_score")
+        if posture_score is not None:
+            posture.append(f"- **Posture score:** {posture_score}")
+    return lines, posture
+
+
 def build_report(
     campaign_id: str,
     *,
@@ -306,6 +442,8 @@ def build_report(
     scope: str | None = None,
     date: str | None = None,
     path: str | Path | None = None,
+    campaign_summary: dict[str, Any] | None = None,
+    confirmed_only: bool = False,
 ) -> str:
     """Generate a deterministic Markdown assessment report for a campaign.
 
@@ -316,6 +454,13 @@ def build_report(
         scope: Optional scope override for report header.
         date: Optional date override for report header.
         path: Optional SQLite database path.
+        campaign_summary: Optional campaign-run summary. When passed through,
+            its ``guardiant_mode``, ``verify``, ``posture_score`` and
+            ``fixPatches`` keys enrich the header and per-finding fix guidance.
+        confirmed_only: When True, findings whose AI verification status is
+            ``suspected_fp`` are excluded from every section of the report.
+            Default False keeps the historical behavior (all findings render,
+            suspected false positives in a separate 'not shipped' section).
 
     Returns:
         Full markdown report as a string.
@@ -338,6 +483,20 @@ def build_report(
     report_date = ctx["date"]
     report_scope = ctx["scope"]
 
+    try:
+        from app.report.brand import compute_posture as _compute_posture
+    except ImportError:
+        from report.brand import compute_posture as _compute_posture
+
+    # AI-verification split: suspected false positives are never presented as
+    # shipped findings. In confirmed_only mode they are excluded entirely;
+    # otherwise they render in a dedicated 'Not Shipped' section.
+    suspected = [f for f in findings if (verification_info(f) or {}).get("status") == "suspected_fp"]
+    if confirmed_only:
+        _ids = {f.finding_id for f in suspected}
+        findings = [f for f in findings if f.finding_id not in _ids]
+        suspected = []
+
     md_lines: list[str] = []
 
     # 1. Header
@@ -348,6 +507,24 @@ def build_report(
     md_lines.append(f"- **Date:** {report_date}")
     md_lines.append(f"- **Scope:** {report_scope}")
     md_lines.append(f"- **Campaign ID:** `{campaign_id}`")
+    posture_score = _compute_posture(severity_counts)
+    attestation, posture_extra = _attestation_lines(campaign_summary)
+    if posture_extra:
+        md_lines.extend(posture_extra)
+    else:
+        md_lines.append(f"- **Posture score:** {posture_score}")
+    pstats = precision_stats(findings)
+    md_lines.append(
+        "- **Verification precision:** "
+        f"{pstats['confirmed']} confirmed / {pstats['needs_review']} needs review / "
+        f"{pstats['suspected_fp']} suspected false positive"
+        + (f" / {pstats['unverified']} unverified" if pstats["unverified"] else "")
+    )
+    md_lines.extend(attestation)
+    md_lines.append(
+        "- **Honesty note:** Accuracy is measured, not asserted — this platform's "
+        "precision/recall is published on the Trust Center alongside methodology."
+    )
     md_lines.append("")
     md_lines.append("---")
     md_lines.append("")
@@ -485,6 +662,21 @@ def build_report(
             md_lines.append(f"- **Severity:** `{sev_str}`")
             md_lines.append(f"- **Status:** `{st_str}`")
             md_lines.append(f"- **Affected:** `{affected_str}`")
+            ver = verification_info(f)
+            if ver:
+                conf = ver.get("confidence")
+                conf_str = f"{float(conf):.2f}" if isinstance(conf, (int, float)) else "n/a"
+                md_lines.append(
+                    f"- **AI verification:** `{ver.get('status', 'unknown')}` "
+                    f"(confidence {conf_str}, backend `{ver.get('backend', 'n/a')}`)"
+                )
+            ev_hash = _first_evidence_hash(f)
+            if ev_hash:
+                md_lines.append(f"- **Evidence hash (sha256, 12-char):** `{hash_prefix(ev_hash)}`")
+            md_lines.append("")
+            md_lines.append("#### Reproduction Guidance")
+            for step in repro_steps(f):
+                md_lines.append(f"{step}" if step.endswith(":") else f"- {step}")
             md_lines.append("")
             md_lines.append("#### Description")
             md_lines.append(f"{f.description}")
@@ -518,12 +710,45 @@ def build_report(
             md_lines.append("")
             md_lines.append("#### Remediation")
             md_lines.append(f"{remediation_text}")
+            patches = fix_patches_for(f, campaign_summary)
+            if len(patches) > 0:
+                md_lines.append("")
+                md_lines.append("**Suggested fix patches:**")
+                for ptext in patches:
+                    md_lines.append("")
+                    md_lines.append("```diff")
+                    md_lines.append(str(ptext))
+                    md_lines.append("```")
             md_lines.append("")
     else:
         md_lines.append("No critical severity findings were identified during this assessment.")
         md_lines.append("")
     md_lines.append("---")
     md_lines.append("")
+
+    # 4z. Not shipped — suspected false positives (transparency, not findings).
+    if suspected:
+        md_lines.append("## Not Shipped (Suspected False Positives)")
+        md_lines.append("")
+        md_lines.append(
+            "These candidates were flagged by the AI verification layer as likely "
+            "false positives and are **not shipped** as findings. Listed for "
+            "transparency; excluded from remediation priorities."
+        )
+        md_lines.append("")
+        md_lines.append("| ID | Title | Severity | Engine | Confidence |")
+        md_lines.append("| :--- | :--- | :--- | :--- | :--- |")
+        for f in suspected:
+            ver = verification_info(f) or {}
+            conf = ver.get("confidence")
+            conf_str = f"{float(conf):.2f}" if isinstance(conf, (int, float)) else "n/a"
+            sev_str = f.severity.value.upper() if hasattr(f.severity, "value") else str(f.severity).upper()
+            eng_str = f.engine.value if hasattr(f.engine, "value") else str(f.engine)
+            safe_title = f.title.replace("|", "/")
+            md_lines.append(f"| `{f.finding_id}` | {safe_title} | {sev_str} | {eng_str} | {conf_str} |")
+        md_lines.append("")
+        md_lines.append("---")
+        md_lines.append("")
 
     # 5. Remediation Priorities
     md_lines.append("## Remediation Priorities")
@@ -612,6 +837,8 @@ def build_html_report(
     scope: str | None = None,
     date: str | None = None,
     path: str | Path | None = None,
+    campaign_summary: dict[str, Any] | None = None,
+    confirmed_only: bool = False,
 ) -> str:
     """Generate the branded, print-ready HTML assessment report for a campaign."""
     ctx = _report_context(
@@ -622,6 +849,17 @@ def build_html_report(
         date=date,
         path=path,
     )
+    suspected = [
+        f for f in ctx["findings"]
+        if (verification_info(f) or {}).get("status") == "suspected_fp"
+    ]
+    if confirmed_only and suspected:
+        _ids = {f.finding_id for f in suspected}
+        ctx["findings"] = [f for f in ctx["findings"] if f.finding_id not in _ids]
+        suspected = []
+    ctx["suspected_findings"] = suspected
+    ctx["campaign_summary"] = campaign_summary
+    ctx["precision_stats"] = precision_stats(ctx["findings"])
     ctx["engine_roles"] = ENGINE_ROLES
     ctx["all_engines"] = ALL_ENGINES
     ctx["remediation"] = {f.finding_id: _get_remediation(f) for f in ctx["findings"]}

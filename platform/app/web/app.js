@@ -432,9 +432,13 @@
       row.dataset.id = f.finding_id;
       row.setAttribute("aria-label", `${f.severity} finding: ${f.title}. Press Enter for details.`);
       const live = f.severity === "critical" && (f.status === "open" || f.status === "reproduced");
+      const ver = (f.context && f.context.verification) || null;
+      const verBadge = ver
+        ? `<span class="vbadge" data-ver="${esc(ver.status || "needs_review")}" title="AI verification: ${esc(ver.status || "")} via ${esc(ver.backend || "unknown")}">${esc(ver.status || "needs_review")}${typeof ver.confidence === "number" ? ` <b class="num">${(ver.confidence * 100).toFixed(0)}%</b>` : ""}</span>`
+        : `<span class="vbadge" data-ver="unverified">unverified</span>`;
       row.innerHTML = `
         <td><span class="pill" data-severity="${esc(f.severity)}" data-live="${live}">${esc(f.severity)}</span></td>
-        <td><div class="f-title">${esc(f.title)}</div><div class="f-id">${esc(f.finding_id)}</div></td>
+        <td><div class="f-title">${esc(f.title)} ${verBadge}</div><div class="f-id">${esc(f.finding_id)}</div></td>
         <td><span class="engine-tag">${esc(f.engine)}</span></td>
         <td><span class="status-badge" data-status="${esc(f.status)}">${esc(statusText(f.status))}</span></td>
         <td class="f-time">${esc(fmtTime(f.last_seen))}</td>
@@ -1118,6 +1122,18 @@
     return null;
   }
 
+  function lifecycleLine(c) {
+    // Lifecycle-status line from campaign summary keys, present when available.
+    const parts = [];
+    if (c.guardiant_mode) parts.push(`guardiant: ${c.guardiant_mode}`);
+    if (c.verify && typeof c.verify === "object") {
+      parts.push(`confirmed ${c.verify.confirmed ?? 0} · review ${c.verify.needs_review ?? 0} · sus-FP ${c.verify.suspected_fp ?? 0}`);
+    }
+    if (c.posture_score != null) parts.push(`posture ${c.posture_score}`);
+    if (c.fixPatches || Array.isArray(c.fix_patches)) parts.push("fix patches available");
+    return parts.length ? parts.join(" · ") : "";
+  }
+
   function renderReports() {
     const body = $("#reports-body");
     body.textContent = "";
@@ -1132,8 +1148,9 @@
       row.dataset.id = c.campaign_id;
       row.setAttribute("aria-label", `Campaign ${c.campaign_id}. Press Enter to preview its report.`);
       if (c.campaign_id === previewCampaign) row.setAttribute("aria-current", "true");
+      const life = lifecycleLine(c);
       row.innerHTML = `
-        <td><div class="f-title">${esc(c.campaign_id)}</div></td>
+        <td><div class="f-title">${esc(c.campaign_id)}</div>${life ? `<div class="lifecycle-line mono small dim" data-lifecycle="true">${esc(life)}</div>` : ""}</td>
         <td><div class="mono small" title="${esc(campLabel(c))}">${esc(shortPath(campLabel(c), 32))}</div></td>
         <td>${link ? `<span class="mono small">${esc(link.e.client || link.e.engagement_id)}</span> <span class="f-id">${esc(link.role)}</span>` : `<span class="dim small">—</span>`}</td>
         <td><span class="art-links"><a href="${reportHref(c.campaign_id)}" target="_blank" rel="noopener">Report${EXT_ICON}</a><a href="${trustHref(c.campaign_id)}" target="_blank" rel="noopener">Trust${EXT_ICON}</a><button class="linkish btn-md" type="button">.md</button></span></td>`;

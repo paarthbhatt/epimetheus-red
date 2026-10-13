@@ -16,6 +16,16 @@ import json
 import re
 from typing import Any
 
+
+def _gen():
+    """Generator helpers, resolved at call time (generator imports this module
+    at import time — a call-time import avoids the circular dependency)."""
+    try:
+        from app.report import generator as g
+    except ImportError:
+        import report.generator as g
+    return g
+
 try:
     from app.report.brand import (
         BASE_CSS,
@@ -603,6 +613,79 @@ def _evidence_block(ev: Any, *, receipt: bool = False) -> str:
     return f'<div class="evidence"><div class="evidence-head">{head}</div>{hash_line}{body}</div>'
 
 
+def _cover_verification_rows(ctx: dict[str, Any]) -> str:
+    """Header-block rows: precision stats, posture score, AI-mode attestation,
+    honesty line. Reads precision_stats / campaign_summary keys when present."""
+    rows: list[str] = []
+    stats = ctx.get("precision_stats")
+    if isinstance(stats, dict):
+        rows.append(
+            "<dt>Verification</dt><dd>"
+            f"{int(stats.get('confirmed', 0))} confirmed / "
+            f"{int(stats.get('needs_review', 0))} needs review / "
+            f"{int(stats.get('suspected_fp', 0))} suspected FP</dd>"
+        )
+    summary = ctx.get("campaign_summary")
+    if isinstance(summary, dict) and summary.get("posture_score") is not None:
+        rows.append(f"<dt>Posture score</dt><dd class=\"num\">{_t(summary['posture_score'])}</dd>")
+    if isinstance(summary, dict) and summary.get("guardiant_mode"):
+        rows.append(f"<dt>AI-mode attestation</dt><dd>Guardiant ran in <code>{_t(summary['guardiant_mode'])}</code> mode</dd>")
+    verify = summary.get("verify") if isinstance(summary, dict) else None
+    if isinstance(verify, dict) and verify.get("backend"):
+        rows.append(f"<dt>AI verification</dt><dd>backend <code>{_t(verify['backend'])}</code></dd>")
+    rows.append(
+        "<dt>Accuracy</dt><dd>measured, not asserted — see the Trust Center "
+        "published alongside this report.</dd>"
+    )
+    return "".join(rows)
+
+
+def _verify_meta_rows(finding: Any) -> str:
+    """Verification status + confidence + backend and evidence-hash rows for a
+    finding card (empty string when the finding was never verified)."""
+    g = _gen()
+    rows: list[str] = []
+    ver = g.verification_info(finding)
+    if ver:
+        conf = ver.get("confidence")
+        conf_str = f"{float(conf):.2f}" if isinstance(conf, (int, float)) else "n/a"
+        rows.append(
+            "<dt>AI verification</dt><dd>"
+            f'<span class="badge badge-unverified">{_t(ver.get("status", "unknown"))}</span> '
+            f"confidence <span class=\"num\">{_t(conf_str)}</span> &middot; "
+            f"backend <code>{_t(ver.get('backend', 'n/a'))}</code></dd>"
+        )
+    h = g._first_evidence_hash(finding)
+    if h:
+        rows.append(f"<dt>Evidence hash</dt><dd><code>sha256:{_t(g.hash_prefix(h))}</code></dd>")
+    return "".join(rows)
+
+
+def _repro_guidance(finding: Any) -> str:
+    """Reproduction guidance block: source-&gt;sink taint steps when a taint
+    path exists, generic verify steps otherwise."""
+    g = _gen()
+    steps = g.repro_steps(finding)
+    items = "".join(f"<li>{_t(s)}</li>" for s in steps if not s.endswith(":"))
+    intro = _t(steps[0]) if steps and steps[0].endswith(":") else ""
+    return (
+        f'<div class="label">Reproduction guidance</div>'
+        f'<p class="muted">{intro}</p><ol class="repro-steps">{items}</ol>'
+    )
+
+
+def _fix_guidance(finding: Any, remediation: str, summary: Any) -> str:
+    """Fix guidance: remediation text plus Guardiant fixPatches from the
+    campaign summary when passed through."""
+    g = _gen()
+    out = f'<div class="label">Remediation</div><div class="remediation">{_t(remediation)}</div>'
+    patches = g.fix_patches_for(finding, summary)
+    if patches:
+        blocks = "".join(f"<pre>{_t(p)}</pre>" for p in patches)
+        out += f'<div class="label">Suggested fix patches</div>{blocks}'
+    return out
+
+
 def _section(index: int, title: str, inner: str, anchor: str) -> str:
     return (
         f'<section class="section" id="{anchor}">'
@@ -677,6 +760,7 @@ def render_report_html(ctx: dict[str, Any], title: str = "Security Assessment Re
         <dt>Assessment date</dt><dd class="num">{_t(ctx["date"])}</dd>
         <dt>Scope</dt><dd>{_t(ctx["scope"])}</dd>
         <dt>Campaign ID</dt><dd><code>{_t(campaign_id)}</code></dd>
+        {_cover_verification_rows(ctx)}
       </dl>
     </div>
     <div class="posture">
@@ -820,16 +904,46 @@ def render_report_html(ctx: dict[str, Any], title: str = "Security Assessment Re
     <dt>Engine</dt><dd>{esc(enum_value(f.engine).capitalize())}</dd>
     <dt>Status</dt><dd>{status_badge(enum_value(f.status))}</dd>
     <dt>Affected</dt><dd><code>{_t(affected)}</code></dd>
+    {_verify_meta_rows(f)}
   </dl>
   <div class="label">Description</div><p>{_t(f.description)}</p>
+  {_repro_guidance(f)}
   <div class="label">Reproduction &amp; evidence</div>{ev_html}
   {ctx_html}
-  <div class="label">Remediation</div><div class="remediation">{_t(remediation.get(f.finding_id, ""))}</div>
+  {_fix_guidance(f, remediation.get(f.finding_id, ""), ctx.get("campaign_summary"))}
 </article>""")
         crit_inner = "".join(cards)
     else:
         crit_inner = '<div class="empty">No critical severity findings were identified during this assessment.</div>'
     crit_section = _section(5, "Critical Findings", crit_inner, "critical")
+
+    # ---- 05a Not shipped — suspected false positives -----------------------
+    suspected_findings: list[Any] = list(ctx.get("suspected_findings", []))
+    not_shipped_section = ""
+    if suspected_findings:
+        def _ns_conf(f: Any) -> str:
+            ver = _gen().verification_info(f) or {}
+            return _t(ver.get("confidence") if ver.get("confidence") is not None else "n/a")
+
+        ns_rows = "".join(
+            "<tr>"
+            f'<td><span class="id">{_t(f.finding_id)}</span></td>'
+            f'<td class="finding-title">{_t(f.title)}</td>'
+            f"<td>{severity_badge(enum_value(f.severity))}</td>"
+            f"<td>{esc(enum_value(f.engine))}</td>"
+            f"<td>{esc(_ns_conf(f))}</td>"
+            "</tr>"
+            for f in suspected_findings
+        )
+        ns_inner = (
+            '<p class="muted">Flagged by the AI verification layer as likely false '
+            "positives. <strong>Not shipped</strong> as findings — listed for "
+            "transparency and excluded from remediation priorities.</p>"
+            '<div class="table-wrap"><table>'
+            "<thead><tr><th>ID</th><th>Title</th><th>Severity</th><th>Engine</th><th>Confidence</th></tr></thead>"
+            f"<tbody>{ns_rows}</tbody></table></div>"
+        )
+        not_shipped_section = _section(5, "Not Shipped (Suspected False Positives)", ns_inner, "not-shipped")
 
     # ---- 06 Remediation priorities ----------------------------------------
     if findings:
@@ -931,6 +1045,7 @@ def render_report_html(ctx: dict[str, Any], title: str = "Security Assessment Re
 {posture_section}
 {findings_section}
 {crit_section}
+{not_shipped_section}
 {pri_section}
 {ver_section}
 {footer}

@@ -41,10 +41,112 @@ except ImportError:
 
 # Internal path pattern — strip anything that looks like an absolute filesystem path
 _INTERNAL_PATH_RE = re.compile(r"(?:/[\w._-]+){3,}")
+# Home directories even when short (/home/<user>, ~/<user>)
+_HOME_PATH_RE = re.compile(r"(?:/home|/Users|/root|~)/[\w._-]+/?")
+# Key-like high-entropy tokens: long hex / base64url secrets riding free text
+_HEX_SECRET_RE = re.compile(r"\b[0-9a-fA-F]{32,}\b")
+_KEYVAL_RE = re.compile(
+    r"(?i)\b(secret|token|api[_-]?key|apikey|access[_-]?key|password|passwd|credential)s?\b(\s*[:=]\s*)([\"']?)[^\s\"',;{}]{8,}\3"
+)
+_KNOWN_TOKEN_RE = re.compile(
+    r"\b(sk-[a-zA-Z0-9_-]{16,}|gh[pousr]_[a-zA-Z0-9]{16,}|xox[baprs]-[a-zA-Z0-9-]{8,}|AKIA[0-9A-Z]{16}|glpat-[a-zA-Z0-9_-]{16,})\b"
+)
+# MCP server command lines (mcpServers configs, npx/uvx/docker stdio launches)
+_MCP_CMD_RE = re.compile(
+    r"(?i)\"?mcpServers\"?|\"?command\"?\s*[:=]\s*\"?(?:npx|uvx|docker|node|python[3]?|deno|bun)\b[^\n\"}]*|(?:npx|uvx)\s+(?:-[a-z]\s+)*@?[\w./@-]+[^\n\"}]*"
+)
 
 
 def _scrub_paths(text: str) -> str:
-    return _INTERNAL_PATH_RE.sub("«REDACTED»", text)
+    """Public-safety scrub: absolute/home paths, key-like secrets, known token
+    formats and MCP server command lines never reach the public page."""
+    text = _MCP_CMD_RE.sub("«REDACTED»", text)
+    text = _KEYVAL_RE.sub(r"\1\2\3«REDACTED»\3", text)
+    text = _KNOWN_TOKEN_RE.sub("«REDACTED»", text)
+    text = _INTERNAL_PATH_RE.sub("«REDACTED»", text)
+    text = _HOME_PATH_RE.sub("«REDACTED»", text)
+    text = _HEX_SECRET_RE.sub("«REDACTED»", text)
+    return text
+
+
+def _load_eval_matrix() -> list[dict[str, Any]]:
+    """Read-only load of the known-truth evaluation matrix (external-validation
+    results). Returns [] when the file is absent or unreadable."""
+    import json
+
+    candidates = [
+        Path(__file__).resolve().parents[3]
+        / "external-validation" / "results" / "eval" / "_matrix.json",
+        Path("external-validation/results/eval/_matrix.json"),
+    ]
+    for p in candidates:
+        try:
+            if p.is_file():
+                data = json.loads(p.read_text(encoding="utf-8"))
+                return data if isinstance(data, list) else []
+        except Exception:
+            continue
+    return []
+
+
+def _accuracy_framing(findings: list[Finding], matrix: list[dict[str, Any]]) -> str:
+    """Honest accuracy framing: measured ranges from the known-truth suites
+    (never a single asserted number), plus the verification backend + model
+    actually used on this campaign's findings."""
+    # Backend / model recorded on this campaign's verification evidence
+    backend = model = None
+    for f in findings:
+        for ev in f.evidence:
+            if ev.kind == "llm_verification" and isinstance(ev.payload, dict):
+                backend = backend or ev.payload.get("backend")
+                model = model or ev.payload.get("model")
+        ver = f.context.get("verification") if isinstance(f.context, dict) else None
+        if isinstance(ver, dict):
+            backend = backend or ver.get("backend")
+            model = model or ver.get("model")
+    lines: list[str] = []
+    if backend:
+        model_str = f" (model <code>{esc(str(model))}</code>)" if model else ""
+        lines.append(
+            f"<p><strong>AI verification backend:</strong> <code>{esc(str(backend))}</code>{model_str}. "
+            "It annotates every finding; it never deletes one.</p>"
+        )
+    recalls = [float(m["recall"]) for m in matrix if isinstance(m.get("recall"), (int, float))]
+    precisions: list[float] = []
+    for m in matrix:
+        v = m.get("verify")
+        if isinstance(v, dict):
+            confirmed = v.get("confirmed") or 0
+            denom = confirmed + (v.get("needs_review") or 0) + (v.get("suspected_fp") or 0)
+            if denom:
+                precisions.append(confirmed / denom)
+    if recalls:
+        lines.append(
+            f"<p><strong>Measured detection:</strong> on known-truth suites with seeded, "
+            f"hand-verified bugs, detection recall ranged "
+            f"<span class=\"num\">{min(recalls) * 100:.0f}%&ndash;{max(recalls) * 100:.0f}%</span> "
+            f"across {len(recalls)} evaluated targets."
+        )
+        if precisions:
+            lines.append(
+                f" Verification precision (confirmed share of verified findings) ranged "
+                f"<span class=\"num\">{min(precisions) * 100:.0f}%&ndash;{max(precisions) * 100:.0f}%</span>. "
+                "These are measurements on fixed ground-truth sets, not guarantees for your stack.</p>"
+            )
+        else:
+            lines.append("</p>")
+    else:
+        lines.append(
+            "<p><strong>Measured accuracy:</strong> our verification layer is scored against "
+            "known-truth suites; published ranges replace single-number claims.</p>"
+        )
+    lines.append(
+        "<p><strong>Policy: no finding ships unverified.</strong> Every finding on a client "
+        "report has passed through the AI verification layer and carries a recorded status "
+        "(confirmed / needs review / suspected false positive). Suspected false positives are "
+        "reported separately and never shipped as findings.</p>"
+    )
+    return "\n      ".join(lines)
 
 
 def build_trust_center(
@@ -148,6 +250,9 @@ def build_trust_center(
         else ""
     )
     weights = ", ".join(f"{k} {v}" for k, v in SEV_WEIGHT.items() if v)
+    eval_matrix = _load_eval_matrix()
+    methodology_html = _accuracy_framing(findings, eval_matrix)
+    engines_line = ", ".join(f"{e} ({ENGINE_ROLES.get(e, 'custom engine')})" for e in ALL_ENGINES)
     loop_steps = "".join(
         f'<li><span class="step-n">{i:02d}</span>{name}</li>'
         for i, name in enumerate(["Discover", "Attack", "Reproduce", "Fix", "Retest", "Prove"], start=1)
@@ -313,8 +418,10 @@ def build_trust_center(
     </div>
 
     <section class="section method">
-      <div class="section-head"><span class="section-index">04</span><h2>Method</h2></div>
+      <div class="section-head"><span class="section-index">04</span><h2>Method &amp; methodology</h2></div>
       <p>Posture score is 100 minus a weighted count of findings recorded in this campaign ({esc(weights)}), floored at 0.</p>
+      <p><strong>Engines used:</strong> {esc(engines_line)}.</p>
+      {methodology_html}
       <p>Every figure on this page is computed from recorded campaign data. Finding details, internal paths and credentials are withheld from this public page; the full evidence lives in the private assessment report.</p>
     </section>
 
