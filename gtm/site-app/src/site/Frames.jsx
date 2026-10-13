@@ -63,7 +63,7 @@ function Ring({ value }) {
 }
 
 export function ConsoleFrame({ notes = true }) {
-  const { sev, engines, posture, formula, id } = CAMPAIGN;
+  const { sev, engines, posture, formula, id, historical } = CAMPAIGN;
   return (
     <Frame
       className="frame-console"
@@ -112,6 +112,9 @@ export function ConsoleFrame({ notes = true }) {
           </div>
         </div>
         <p className="con-label mono">Engines</p>
+        {historical && (
+          <p className="con-label mono faint">Reference run from Sept 2025 — Guardiant ran static-only then; today's campaigns use the AI-agent pipeline.</p>
+        )}
         <div className="con-engines">
           {engines.map((e) => (
             <div key={e.name} className={`con-panel con-engine${e.n ? '' : ' idle'}`}>

@@ -36,7 +36,7 @@ export const ENGINES = [
   {
     name: 'Guardiant',
     layer: 'Code security',
-    body: 'Static AST analysis, hardcoded secret detection, insecure deserialization and AI-generated code vulnerabilities.',
+    body: 'AI-agent pipeline analysis with deterministic AST taint tracking underneath — hardcoded secrets, path traversal, command injection, insecure deserialization, AI-generated code flaws.',
   },
   {
     name: 'Entropy',
@@ -212,7 +212,7 @@ export const PROOF = [
   { v: '10 → 25', unit: 'posture', label: 'After the hardened build: verdict improved, zero regressions.', src: 'demo-target vs demo-target-hardened' },
   { v: '400 / 401', unit: 'on replay', label: 'The injection-to-refund path replayed after the fix: rejected at ingress, refused at the tool.', src: 'gtm/content/demo-teardown.md' },
   { v: '6', unit: 'threat classes', label: 'A documented attack catalog of 18 named vectors, cross-mapped to OWASP LLM Top 10 and MITRE ATLAS.', src: 'ai-red-teaming/attack-catalog.md' },
-  { v: '69', unit: 'automated tests', label: 'Cover the adapters, campaign, graph, discovery, retest, regression, report and Trust Center.', src: 'platform/tests' },
+  { v: '216', unit: 'automated tests', label: 'Cover the adapters, campaign, lifecycle, verification layer, graph, discovery, retest, regression, report and Trust Center.', src: 'platform/tests' },
 ];
 
 // Standards. Only frameworks the attack catalog maps to; official OWASP 2025 names.
@@ -293,6 +293,9 @@ export const CAMPAIGN = {
   id: 'camp-90b03b932dd4',
   client: 'Acme AI (reference run)',
   target: 'demo-target',
+  // Historical reference run (Sept 2025): Guardiant ran static-only then. Today's
+  // campaigns run the AI-agent pipeline — see the engines section copy.
+  historical: true,
   posture: 10,
   after: 25,
   sev: { critical: 4, high: 3, medium: 1, low: 3 },
