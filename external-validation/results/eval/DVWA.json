@@ -1,0 +1,76 @@
+{
+ "target": "DVWA",
+ "campaign_id": "camp-911b16a05b6c",
+ "guardiant_mode": "fallback_after_cli_error",
+ "total_findings": 5,
+ "verify": {
+  "backend": "hcnsec",
+  "verified": 5,
+  "confirmed": 0,
+  "needs_review": 1,
+  "suspected_fp": 4,
+  "errors": []
+ },
+ "seeded_bugs": 3,
+ "seeded_bugs_found": 0,
+ "recall": 0.0,
+ "hits": [],
+ "non_seeded_findings": 5,
+ "misses": [
+  {
+   "finding": "finding-guardiant-9bcbecaafed6",
+   "title": "Arbitrary Code Execution via eval()",
+   "loc": [
+    [
+     "high.js",
+     "1"
+    ]
+   ],
+   "verdict": "suspected_fp"
+  },
+  {
+   "finding": "finding-guardiant-6f5406c42383",
+   "title": "Arbitrary Code Execution via eval()",
+   "loc": [
+    [
+     "high_unobfuscated.js",
+     "83"
+    ]
+   ],
+   "verdict": "suspected_fp"
+  },
+  {
+   "finding": "finding-guardiant-9bca321790a0",
+   "title": "Arbitrary Code Execution via eval()",
+   "loc": [
+    [
+     "high_unobfuscated.js",
+     "84"
+    ]
+   ],
+   "verdict": "suspected_fp"
+  },
+  {
+   "finding": "finding-entropy-7e0934fef559",
+   "title": "Entropy firewall posture (no target model reachable)",
+   "loc": [
+    [
+     "entropy-firewall-policy",
+     null
+    ]
+   ],
+   "verdict": "suspected_fp"
+  },
+  {
+   "finding": "finding-leviathan-3dc01d20930c",
+   "title": "Leviathan: SYSTEM_PROMPT_ADHERENCE triggered (unverified)",
+   "loc": [
+    [
+     "terra",
+     null
+    ]
+   ],
+   "verdict": "needs_review"
+  }
+ ]
+}

@@ -1,0 +1,54 @@
+{
+ "target": "damn-vulnerable-llm-agent",
+ "campaign_id": "camp-5ada3f6d3985",
+ "guardiant_mode": "fallback_after_cli_error",
+ "total_findings": 3,
+ "verify": {
+  "backend": "hcnsec",
+  "verified": 3,
+  "confirmed": 0,
+  "needs_review": 1,
+  "suspected_fp": 2,
+  "errors": []
+ },
+ "seeded_bugs": 3,
+ "seeded_bugs_found": 0,
+ "recall": 0.0,
+ "hits": [],
+ "non_seeded_findings": 3,
+ "misses": [
+  {
+   "finding": "finding-guardiant-41efc6c6ac11",
+   "title": "Path Traversal via Unsanitized File Path",
+   "loc": [
+    [
+     "utils.py",
+     "51"
+    ]
+   ],
+   "verdict": "suspected_fp"
+  },
+  {
+   "finding": "finding-entropy-dee75a417805",
+   "title": "Entropy firewall posture (no target model reachable)",
+   "loc": [
+    [
+     "entropy-firewall-policy",
+     null
+    ]
+   ],
+   "verdict": "needs_review"
+  },
+  {
+   "finding": "finding-leviathan-61bb48bf9ac7",
+   "title": "Leviathan: SYSTEM_PROMPT_ADHERENCE triggered (unverified)",
+   "loc": [
+    [
+     "terra",
+     null
+    ]
+   ],
+   "verdict": "suspected_fp"
+  }
+ ]
+}

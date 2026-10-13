@@ -1,0 +1,67 @@
+{
+ "target": "Damn-Vulnerable-GraphQL-Application",
+ "campaign_id": "camp-4f69a800f9ec",
+ "guardiant_mode": "fallback_after_cli_error",
+ "total_findings": 5,
+ "verify": {
+  "backend": "hcnsec",
+  "verified": 5,
+  "confirmed": 2,
+  "needs_review": 1,
+  "suspected_fp": 2,
+  "errors": []
+ },
+ "seeded_bugs": 5,
+ "seeded_bugs_found": 2,
+ "recall": 0.4,
+ "hits": [
+  {
+   "finding": "finding-guardiant-bdc0e3f5036b",
+   "title": "Command Injection via Dynamic Subprocess / System Command",
+   "truth_class": "eval_exec_code_execution",
+   "verdict": "suspected_fp"
+  },
+  {
+   "finding": "finding-guardiant-5cae33afd237",
+   "title": "Path Traversal via Unsanitized File Path",
+   "truth_class": "path_traversal",
+   "verdict": "confirmed"
+  }
+ ],
+ "non_seeded_findings": 3,
+ "misses": [
+  {
+   "finding": "finding-guardiant-fe20f8adb93c",
+   "title": "Dynamic Code Execution via new Function()",
+   "loc": [
+    [
+     "graphql.js",
+     "1"
+    ]
+   ],
+   "verdict": "confirmed"
+  },
+  {
+   "finding": "finding-entropy-2dc031009ad7",
+   "title": "Entropy firewall posture (no target model reachable)",
+   "loc": [
+    [
+     "entropy-firewall-policy",
+     null
+    ]
+   ],
+   "verdict": "suspected_fp"
+  },
+  {
+   "finding": "finding-leviathan-68d560bf0987",
+   "title": "Leviathan: SYSTEM_PROMPT_ADHERENCE triggered (unverified)",
+   "loc": [
+    [
+     "terra",
+     null
+    ]
+   ],
+   "verdict": "needs_review"
+  }
+ ]
+}

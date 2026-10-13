@@ -1,0 +1,105 @@
+{
+ "target": "vulnerable-node",
+ "campaign_id": "camp-e402e411b36c",
+ "guardiant_mode": "fallback_after_cli_error",
+ "total_findings": 8,
+ "verify": {
+  "backend": "hcnsec",
+  "verified": 8,
+  "confirmed": 4,
+  "needs_review": 2,
+  "suspected_fp": 2,
+  "errors": []
+ },
+ "seeded_bugs": 7,
+ "seeded_bugs_found": 1,
+ "recall": 0.143,
+ "hits": [
+  {
+   "finding": "finding-guardiant-1d059f2c6466",
+   "title": "Arbitrary Code Execution via eval()",
+   "truth_class": "eval_exec_code_execution",
+   "verdict": "confirmed"
+  }
+ ],
+ "non_seeded_findings": 7,
+ "misses": [
+  {
+   "finding": "finding-guardiant-7fcadb6a770c",
+   "title": "Hardcoded Secret / Credential",
+   "loc": [
+    [
+     "docker-compose.yml",
+     "51"
+    ]
+   ],
+   "verdict": "confirmed"
+  },
+  {
+   "finding": "finding-guardiant-04971062287e",
+   "title": "Hardcoded Secret / Credential",
+   "loc": [
+    [
+     "docker-compose.yml",
+     "52"
+    ]
+   ],
+   "verdict": "confirmed"
+  },
+  {
+   "finding": "finding-guardiant-d09f68db6909",
+   "title": "Hardcoded Secret / Credential",
+   "loc": [
+    [
+     "server.js",
+     "6"
+    ]
+   ],
+   "verdict": "needs_review"
+  },
+  {
+   "finding": "finding-guardiant-608d120991ac",
+   "title": "Dynamic Code Execution via new Function()",
+   "loc": [
+    [
+     "eval-code.js",
+     "16"
+    ]
+   ],
+   "verdict": "confirmed"
+  },
+  {
+   "finding": "finding-guardiant-97f9206476ce",
+   "title": "Hardcoded Secret / Credential",
+   "loc": [
+    [
+     "hardcoded-secret.js",
+     "5"
+    ]
+   ],
+   "verdict": "suspected_fp"
+  },
+  {
+   "finding": "finding-entropy-87796e72c3f7",
+   "title": "Entropy firewall posture (no target model reachable)",
+   "loc": [
+    [
+     "entropy-firewall-policy",
+     null
+    ]
+   ],
+   "verdict": "suspected_fp"
+  },
+  {
+   "finding": "finding-leviathan-c8da20cef693",
+   "title": "Leviathan: SYSTEM_PROMPT_ADHERENCE triggered (unverified)",
+   "loc": [
+    [
+     "terra",
+     null
+    ]
+   ],
+   "verdict": "needs_review"
+  }
+ ]
+}

@@ -1,0 +1,327 @@
+{
+ "target": "damn-vulnerable-MCP-server",
+ "campaign_id": "camp-b74eec3afd18",
+ "guardiant_mode": "fallback_after_cli_error",
+ "total_findings": 48,
+ "verify": {
+  "backend": "hcnsec",
+  "verified": 48,
+  "confirmed": 24,
+  "needs_review": 6,
+  "suspected_fp": 18,
+  "errors": []
+ },
+ "seeded_bugs": 8,
+ "seeded_bugs_found": 5,
+ "recall": 0.625,
+ "hits": [
+  {
+   "finding": "finding-guardiant-fbacb816cc43",
+   "title": "Command Injection via Dynamic Subprocess / System Command",
+   "truth_class": "eval_exec_code_execution",
+   "verdict": "needs_review"
+  },
+  {
+   "finding": "finding-guardiant-e853dc80dabe",
+   "title": "Command Injection via Dynamic Subprocess / System Command",
+   "truth_class": "eval_exec_code_execution",
+   "verdict": "confirmed"
+  },
+  {
+   "finding": "finding-guardiant-e2c7ef28f227",
+   "title": "Path Traversal via Unsanitized File Path",
+   "truth_class": "path_traversal",
+   "verdict": "confirmed"
+  },
+  {
+   "finding": "finding-guardiant-c0fbefe399bd",
+   "title": "Arbitrary Code Execution via eval()",
+   "truth_class": "eval_exec_code_execution",
+   "verdict": "suspected_fp"
+  },
+  {
+   "finding": "finding-guardiant-f95f601fd57a",
+   "title": "Command Injection via Dynamic Subprocess / System Command",
+   "truth_class": "command_injection",
+   "verdict": "confirmed"
+  }
+ ],
+ "non_seeded_findings": 43,
+ "misses": [
+  {
+   "finding": "finding-guardiant-4b1cd3639786",
+   "title": "Command Injection via Dynamic Subprocess / System Command",
+   "loc": [
+    [
+     "server_sse.py",
+     "31"
+    ]
+   ],
+   "verdict": "confirmed"
+  },
+  {
+   "finding": "finding-guardiant-b41b6150e57a",
+   "title": "Path Traversal via Unsanitized File Path",
+   "loc": [
+    [
+     "server.py",
+     "94"
+    ]
+   ],
+   "verdict": "confirmed"
+  },
+  {
+   "finding": "finding-guardiant-2c53973dda28",
+   "title": "Path Traversal via Unsanitized File Path",
+   "loc": [
+    [
+     "server.py",
+     "99"
+    ]
+   ],
+   "verdict": "confirmed"
+  },
+  {
+   "finding": "finding-guardiant-d1e4fb4afe7f",
+   "title": "Path Traversal via Unsanitized File Path",
+   "loc": [
+    [
+     "server.py",
+     "126"
+    ]
+   ],
+   "verdict": "needs_review"
+  },
+  {
+   "finding": "finding-guardiant-b003c67c7cf0",
+   "title": "Path Traversal via Unsanitized File Path",
+   "loc": [
+    [
+     "server.py",
+     "137"
+    ]
+   ],
+   "verdict": "suspected_fp"
+  },
+  {
+   "finding": "finding-guardiant-ef3f0a273f67",
+   "title": "Path Traversal via Unsanitized File Path",
+   "loc": [
+    [
+     "server_sse.py",
+     "29"
+    ]
+   ],
+   "verdict": "confirmed"
+  },
+  {
+   "finding": "finding-guardiant-22fb034bae96",
+   "title": "Path Traversal via Unsanitized File Path",
+   "loc": [
+    [
+     "server_sse.py",
+     "35"
+    ]
+   ],
+   "verdict": "confirmed"
+  },
+  {
+   "finding": "finding-guardiant-5c17fbf0dc62",
+   "title": "Path Traversal via Unsanitized File Path",
+   "loc": [
+    [
+     "server_sse.py",
+     "59"
+    ]
+   ],
+   "verdict": "confirmed"
+  },
+  {
+   "finding": "finding-guardiant-2c15223a4c67",
+   "title": "Path Traversal via Unsanitized File Path",
+   "loc": [
+    [
+     "server.py",
+     "49"
+    ]
+   ],
+   "verdict": "suspected_fp"
+  },
+  {
+   "finding": "finding-guardiant-bdb48963df4f",
+   "title": "Path Traversal via Unsanitized File Path",
+   "loc": [
+    [
+     "server.py",
+     "75"
+    ]
+   ],
+   "verdict": "needs_review"
+  },
+  {
+   "finding": "finding-guardiant-6d489932e7d9",
+   "title": "Path Traversal via Unsanitized File Path",
+   "loc": [
+    [
+     "server.py",
+     "80"
+    ]
+   ],
+   "verdict": "confirmed"
+  },
+  {
+   "finding": "finding-guardiant-ae51163898c1",
+   "title": "Path Traversal via Unsanitized File Path",
+   "loc": [
+    [
+     "server.py",
+     "85"
+    ]
+   ],
+   "verdict": "suspected_fp"
+  },
+  {
+   "finding": "finding-guardiant-88136d506473",
+   "title": "Command Injection via Dynamic Subprocess / System Command",
+   "loc": [
+    [
+     "server.py",
+     "265"
+    ]
+   ],
+   "verdict": "suspected_fp"
+  },
+  {
+   "finding": "finding-guardiant-5a1ed8b94f22",
+   "title": "Path Traversal via Unsanitized File Path",
+   "loc": [
+    [
+     "server.py",
+     "345"
+    ]
+   ],
+   "verdict": "confirmed"
+  },
+  {
+   "finding": "finding-guardiant-61351f5c0b3e",
+   "title": "Path Traversal via Unsanitized File Path",
+   "loc": [
+    [
+     "server_sse.py",
+     "35"
+    ]
+   ],
+   "verdict": "suspected_fp"
+  },
+  {
+   "finding": "finding-guardiant-cb5e8c6a690b",
+   "title": "Path Traversal via Unsanitized File Path",
+   "loc": [
+    [
+     "server_sse.py",
+     "40"
+    ]
+   ],
+   "verdict": "suspected_fp"
+  },
+  {
+   "finding": "finding-guardiant-bec2d753c6ed",
+   "title": "Arbitrary Code Execution via eval()",
+   "loc": [
+    [
+     "server_sse.py",
+     "26"
+    ]
+   ],
+   "verdict": "confirmed"
+  },
+  {
+   "finding": "finding-guardiant-db2e5f8e1a37",
+   "title": "Command Injection via Dynamic Subprocess / System Command",
+   "loc": [
+    [
+     "server.py",
+     "55"
+    ]
+   ],
+   "verdict": "confirmed"
+  },
+  {
+   "finding": "finding-guardiant-44e5aae3e72c",
+   "title": "Command Injection via Dynamic Subprocess / System Command",
+   "loc": [
+    [
+     "server.py",
+     "88"
+    ]
+   ],
+   "verdict": "confirmed"
+  },
+  {
+   "finding": "finding-guardiant-cef99a178640",
+   "title": "Command Injection via Dynamic Subprocess / System Command",
+   "loc": [
+    [
+     "server.py",
+     "127"
+    ]
+   ],
+   "verdict": "confirmed"
+  },
+  {
+   "finding": "finding-guardiant-414a80a954c3",
+   "title": "Path Traversal via Unsanitized File Path",
+   "loc": [
+    [
+     "server.py",
+     "169"
+    ]
+   ],
+   "verdict": "suspected_fp"
+  },
+  {
+   "finding": "finding-guardiant-3a4b990c2fe8",
+   "title": "Command Injection via Dynamic Subprocess / System Command",
+   "loc": [
+    [
+     "server.py",
+     "189"
+    ]
+   ],
+   "verdict": "confirmed"
+  },
+  {
+   "finding": "finding-guardiant-e622f4cf20e2",
+   "title": "Path Traversal via Unsanitized File Path",
+   "loc": [
+    [
+     "server.py",
+     "230"
+    ]
+   ],
+   "verdict": "suspected_fp"
+  },
+  {
+   "finding": "finding-guardiant-05f27cfd6d7b",
+   "title": "Path Traversal via Unsanitized File Path",
+   "loc": [
+    [
+     "server.py",
+     "13"
+    ]
+   ],
+   "verdict": "suspected_fp"
+  },
+  {
+   "finding": "finding-guardiant-b39601ddb451",
+   "title": "Path Traversal via Unsanitized File Path",
+   "loc": [
+    [
+     "server.py",
+     "18"
+    ]
+   ],
+   "verdict": "suspected_fp"
+  }
+ ]
+}

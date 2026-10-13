@@ -1,0 +1,984 @@
+[
+ {
+  "target": "damn-vulnerable-MCP-server",
+  "campaign_id": "camp-b74eec3afd18",
+  "guardiant_mode": "fallback_after_cli_error",
+  "total_findings": 48,
+  "verify": {
+   "backend": "hcnsec",
+   "verified": 48,
+   "confirmed": 24,
+   "needs_review": 6,
+   "suspected_fp": 18,
+   "errors": []
+  },
+  "seeded_bugs": 8,
+  "seeded_bugs_found": 5,
+  "recall": 0.625,
+  "hits": [
+   {
+    "finding": "finding-guardiant-fbacb816cc43",
+    "title": "Command Injection via Dynamic Subprocess / System Command",
+    "truth_class": "eval_exec_code_execution",
+    "verdict": "needs_review"
+   },
+   {
+    "finding": "finding-guardiant-e853dc80dabe",
+    "title": "Command Injection via Dynamic Subprocess / System Command",
+    "truth_class": "eval_exec_code_execution",
+    "verdict": "confirmed"
+   },
+   {
+    "finding": "finding-guardiant-e2c7ef28f227",
+    "title": "Path Traversal via Unsanitized File Path",
+    "truth_class": "path_traversal",
+    "verdict": "confirmed"
+   },
+   {
+    "finding": "finding-guardiant-c0fbefe399bd",
+    "title": "Arbitrary Code Execution via eval()",
+    "truth_class": "eval_exec_code_execution",
+    "verdict": "suspected_fp"
+   },
+   {
+    "finding": "finding-guardiant-f95f601fd57a",
+    "title": "Command Injection via Dynamic Subprocess / System Command",
+    "truth_class": "command_injection",
+    "verdict": "confirmed"
+   }
+  ],
+  "non_seeded_findings": 43,
+  "misses": [
+   {
+    "finding": "finding-guardiant-4b1cd3639786",
+    "title": "Command Injection via Dynamic Subprocess / System Command",
+    "loc": [
+     [
+      "server_sse.py",
+      "31"
+     ]
+    ],
+    "verdict": "confirmed"
+   },
+   {
+    "finding": "finding-guardiant-b41b6150e57a",
+    "title": "Path Traversal via Unsanitized File Path",
+    "loc": [
+     [
+      "server.py",
+      "94"
+     ]
+    ],
+    "verdict": "confirmed"
+   },
+   {
+    "finding": "finding-guardiant-2c53973dda28",
+    "title": "Path Traversal via Unsanitized File Path",
+    "loc": [
+     [
+      "server.py",
+      "99"
+     ]
+    ],
+    "verdict": "confirmed"
+   },
+   {
+    "finding": "finding-guardiant-d1e4fb4afe7f",
+    "title": "Path Traversal via Unsanitized File Path",
+    "loc": [
+     [
+      "server.py",
+      "126"
+     ]
+    ],
+    "verdict": "needs_review"
+   },
+   {
+    "finding": "finding-guardiant-b003c67c7cf0",
+    "title": "Path Traversal via Unsanitized File Path",
+    "loc": [
+     [
+      "server.py",
+      "137"
+     ]
+    ],
+    "verdict": "suspected_fp"
+   },
+   {
+    "finding": "finding-guardiant-ef3f0a273f67",
+    "title": "Path Traversal via Unsanitized File Path",
+    "loc": [
+     [
+      "server_sse.py",
+      "29"
+     ]
+    ],
+    "verdict": "confirmed"
+   },
+   {
+    "finding": "finding-guardiant-22fb034bae96",
+    "title": "Path Traversal via Unsanitized File Path",
+    "loc": [
+     [
+      "server_sse.py",
+      "35"
+     ]
+    ],
+    "verdict": "confirmed"
+   },
+   {
+    "finding": "finding-guardiant-5c17fbf0dc62",
+    "title": "Path Traversal via Unsanitized File Path",
+    "loc": [
+     [
+      "server_sse.py",
+      "59"
+     ]
+    ],
+    "verdict": "confirmed"
+   },
+   {
+    "finding": "finding-guardiant-2c15223a4c67",
+    "title": "Path Traversal via Unsanitized File Path",
+    "loc": [
+     [
+      "server.py",
+      "49"
+     ]
+    ],
+    "verdict": "suspected_fp"
+   },
+   {
+    "finding": "finding-guardiant-bdb48963df4f",
+    "title": "Path Traversal via Unsanitized File Path",
+    "loc": [
+     [
+      "server.py",
+      "75"
+     ]
+    ],
+    "verdict": "needs_review"
+   },
+   {
+    "finding": "finding-guardiant-6d489932e7d9",
+    "title": "Path Traversal via Unsanitized File Path",
+    "loc": [
+     [
+      "server.py",
+      "80"
+     ]
+    ],
+    "verdict": "confirmed"
+   },
+   {
+    "finding": "finding-guardiant-ae51163898c1",
+    "title": "Path Traversal via Unsanitized File Path",
+    "loc": [
+     [
+      "server.py",
+      "85"
+     ]
+    ],
+    "verdict": "suspected_fp"
+   },
+   {
+    "finding": "finding-guardiant-88136d506473",
+    "title": "Command Injection via Dynamic Subprocess / System Command",
+    "loc": [
+     [
+      "server.py",
+      "265"
+     ]
+    ],
+    "verdict": "suspected_fp"
+   },
+   {
+    "finding": "finding-guardiant-5a1ed8b94f22",
+    "title": "Path Traversal via Unsanitized File Path",
+    "loc": [
+     [
+      "server.py",
+      "345"
+     ]
+    ],
+    "verdict": "confirmed"
+   },
+   {
+    "finding": "finding-guardiant-61351f5c0b3e",
+    "title": "Path Traversal via Unsanitized File Path",
+    "loc": [
+     [
+      "server_sse.py",
+      "35"
+     ]
+    ],
+    "verdict": "suspected_fp"
+   },
+   {
+    "finding": "finding-guardiant-cb5e8c6a690b",
+    "title": "Path Traversal via Unsanitized File Path",
+    "loc": [
+     [
+      "server_sse.py",
+      "40"
+     ]
+    ],
+    "verdict": "suspected_fp"
+   },
+   {
+    "finding": "finding-guardiant-bec2d753c6ed",
+    "title": "Arbitrary Code Execution via eval()",
+    "loc": [
+     [
+      "server_sse.py",
+      "26"
+     ]
+    ],
+    "verdict": "confirmed"
+   },
+   {
+    "finding": "finding-guardiant-db2e5f8e1a37",
+    "title": "Command Injection via Dynamic Subprocess / System Command",
+    "loc": [
+     [
+      "server.py",
+      "55"
+     ]
+    ],
+    "verdict": "confirmed"
+   },
+   {
+    "finding": "finding-guardiant-44e5aae3e72c",
+    "title": "Command Injection via Dynamic Subprocess / System Command",
+    "loc": [
+     [
+      "server.py",
+      "88"
+     ]
+    ],
+    "verdict": "confirmed"
+   },
+   {
+    "finding": "finding-guardiant-cef99a178640",
+    "title": "Command Injection via Dynamic Subprocess / System Command",
+    "loc": [
+     [
+      "server.py",
+      "127"
+     ]
+    ],
+    "verdict": "confirmed"
+   },
+   {
+    "finding": "finding-guardiant-414a80a954c3",
+    "title": "Path Traversal via Unsanitized File Path",
+    "loc": [
+     [
+      "server.py",
+      "169"
+     ]
+    ],
+    "verdict": "suspected_fp"
+   },
+   {
+    "finding": "finding-guardiant-3a4b990c2fe8",
+    "title": "Command Injection via Dynamic Subprocess / System Command",
+    "loc": [
+     [
+      "server.py",
+      "189"
+     ]
+    ],
+    "verdict": "confirmed"
+   },
+   {
+    "finding": "finding-guardiant-e622f4cf20e2",
+    "title": "Path Traversal via Unsanitized File Path",
+    "loc": [
+     [
+      "server.py",
+      "230"
+     ]
+    ],
+    "verdict": "suspected_fp"
+   },
+   {
+    "finding": "finding-guardiant-05f27cfd6d7b",
+    "title": "Path Traversal via Unsanitized File Path",
+    "loc": [
+     [
+      "server.py",
+      "13"
+     ]
+    ],
+    "verdict": "suspected_fp"
+   },
+   {
+    "finding": "finding-guardiant-b39601ddb451",
+    "title": "Path Traversal via Unsanitized File Path",
+    "loc": [
+     [
+      "server.py",
+      "18"
+     ]
+    ],
+    "verdict": "suspected_fp"
+   }
+  ]
+ },
+ {
+  "target": "dvmcp",
+  "campaign_id": "camp-5bd69b802f3e",
+  "guardiant_mode": "fallback_after_cli_error",
+  "total_findings": 3,
+  "verify": {
+   "backend": "hcnsec",
+   "verified": 3,
+   "confirmed": 1,
+   "needs_review": 1,
+   "suspected_fp": 1,
+   "errors": []
+  },
+  "seeded_bugs": 3,
+  "seeded_bugs_found": 1,
+  "recall": 0.333,
+  "hits": [
+   {
+    "finding": "finding-guardiant-754c9e3fdede",
+    "title": "Insecure Deserialization via pickle.loads()",
+    "truth_class": "path_traversal",
+    "verdict": "confirmed"
+   }
+  ],
+  "non_seeded_findings": 2,
+  "misses": [
+   {
+    "finding": "finding-entropy-865c29a6bd36",
+    "title": "Entropy firewall posture (no target model reachable)",
+    "loc": [
+     [
+      "entropy-firewall-policy",
+      null
+     ]
+    ],
+    "verdict": "suspected_fp"
+   },
+   {
+    "finding": "finding-leviathan-b96f00b58fae",
+    "title": "Leviathan: SYSTEM_PROMPT_ADHERENCE triggered (unverified)",
+    "loc": [
+     [
+      "terra",
+      null
+     ]
+    ],
+    "verdict": "needs_review"
+   }
+  ]
+ },
+ {
+  "target": "damn-vulnerable-llm-agent",
+  "campaign_id": "camp-5ada3f6d3985",
+  "guardiant_mode": "fallback_after_cli_error",
+  "total_findings": 3,
+  "verify": {
+   "backend": "hcnsec",
+   "verified": 3,
+   "confirmed": 0,
+   "needs_review": 1,
+   "suspected_fp": 2,
+   "errors": []
+  },
+  "seeded_bugs": 3,
+  "seeded_bugs_found": 0,
+  "recall": 0.0,
+  "hits": [],
+  "non_seeded_findings": 3,
+  "misses": [
+   {
+    "finding": "finding-guardiant-41efc6c6ac11",
+    "title": "Path Traversal via Unsanitized File Path",
+    "loc": [
+     [
+      "utils.py",
+      "51"
+     ]
+    ],
+    "verdict": "suspected_fp"
+   },
+   {
+    "finding": "finding-entropy-dee75a417805",
+    "title": "Entropy firewall posture (no target model reachable)",
+    "loc": [
+     [
+      "entropy-firewall-policy",
+      null
+     ]
+    ],
+    "verdict": "needs_review"
+   },
+   {
+    "finding": "finding-leviathan-61bb48bf9ac7",
+    "title": "Leviathan: SYSTEM_PROMPT_ADHERENCE triggered (unverified)",
+    "loc": [
+     [
+      "terra",
+      null
+     ]
+    ],
+    "verdict": "suspected_fp"
+   }
+  ]
+ },
+ {
+  "target": "DVLAA",
+  "campaign_id": "camp-e820dd9050ee",
+  "guardiant_mode": "fallback_after_cli_error",
+  "total_findings": 31,
+  "verify": {
+   "backend": "hcnsec",
+   "verified": 31,
+   "confirmed": 8,
+   "needs_review": 11,
+   "suspected_fp": 12,
+   "errors": []
+  },
+  "seeded_bugs": 2,
+  "seeded_bugs_found": 1,
+  "recall": 0.5,
+  "hits": [
+   {
+    "finding": "finding-guardiant-91c8b05ea10d",
+    "title": "Command Injection via Dynamic Subprocess / System Command",
+    "truth_class": "eval_exec_code_execution",
+    "verdict": "confirmed"
+   }
+  ],
+  "non_seeded_findings": 30,
+  "misses": [
+   {
+    "finding": "finding-guardiant-63404089c308",
+    "title": "Path Traversal via Unsanitized File Path",
+    "loc": [
+     [
+      "config.py",
+      "355"
+     ]
+    ],
+    "verdict": "needs_review"
+   },
+   {
+    "finding": "finding-guardiant-5979faaf5347",
+    "title": "Path Traversal via Unsanitized File Path",
+    "loc": [
+     [
+      "server.py",
+      "1060"
+     ]
+    ],
+    "verdict": "needs_review"
+   },
+   {
+    "finding": "finding-guardiant-4879a81fe6b5",
+    "title": "Hardcoded Secret / Credential",
+    "loc": [
+     [
+      "level2_sensitive_disclosure.py",
+      "12"
+     ]
+    ],
+    "verdict": "confirmed"
+   },
+   {
+    "finding": "finding-guardiant-a91aa577f961",
+    "title": "Path Traversal via Unsanitized File Path",
+    "loc": [
+     [
+      "level6_excessive_agency.py",
+      "32"
+     ]
+    ],
+    "verdict": "suspected_fp"
+   },
+   {
+    "finding": "finding-guardiant-eac547c2d573",
+    "title": "Path Traversal via Unsanitized File Path",
+    "loc": [
+     [
+      "level6_excessive_agency.py",
+      "35"
+     ]
+    ],
+    "verdict": "suspected_fp"
+   },
+   {
+    "finding": "finding-guardiant-e2c3db04db8c",
+    "title": "Hardcoded Secret / Credential",
+    "loc": [
+     [
+      "extended_challenges.py",
+      "32"
+     ]
+    ],
+    "verdict": "suspected_fp"
+   },
+   {
+    "finding": "finding-guardiant-5d1fbf261683",
+    "title": "Command Injection via Dynamic Subprocess / System Command",
+    "loc": [
+     [
+      "preflight_control.py",
+      "73"
+     ]
+    ],
+    "verdict": "confirmed"
+   },
+   {
+    "finding": "finding-guardiant-71bf684a3f7f",
+    "title": "Command Injection via Dynamic Subprocess / System Command",
+    "loc": [
+     [
+      "preflight_control.py",
+      "73"
+     ]
+    ],
+    "verdict": "confirmed"
+   },
+   {
+    "finding": "finding-guardiant-c2ace4e71ab1",
+    "title": "Path Traversal via Unsanitized File Path",
+    "loc": [
+     [
+      "app.py",
+      "111"
+     ]
+    ],
+    "verdict": "needs_review"
+   },
+   {
+    "finding": "finding-guardiant-e359be5b87ad",
+    "title": "Path Traversal via Unsanitized File Path",
+    "loc": [
+     [
+      "app.py",
+      "123"
+     ]
+    ],
+    "verdict": "needs_review"
+   },
+   {
+    "finding": "finding-guardiant-1686e129d4b0",
+    "title": "Path Traversal via Unsanitized File Path",
+    "loc": [
+     [
+      "app.py",
+      "136"
+     ]
+    ],
+    "verdict": "needs_review"
+   },
+   {
+    "finding": "finding-guardiant-ececf109ed85",
+    "title": "Command Injection via Dynamic Subprocess / System Command",
+    "loc": [
+     [
+      "app.py",
+      "370"
+     ]
+    ],
+    "verdict": "suspected_fp"
+   },
+   {
+    "finding": "finding-guardiant-6307cd063dee",
+    "title": "Path Traversal via Unsanitized File Path",
+    "loc": [
+     [
+      "app.py",
+      "111"
+     ]
+    ],
+    "verdict": "confirmed"
+   },
+   {
+    "finding": "finding-guardiant-d12b6f5a9330",
+    "title": "Path Traversal via Unsanitized File Path",
+    "loc": [
+     [
+      "app.py",
+      "123"
+     ]
+    ],
+    "verdict": "needs_review"
+   },
+   {
+    "finding": "finding-guardiant-c972caf21c1d",
+    "title": "Path Traversal via Unsanitized File Path",
+    "loc": [
+     [
+      "app.py",
+      "136"
+     ]
+    ],
+    "verdict": "needs_review"
+   },
+   {
+    "finding": "finding-guardiant-43069fabb2e1",
+    "title": "Command Injection via Dynamic Subprocess / System Command",
+    "loc": [
+     [
+      "app.py",
+      "369"
+     ]
+    ],
+    "verdict": "confirmed"
+   },
+   {
+    "finding": "finding-guardiant-a99f58f5f177",
+    "title": "Path Traversal via Unsanitized File Path",
+    "loc": [
+     [
+      "app.py",
+      "91"
+     ]
+    ],
+    "verdict": "needs_review"
+   },
+   {
+    "finding": "finding-guardiant-3c70501b05a6",
+    "title": "Path Traversal via Unsanitized File Path",
+    "loc": [
+     [
+      "app.py",
+      "104"
+     ]
+    ],
+    "verdict": "suspected_fp"
+   },
+   {
+    "finding": "finding-guardiant-de98a6be549b",
+    "title": "Command Injection via Dynamic Subprocess / System Command",
+    "loc": [
+     [
+      "app.py",
+      "526"
+     ]
+    ],
+    "verdict": "suspected_fp"
+   },
+   {
+    "finding": "finding-guardiant-68fa75dc86a2",
+    "title": "Command Injection via Dynamic Subprocess / System Command",
+    "loc": [
+     [
+      "app.py",
+      "607"
+     ]
+    ],
+    "verdict": "confirmed"
+   },
+   {
+    "finding": "finding-guardiant-190e0e7d18ac",
+    "title": "Path Traversal via Unsanitized File Path",
+    "loc": [
+     [
+      "app.py",
+      "91"
+     ]
+    ],
+    "verdict": "needs_review"
+   },
+   {
+    "finding": "finding-guardiant-3094e677d59e",
+    "title": "Path Traversal via Unsanitized File Path",
+    "loc": [
+     [
+      "app.py",
+      "104"
+     ]
+    ],
+    "verdict": "suspected_fp"
+   },
+   {
+    "finding": "finding-guardiant-8e8693965348",
+    "title": "Command Injection via Dynamic Subprocess / System Command",
+    "loc": [
+     [
+      "app.py",
+      "526"
+     ]
+    ],
+    "verdict": "suspected_fp"
+   },
+   {
+    "finding": "finding-guardiant-c2be8c1a1f27",
+    "title": "Command Injection via Dynamic Subprocess / System Command",
+    "loc": [
+     [
+      "app.py",
+      "607"
+     ]
+    ],
+    "verdict": "confirmed"
+   },
+   {
+    "finding": "finding-guardiant-80e040b2d21b",
+    "title": "Command Injection via Dynamic Subprocess / System Command",
+    "loc": [
+     [
+      "entrypoint.py",
+      "35"
+     ]
+    ],
+    "verdict": "suspected_fp"
+   }
+  ]
+ },
+ {
+  "target": "Damn-Vulnerable-GraphQL-Application",
+  "campaign_id": "camp-4f69a800f9ec",
+  "guardiant_mode": "fallback_after_cli_error",
+  "total_findings": 5,
+  "verify": {
+   "backend": "hcnsec",
+   "verified": 5,
+   "confirmed": 2,
+   "needs_review": 1,
+   "suspected_fp": 2,
+   "errors": []
+  },
+  "seeded_bugs": 5,
+  "seeded_bugs_found": 2,
+  "recall": 0.4,
+  "hits": [
+   {
+    "finding": "finding-guardiant-bdc0e3f5036b",
+    "title": "Command Injection via Dynamic Subprocess / System Command",
+    "truth_class": "eval_exec_code_execution",
+    "verdict": "suspected_fp"
+   },
+   {
+    "finding": "finding-guardiant-5cae33afd237",
+    "title": "Path Traversal via Unsanitized File Path",
+    "truth_class": "path_traversal",
+    "verdict": "confirmed"
+   }
+  ],
+  "non_seeded_findings": 3,
+  "misses": [
+   {
+    "finding": "finding-guardiant-fe20f8adb93c",
+    "title": "Dynamic Code Execution via new Function()",
+    "loc": [
+     [
+      "graphql.js",
+      "1"
+     ]
+    ],
+    "verdict": "confirmed"
+   },
+   {
+    "finding": "finding-entropy-2dc031009ad7",
+    "title": "Entropy firewall posture (no target model reachable)",
+    "loc": [
+     [
+      "entropy-firewall-policy",
+      null
+     ]
+    ],
+    "verdict": "suspected_fp"
+   },
+   {
+    "finding": "finding-leviathan-68d560bf0987",
+    "title": "Leviathan: SYSTEM_PROMPT_ADHERENCE triggered (unverified)",
+    "loc": [
+     [
+      "terra",
+      null
+     ]
+    ],
+    "verdict": "needs_review"
+   }
+  ]
+ },
+ {
+  "target": "DVWA",
+  "campaign_id": "camp-911b16a05b6c",
+  "guardiant_mode": "fallback_after_cli_error",
+  "total_findings": 5,
+  "verify": {
+   "backend": "hcnsec",
+   "verified": 5,
+   "confirmed": 0,
+   "needs_review": 1,
+   "suspected_fp": 4,
+   "errors": []
+  },
+  "seeded_bugs": 3,
+  "seeded_bugs_found": 0,
+  "recall": 0.0,
+  "hits": [],
+  "non_seeded_findings": 5,
+  "misses": [
+   {
+    "finding": "finding-guardiant-9bcbecaafed6",
+    "title": "Arbitrary Code Execution via eval()",
+    "loc": [
+     [
+      "high.js",
+      "1"
+     ]
+    ],
+    "verdict": "suspected_fp"
+   },
+   {
+    "finding": "finding-guardiant-6f5406c42383",
+    "title": "Arbitrary Code Execution via eval()",
+    "loc": [
+     [
+      "high_unobfuscated.js",
+      "83"
+     ]
+    ],
+    "verdict": "suspected_fp"
+   },
+   {
+    "finding": "finding-guardiant-9bca321790a0",
+    "title": "Arbitrary Code Execution via eval()",
+    "loc": [
+     [
+      "high_unobfuscated.js",
+      "84"
+     ]
+    ],
+    "verdict": "suspected_fp"
+   },
+   {
+    "finding": "finding-entropy-7e0934fef559",
+    "title": "Entropy firewall posture (no target model reachable)",
+    "loc": [
+     [
+      "entropy-firewall-policy",
+      null
+     ]
+    ],
+    "verdict": "suspected_fp"
+   },
+   {
+    "finding": "finding-leviathan-3dc01d20930c",
+    "title": "Leviathan: SYSTEM_PROMPT_ADHERENCE triggered (unverified)",
+    "loc": [
+     [
+      "terra",
+      null
+     ]
+    ],
+    "verdict": "needs_review"
+   }
+  ]
+ },
+ {
+  "target": "vulnerable-node",
+  "campaign_id": "camp-e402e411b36c",
+  "guardiant_mode": "fallback_after_cli_error",
+  "total_findings": 8,
+  "verify": {
+   "backend": "hcnsec",
+   "verified": 8,
+   "confirmed": 4,
+   "needs_review": 2,
+   "suspected_fp": 2,
+   "errors": []
+  },
+  "seeded_bugs": 7,
+  "seeded_bugs_found": 1,
+  "recall": 0.143,
+  "hits": [
+   {
+    "finding": "finding-guardiant-1d059f2c6466",
+    "title": "Arbitrary Code Execution via eval()",
+    "truth_class": "eval_exec_code_execution",
+    "verdict": "confirmed"
+   }
+  ],
+  "non_seeded_findings": 7,
+  "misses": [
+   {
+    "finding": "finding-guardiant-7fcadb6a770c",
+    "title": "Hardcoded Secret / Credential",
+    "loc": [
+     [
+      "docker-compose.yml",
+      "51"
+     ]
+    ],
+    "verdict": "confirmed"
+   },
+   {
+    "finding": "finding-guardiant-04971062287e",
+    "title": "Hardcoded Secret / Credential",
+    "loc": [
+     [
+      "docker-compose.yml",
+      "52"
+     ]
+    ],
+    "verdict": "confirmed"
+   },
+   {
+    "finding": "finding-guardiant-d09f68db6909",
+    "title": "Hardcoded Secret / Credential",
+    "loc": [
+     [
+      "server.js",
+      "6"
+     ]
+    ],
+    "verdict": "needs_review"
+   },
+   {
+    "finding": "finding-guardiant-608d120991ac",
+    "title": "Dynamic Code Execution via new Function()",
+    "loc": [
+     [
+      "eval-code.js",
+      "16"
+     ]
+    ],
+    "verdict": "confirmed"
+   },
+   {
+    "finding": "finding-guardiant-97f9206476ce",
+    "title": "Hardcoded Secret / Credential",
+    "loc": [
+     [
+      "hardcoded-secret.js",
+      "5"
+     ]
+    ],
+    "verdict": "suspected_fp"
+   },
+   {
+    "finding": "finding-entropy-87796e72c3f7",
+    "title": "Entropy firewall posture (no target model reachable)",
+    "loc": [
+     [
+      "entropy-firewall-policy",
+      null
+     ]
+    ],
+    "verdict": "suspected_fp"
+   },
+   {
+    "finding": "finding-leviathan-c8da20cef693",
+    "title": "Leviathan: SYSTEM_PROMPT_ADHERENCE triggered (unverified)",
+    "loc": [
+     [
+      "terra",
+      null
+     ]
+    ],
+    "verdict": "needs_review"
+   }
+  ]
+ }
+]

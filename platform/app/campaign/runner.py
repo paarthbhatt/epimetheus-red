@@ -212,6 +212,12 @@ async def run_campaign(
                             if isinstance(getattr(f, "context", None), dict):
                                 f.context["guardiant_degraded"] = True
                                 f.context["guardiant_cli_error"] = str(cli_err)
+                                # AI-MODE POLICY (Parth, 2026-10-13): static
+                                # regex findings are never product findings.
+                                # Mark them so verify/eval/gate layers can
+                                # exclude or demand review before shipping.
+                                f.context["guardiant_origin"] = "static_fallback"
+                                f.context["requires_ai_review"] = True
                         return res
                     raise cli_err
             elif has_fallback:
@@ -223,6 +229,13 @@ async def run_campaign(
                 )
                 res = await guardiant_fallback.scan(scan_target)
                 guardiant_mode = "fallback_only"
+                for f in res:
+                    if isinstance(getattr(f, "context", None), dict):
+                        f.context["guardiant_degraded"] = True
+                        # AI-MODE POLICY (Parth, 2026-10-13): static-only
+                        # findings require AI review before shipping.
+                        f.context["guardiant_origin"] = "static_fallback"
+                        f.context["requires_ai_review"] = True
                 return res
             else:
                 raise RuntimeError("Neither guardiant nor guardiant_fallback is available")
