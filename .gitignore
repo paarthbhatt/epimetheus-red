@@ -56,3 +56,6 @@ engines/snapshot-guard.sh
 
 # external-validation: cloned targets stay local, results are committed
 external-validation/targets/
+
+# ground-truth clones stay local; manifest.json is committed
+external-validation/eval-suite/targets/
