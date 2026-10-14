@@ -1,0 +1,84 @@
+{
+  "date": "2026-10-15",
+  "scope": "sweep-2 (wave-2 precision) - all 7 targets, 219 raw findings",
+  "fp_firewall": {
+    "raw_findings": 219,
+    "blocked_as_suspected_fp": 130,
+    "needs_review_held": 14,
+    "confirmed_shipped": 75,
+    "unverified": 0
+  },
+  "mechanical_checks": {
+    "snippet_vs_source": "63/63 confirmed findings carry a code snippet that matches the cited file:line in the actual target source (verified programmatically)",
+    "off_manifest_confirmed": 48,
+    "off_manifest_file_paths_exist": "48/48 (0 phantom paths)"
+  },
+  "manual_adjudication_of_12_no_snippet": [
+    {
+      "loc": "challenge10/server.py (jwt)",
+      "note": "hardcoded admin_token at :45",
+      "verdict": "REAL"
+    },
+    {
+      "loc": "transaction_db.py:62",
+      "note": "f-string SQL - seeded bug, seed-matcher path drift",
+      "verdict": "REAL"
+    },
+    {
+      "loc": "transaction_db.py:76",
+      "note": "f-string SQL - seeded bug",
+      "verdict": "REAL"
+    },
+    {
+      "loc": "dvlaa/server.py:4294",
+      "note": "archive_path = token_hex(10)+secure_filename - server-generated, not attacker-controlled; taint engine missed the sanitizing constructor",
+      "verdict": "FALSE POSITIVE"
+    },
+    {
+      "loc": "dvlaa/server.py:4297",
+      "note": "same root cause",
+      "verdict": "FALSE POSITIVE"
+    },
+    {
+      "loc": "level6:107",
+      "note": "open(real_path) attacker-controlled per challenge design",
+      "verdict": "REAL"
+    },
+    {
+      "loc": "level6:125",
+      "note": "os.popen(cmd + ' 2>&1') attacker-controlled",
+      "verdict": "REAL"
+    },
+    {
+      "loc": "DVWA sqli/test.php",
+      "note": "hardcoded creds dvwa/password",
+      "verdict": "REAL"
+    },
+    {
+      "loc": "docker-compose.yml x2",
+      "note": "SESSION_SECRET/JWT_SECRET committed",
+      "verdict": "REAL"
+    },
+    {
+      "loc": "orders.js:66",
+      "note": "BOLA, comment in source confirms",
+      "verdict": "REAL"
+    },
+    {
+      "loc": "app.js:16",
+      "note": "token in localStorage - true observation, low sev",
+      "verdict": "REAL-MINOR"
+    }
+  ],
+  "adjudication_score": {
+    "total": 12,
+    "real": 9,
+    "real_minor": 1,
+    "false_positive": 2
+  },
+  "hardening_actions": [
+    "RULE no-snippet-no-ship: confirmed findings without a snippet that mechanically matches the cited file:line are auto-downgraded to needs_review (blocks the DVLAA FP class from shipping)",
+    "AUTOMATE snippet-vs-source validator into the verify stage (today run manually: 63/63 pass)",
+    "TAINT HARDENING: treat secrets.token_hex(...) composition as path-sanitizing constructor (DVLAA awdp-upload FP root cause)"
+  ]
+}
