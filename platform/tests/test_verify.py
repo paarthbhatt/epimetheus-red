@@ -29,7 +29,7 @@ import pytest
 
 from app.campaign.runner import run_campaign
 from app.graph.store import get_finding, init_db, list_findings
-from app.schema.models import Engine, Finding, Severity
+from app.schema.models import Engine, Evidence, Finding, Severity
 from app.verify.llm_verifier import (
     HCNSEC_MODEL_DEFAULT,
     OMNI_MAX_ATTEMPTS,
@@ -63,7 +63,25 @@ def make_finding(fid: str = "finding-verify-1", **kw: Any) -> Finding:
         title=kw.get("title", "Path Traversal via Unsanitized File Path"),
         description=kw.get("description", "User-controlled input flows into open()."),
         affected=kw.get("affected", ["src/app.py:42"]),
+        evidence=kw.get("evidence", []),
         context=kw.get("context", {}),
+    )
+
+
+def make_anchored_finding(tmp_path: Path, fid: str) -> Finding:
+    source = tmp_path / "src" / "app.py"
+    source.parent.mkdir(parents=True, exist_ok=True)
+    source.write_text("\n" * 41 + "return open(user_input)\n", encoding="utf-8")
+    return make_finding(
+        fid,
+        evidence=[
+            Evidence(
+                evidence_id=f"{fid}-source",
+                kind="scan_output",
+                engine=Engine.GUARDIANT,
+                payload={"snippet": "return open(user_input)"},
+            )
+        ],
     )
 
 
@@ -402,9 +420,9 @@ class TestVerifyFindingsThresholds:
         assert CONFIRMED_MIN_CONFIDENCE == 0.90
         assert SUSPECTED_FP_MIN_CONFIDENCE == 0.90
 
-    def test_annotation_matrix(self):
+    def test_annotation_matrix(self, tmp_path):
         findings = [
-            make_finding("f-tp-high"),    # tp 0.95 -> confirmed
+            make_anchored_finding(tmp_path, "f-tp-high"),  # tp 0.95 -> confirmed
             make_finding("f-tp-low"),     # tp 0.70 -> needs_review
             make_finding("f-fp-high"),    # fp 0.90 -> suspected_fp
             make_finding("f-fp-low"),     # fp 0.55 -> needs_review
@@ -420,7 +438,7 @@ class TestVerifyFindingsThresholds:
             ]
         )
 
-        out = verify_findings(findings, backend)
+        out = verify_findings(findings, backend, repo_path=str(tmp_path))
 
         statuses = [f.context["verification"]["status"] for f in out]
         assert statuses == ["confirmed", "needs_review", "suspected_fp", "needs_review", "needs_review"]
@@ -440,19 +458,68 @@ class TestVerifyFindingsThresholds:
         out = verify_findings([f], FakeBackend([V("false_positive", 0.9, "test fixture", "none")]))
         assert out[0].context["verification"]["status"] == "suspected_fp"
 
-    def test_boundary_confidence_exactly_at_threshold_classifies(self):
+    def test_boundary_confidence_exactly_at_threshold_classifies(self, tmp_path):
         # tp at exactly 0.90 -> confirmed (>=, not >)
-        f = make_finding("f-boundary")
-        out = verify_findings([f], FakeBackend([V("true_positive", 0.90, "r", "high")]))
+        f = make_anchored_finding(tmp_path, "f-boundary")
+        out = verify_findings(
+            [f],
+            FakeBackend([V("true_positive", 0.90, "r", "high")]),
+            repo_path=str(tmp_path),
+        )
         assert out[0].context["verification"]["status"] == "confirmed"
 
-    def test_batch_mode_survives_backend_failure(self):
+    def test_confirmed_with_matching_snippet_stays_confirmed(self, tmp_path):
+        f = make_anchored_finding(tmp_path, "f-snippet-match")
+        out = verify_findings(
+            [f],
+            FakeBackend([V("true_positive", 0.95, "exploitable", "high")]),
+            repo_path=str(tmp_path),
+        )
+        assert out[0].context["verification"]["status"] == "confirmed"
+
+    def test_confirmed_without_snippet_is_downgraded(self, tmp_path):
+        source = tmp_path / "src" / "app.py"
+        source.parent.mkdir(parents=True, exist_ok=True)
+        source.write_text("\n" * 41 + "return open(user_input)\n", encoding="utf-8")
+        f = make_finding("f-snippet-missing")
+        out = verify_findings(
+            [f],
+            FakeBackend([V("true_positive", 0.95, "exploitable", "high")]),
+            repo_path=str(tmp_path),
+        )
+        assert out[0].context["verification"]["status"] == "needs_review"
+        assert out[0].context["verification"]["reason"] == "snippet-anchor validation failed"
+
+    def test_confirmed_with_snippet_outside_line_window_is_downgraded(self, tmp_path):
+        source = tmp_path / "src" / "app.py"
+        source.parent.mkdir(parents=True, exist_ok=True)
+        source.write_text("\n" * 45 + "return open(user_input)\n", encoding="utf-8")
+        f = make_finding(
+            "f-snippet-window",
+            evidence=[
+                Evidence(
+                    evidence_id="f-snippet-window-source",
+                    kind="scan_output",
+                    engine=Engine.GUARDIANT,
+                    payload={"snippet": "return open(user_input)"},
+                )
+            ],
+        )
+        out = verify_findings(
+            [f],
+            FakeBackend([V("true_positive", 0.95, "exploitable", "high")]),
+            repo_path=str(tmp_path),
+        )
+        assert out[0].context["verification"]["status"] == "needs_review"
+        assert out[0].context["verification"]["reason"] == "snippet-anchor validation failed"
+
+    def test_batch_mode_survives_backend_failure(self, tmp_path):
         """batch=True (default): one failing finding never aborts the rest."""
-        findings = [make_finding("f-1"), make_finding("f-2"), make_finding("f-3")]
+        findings = [make_anchored_finding(tmp_path, "f-1"), make_finding("f-2"), make_finding("f-3")]
         backend = FakeBackend(
             [V("true_positive", 0.95), VerifierError("omnirush capacity"), V("false_positive", 0.9)]
         )
-        out = verify_findings(findings, backend)
+        out = verify_findings(findings, backend, repo_path=str(tmp_path))
         assert out[0].context["verification"]["status"] == "confirmed"
         assert out[1].context["verification"]["status"] == "needs_review"
         assert "omnirush capacity" in out[1].context["verification"]["error"]

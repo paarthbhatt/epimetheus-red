@@ -84,6 +84,7 @@ STATUS_NEEDS_REVIEW = "needs_review"
 STATUS_SUSPECTED_FP = "suspected_fp"
 
 EVIDENCE_KIND = "llm_verification"
+SNIPPET_ANCHOR_FAILURE_REASON = "snippet-anchor validation failed"
 
 
 def classify_verdict(v: Verdict) -> str:
@@ -97,6 +98,64 @@ def classify_verdict(v: Verdict) -> str:
             else STATUS_NEEDS_REVIEW
         )
     return STATUS_NEEDS_REVIEW  # unclear/garbage verdicts always go to a human
+
+
+def _iter_payload_snippets(payload: Any):
+    """Yield non-empty snippets from the platform and native evidence shapes."""
+    if isinstance(payload, dict):
+        snippet = payload.get("snippet")
+        if isinstance(snippet, str) and snippet.strip():
+            yield snippet
+        for nested in payload.values():
+            if isinstance(nested, (dict, list, tuple)):
+                yield from _iter_payload_snippets(nested)
+    elif isinstance(payload, (list, tuple)):
+        for item in payload:
+            yield from _iter_payload_snippets(item)
+
+
+def _finding_location(finding: Finding) -> tuple[str, int] | None:
+    """Return the first parseable ``file:line`` location on a finding."""
+    for affected in finding.affected:
+        if not isinstance(affected, str) or ":" not in affected:
+            continue
+        file_name, line_text = affected.rsplit(":", 1)
+        try:
+            line = int(line_text)
+        except ValueError:
+            continue
+        if file_name and line > 0:
+            return file_name, line
+    return None
+
+
+def _has_snippet_anchor(finding: Finding, repo_path: str | None) -> bool:
+    """Check that an evidence snippet is present at the cited source location.
+
+    Snippets are compared using stripped line text and exact containment. The
+    cited line and its three-line neighborhood are the only source text used;
+    a snippet elsewhere in the file cannot make a finding shippable.
+    """
+    if not repo_path:
+        return False
+    location = _finding_location(finding)
+    if location is None:
+        return False
+    file_name, line = location
+    try:
+        source_lines = (Path(repo_path) / file_name).read_text(encoding="utf-8").splitlines()
+    except (OSError, UnicodeError):
+        return False
+
+    start = max(0, line - 1 - 3)
+    end = min(len(source_lines), line - 1 + 3 + 1)
+    window = "\n".join(source_line.strip() for source_line in source_lines[start:end])
+    for evidence in finding.evidence:
+        for raw_snippet in _iter_payload_snippets(evidence.payload):
+            snippet = "\n".join(part.strip() for part in raw_snippet.splitlines()).strip()
+            if snippet and snippet in window:
+                return True
+    return False
 
 
 def verify_findings(
@@ -141,6 +200,10 @@ def verify_findings(
             }
             if backend.model:
                 info["model"] = backend.model
+            if status == STATUS_CONFIRMED and not _has_snippet_anchor(f, repo_path):
+                status = STATUS_NEEDS_REVIEW
+                info["status"] = status
+                info["reason"] = SNIPPET_ANCHOR_FAILURE_REASON
             blob = verdict_json_blob(verdict)
             evidence = [
                 Evidence(

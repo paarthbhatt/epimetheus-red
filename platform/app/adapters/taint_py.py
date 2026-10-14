@@ -255,6 +255,15 @@ def _sanitize_kind(call: ast.Call) -> str | None:
         return "realpath"
     if dotted in ("int", "float"):
         return "cast"
+    if dotted in (
+        "secrets.token_hex",
+        "secrets.token_urlsafe",
+        "token_hex",
+        "token_urlsafe",
+        "uuid.uuid4",
+        "uuid4",
+    ):
+        return "generated"
     return None
 
 
@@ -274,6 +283,12 @@ def _tainted_names(expr: ast.AST, tainted: set[str]) -> list[str]:
 
 
 def _expr_taints(expr: ast.AST, tainted: set[str]) -> bool:
+    # Server-generated randomness is an opaque value: arguments such as the
+    # byte-length passed to token_hex do not become part of the returned path
+    # segment.  Keep checking the surrounding expression so an independently
+    # interpolated user value still carries taint.
+    if isinstance(expr, ast.Call) and _sanitize_kind(expr) == "generated":
+        return False
     # ``ast.JoinedStr`` is the AST node for an f-string.  Its literal pieces
     # are safe, but each ``FormattedValue`` is an interpolated expression and
     # must be checked recursively rather than treating the whole string as a
@@ -724,7 +739,7 @@ class _ModuleAnalyzer:
         elif isinstance(stmt, ast.Return):
             if stmt.value is not None:
                 if isinstance(stmt.value, ast.Call) and _sanitize_kind(stmt.value) in (
-                    "cast", "shlex_quote"
+                    "cast", "shlex_quote", "generated"
                 ):
                     return
                 if _expr_taints(stmt.value, tainted):
@@ -775,6 +790,14 @@ class _ModuleAnalyzer:
         # sanitizers
         if isinstance(value, ast.Call):
             san = _sanitize_kind(value)
+            if san == "generated":
+                # A fresh server-generated value replaces any prior value in
+                # the target; do not retain stale taint from an overwritten
+                # user-controlled variable.
+                for tgt in _targets_of(targets):
+                    tainted.discard(tgt)
+                    taint_meta.pop(tgt, None)
+                return
             if san in ("cast", "shlex_quote", "basename"):
                 return  # sanitizer: flow killed (basename/secure_filename strip dirs)
 
@@ -885,7 +908,7 @@ class _ModuleAnalyzer:
         """Find existing or inline sources in a regex SUBJECT, honoring sanitizers."""
         kind = None
         if isinstance(expr, ast.Call):
-            if _sanitize_kind(expr) in {"cast", "shlex_quote", "basename"}:
+            if _sanitize_kind(expr) in {"cast", "shlex_quote", "basename", "generated"}:
                 return None
             if _dotted(expr.func) == "input":
                 kind = "input"

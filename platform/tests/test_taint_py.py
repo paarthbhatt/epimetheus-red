@@ -359,6 +359,38 @@ class TestEngineUnitBehavior(unittest.TestCase):
         fs = self._scan_src(src)
         self.assertFalse(any(x.engine_finding_id == "TAINT-CMD-001" for x in fs))
 
+    def test_server_generated_random_path_components_are_not_tainted(self) -> None:
+        constructors = (
+            "secrets.token_hex(user_filename)",
+            "secrets.token_urlsafe(user_filename)",
+            "uuid.uuid4(user_filename)",
+        )
+        for constructor in constructors:
+            with self.subTest(constructor=constructor):
+                src = (
+                    "import secrets, uuid\n"
+                    "def f(user_filename):\n"
+                    "    generated = user_filename\n"
+                    f"    generated = {constructor}\n"
+                    "    open(str(generated))\n"
+                )
+                fs = self._scan_src(src)
+                self.assertFalse(
+                    any(x.engine_finding_id == "TAINT-PATH-001" for x in fs),
+                    constructor,
+                )
+
+    def test_user_filename_stays_tainted_when_combined_with_generated_component(self) -> None:
+        src = (
+            "import secrets, uuid\n"
+            "def f(request, user_filename):\n"
+            "    generated = secrets.token_hex(user_filename)\n"
+            "    path = f\"{generated}-{request.files['f'].filename}\"\n"
+            "    open(path)\n"
+        )
+        fs = self._scan_src(src)
+        self.assertTrue(any(x.engine_finding_id == "TAINT-PATH-001" for x in fs))
+
     def test_parameterized_sql_not_flagged(self) -> None:
         src = (
             "def q(db, uid):\n"
