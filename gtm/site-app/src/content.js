@@ -210,6 +210,7 @@ export const PROOF = [
   { v: '5', unit: 'engines', label: 'Code, prompts, model, MCP authorization and agent runtime, fanned out by one orchestrator.', src: 'app/campaign' },
   { v: '11', unit: 'findings', label: 'From one campaign on the SupportBot reference target: 4 critical, 3 high, 1 medium, 3 low.', src: 'campaign camp-90b03b932dd4' },
   { v: '10 → 25', unit: 'posture', label: 'After the hardened build: verdict improved, zero regressions.', src: 'demo-target vs demo-target-hardened' },
+  { v: '15 / 33', unit: 'seeded bugs located', label: 'Measured recall on 7 known-truth vulnerable apps, every finding LLM-verified before it ships. We publish the misses too.', src: 'external-validation/results/eval/_aimode-matrix.json' },
   { v: '400 / 401', unit: 'on replay', label: 'The injection-to-refund path replayed after the fix: rejected at ingress, refused at the tool.', src: 'gtm/content/demo-teardown.md' },
   { v: '6', unit: 'threat classes', label: 'A documented attack catalog of 18 named vectors, cross-mapped to OWASP LLM Top 10 and MITRE ATLAS.', src: 'ai-red-teaming/attack-catalog.md' },
   { v: '216', unit: 'automated tests', label: 'Cover the adapters, campaign, lifecycle, verification layer, graph, discovery, retest, regression, report and Trust Center.', src: 'platform/tests' },
