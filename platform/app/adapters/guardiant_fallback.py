@@ -38,16 +38,18 @@ except ImportError:
 # secret FPs were doc placeholders (sk-xxx, sk-...), test fixtures
 # (sk_test3, explicit-key), example names (my-secret-key, YourApiKey,
 # SUPABASE_PUBLIC_API_KEY) and commented-out config lines. The guard now
-# covers those shapes explicitly.
+# covers those shapes explicitly. A value ending in "key" alone is not a
+# placeholder; retain key labels / env names without excluding passphrases.
 _SECRET_PLACEHOLDER_RE = re.compile(
     r"""^(?:
-        your[_-] | example | changeme$ | placeholder | dummy | sample |
+        your[_-]? | example | changeme$ | placeholder | dummy | sample |
         <.*> | \$\{.*\} | \{\{.*\}\} | os\.environ | process\.env |
         xxx+ | \.\.\. | \.\.+ | none$ | null$ | true$ | false$ |
         test | redacted | fixme | todo | tbd |
         my[_-] | fake | stub | mock | dummy |
         sk-?(?:xxx|test|\.\.\.)[a-z0-9_-]* $ |
-        [a-z0-9_]*key$ |
+        (?:api|secret|private|access|public|anon|explicit)[_-]?key$ |
+        (?-i:[A-Z][A-Z0-9_]*KEY)$ |
         [a-z0-9_]*example[a-z0-9_]*$
     )""",
     re.IGNORECASE | re.VERBOSE,
@@ -86,6 +88,10 @@ def _shannon_entropy(s: str) -> float:
 #      Slack xox*-, and PEM private-key blocks).
 _SECRET_NAME_RE = re.compile(
     r"""(?ix)
+    (?:
+        (?P<subscript>\[)\s*(?P<key_quote>['"])
+        (?:[a-z_]\w*[_-])?
+    )?
     (?P<name>
         password | passwd | pwd |
         secret(?:[_-]?key)? | client[_-]?secret |
@@ -94,8 +100,9 @@ _SECRET_NAME_RE = re.compile(
         (?:auth|access|refresh|session|bearer)[_-]?token | token |
         credential
     )
+    (?(subscript)(?P=key_quote)\s*\])
     \s*[:=]\s*
-    ['"](?P<val>[^'"\s]{6,})['"]
+    (?P<value_quote>['"])(?P<val>[^'"\s]{6,})(?P=value_quote)
     """
 )
 
@@ -142,23 +149,24 @@ _SECRET_PATTERNS = [
 def _match_secret(
     line: str, *, allow_name_context: bool = True,
 ) -> tuple[str, Severity, str] | None:
-    """Return (title, severity, rule_id) if a line holds a hardcoded secret.
+    """Return (title, severity, rule_id) for a heuristic secret candidate.
 
-    Name-context matches are filtered through the placeholder guard so env
-    indirection / doc examples (the safe lookalikes) do not fire; high-signal
-    provider-prefix patterns fire unconditionally.
+    Name-context rules recognize bare/attribute names and quoted subscript
+    keys assigned single-line string literals. Placeholder, comment, fixture,
+    and test/doc guards run before accepting name-context values, which must
+    have >=12 characters and >=3.0 bits/char of Shannon entropy. Recognized
+    name-context placeholders cannot fall through to a provider-prefix hit.
 
-    Precision hardening (external-validation corpus, 2026-10-12): commented
-    lines, test-fixture identifiers, public/example key names, and low-entropy
-    name-context values are suppressed. Provider-prefix patterns still fire
-    but the same test/comment suppression applies. In test/doc files the
-    NAME-CONTEXT family is suppressed entirely (synthetic fixtures like
-    api_key="sk_test3" are the corpus's dominant FP); provider-prefix shapes
-    still fire there because a real key leaking into a test is a genuine find.
+    These are lexical heuristics, not proof of a usable credential: labels or
+    development defaults can be false positives (including ordinary phrases
+    ending in "key"). Short/low-entropy real secrets, multiline assignments,
+    and runtime expressions can be missed. Provider-prefix patterns also run
+    without a secret name or in test/doc files, subject to placeholder and
+    line/comment guards above.
     """
     stripped = line.strip()
-    # Comments are never live credentials (corpus: migration-guide.md, FAQ,
-    # commented-out client config in _openai_client.py).
+    # Suppress leading comments as a precision heuristic (corpus: migration
+    # guides and commented-out client config), not proof they contain no key.
     if _SECRET_COMMENT_RE.match(stripped):
         return None
     lowered = stripped.lower()
@@ -166,20 +174,20 @@ def _match_secret(
         return None
 
     m = _SECRET_NAME_RE.search(line)
-    if m and not _SECRET_PLACEHOLDER_RE.match(m.group("val").strip()):
-        if not allow_name_context:
-            return None
+    if m:
         val = m.group("val").strip()
-        # Name-context values must look credential-grade: some entropy and
-        # length. "my-secret-key" (0.9 bits/char) is a placeholder, not a key.
-        # Threshold: real keys run 3.0+ bits/char at >=16 chars.
-        if len(val) < 12 or _shannon_entropy(val) < 3.0:
+        if _SECRET_PLACEHOLDER_RE.match(val):
             return None
-        return (
-            "Hardcoded Secret / Credential",
-            Severity.HIGH,
-            "VCVF-SEC-001",
-        )
+        if allow_name_context:
+            # Keep the existing floor: the R4 key-suffix case already exceeds
+            # 3.0 bits/char, so accepting it needs no entropy relaxation.
+            if len(val) < 12 or _shannon_entropy(val) < 3.0:
+                return None
+            return (
+                "Hardcoded Secret / Credential",
+                Severity.HIGH,
+                "VCVF-SEC-001",
+            )
     for pattern, title, severity, rule_id in _SECRET_PATTERNS:
         if pattern.search(line):
             return (title, severity, rule_id)
@@ -787,45 +795,264 @@ _PHP_LITERAL_RHS_RE = re.compile(
 
 
 def _scan_js(rel_path: str, lines: list[str], repo_root: str) -> list[Finding]:
-    """Regex scan of JS/TS source for eval/exec-style arbitrary code execution.
+    """Lightweight, function-local JS/TS dataflow; not a JavaScript parser.
 
-    The fallback has no JS parser, so this is a line scan. Leading-line comments
-    are stripped so a commented example does not fire; `.exec(` only counts when
-    the file imports child_process, so `regex.exec()` is not mistaken for a
-    command execution.
+    Track request properties through assignments, concatenation and simple
+    template interpolation. Keep path taint separate: basename is not a SQL
+    or shell sanitizer. Only the SQL/path/command argument is a sink, not bound
+    parameters, file contents or shell-free argv. Report actual sink lines.
+
+    SQL helper parameters are *potential* external inputs (lower confidence),
+    allowing data-access modules without req objects to be scanned. This can
+    flag helpers called only with trusted values. There is no call graph,
+    branch/loop fixpoint, destructuring propagation or general JS grammar;
+    validation in another function, aliases of APIs and nested templates may
+    cause false positives/negatives. Findings remain unverified heuristics.
     """
+    # Tokens retain source lines, while comments and quoted examples cannot
+    # masquerade as calls. Keeping literals whole also handles URLs and braces.
+    lexer = re.compile(
+        r"(?P<skip>\s+|//[^\n]*|/\*[\s\S]*?\*/)"
+        r"|(?:'(?:\\.|[^'\\])*'|\"(?:\\.|[^\"\\])*\"|`(?:\\.|[^`\\])*`)"
+        r"|[$A-Za-z_][$\w]*|===|!==|=>|\+=|==|!=|&&|\|\||\?\?|\?\.|.",
+        re.DOTALL,
+    )
+
+    def tokenize(source: str) -> tuple[list[str], list[int]]:
+        words, locations = [], []
+        line = 1
+        for match in lexer.finditer(source):
+            text = match.group()
+            if match.lastgroup != "skip":
+                words.append(text)
+                locations.append(line)
+            line += text.count("\n")
+        return words, locations
+
+    words, locations = tokenize("\n".join(lines))
+    pairs: dict[int, int] = {}
+    stack: list[int] = []
+    for pos, word in enumerate(words):
+        if word in ("(", "[", "{"):
+            stack.append(pos)
+        elif word in (")", "]", "}") and stack:
+            start = stack[-1]
+            if words[start] == {")": "(", "]": "[", "}": "{"}[word]:
+                stack.pop()
+                pairs[start], pairs[pos] = pos, start
+
+    def arguments(start: int, end: int) -> list[tuple[int, int]]:
+        """Split only at top-level commas, including multiline arguments."""
+        result = []
+        left = pos = start
+        while pos < end:
+            if words[pos] == ",":
+                result.append((left, pos))
+                left = pos + 1
+            elif words[pos] in ("(", "[", "{") and pos in pairs:
+                pos = pairs[pos]
+            pos += 1
+        if left < end:
+            result.append((left, end))
+        return result
+
+    # Facts: request taint, unsanitized path taint, possible SQL input, built SQL.
+    clean = (False, False, False, False)
+    scopes: list[dict[str, tuple[bool, bool, bool, bool]]] = [{}]
+
+    def value(expr: list[str], depth: int = 0) -> tuple[bool, bool, bool, bool]:
+        facts = [False, False, False, False]
+        pos = 0
+        while pos < len(expr):
+            word = expr[pos]
+            part = clean
+            if word.startswith("`"):
+                # Simple ${expression}, not arbitrary nested template grammar.
+                if depth < 12:
+                    for match in re.finditer(r"(?<!\\)\$\{([^{}]*)\}", word):
+                        inner = value(tokenize(match.group(1))[0], depth + 1)
+                        part = tuple(a or b for a, b in zip(part, inner))
+                part = (part[0], part[1], part[2], part[2] or part[3])
+            elif word.startswith(("'", '"')):
+                pass
+            elif expr[pos:pos + 4] == ["path", ".", "basename", "("]:
+                end, nesting = pos + 4, 1
+                while end < len(expr) and nesting:
+                    nesting += (expr[end] == "(") - (expr[end] == ")")
+                    end += 1
+                if depth < 12:
+                    inner = value(expr[pos + 4:end - 1], depth + 1)
+                    part = (inner[0], False, inner[2], inner[3])
+                pos = end - 1
+            elif (expr[pos:pos + 2] == ["req", "."] and pos + 2 < len(expr)
+                  and expr[pos + 2] in {"query", "body", "params", "cookies"}):
+                part = (True, True, True, False)
+            elif pos == 0 or expr[pos - 1] not in (".", "?."):
+                part = scopes[-1].get(word, clean)
+            facts = [a or b for a, b in zip(facts, part)]
+            pos += 1
+        facts[3] |= facts[2] and any(op in expr for op in ("+", "+="))
+        return tuple(facts)
+
+    # Recognize child_process bindings, rather than every object's .exec().
+    command_names: dict[str, str] = {}
+    command_objects: set[str] = set()
+    code = " ".join(words)
+    bindings = []
+    for match in re.finditer(
+        r"\b(?:const|let|var)\s+(\{[^{}]*\}|[$\w]+)\s*=\s*require\s*\(\s*"
+        r"(['\"])(?:node:)?child_process\2\s*\)", code,
+    ):
+        bindings.append(match.group(1))
+    for match in re.finditer(
+        r"\bimport\s+([^;]+?)\s+from\s*(['\"])(?:node:)?child_process\2", code,
+    ):
+        bindings.append(match.group(1))
+    for binding in bindings:
+        if binding.startswith("{"):
+            for item in binding.strip("{} ").split(","):
+                match = re.fullmatch(
+                    r"\s*(exec|execSync|spawn|execFile)(?:\s*(?::|as)\s*([$\w]+))?\s*",
+                    item,
+                )
+                if match:
+                    command_names[match.group(2) or match.group(1)] = match.group(1)
+        else:
+            command_objects.add(binding.removeprefix("* as ").strip())
+
+    # A scope is a function/route-handler range, NOT each object-literal brace.
+    # Nested callbacks inherit outer facts, and their locals cannot leak back.
+    functions: dict[int, list[str]] = {}
+    for pos, word in enumerate(words):
+        start = end = -1
+        body = -1
+        if word == "function":
+            start = pos + 1
+            if start < len(words) and words[start] == "*":
+                start += 1
+            if start < len(words) and words[start] != "(":
+                start += 1
+            if start in pairs and words[start] == "(":
+                end = pairs[start]
+                body = end + 1
+        elif word == "=>" and pos:
+            body = pos + 1
+            if words[pos - 1] == ")" and pos - 1 in pairs:
+                start, end = pairs[pos - 1], pos - 1
+            else:
+                start, end = pos - 2, pos
+        if 0 <= body < len(words) and words[body] == "{" and body in pairs:
+            functions[body] = [
+                words[left] for left, _ in arguments(start + 1, end)
+                if re.fullmatch(r"[$A-Za-z_][$\w]*", words[left])
+            ]
+
+    def assignment_end(start: int) -> int:
+        pos = start
+        continuation = {"=", "+", "+=", "||", "&&", "??", "?", ":", ".", "?."}
+        while pos < len(words):
+            if words[pos] in (";", ",", "}", ")"):
+                break
+            if (pos > start and locations[pos] > locations[pos - 1]
+                    and words[pos - 1] not in continuation
+                    and words[pos] not in continuation):
+                break
+            if words[pos] in ("(", "[", "{") and pos in pairs:
+                pos = pairs[pos]
+            pos += 1
+        return pos
+
     findings: list[Finding] = []
-    joined = "\n".join(lines)
-    uses_child_process = "child_process" in joined or "node:child_process" in joined
-    for idx, raw in enumerate(lines, start=1):
-        code = raw.split("//", 1)[0]
-        stripped = raw.strip()
-        if _JS_EVAL_RE.search(code):
-            findings.append(_build_finding(
-                "VCVF-JS-EVAL-001",
-                "Arbitrary Code Execution via eval()",
-                "eval() executes its string argument as code (CWE-95). If any part is "
-                "attacker-influenced this is remote code execution; use JSON.parse or an "
-                "explicit dispatch table instead.",
-                Severity.CRITICAL, rel_path, idx, "code_execution", repo_root, stripped,
-            ))
-        elif _JS_NEW_FUNCTION_RE.search(code):
-            findings.append(_build_finding(
-                "VCVF-JS-EVAL-002",
-                "Dynamic Code Execution via new Function()",
-                "new Function(...) compiles a string into executable code (CWE-95), the same "
-                "risk as eval(). Avoid constructing functions from runtime input.",
-                Severity.HIGH, rel_path, idx, "code_execution", repo_root, stripped,
-            ))
-        elif _JS_EXECSYNC_RE.search(code) or (uses_child_process and _JS_EXEC_RE.search(code)):
-            findings.append(_build_finding(
-                "VCVF-JS-CMD-001",
-                "Command Execution via child_process exec",
-                "child_process exec()/execSync() runs its argument through a shell (CWE-78). "
-                "Concatenated input enables command injection; use execFile with an argument "
-                "array and no shell.",
-                Severity.HIGH, rel_path, idx, "command_injection", repo_root, stripped,
-            ))
+    seen: set[tuple[str, int]] = set()
+
+    def report(rule: str, title: str, description: str, category: str,
+               pos: int, *, parameter_only: bool = False) -> None:
+        lineno = locations[pos]
+        if (rule, lineno) in seen:
+            return
+        seen.add((rule, lineno))
+        finding = _build_finding(
+            rule, title, description,
+            Severity.CRITICAL if rule == "VCVF-JS-EVAL-001" else Severity.HIGH,
+            rel_path, lineno, category, repo_root, lines[lineno - 1].strip(),
+        )
+        if parameter_only:
+            finding.context["confidence"] = 0.75
+            finding.context["taint_scope"] = "function_parameter_heuristic"
+        findings.append(finding)
+
+    scope_ends: list[int] = []
+    for pos, word in enumerate(words):
+        if scope_ends and pos == scope_ends[-1]:
+            scope_ends.pop()
+            scopes.pop()
+        if pos in functions:
+            local = scopes[-1].copy()
+            for name in functions[pos]:
+                local[name] = (False, False, name not in {"req", "res", "next"}, False)
+            scopes.append(local)
+            scope_ends.append(pairs[pos])
+        if (word in ("=", "+=") and pos > 0
+                and re.fullmatch(r"[$A-Za-z_][$\w]*", words[pos - 1])
+                and (pos < 2 or words[pos - 2] not in (".", "?."))):
+            expr = words[pos + 1:assignment_end(pos + 1)]
+            if word == "+=":
+                expr = [words[pos - 1], "+"] + expr
+            scopes[-1][words[pos - 1]] = value(expr)
+
+        # Visit call openings in order, including nested/multiline calls.
+        if not re.fullmatch(r"[$A-Za-z_][$\w]*", word):
+            continue
+        if pos and words[pos - 1] in (".", "?.", "function"):
+            continue
+        opening = pos + 1
+        callee = [word]
+        while opening + 1 < len(words) and words[opening] in (".", "?."):
+            callee.append(words[opening + 1])
+            opening += 2
+        if opening not in pairs or words[opening] != "(":
+            continue
+        args = arguments(opening + 1, pairs[opening])
+        first = value(words[args[0][0]:args[0][1]]) if args else clean
+        if callee == ["eval"]:
+            report("VCVF-JS-EVAL-001", "Arbitrary Code Execution via eval()",
+                   "eval() executes its argument as code (CWE-95). Use JSON.parse or "
+                   "an explicit dispatch table instead.", "code_execution", pos)
+        elif callee == ["Function"] and pos and words[pos - 1] == "new":
+            report("VCVF-JS-EVAL-002", "Dynamic Code Execution via new Function()",
+                   "new Function(...) compiles a string into executable code (CWE-95). "
+                   "Avoid constructing functions from runtime input.", "code_execution", pos)
+        elif (callee[0] == "fs" and callee[-1] in {
+                "readFile", "writeFile", "appendFile", "readFileSync", "writeFileSync",
+                "appendFileSync"} and first[1]):
+            report("VCVF-JS-PATH-001", "Path Traversal via request-controlled filesystem path",
+                   "Request input reaches a filesystem path (CWE-22), possibly through "
+                   "path.join(), which does not confine paths. Use basename or enforce "
+                   "a resolved-path allowlist.", "path_traversal", pos)
+        elif (len(callee) == 2 and callee[0] in {"pool", "mysql", "connection"}
+                and callee[1] == "query" and first[2] and first[3]):
+            report("VCVF-JS-SQL-001", "SQL Injection via dynamically constructed query",
+                   "External input is concatenated or interpolated into SQL (CWE-89). "
+                   "Bind values separately and allowlist identifiers; a parameter array "
+                   "does not protect interpolated ORDER BY or other SQL fragments.",
+                   "sql_injection", pos, parameter_only=not first[0])
+        else:
+            method = command_names.get(word) if len(callee) == 1 else None
+            if len(callee) == 2 and callee[0] in command_objects:
+                method = callee[1]
+            shell = any(
+                words[i].strip("'\"") == "shell" and words[i + 1:i + 3] == [":", "true"]
+                for left, right in args[1:] for i in range(left, right - 2)
+            )
+            tainted = first[0]
+            if method in {"spawn", "execFile"}:
+                tainted = shell and any(value(words[left:right])[0] for left, right in args[:2])
+            if method in {"exec", "execSync", "spawn", "execFile"} and tainted:
+                report("VCVF-JS-CMD-001", "Command Injection via child_process shell execution",
+                       "Request input reaches a shell command (CWE-78). Quoting within a "
+                       "template literal does not prevent shell substitution. Use execFile "
+                       "with a fixed executable, an argv array and no shell.",
+                       "command_injection", pos)
     return findings
 
 

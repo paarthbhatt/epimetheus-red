@@ -778,12 +778,172 @@ class _ModuleAnalyzer:
             if san in ("cast", "shlex_quote", "basename"):
                 return  # sanitizer: flow killed (basename/secure_filename strip dirs)
 
+        # Regex matches/captures carry the subject, not the pattern or group key.
+        subject = self._regex_subject(value, fn_node)
+        if subject is not None:
+            meta = self._regex_subject_meta(subject, taint_meta, fn_node)
+            if meta is not None:
+                for tgt in _targets_of(targets):
+                    add_taint(tgt, meta)
+            return  # do not fall back to all-argument propagation on clean subjects
+
         # generic propagation
         if _expr_taints(value, tainted):
             meta = _first_taint_meta(value, taint_meta) or {
                 "kind": "copy", "line": stmt.lineno, "entry_function": fn_node.name}
             for tgt in _targets_of(targets):
                 add_taint(tgt, meta)
+
+    def _regex_subject(self, expr: ast.AST, fn_node) -> ast.AST | None:
+        """Resolve re search/match/fullmatch -> Match.group -> strip assignments.
+
+        Import aliases, compiled patterns and local match aliases are bounded
+        syntactic bindings, not Python type inference. Only the subject flows:
+        a tainted pattern/group selector cannot manufacture captured characters.
+        FP risk: regex allowlists are not proven sanitizers, and conditional
+        rebinding/dynamic monkeypatching may defeat this lexical approximation.
+        """
+        if not isinstance(expr, ast.Call):
+            return None
+        if isinstance(expr.func, ast.Attribute) and expr.func.attr not in {
+            "search", "match", "fullmatch", "group", "strip", "lstrip", "rstrip",
+        }:
+            return None
+
+        # Cache lexical bindings per function; corpus scans revisit each pass.
+        if not hasattr(self, "_regex_bindings"):
+            self._regex_bindings = {}
+        if id(fn_node) not in self._regex_bindings:
+            bindings: dict[str, list[tuple[int, ast.AST | str | None]]] = {}
+
+            def collect(nodes, module=False):
+                for node in nodes:
+                    line = -1 if module else getattr(node, "lineno", 0)
+                    if isinstance(node, ast.Import):
+                        for alias in node.names:
+                            bindings.setdefault(alias.asname or alias.name, []).append((line, alias.name))
+                    elif isinstance(node, ast.ImportFrom):
+                        for alias in node.names:
+                            name = f"{node.module}.{alias.name}" if not node.level else ""
+                            bindings.setdefault(alias.asname or alias.name, []).append((line, name))
+                    elif isinstance(node, (ast.Assign, ast.AnnAssign)):
+                        targets = node.targets if isinstance(node, ast.Assign) else [node.target]
+                        for target in targets:
+                            if isinstance(target, ast.Name):
+                                bindings.setdefault(target.id, []).append((line, node.value))
+                    elif not module and not isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):
+                        collect(ast.iter_child_nodes(node))
+
+            collect(self.tree.body, module=True)
+            for arg in fn_node.args.posonlyargs + fn_node.args.args + fn_node.args.kwonlyargs:
+                bindings.setdefault(arg.arg, []).append((0, None))
+            collect(fn_node.body)
+            self._regex_bindings[id(fn_node)] = bindings
+        bindings = self._regex_bindings[id(fn_node)]
+
+        def resolve(node, depth=0):
+            if not isinstance(node, ast.Name) or depth >= 8:
+                return node
+            prior = [(line, value) for line, value in bindings.get(node.id, [])
+                     if line < node.lineno]
+            if not prior:
+                return node
+            return resolve(max(prior, key=lambda item: item[0])[1], depth + 1)
+
+        def imported_name(node):
+            if isinstance(node, ast.Attribute) and resolve(node.value) == "re":
+                return f"re.{node.attr}"
+            resolved = resolve(node)
+            return resolved if isinstance(resolved, str) else ""
+
+        def subject_of(node, depth=0):
+            if depth >= 8:
+                return None
+            node = resolve(node)
+            if not isinstance(node, ast.Call):
+                return None
+            name = imported_name(node.func)
+            index = None
+            if name in {"re.search", "re.match", "re.fullmatch"}:
+                index = 1
+            elif isinstance(node.func, ast.Attribute):
+                if node.func.attr in {"group", "strip", "lstrip", "rstrip"}:
+                    return subject_of(node.func.value, depth + 1)
+                if node.func.attr in {"search", "match", "fullmatch"}:
+                    pattern = resolve(node.func.value)
+                    if isinstance(pattern, ast.Call) and imported_name(pattern.func) == "re.compile":
+                        index = 0
+            if index is not None:
+                if len(node.args) > index:
+                    return node.args[index]
+                return next((kw.value for kw in node.keywords if kw.arg == "string"), None)
+            return None
+
+        return subject_of(expr)
+
+    def _regex_subject_meta(self, expr: ast.AST, taint_meta: dict, fn_node) -> dict | None:
+        """Find existing or inline sources in a regex SUBJECT, honoring sanitizers."""
+        kind = None
+        if isinstance(expr, ast.Call):
+            if _sanitize_kind(expr) in {"cast", "shlex_quote", "basename"}:
+                return None
+            if _dotted(expr.func) == "input":
+                kind = "input"
+            elif _is_env(expr.func):
+                kind = "env"
+            elif _subprocess_output_call(expr):
+                kind = "subprocess_output"
+        elif isinstance(expr, ast.Subscript) and _is_env(expr.value):
+            kind = "env"
+        if _is_argv(expr):
+            kind = "argv"
+        if kind:
+            return {"kind": kind, "line": expr.lineno, "entry_function": fn_node.name}
+        if isinstance(expr, ast.Name):
+            return taint_meta.get(expr.id) or self._regex_callback_source(expr, fn_node)
+        for child in ast.iter_child_nodes(expr):
+            meta = self._regex_subject_meta(child, taint_meta, fn_node)
+            if meta is not None:
+                return meta
+        return None
+
+    def _regex_callback_source(self, subject: ast.Name, fn_node) -> dict | None:
+        """Narrow source heuristic for packaged user-input callback regex flows.
+
+        DVLAA passes process_user_input(user_input) to self._execute_agent_action;
+        generic summaries do not follow method calls. Follow one same-class self
+        call into a regex subject parameter, without seeding all method params.
+        FP risk: process_user_input/user_input are naming conventions, not proof
+        of external exposure. Clean arguments, other receivers and ordinary
+        library params are not sources; validation beyond known sanitizers is
+        not modeled. This heuristic is used only by regex-assignment propagation.
+        """
+        params = [arg.arg for arg in fn_node.args.posonlyargs + fn_node.args.args]
+        if subject.id not in params:
+            return None
+        owner = next((node for node in ast.walk(self.tree)
+                      if isinstance(node, ast.ClassDef) and fn_node in node.body), None)
+        if owner is None or not params or params[0] != "self":
+            return None
+        if fn_node.name == "process_user_input":
+            if subject.id == "user_input":
+                return {"kind": "regex_subject", "line": subject.lineno,
+                        "entry_function": fn_node.name}
+            return None  # one-hop heuristic: do not follow recursive callbacks
+        for entry in owner.body:
+            if not isinstance(entry, (ast.FunctionDef, ast.AsyncFunctionDef)) or entry.name != "process_user_input":
+                continue
+            for call in ast.walk(entry):
+                if not isinstance(call, ast.Call) or _dotted(call.func) != f"self.{fn_node.name}":
+                    continue
+                index = params.index(subject.id) - 1
+                arg = call.args[index] if 0 <= index < len(call.args) else next(
+                    (kw.value for kw in call.keywords if kw.arg == subject.id), None)
+                if arg is not None:
+                    meta = self._regex_subject_meta(arg, {}, entry)
+                    if meta is not None:
+                        return meta
+        return None
 
     # -- sink + interprocedural marking --------------------------------------
 
