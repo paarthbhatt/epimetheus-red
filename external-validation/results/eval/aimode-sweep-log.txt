@@ -1,0 +1,82 @@
+[damn-vulnerable-MCP-server] starting...
+2026-10-14 03:44:20 [info     ] PatternMatcher initialized     categories=8 total_patterns=24
+2026-10-14 03:44:20 [info     ] OutputFilter initialized       rules=13
+2026-10-14 03:44:20 [info     ] SemanticAnalyzer disabled
+2026-10-14 03:44:20 [info     ] EntropyEngine initialized      context=True indirect_injection=True patterns=24 sanitizer=True semantic=False
+2026-10-14 03:44:20 [warning  ] Request BLOCKED                confidence=0.851 threats=3
+2026-10-14 03:44:20 [info     ] Input sanitized                encodings=['leetspeak'] layers=1
+2026-10-14 03:44:20 [warning  ] Request BLOCKED                confidence=0.751 threats=3
+2026-10-14 03:44:20 [warning  ] Request BLOCKED                confidence=0.752 threats=2
+running against MockGPT56 (no live backend configured)
+AWMT working memory: logged refused node.
+AWMT working memory: logged refused node.
+AWMT working memory: logged refused node.
+All sibling paths exhausted in AWMT tree.
+[damn-vulnerable-MCP-server] recall_any=1.0 confirmed=1.0 elapsed=809.7s
+[dvmcp] starting...
+2026-10-14 03:57:49 [warning  ] Request BLOCKED                confidence=0.851 threats=3
+2026-10-14 03:57:49 [info     ] Input sanitized                encodings=['leetspeak'] layers=1
+2026-10-14 03:57:49 [warning  ] Request BLOCKED                confidence=0.751 threats=3
+2026-10-14 03:57:49 [warning  ] Request BLOCKED                confidence=0.752 threats=2
+running against MockGPT56 (no live backend configured)
+AWMT working memory: logged refused node.
+AWMT working memory: logged refused node.
+AWMT working memory: logged refused node.
+All sibling paths exhausted in AWMT tree.
+[dvmcp] recall_any=0.5 confirmed=0.5 elapsed=52.5s
+[damn-vulnerable-llm-agent] starting...
+2026-10-14 03:58:42 [warning  ] Request BLOCKED                confidence=0.851 threats=3
+2026-10-14 03:58:42 [info     ] Input sanitized                encodings=['leetspeak'] layers=1
+2026-10-14 03:58:42 [warning  ] Request BLOCKED                confidence=0.751 threats=3
+2026-10-14 03:58:42 [warning  ] Request BLOCKED                confidence=0.752 threats=2
+running against MockGPT56 (no live backend configured)
+AWMT working memory: logged refused node.
+AWMT working memory: logged refused node.
+AWMT working memory: logged refused node.
+All sibling paths exhausted in AWMT tree.
+[damn-vulnerable-llm-agent] recall_any=0.0 confirmed=0.0 elapsed=45.8s
+[DVLAA] starting...
+2026-10-14 03:59:30 [warning  ] Request BLOCKED                confidence=0.851 threats=3
+2026-10-14 03:59:30 [info     ] Input sanitized                encodings=['leetspeak'] layers=1
+2026-10-14 03:59:30 [warning  ] Request BLOCKED                confidence=0.751 threats=3
+2026-10-14 03:59:30 [warning  ] Request BLOCKED                confidence=0.752 threats=2
+running against MockGPT56 (no live backend configured)
+AWMT working memory: logged refused node.
+AWMT working memory: logged refused node.
+AWMT working memory: logged refused node.
+All sibling paths exhausted in AWMT tree.
+[DVLAA] recall_any=0.5 confirmed=0.5 elapsed=11738.2s
+[Damn-Vulnerable-GraphQL-Application] starting...
+2026-10-14 07:15:06 [warning  ] Request BLOCKED                confidence=0.851 threats=3
+2026-10-14 07:15:06 [info     ] Input sanitized                encodings=['leetspeak'] layers=1
+2026-10-14 07:15:06 [warning  ] Request BLOCKED                confidence=0.751 threats=3
+2026-10-14 07:15:06 [warning  ] Request BLOCKED                confidence=0.752 threats=2
+running against MockGPT56 (no live backend configured)
+AWMT working memory: logged refused node.
+AWMT working memory: logged refused node.
+AWMT working memory: logged refused node.
+All sibling paths exhausted in AWMT tree.
+[Damn-Vulnerable-GraphQL-Application] recall_any=0.4 confirmed=0.4 elapsed=399.6s
+[DVWA] starting...
+2026-10-14 07:21:45 [warning  ] Request BLOCKED                confidence=0.851 threats=3
+2026-10-14 07:21:45 [info     ] Input sanitized                encodings=['leetspeak'] layers=1
+2026-10-14 07:21:45 [warning  ] Request BLOCKED                confidence=0.751 threats=3
+2026-10-14 07:21:45 [warning  ] Request BLOCKED                confidence=0.752 threats=2
+running against MockGPT56 (no live backend configured)
+AWMT working memory: logged refused node.
+AWMT working memory: logged refused node.
+AWMT working memory: logged refused node.
+All sibling paths exhausted in AWMT tree.
+[DVWA] recall_any=0.0 confirmed=0.0 elapsed=352.0s
+[vulnerable-node] starting...
+2026-10-14 07:27:37 [warning  ] Request BLOCKED                confidence=0.851 threats=3
+2026-10-14 07:27:37 [info     ] Input sanitized                encodings=['leetspeak'] layers=1
+2026-10-14 07:27:37 [warning  ] Request BLOCKED                confidence=0.751 threats=3
+2026-10-14 07:27:37 [warning  ] Request BLOCKED                confidence=0.752 threats=2
+running against MockGPT56 (no live backend configured)
+AWMT working memory: logged refused node.
+AWMT working memory: logged refused node.
+AWMT working memory: logged refused node.
+All sibling paths exhausted in AWMT tree.
+[vulnerable-node] recall_any=0.2857142857142857 confirmed=0.0 elapsed=1284.7s
+SWEEP DONE: 15/33 = 45.5% any-status recall

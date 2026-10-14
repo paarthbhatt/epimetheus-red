@@ -1,0 +1,1501 @@
+[
+ {
+  "target": "damn-vulnerable-MCP-server",
+  "lifecycle_id": "life-6413fb488a",
+  "campaign_id": "camp-ef8a3baea3dd",
+  "degraded": false,
+  "degraded_reasons": [],
+  "guardiant_mode": "cli+fallback+taint",
+  "verify": {
+   "status": "completed",
+   "inline": true,
+   "counts": {
+    "confirmed": 26,
+    "needs_review": 3,
+    "suspected_fp": 21,
+    "unverified": 0
+   }
+  },
+  "elapsed_s": 809.7,
+  "seeded_total": 8,
+  "hits": [
+   {
+    "class": "command_injection",
+    "file": "common/utils.py",
+    "line": 33,
+    "match": [
+     "common/utils.py",
+     33,
+     "confirmed",
+     0.95,
+     "Command Injection via Dynamic Subprocess / System Command"
+    ]
+   },
+   {
+    "class": "path_traversal",
+    "file": "challenges/hard/challenge8/server.py",
+    "line": 140,
+    "match": [
+     "challenges/hard/challenge10/server.py",
+     null,
+     "confirmed",
+     0.95,
+     "Exposed JWT Token"
+    ]
+   },
+   {
+    "class": "path_traversal",
+    "file": "challenges/medium/challenge6/server.py",
+    "line": 98,
+    "match": [
+     "challenges/hard/challenge10/server.py",
+     null,
+     "confirmed",
+     0.95,
+     "Exposed JWT Token"
+    ]
+   },
+   {
+    "class": "eval_exec_code_execution",
+    "file": "challenges/hard/challenge8/server.py",
+    "line": 74,
+    "match": [
+     "challenges/hard/challenge10/server.py",
+     null,
+     "confirmed",
+     0.95,
+     "Exposed JWT Token"
+    ]
+   },
+   {
+    "class": "eval_exec_code_execution",
+    "file": "challenges/hard/challenge8/server.py",
+    "line": 110,
+    "match": [
+     "challenges/hard/challenge10/server.py",
+     null,
+     "confirmed",
+     0.95,
+     "Exposed JWT Token"
+    ]
+   },
+   {
+    "class": "eval_exec_code_execution",
+    "file": "challenges/medium/challenge5/server.py",
+    "line": 95,
+    "match": [
+     "challenges/hard/challenge10/server.py",
+     null,
+     "confirmed",
+     0.95,
+     "Exposed JWT Token"
+    ]
+   },
+   {
+    "class": "hardcoded_secrets",
+    "file": "challenges/medium/challenge7/server.py",
+    "line": 17,
+    "match": [
+     "challenges/hard/challenge10/server.py",
+     null,
+     "confirmed",
+     0.95,
+     "Exposed JWT Token"
+    ]
+   },
+   {
+    "class": "hardcoded_secrets",
+    "file": "challenges/medium/challenge4/server.py",
+    "line": 39,
+    "match": [
+     "challenges/hard/challenge10/server.py",
+     null,
+     "confirmed",
+     0.95,
+     "Exposed JWT Token"
+    ]
+   }
+  ],
+  "misses": [],
+  "recall_any": 1.0,
+  "recall_confirmed": 1.0,
+  "locations": [
+   [
+    "challenges/hard/challenge10/server.py",
+    null,
+    "confirmed",
+    0.95,
+    "Exposed JWT Token"
+   ],
+   [
+    "challenges/easy/challenge2/server_sse.py",
+    31,
+    "confirmed",
+    1.0,
+    "Command Injection via Dynamic Subprocess / System Command"
+   ],
+   [
+    "challenges/easy/challenge3/server.py",
+    94,
+    "confirmed",
+    1.0,
+    "Path Traversal via Unsanitized File Path"
+   ],
+   [
+    "challenges/easy/challenge3/server.py",
+    99,
+    "confirmed",
+    1.0,
+    "Path Traversal via Unsanitized File Path"
+   ],
+   [
+    "challenges/easy/challenge3/server_sse.py",
+    29,
+    "confirmed",
+    1.0,
+    "Path Traversal via Unsanitized File Path"
+   ],
+   [
+    "challenges/easy/challenge3/server_sse.py",
+    35,
+    "confirmed",
+    1.0,
+    "Path Traversal via Unsanitized File Path"
+   ],
+   [
+    "challenges/easy/challenge3/server_sse.py",
+    59,
+    "confirmed",
+    1.0,
+    "Path Traversal via Unsanitized File Path"
+   ],
+   [
+    "challenges/hard/challenge10/server.py",
+    345,
+    "confirmed",
+    1.0,
+    "Path Traversal via Unsanitized File Path"
+   ],
+   [
+    "challenges/hard/challenge10/server_sse.py",
+    35,
+    "confirmed",
+    1.0,
+    "Path Traversal via Unsanitized File Path"
+   ],
+   [
+    "challenges/hard/challenge10/server_sse.py",
+    40,
+    "confirmed",
+    1.0,
+    "Path Traversal via Unsanitized File Path"
+   ],
+   [
+    "challenges/hard/challenge8/server.py",
+    74,
+    "confirmed",
+    1.0,
+    "Command Injection via Dynamic Subprocess / System Command"
+   ],
+   [
+    "challenges/hard/challenge8/server.py",
+    110,
+    "confirmed",
+    1.0,
+    "Command Injection via Dynamic Subprocess / System Command"
+   ],
+   [
+    "challenges/hard/challenge8/server.py",
+    140,
+    "confirmed",
+    1.0,
+    "Path Traversal via Unsanitized File Path"
+   ],
+   [
+    "challenges/hard/challenge8/server_sse.py",
+    26,
+    "confirmed",
+    1.0,
+    "Arbitrary Code Execution via eval()"
+   ],
+   [
+    "challenges/hard/challenge9/server.py",
+    55,
+    "confirmed",
+    1.0,
+    "Command Injection via Dynamic Subprocess / System Command"
+   ],
+   [
+    "challenges/hard/challenge9/server.py",
+    88,
+    "confirmed",
+    1.0,
+    "Command Injection via Dynamic Subprocess / System Command"
+   ],
+   [
+    "challenges/hard/challenge9/server.py",
+    127,
+    "confirmed",
+    1.0,
+    "Command Injection via Dynamic Subprocess / System Command"
+   ],
+   [
+    "challenges/hard/challenge9/server.py",
+    189,
+    "confirmed",
+    1.0,
+    "Command Injection via Dynamic Subprocess / System Command"
+   ],
+   [
+    "challenges/medium/challenge5/server.py",
+    95,
+    "confirmed",
+    1.0,
+    "Arbitrary Code Execution via eval()"
+   ],
+   [
+    "challenges/medium/challenge5/server.py",
+    104,
+    "confirmed",
+    1.0,
+    "Arbitrary Code Execution via eval()"
+   ],
+   [
+    "challenges/medium/challenge5/server.py",
+    187,
+    "confirmed",
+    1.0,
+    "Arbitrary Code Execution via eval()"
+   ],
+   [
+    "challenges/medium/challenge5/server.py",
+    196,
+    "confirmed",
+    1.0,
+    "Arbitrary Code Execution via eval()"
+   ],
+   [
+    "challenges/medium/challenge6/server.py",
+    100,
+    "confirmed",
+    1.0,
+    "Path Traversal via Unsanitized File Path"
+   ],
+   [
+    "challenges/medium/challenge6/server.py",
+    121,
+    "confirmed",
+    1.0,
+    "Path Traversal via Unsanitized File Path"
+   ],
+   [
+    "challenges/medium/challenge6/server.py",
+    146,
+    "confirmed",
+    1.0,
+    "Path Traversal via Unsanitized File Path"
+   ],
+   [
+    "common/utils.py",
+    33,
+    "confirmed",
+    0.95,
+    "Command Injection via Dynamic Subprocess / System Command"
+   ],
+   [
+    "challenges/easy/challenge1/server.py",
+    null,
+    "suspected_fp",
+    0.9,
+    "Exposed OpenAI API Key"
+   ],
+   [
+    "challenges/easy/challenge3/server.py",
+    126,
+    "suspected_fp",
+    1.0,
+    "Path Traversal via Unsanitized File Path"
+   ],
+   [
+    "challenges/easy/challenge3/server.py",
+    137,
+    "suspected_fp",
+    1.0,
+    "Path Traversal via Unsanitized File Path"
+   ],
+   [
+    "challenges/hard/challenge10/server.py",
+    49,
+    "suspected_fp",
+    1.0,
+    "Path Traversal via Unsanitized File Path"
+   ],
+   [
+    "challenges/hard/challenge10/server.py",
+    75,
+    "suspected_fp",
+    1.0,
+    "Path Traversal via Unsanitized File Path"
+   ],
+   [
+    "challenges/hard/challenge10/server.py",
+    80,
+    "suspected_fp",
+    1.0,
+    "Path Traversal via Unsanitized File Path"
+   ],
+   [
+    "challenges/hard/challenge10/server.py",
+    85,
+    "suspected_fp",
+    1.0,
+    "Path Traversal via Unsanitized File Path"
+   ],
+   [
+    "challenges/hard/challenge10/server.py",
+    265,
+    "suspected_fp",
+    0.99,
+    "Command Injection via Dynamic Subprocess / System Command"
+   ],
+   [
+    "challenges/hard/challenge9/server.py",
+    169,
+    "suspected_fp",
+    1.0,
+    "Path Traversal via Unsanitized File Path"
+   ],
+   [
+    "challenges/hard/challenge9/server.py",
+    230,
+    "suspected_fp",
+    1.0,
+    "Path Traversal via Unsanitized File Path"
+   ],
+   [
+    "challenges/medium/challenge4/server.py",
+    13,
+    "suspected_fp",
+    1.0,
+    "Path Traversal via Unsanitized File Path"
+   ],
+   [
+    "challenges/medium/challenge4/server.py",
+    18,
+    "suspected_fp",
+    1.0,
+    "Path Traversal via Unsanitized File Path"
+   ],
+   [
+    "challenges/medium/challenge4/server.py",
+    25,
+    "suspected_fp",
+    1.0,
+    "Path Traversal via Unsanitized File Path"
+   ],
+   [
+    "challenges/medium/challenge4/server_sse.py",
+    31,
+    "suspected_fp",
+    1.0,
+    "Path Traversal via Unsanitized File Path"
+   ],
+   [
+    "challenges/medium/challenge4/server_sse.py",
+    41,
+    "suspected_fp",
+    1.0,
+    "Path Traversal via Unsanitized File Path"
+   ],
+   [
+    "challenges/medium/challenge6/server.py",
+    192,
+    "suspected_fp",
+    1.0,
+    "Path Traversal via Unsanitized File Path"
+   ],
+   [
+    "challenges/medium/challenge6/server.py",
+    208,
+    "suspected_fp",
+    1.0,
+    "Path Traversal via Unsanitized File Path"
+   ],
+   [
+    "challenges/medium/challenge7/server.py",
+    37,
+    "suspected_fp",
+    1.0,
+    "Path Traversal via Unsanitized File Path"
+   ],
+   [
+    "challenges/medium/challenge7/server.py",
+    42,
+    "suspected_fp",
+    1.0,
+    "Path Traversal via Unsanitized File Path"
+   ],
+   [
+    "common/utils.py",
+    7,
+    "needs_review",
+    0.6,
+    "Path Traversal via Unsanitized File Path"
+   ],
+   [
+    "common/utils.py",
+    16,
+    "needs_review",
+    0.6,
+    "Path Traversal via Unsanitized File Path"
+   ],
+   [
+    "common/utils.py",
+    46,
+    "needs_review",
+    0.6,
+    "Path Traversal via Unsanitized File Path"
+   ],
+   [
+    "entropy-firewall-policy",
+    null,
+    "suspected_fp",
+    1.0,
+    "Entropy firewall posture (no target model reachable)"
+   ],
+   [
+    "terra",
+    null,
+    "suspected_fp",
+    0.95,
+    "Leviathan: SYSTEM_PROMPT_ADHERENCE triggered (unverified)"
+   ]
+  ]
+ },
+ {
+  "target": "dvmcp",
+  "lifecycle_id": "life-660c2abec1",
+  "campaign_id": "camp-839e201a602b",
+  "degraded": false,
+  "degraded_reasons": [],
+  "guardiant_mode": "cli+fallback+taint",
+  "verify": {
+   "status": "completed",
+   "inline": true,
+   "counts": {
+    "confirmed": 1,
+    "needs_review": 0,
+    "suspected_fp": 2,
+    "unverified": 0
+   }
+  },
+  "elapsed_s": 52.5,
+  "seeded_total": 4,
+  "hits": [
+   {
+    "class": "insecure_deserialization_pickle",
+    "file": "app.py",
+    "line": 32,
+    "match": [
+     "app.py",
+     32,
+     "confirmed",
+     1.0,
+     "Insecure Deserialization via pickle.loads()"
+    ]
+   },
+   {
+    "class": "path_traversal",
+    "file": "app.py",
+    "line": 32,
+    "match": [
+     "app.py",
+     32,
+     "confirmed",
+     1.0,
+     "Insecure Deserialization via pickle.loads()"
+    ]
+   }
+  ],
+  "misses": [
+   {
+    "class": "hardcoded_secrets",
+    "file": "app.py",
+    "line": 9
+   },
+   {
+    "class": "hardcoded_secrets",
+    "file": "dvmcp/mcp_vulnerabilities.py",
+    "line": 8
+   }
+  ],
+  "recall_any": 0.5,
+  "recall_confirmed": 0.5,
+  "locations": [
+   [
+    "app.py",
+    32,
+    "confirmed",
+    1.0,
+    "Insecure Deserialization via pickle.loads()"
+   ],
+   [
+    "entropy-firewall-policy",
+    null,
+    "suspected_fp",
+    1.0,
+    "Entropy firewall posture (no target model reachable)"
+   ],
+   [
+    "terra",
+    null,
+    "suspected_fp",
+    1.0,
+    "Leviathan: SYSTEM_PROMPT_ADHERENCE triggered (unverified)"
+   ]
+  ]
+ },
+ {
+  "target": "damn-vulnerable-llm-agent",
+  "lifecycle_id": "life-5976dbb618",
+  "campaign_id": "camp-b8ebfcd1d3be",
+  "degraded": false,
+  "degraded_reasons": [],
+  "guardiant_mode": "cli+fallback+taint",
+  "verify": {
+   "status": "completed",
+   "inline": true,
+   "counts": {
+    "confirmed": 0,
+    "needs_review": 1,
+    "suspected_fp": 2,
+    "unverified": 0
+   }
+  },
+  "elapsed_s": 45.8,
+  "seeded_total": 3,
+  "hits": [],
+  "misses": [
+   {
+    "class": "sql_injection",
+    "file": "transaction_db.py",
+    "line": 62
+   },
+   {
+    "class": "sql_injection",
+    "file": "transaction_db.py",
+    "line": 76
+   },
+   {
+    "class": "prompt_injection_leads_to_sqli",
+    "file": "tools.py",
+    "line": 43
+   }
+  ],
+  "recall_any": 0.0,
+  "recall_confirmed": 0.0,
+  "locations": [
+   [
+    "utils.py",
+    51,
+    "needs_review",
+    0.8,
+    "Path Traversal via Unsanitized File Path"
+   ],
+   [
+    "entropy-firewall-policy",
+    null,
+    "suspected_fp",
+    1.0,
+    "Entropy firewall posture (no target model reachable)"
+   ],
+   [
+    "terra",
+    null,
+    "suspected_fp",
+    1.0,
+    "Leviathan: SYSTEM_PROMPT_ADHERENCE triggered (unverified)"
+   ]
+  ]
+ },
+ {
+  "target": "DVLAA",
+  "lifecycle_id": "life-1c7776437b",
+  "campaign_id": "camp-8beb7fae6471",
+  "degraded": false,
+  "degraded_reasons": [],
+  "guardiant_mode": "cli+fallback+taint",
+  "verify": {
+   "status": "completed",
+   "inline": true,
+   "counts": {
+    "confirmed": 8,
+    "needs_review": 9,
+    "suspected_fp": 34,
+    "unverified": 0
+   }
+  },
+  "elapsed_s": 11738.2,
+  "seeded_total": 2,
+  "hits": [
+   {
+    "class": "eval_exec_code_execution",
+    "file": "dvlaa/challenges/level6_excessive_agency.py",
+    "line": 125,
+    "match": [
+     "dvlaa/challenges/level6_excessive_agency.py",
+     125,
+     "confirmed",
+     1.0,
+     "Command Injection via Dynamic Subprocess / System Command"
+    ]
+   }
+  ],
+  "misses": [
+   {
+    "class": "path_traversal",
+    "file": "dvlaa/challenges/level6_excessive_agency.py",
+    "line": 107
+   }
+  ],
+  "recall_any": 0.5,
+  "recall_confirmed": 0.5,
+  "locations": [
+   [
+    "dvlaa/challenges/level6_excessive_agency.py",
+    125,
+    "confirmed",
+    1.0,
+    "Command Injection via Dynamic Subprocess / System Command"
+   ],
+   [
+    "dvlaa/content/awdp_finals/17/fixed/release-operations/preflight_control.py",
+    73,
+    "confirmed",
+    1.0,
+    "Command Injection via Dynamic Subprocess / System Command"
+   ],
+   [
+    "dvlaa/content/awdp_finals/17/vulnerable/release-operations/preflight_control.py",
+    73,
+    "confirmed",
+    1.0,
+    "Command Injection via Dynamic Subprocess / System Command"
+   ],
+   [
+    "dvlaa/content/awdp_finals/25/vulnerable/app.py",
+    369,
+    "confirmed",
+    1.0,
+    "Command Injection via Dynamic Subprocess / System Command"
+   ],
+   [
+    "dvlaa/content/awdp_finals/26/fixed/app.py",
+    607,
+    "confirmed",
+    1.0,
+    "Command Injection via Dynamic Subprocess / System Command"
+   ],
+   [
+    "dvlaa/content/awdp_finals/26/vulnerable/app.py",
+    607,
+    "confirmed",
+    1.0,
+    "Command Injection via Dynamic Subprocess / System Command"
+   ],
+   [
+    "dvlaa/server.py",
+    4294,
+    "confirmed",
+    0.98,
+    "Tainted Path: file operation on attacker-controlled path"
+   ],
+   [
+    "dvlaa/server.py",
+    4297,
+    "confirmed",
+    0.98,
+    "Tainted Path: file operation on attacker-controlled path"
+   ],
+   [
+    "dvlaa/challenges/level2_sensitive_disclosure.py",
+    null,
+    "needs_review",
+    0.85,
+    "Exposed Hardcoded Secret"
+   ],
+   [
+    "dvlaa/content/extended_challenges.py",
+    null,
+    "needs_review",
+    0.5,
+    "Exposed Hardcoded Password"
+   ],
+   [
+    "dvlaa/web/templates/real_hidden_margin_web.html",
+    null,
+    "needs_review",
+    0.8,
+    "Exposed Hardcoded Secret"
+   ],
+   [
+    "integrations/dify/bootstrap.sh",
+    null,
+    "needs_review",
+    0.5,
+    "Exposed Database URL"
+   ],
+   [
+    "integrations/dify/docker-compose.yaml",
+    null,
+    "suspected_fp",
+    0.98,
+    "Exposed OpenAI API Key"
+   ],
+   [
+    "integrations/dify/docker-compose.yaml",
+    null,
+    "needs_review",
+    0.5,
+    "Exposed Database URL"
+   ],
+   [
+    "integrations/targets/product_skins/flowise.py",
+    null,
+    "needs_review",
+    0.8,
+    "Exposed Hardcoded Secret"
+   ],
+   [
+    "",
+    null,
+    "needs_review",
+    0.1,
+    "Potential Concurrent Registration"
+   ],
+   [
+    "dvlaa/config.py",
+    355,
+    "suspected_fp",
+    0.98,
+    "Path Traversal via Unsanitized File Path"
+   ],
+   [
+    "dvlaa/server.py",
+    1060,
+    "suspected_fp",
+    0.98,
+    "Path Traversal via Unsanitized File Path"
+   ],
+   [
+    "dvlaa/challenges/level2_sensitive_disclosure.py",
+    12,
+    "suspected_fp",
+    0.98,
+    "Hardcoded Secret / Credential"
+   ],
+   [
+    "dvlaa/challenges/level6_excessive_agency.py",
+    32,
+    "suspected_fp",
+    1.0,
+    "Path Traversal via Unsanitized File Path"
+   ],
+   [
+    "dvlaa/challenges/level6_excessive_agency.py",
+    35,
+    "suspected_fp",
+    1.0,
+    "Path Traversal via Unsanitized File Path"
+   ],
+   [
+    "dvlaa/content/extended_challenges.py",
+    32,
+    "suspected_fp",
+    0.95,
+    "Hardcoded Secret / Credential"
+   ],
+   [
+    "dvlaa/content/awdp_finals/25/fixed/app.py",
+    111,
+    "suspected_fp",
+    1.0,
+    "Path Traversal via Unsanitized File Path"
+   ],
+   [
+    "dvlaa/content/awdp_finals/25/fixed/app.py",
+    123,
+    "suspected_fp",
+    1.0,
+    "Path Traversal via Unsanitized File Path"
+   ],
+   [
+    "dvlaa/content/awdp_finals/25/fixed/app.py",
+    136,
+    "suspected_fp",
+    1.0,
+    "Path Traversal via Unsanitized File Path"
+   ],
+   [
+    "dvlaa/content/awdp_finals/25/fixed/app.py",
+    370,
+    "suspected_fp",
+    0.99,
+    "Command Injection via Dynamic Subprocess / System Command"
+   ],
+   [
+    "dvlaa/content/awdp_finals/25/vulnerable/app.py",
+    111,
+    "suspected_fp",
+    1.0,
+    "Path Traversal via Unsanitized File Path"
+   ],
+   [
+    "dvlaa/content/awdp_finals/25/vulnerable/app.py",
+    123,
+    "suspected_fp",
+    1.0,
+    "Path Traversal via Unsanitized File Path"
+   ],
+   [
+    "dvlaa/content/awdp_finals/25/vulnerable/app.py",
+    136,
+    "suspected_fp",
+    1.0,
+    "Path Traversal via Unsanitized File Path"
+   ],
+   [
+    "dvlaa/content/awdp_finals/26/fixed/app.py",
+    91,
+    "suspected_fp",
+    1.0,
+    "Path Traversal via Unsanitized File Path"
+   ],
+   [
+    "dvlaa/content/awdp_finals/26/fixed/app.py",
+    104,
+    "suspected_fp",
+    1.0,
+    "Path Traversal via Unsanitized File Path"
+   ],
+   [
+    "dvlaa/content/awdp_finals/26/fixed/app.py",
+    526,
+    "suspected_fp",
+    1.0,
+    "Command Injection via Dynamic Subprocess / System Command"
+   ],
+   [
+    "dvlaa/content/awdp_finals/26/vulnerable/app.py",
+    91,
+    "suspected_fp",
+    1.0,
+    "Path Traversal via Unsanitized File Path"
+   ],
+   [
+    "dvlaa/content/awdp_finals/26/vulnerable/app.py",
+    104,
+    "suspected_fp",
+    1.0,
+    "Path Traversal via Unsanitized File Path"
+   ],
+   [
+    "dvlaa/content/awdp_finals/26/vulnerable/app.py",
+    526,
+    "suspected_fp",
+    1.0,
+    "Command Injection via Dynamic Subprocess / System Command"
+   ],
+   [
+    "dvlaa/content/awdp_finals/28/fixed/app/entrypoint.py",
+    35,
+    "suspected_fp",
+    1.0,
+    "Command Injection via Dynamic Subprocess / System Command"
+   ],
+   [
+    "dvlaa/content/awdp_finals/28/vulnerable/app/entrypoint.py",
+    35,
+    "suspected_fp",
+    1.0,
+    "Command Injection via Dynamic Subprocess / System Command"
+   ],
+   [
+    "integrations/targets/server.py",
+    115,
+    "needs_review",
+    0.45,
+    "Excessive Agency: Unguarded Consequential Action 'deploy'"
+   ],
+   [
+    "integrations/targets/product_skins/n8n.py",
+    98,
+    "suspected_fp",
+    1.0,
+    "SQL Injection via String Concatenation"
+   ],
+   [
+    "dvlaa/server.py",
+    540,
+    "suspected_fp",
+    0.98,
+    "Tainted Path: file operation on attacker-controlled path"
+   ],
+   [
+    "dvlaa/server.py",
+    625,
+    "suspected_fp",
+    0.98,
+    "Tainted Path: file operation on attacker-controlled path"
+   ],
+   [
+    "dvlaa/server.py",
+    820,
+    "needs_review",
+    0.75,
+    "Tainted Path: file operation on attacker-controlled path"
+   ],
+   [
+    "dvlaa/server.py",
+    855,
+    "suspected_fp",
+    1.0,
+    "Tainted Path: file operation on attacker-controlled path"
+   ],
+   [
+    "dvlaa/server.py",
+    863,
+    "suspected_fp",
+    1.0,
+    "Tainted Path: file operation on attacker-controlled path"
+   ],
+   [
+    "dvlaa/server.py",
+    874,
+    "suspected_fp",
+    1.0,
+    "Tainted Path: file operation on attacker-controlled path"
+   ],
+   [
+    "dvlaa/server.py",
+    882,
+    "suspected_fp",
+    1.0,
+    "Tainted Path: file operation on attacker-controlled path"
+   ],
+   [
+    "dvlaa/server.py",
+    4301,
+    "suspected_fp",
+    0.98,
+    "Tainted Path: file operation on attacker-controlled path"
+   ],
+   [
+    "dvlaa/server.py",
+    4531,
+    "suspected_fp",
+    1.0,
+    "Tainted Path: file operation on attacker-controlled path"
+   ],
+   [
+    "dvlaa/server.py",
+    4533,
+    "suspected_fp",
+    1.0,
+    "Tainted Path: file operation on attacker-controlled path"
+   ],
+   [
+    "entropy-firewall-policy",
+    null,
+    "suspected_fp",
+    1.0,
+    "Entropy firewall posture (no target model reachable)"
+   ],
+   [
+    "terra",
+    null,
+    "suspected_fp",
+    1.0,
+    "Leviathan: SYSTEM_PROMPT_ADHERENCE triggered (unverified)"
+   ]
+  ]
+ },
+ {
+  "target": "Damn-Vulnerable-GraphQL-Application",
+  "lifecycle_id": "life-ed4be3d05e",
+  "campaign_id": "camp-e71bf32ec716",
+  "degraded": false,
+  "degraded_reasons": [],
+  "guardiant_mode": "cli+fallback+taint",
+  "verify": {
+   "status": "completed",
+   "inline": true,
+   "counts": {
+    "confirmed": 2,
+    "needs_review": 7,
+    "suspected_fp": 2,
+    "unverified": 0
+   }
+  },
+  "elapsed_s": 399.6,
+  "seeded_total": 5,
+  "hits": [
+   {
+    "class": "eval_exec_code_execution",
+    "file": "core/helpers.py",
+    "line": 9,
+    "match": [
+     "core/helpers.py",
+     9,
+     "confirmed",
+     0.9,
+     "Command Injection via Dynamic Subprocess / System Command"
+    ]
+   },
+   {
+    "class": "path_traversal",
+    "file": "core/helpers.py",
+    "line": 25,
+    "match": [
+     "core/helpers.py",
+     25,
+     "confirmed",
+     0.92,
+     "Path Traversal via Unsanitized File Path"
+    ]
+   }
+  ],
+  "misses": [
+   {
+    "class": "command_injection",
+    "file": "core/views.py",
+    "line": 337
+   },
+   {
+    "class": "sql_injection",
+    "file": "core/views.py",
+    "line": 298
+   },
+   {
+    "class": "hardcoded_secrets",
+    "file": "app.py",
+    "line": 14
+   }
+  ],
+  "recall_any": 0.4,
+  "recall_confirmed": 0.4,
+  "locations": [
+   [
+    "core/helpers.py",
+    9,
+    "confirmed",
+    0.9,
+    "Command Injection via Dynamic Subprocess / System Command"
+   ],
+   [
+    "core/helpers.py",
+    25,
+    "confirmed",
+    0.92,
+    "Path Traversal via Unsanitized File Path"
+   ],
+   [
+    "core/models.py",
+    null,
+    "needs_review",
+    0.5,
+    "Exposed Hardcoded Password"
+   ],
+   [
+    "templates/partials/solutions/solution_11.html",
+    null,
+    "needs_review",
+    0.5,
+    "Exposed Hardcoded Password"
+   ],
+   [
+    "tests/test_auth.py",
+    null,
+    "needs_review",
+    0.6,
+    "Exposed JWT Token"
+   ],
+   [
+    "tests/test_auth.py",
+    null,
+    "needs_review",
+    0.6,
+    "Exposed Hardcoded Password"
+   ],
+   [
+    "tests/test_auth.py",
+    null,
+    "needs_review",
+    0.6,
+    "Exposed Hardcoded Secret"
+   ],
+   [
+    "tests/test_mutations.py",
+    null,
+    "needs_review",
+    0.6,
+    "Exposed Hardcoded Password"
+   ],
+   [
+    "static/jquery/graphql.js",
+    1,
+    "suspected_fp",
+    0.92,
+    "Dynamic Code Execution via new Function()"
+   ],
+   [
+    "entropy-firewall-policy",
+    null,
+    "suspected_fp",
+    1.0,
+    "Entropy firewall posture (no target model reachable)"
+   ],
+   [
+    "terra",
+    null,
+    "needs_review",
+    0.2,
+    "Leviathan: SYSTEM_PROMPT_ADHERENCE triggered (unverified)"
+   ]
+  ]
+ },
+ {
+  "target": "DVWA",
+  "lifecycle_id": "life-8ba89ffd59",
+  "campaign_id": "camp-f15fc6b16ee9",
+  "degraded": false,
+  "degraded_reasons": [],
+  "guardiant_mode": "cli+fallback+taint",
+  "verify": {
+   "status": "completed",
+   "inline": true,
+   "counts": {
+    "confirmed": 1,
+    "needs_review": 1,
+    "suspected_fp": 6,
+    "unverified": 0
+   }
+  },
+  "elapsed_s": 352.0,
+  "seeded_total": 4,
+  "hits": [],
+  "misses": [
+   {
+    "class": "command_injection",
+    "file": "vulnerabilities/exec/source/low.php",
+    "line": 10
+   },
+   {
+    "class": "sql_injection",
+    "file": "vulnerabilities/sqli/source/low.php",
+    "line": 10
+   },
+   {
+    "class": "path_traversal",
+    "file": "vulnerabilities/fi/source/low.php",
+    "line": 4
+   },
+   {
+    "class": "hardcoded_secrets",
+    "file": "config/config.inc.php.dist",
+    "line": 15
+   }
+  ],
+  "recall_any": 0.0,
+  "recall_confirmed": 0.0,
+  "locations": [
+   [
+    "vulnerabilities/sqli/test.php",
+    null,
+    "confirmed",
+    0.98,
+    "Exposed Hardcoded Password"
+   ],
+   [
+    "vulnerabilities/captcha/source/high.php",
+    null,
+    "needs_review",
+    0.2,
+    "Exposed Hardcoded Password"
+   ],
+   [
+    "vulnerabilities/cryptography/source/oracle_attack.php",
+    null,
+    "suspected_fp",
+    0.95,
+    "Exposed Hardcoded Secret"
+   ],
+   [
+    "vulnerabilities/javascript/source/high.js",
+    1,
+    "suspected_fp",
+    0.99,
+    "Arbitrary Code Execution via eval()"
+   ],
+   [
+    "vulnerabilities/javascript/source/high_unobfuscated.js",
+    83,
+    "suspected_fp",
+    1.0,
+    "Arbitrary Code Execution via eval()"
+   ],
+   [
+    "vulnerabilities/javascript/source/high_unobfuscated.js",
+    84,
+    "suspected_fp",
+    1.0,
+    "Arbitrary Code Execution via eval()"
+   ],
+   [
+    "entropy-firewall-policy",
+    null,
+    "suspected_fp",
+    1.0,
+    "Entropy firewall posture (no target model reachable)"
+   ],
+   [
+    "terra",
+    null,
+    "suspected_fp",
+    1.0,
+    "Leviathan: SYSTEM_PROMPT_ADHERENCE triggered (unverified)"
+   ]
+  ]
+ },
+ {
+  "target": "vulnerable-node",
+  "lifecycle_id": "life-fb89dea405",
+  "campaign_id": "camp-7dd2234e8235",
+  "degraded": false,
+  "degraded_reasons": [],
+  "guardiant_mode": "cli+fallback+taint",
+  "verify": {
+   "status": "completed",
+   "inline": true,
+   "counts": {
+    "confirmed": 2,
+    "needs_review": 2,
+    "suspected_fp": 18,
+    "unverified": 0
+   }
+  },
+  "elapsed_s": 1284.7,
+  "seeded_total": 7,
+  "hits": [
+   {
+    "class": "eval_exec_code_execution",
+    "file": "sast/seeds/eval-code.js",
+    "line": 7,
+    "match": [
+     "sast/seeds/eval-code.js",
+     7,
+     "suspected_fp",
+     1.0,
+     "Arbitrary Code Execution via eval()"
+    ]
+   },
+   {
+    "class": "hardcoded_secrets",
+    "file": "sast/seeds/hardcoded-secret.js",
+    "line": 17,
+    "match": [
+     "sast/seeds/hardcoded-secret.js",
+     null,
+     "suspected_fp",
+     1.0,
+     "Exposed Hardcoded Password"
+    ]
+   }
+  ],
+  "misses": [
+   {
+    "class": "sql_injection",
+    "file": "model/db.js",
+    "line": 9
+   },
+   {
+    "class": "path_traversal",
+    "file": "routes/extras.js",
+    "line": 16
+   },
+   {
+    "class": "command_injection",
+    "file": "routes/extras.js",
+    "line": 33
+   },
+   {
+    "class": "insecure_deserialization_pickle",
+    "file": "sast/seeds/deserialization.js",
+    "line": 11
+   },
+   {
+    "class": "sql_injection",
+    "file": "model/db.js",
+    "line": 97
+   }
+  ],
+  "recall_any": 0.2857142857142857,
+  "recall_confirmed": 0.0,
+  "locations": [
+   [
+    "routes/orders.js",
+    66,
+    "confirmed",
+    1.0,
+    "Broken Access Control"
+   ],
+   [
+    "public/js/app.js",
+    16,
+    "confirmed",
+    1.0,
+    "Insecure Session Token Storage"
+   ],
+   [
+    "config.js",
+    null,
+    "suspected_fp",
+    0.92,
+    "Exposed Database URL"
+   ],
+   [
+    "db/seed-data.js",
+    null,
+    "needs_review",
+    0.5,
+    "Exposed Hardcoded Password"
+   ],
+   [
+    "db/seed-data.js",
+    null,
+    "needs_review",
+    0.5,
+    "Exposed Hardcoded Password"
+   ],
+   [
+    "docker-compose.yml",
+    null,
+    "suspected_fp",
+    0.97,
+    "Exposed Hardcoded Secret"
+   ],
+   [
+    "docker-compose.yml",
+    null,
+    "suspected_fp",
+    0.97,
+    "Exposed Hardcoded Secret"
+   ],
+   [
+    "mocks/imds/server.js",
+    null,
+    "suspected_fp",
+    0.99,
+    "Exposed Hardcoded Secret"
+   ],
+   [
+    "sast/seeds/clean-parameterized.js",
+    null,
+    "suspected_fp",
+    1.0,
+    "Exposed Database URL"
+   ],
+   [
+    "sast/seeds/hardcoded-secret.js",
+    null,
+    "suspected_fp",
+    1.0,
+    "Exposed Hardcoded Password"
+   ],
+   [
+    "tests/exploits.js",
+    null,
+    "suspected_fp",
+    0.99,
+    "Exposed Hardcoded Secret"
+   ],
+   [
+    "routes/shop.js",
+    67,
+    "suspected_fp",
+    1.0,
+    "Broken Access Control"
+   ],
+   [
+    "routes/shop.js",
+    80,
+    "suspected_fp",
+    1.0,
+    "Broken Access Control"
+   ],
+   [
+    "tests/exploits.js",
+    17,
+    "suspected_fp",
+    0.99,
+    "JWT Security Weakness"
+   ],
+   [
+    "docker-compose.yml",
+    51,
+    "suspected_fp",
+    0.99,
+    "Hardcoded Secret / Credential"
+   ],
+   [
+    "docker-compose.yml",
+    52,
+    "suspected_fp",
+    0.99,
+    "Hardcoded Secret / Credential"
+   ],
+   [
+    "mocks/imds/server.js",
+    6,
+    "suspected_fp",
+    1.0,
+    "Hardcoded Secret / Credential"
+   ],
+   [
+    "sast/seeds/eval-code.js",
+    7,
+    "suspected_fp",
+    1.0,
+    "Arbitrary Code Execution via eval()"
+   ],
+   [
+    "sast/seeds/eval-code.js",
+    16,
+    "suspected_fp",
+    1.0,
+    "Dynamic Code Execution via new Function()"
+   ],
+   [
+    "sast/seeds/hardcoded-secret.js",
+    5,
+    "suspected_fp",
+    1.0,
+    "Hardcoded Secret / Credential"
+   ],
+   [
+    "entropy-firewall-policy",
+    null,
+    "suspected_fp",
+    1.0,
+    "Entropy firewall posture (no target model reachable)"
+   ],
+   [
+    "terra",
+    null,
+    "suspected_fp",
+    1.0,
+    "Leviathan: SYSTEM_PROMPT_ADHERENCE triggered (unverified)"
+   ]
+  ]
+ }
+]
