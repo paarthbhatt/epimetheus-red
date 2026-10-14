@@ -746,6 +746,45 @@ _JS_NEW_FUNCTION_RE = re.compile(r"\bnew\s+Function\s*\(")
 _JS_EXECSYNC_RE = re.compile(r"\bexecSync\s*\(")
 _JS_EXEC_RE = re.compile(r"\.exec\s*\(")
 
+_PHP_COMMAND_RE = re.compile(
+    r"\b(?:shell_exec|system|exec|passthru|popen)\s*\(", re.IGNORECASE
+)
+_PHP_SQL_SINK_RE = re.compile(
+    r"(?:\bmysqli_query\b|->\s*query\b|\bquery\b)\s*\(", re.IGNORECASE
+)
+_PHP_SQL_TEXT_RE = re.compile(
+    r"\b(?:select|insert|update|delete)\b", re.IGNORECASE
+)
+_PHP_DOUBLE_QUOTED_DYNAMIC_SQL_RE = re.compile(
+    r'"(?:\\.|[^"\\])*?\$[A-Za-z_]\w*'
+)
+_PHP_CONCAT_DYNAMIC_SQL_RE = re.compile(
+    r"(?:['\"](?:\\.|[^'\"\\])*['\"]\s*\.\s*\$[A-Za-z_]\w*"
+    r"|\$[A-Za-z_]\w*\s*\.\s*['\"])",
+)
+_PHP_REQUEST_RE = re.compile(r"\$_(?:GET|POST|REQUEST|COOKIE)\b")
+_PHP_INCLUDE_RE = re.compile(
+    r"\b(?:include|include_once|require|require_once)\b", re.IGNORECASE
+)
+_PHP_FILE_SOURCE_RE = re.compile(
+    r"\$(?P<name>file|filename|path|page|template|include|view|name)\w*\s*=\s*"
+    r"\$_(?:GET|POST|REQUEST|COOKIE)\b",
+    re.IGNORECASE,
+)
+_PHP_SECRET_ASSIGN_RE = re.compile(
+    r"""(?ix)
+    (?:
+        \$[A-Za-z_]\w*\s*\[\s*['"][^'"]*(?:pass|pwd|secret|token|key)[^'"]*['"]\s*\]
+        |
+        \$?[A-Za-z_]\w*(?:pass|pwd|secret|token|key)[A-Za-z0-9_]*
+    )
+    \s*=\s*(?P<rhs>.+)
+    """
+)
+_PHP_LITERAL_RHS_RE = re.compile(
+    r"(?:^|\?:)\s*(['\"])(?P<value>[^'\"\r\n]*)\1"
+)
+
 
 def _scan_js(rel_path: str, lines: list[str], repo_root: str) -> list[Finding]:
     """Regex scan of JS/TS source for eval/exec-style arbitrary code execution.
@@ -790,6 +829,154 @@ def _scan_js(rel_path: str, lines: list[str], repo_root: str) -> list[Finding]:
     return findings
 
 
+def _scan_php(rel_path: str, lines: list[str], repo_root: str) -> list[Finding]:
+    """Scan PHP with deliberately shallow, line-level heuristic rules.
+
+    This is not a PHP parser or taint engine: aliases, multiline expressions,
+    and project-specific sanitizers can produce false negatives, while unusual
+    wrappers or string formatting can produce false positives.  The rules
+    therefore require high-signal request variables, dynamic concatenation, or
+    secret-shaped configuration assignments and keep every result as a
+    calibrated high-severity static-analysis finding.
+    """
+    findings: list[Finding] = []
+    lowered_path = rel_path.lower()
+    path_parts = {part.lower() for part in Path(rel_path).parts}
+    in_test_or_doc = (
+        "/tests/" in lowered_path or lowered_path.startswith(("tests/", "test/"))
+        or "/test/" in lowered_path or lowered_path.endswith((".md", ".txt", ".rst"))
+        or "/docs/" in lowered_path or lowered_path.startswith("docs/")
+    )
+    is_config_path = (
+        "config" in path_parts
+        or Path(rel_path).name.lower().startswith("config.")
+        or lowered_path.endswith((".inc.php", ".inc.php.dist"))
+    )
+
+    in_block_comment = False
+    for line_idx, raw in enumerate(lines, start=1):
+        code = raw
+        if in_block_comment:
+            if "*/" not in code:
+                continue
+            code = code.split("*/", 1)[1]
+            in_block_comment = False
+
+        # Strip only PHP comments, preserving quoted strings well enough for
+        # these line-level patterns.  Leading comment suppression mirrors the
+        # existing fallback rules and avoids firing on documented examples.
+        while "/*" in code:
+            before, after = code.split("/*", 1)
+            if "*/" not in after:
+                code = before
+                in_block_comment = True
+                break
+            code = before + after.split("*/", 1)[1]
+        code = code.split("//", 1)[0]
+        if not code.strip() or code.lstrip().startswith("#"):
+            continue
+        stripped = code.strip()
+
+        command_match = _PHP_COMMAND_RE.search(code)
+        if command_match:
+            command_expr = code[command_match.end():]
+            # escapeshellarg()/escapeshellcmd() are the intended safe twin.  A
+            # remaining request variable or variable concatenation still fires,
+            # so a partially escaped command is not treated as safe.
+            unwrapped_expr = re.sub(
+                r"\b(?:escapeshellarg|escapeshellcmd)\s*\([^()]*\)",
+                "",
+                command_expr,
+                flags=re.IGNORECASE,
+            )
+            has_dynamic_command = bool(
+                _PHP_REQUEST_RE.search(unwrapped_expr)
+                or re.search(r"\.\s*\$[A-Za-z_]\w*", unwrapped_expr)
+                or re.search(r"\$[A-Za-z_]\w*\s*\.", unwrapped_expr)
+            )
+            if has_dynamic_command:
+                findings.append(_build_finding(
+                    "VCVF-PHP-CMD-001",
+                    "Command Injection via PHP shell execution",
+                    "A shell execution sink receives request-controlled or concatenated input "
+                    "(CWE-78). This regex heuristic can miss aliases and multiline flows, and "
+                    "may flag custom escaping not recognized by the fallback.",
+                    Severity.HIGH, rel_path, line_idx, "command_injection", repo_root, stripped,
+                ))
+
+        prepared_statement = re.search(
+            r"\b(?:mysqli_)?prepare\s*\(|\b(?:mysqli_stmt_)?bind_param\s*\(",
+            code,
+            re.IGNORECASE,
+        )
+        dynamic_sql = bool(
+            _PHP_SQL_TEXT_RE.search(code)
+            and (
+                _PHP_DOUBLE_QUOTED_DYNAMIC_SQL_RE.search(code)
+                or _PHP_CONCAT_DYNAMIC_SQL_RE.search(code)
+            )
+            and not prepared_statement
+        )
+        if dynamic_sql and (_PHP_SQL_SINK_RE.search(code) or "=" in code):
+            findings.append(_build_finding(
+                "VCVF-PHP-SQL-001",
+                "SQL Injection via PHP string-built query",
+                "SQL text contains a PHP variable at a query sink or assignment (CWE-89). "
+                "Prepared statements are excluded, but this line-level rule can flag safe "
+                "custom query builders and cannot follow multiline aliases.",
+                Severity.HIGH, rel_path, line_idx, "sql_injection", repo_root, stripped,
+            ))
+
+        include_match = _PHP_INCLUDE_RE.search(code)
+        if include_match:
+            include_expr = code[include_match.end():]
+            has_dynamic_path = bool(
+                _PHP_REQUEST_RE.search(include_expr)
+                or re.search(r"\.\s*\$[A-Za-z_]\w*", include_expr)
+                or re.search(r"\$[A-Za-z_]\w*\s*\.", include_expr)
+            )
+            if has_dynamic_path:
+                findings.append(_build_finding(
+                    "VCVF-PHP-PATH-001",
+                    "Path Traversal via PHP file inclusion",
+                    "include/require receives request-controlled or concatenated input (CWE-22). "
+                    "The fallback cannot prove a custom allowlist or sanitizer and may flag "
+                    "safe wrappers that are not visible on this line.",
+                    Severity.HIGH, rel_path, line_idx, "path_traversal", repo_root, stripped,
+                ))
+        elif _PHP_FILE_SOURCE_RE.search(code):
+            findings.append(_build_finding(
+                "VCVF-PHP-PATH-001",
+                "Path Traversal via request-controlled file path",
+                "A file/path-like variable is assigned directly from a request superglobal. "
+                "This source-side heuristic catches common cross-file include flows but can "
+                "flag code that validates the value on a later line (CWE-22).",
+                Severity.HIGH, rel_path, line_idx, "path_traversal", repo_root, stripped,
+            ))
+
+        if is_config_path and not in_test_or_doc:
+            secret_match = _PHP_SECRET_ASSIGN_RE.search(code)
+            if secret_match:
+                literal_match = _PHP_LITERAL_RHS_RE.search(secret_match.group("rhs"))
+                if literal_match:
+                    value = literal_match.group("value").strip()
+                    if (
+                        value
+                        and not _SECRET_PLACEHOLDER_RE.match(value)
+                        and _match_secret(code, allow_name_context=True) is None
+                    ):
+                        findings.append(_build_finding(
+                            "VCVF-PHP-SEC-001",
+                            "Hardcoded Secret in PHP configuration",
+                            "A password/secret/token/key-shaped PHP configuration assignment contains "
+                            "a string literal. This intentionally broad heuristic can flag test or "
+                            "development defaults and does not evaluate runtime configuration.",
+                            Severity.HIGH, rel_path, line_idx, "hardcoded_secret", repo_root, stripped,
+                        ))
+
+    return findings
+
+
 def _scan_file(file_path: Path, repo_root: Path) -> list[Finding]:
     findings: list[Finding] = []
     try:
@@ -808,7 +995,7 @@ def _scan_file(file_path: Path, repo_root: Path) -> list[Finding]:
         "/tests/" in lowered_path or lowered_path.startswith("tests/")
         or "/test/" in lowered_path or lowered_path.startswith("test/")
         or lowered_path.endswith((".md", ".txt", ".rst"))
-        or "/docs/" in lowered_path
+        or "/docs/" in lowered_path or lowered_path.startswith("docs/")
     )
 
     # 1. Regex scan for secrets (one finding per line at most)
@@ -871,6 +1058,11 @@ def _scan_file(file_path: Path, repo_root: Path) -> list[Finding]:
     if file_path.suffix in (".js", ".ts", ".jsx", ".tsx", ".mjs", ".cjs"):
         findings.extend(_scan_js(rel_path, lines, str(repo_root)))
 
+    # 4. Regex scan for calibrated PHP command, SQLi, file-inclusion, and
+    # configuration-secret heuristics (no PHP parser available).
+    if file_path.suffix == ".php" or file_path.name.endswith(".inc.php.dist"):
+        findings.extend(_scan_php(rel_path, lines, str(repo_root)))
+
     return findings
 
 
@@ -902,8 +1094,8 @@ async def scan(target: dict[str, Any]) -> list[Finding]:
             file_path = Path(root) / file_name
             if file_path.suffix in (
                 ".py", ".json", ".js", ".ts", ".jsx", ".tsx", ".mjs", ".cjs",
-                ".env", ".txt", ".md", ".yaml", ".yml", ".pem",
-            ):
+                ".env", ".txt", ".md", ".yaml", ".yml", ".pem", ".php", ".inc.php",
+            ) or file_name.endswith(".inc.php.dist"):
                 file_findings = _scan_file(file_path, repo_path)
                 all_findings.extend(file_findings)
 

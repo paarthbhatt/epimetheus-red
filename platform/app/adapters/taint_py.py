@@ -21,6 +21,8 @@ TaintSink
       ``shelve.open`` -> TAINT-DESER-001
     * ``cursor.execute/executemany`` with tainted non-parameterized query
       -> TAINT-SQL-001
+    * heuristic LangChain ``Tool(description=...)`` SQL templates that name
+      user input -> TAINT-SQL-002
 Sanitizers
     * ``os.path.realpath`` + confinement check (startswith/commonpath/
       is_relative_to in the function) -> full confinement
@@ -64,6 +66,7 @@ except ImportError:  # standalone / script use
 RULE_PATH = "TAINT-PATH-001"
 RULE_CMD = "TAINT-CMD-001"
 RULE_SQL = "TAINT-SQL-001"
+RULE_SQL_PROMPT = "TAINT-SQL-002"
 RULE_DESER = "TAINT-DESER-001"
 RULE_EXEC = "TAINT-EXEC-001"
 
@@ -91,6 +94,10 @@ _DEFAULT_EXCLUDE_DIRS = {
 }
 
 _SQL_PLACEHOLDER_RE = re.compile(r"%s|\?")
+_SQL_KEYWORD_RE = re.compile(r"\b(?:SELECT|INSERT|UPDATE|DELETE)\b", re.IGNORECASE)
+_TOOL_SQL_INPUT_RE = re.compile(
+    r"\b[A-Za-z_]\w*\s*=\s*(?P<name>[A-Za-z_]\w*)\b"
+)
 
 _RETURN = "__return__"
 
@@ -267,7 +274,71 @@ def _tainted_names(expr: ast.AST, tainted: set[str]) -> list[str]:
 
 
 def _expr_taints(expr: ast.AST, tainted: set[str]) -> bool:
+    # ``ast.JoinedStr`` is the AST node for an f-string.  Its literal pieces
+    # are safe, but each ``FormattedValue`` is an interpolated expression and
+    # must be checked recursively rather than treating the whole string as a
+    # constant query.
+    if isinstance(expr, ast.JoinedStr):
+        return any(
+            isinstance(value, ast.FormattedValue)
+            and _expr_taints(value.value, tainted)
+            for value in expr.values
+        )
     return bool(_tainted_names(expr, tainted))
+
+
+def _joinedstr_has_dynamic_value(expr: ast.AST) -> bool:
+    """Whether an SQL f-string interpolates a likely user-input expression.
+
+    Some packaged modules do not expose the caller that supplies a method
+    parameter.  Keep that fallback narrow: dynamic expressions are considered
+    taint carriers only when their names resemble request/user identifiers.
+    Explicitly tracked taint still flows through ``_expr_taints`` regardless of
+    naming.
+    """
+    if not isinstance(expr, ast.JoinedStr):
+        return False
+    input_tokens = {
+        "arg", "args", "id", "input", "param", "payload", "query", "request",
+        "uid", "user", "userid", "user_id",
+    }
+    for value in expr.values:
+        if not isinstance(value, ast.FormattedValue) or isinstance(value.value, ast.Constant):
+            continue
+        names = {node.id.lower() for node in ast.walk(value.value) if isinstance(node, ast.Name)}
+        if any(name in input_tokens or name.startswith(("user_", "request_", "input_"))
+               for name in names):
+            return True
+    return False
+
+
+def _tool_description_input_ref(description: str, tainted: set[str]) -> str | None:
+    """Return a likely user-input name in a tool SQL template.
+
+    LangChain stores this template as prose, so there is no AST edge from the
+    placeholder back to the value eventually supplied to a tool.  This is
+    deliberately a heuristic: recognize assignment-shaped references such as
+    ``userId = provided_userId`` and prefer names that are tainted in the
+    surrounding function, while also accepting conventional user-input names;
+    no corresponding Python variable needs to exist.  Trusted examples in
+    prose are not proof that the described query executes.  False-positive
+    risk is documented here rather than presenting this as a full
+    prompt/data-flow analysis.
+    """
+    for match in _TOOL_SQL_INPUT_RE.finditer(description):
+        name = match.group("name")
+        lowered = name.lower()
+        conventional = (
+            name in tainted
+            or lowered in {"input", "user", "userid", "user_id", "request", "query", "param"}
+            or any(lowered.startswith(prefix) for prefix in (
+                "provided_", "user_", "request_", "input_", "query_", "param_", "arg_",
+                "payload_",
+            ))
+        )
+        if conventional:
+            return name
+    return None
 
 
 def _first_taint_meta(expr: ast.AST, taint_meta: dict[str, dict]) -> dict | None:
@@ -355,6 +426,26 @@ class _ModuleAnalyzer:
         self.functions: dict[str, FnSummary] = {}
         self.handler_params: dict[str, set[str]] = {}
         self.call_sites: dict[tuple[str, str], list[tuple[str, int]]] = {}
+        self._langchain_tool_names: set[str] = set()
+        self._langchain_tool_modules: set[str] = set()
+        for node in tree.body:
+            if isinstance(node, ast.ImportFrom) and node.module:
+                if node.module in {
+                    "langchain", "langchain.agents", "langchain.tools",
+                    "langchain_core.tools",
+                }:
+                    for alias in node.names:
+                        if alias.name == "Tool":
+                            self._langchain_tool_names.add(alias.asname or alias.name)
+                        elif node.module in {"langchain", "langchain_core"} and alias.name in {"tools", "agents"}:
+                            self._langchain_tool_modules.add(alias.asname or alias.name)
+            elif isinstance(node, ast.Import):
+                for alias in node.names:
+                    if alias.name in {
+                        "langchain", "langchain.agents", "langchain.tools",
+                        "langchain_core", "langchain_core.tools",
+                    }:
+                        self._langchain_tool_modules.add(alias.asname or alias.name.split(".")[0])
         self._collect_functions(tree)
         self.entry_params = self._compute_entry_params(tree)
 
@@ -514,6 +605,13 @@ class _ModuleAnalyzer:
             stable = self._signature() == before
             if pass_i > 0 and stable:
                 break
+        module_fs = FnSummary(name="__module__", params=[])
+        for stmt in self.tree.body:
+            if isinstance(stmt, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):
+                continue
+            for node in ast.walk(stmt):
+                if isinstance(node, ast.Call):
+                    self._check_tool_description(node, set(), {}, module_fs, None)
         ms = ModuleSummary(
             path=self.full_path, rel_path=self.rel_path,
             imports_web=self.imports_web, is_script_like=self.is_script_like,
@@ -521,6 +619,7 @@ class _ModuleAnalyzer:
         ms.functions = self.functions
         for fs in self.functions.values():
             ms.findings.extend(fs.sink_findings)
+        ms.findings.extend(module_fs.sink_findings)
         return ms
 
     def _signature(self):
@@ -694,6 +793,7 @@ class _ModuleAnalyzer:
                 if not isinstance(node, ast.Call):
                     continue
                 self._check_sink(node, tainted, taint_meta, fs, fn_node)
+                self._check_tool_description(node, tainted, taint_meta, fs, fn_node)
                 # interprocedural: tainted arg -> callee param
                 if isinstance(node.func, ast.Name) and node.func.id in self.functions:
                     callee = self.functions[node.func.id]
@@ -708,13 +808,77 @@ class _ModuleAnalyzer:
                             if site not in lst:
                                 lst.append(site)
 
+    def _check_tool_description(self, call: ast.Call, tainted, taint_meta, fs, fn_node) -> None:
+        """Heuristically flag SQL templates embedded in LangChain Tool prose.
+
+        Tool descriptions are strings consumed by an LLM, not executable AST
+        expressions.  The rule therefore looks for SQL keywords plus an
+        assignment-shaped user-input reference; it is intentionally a
+        heuristic for prompt-injection-to-SQLi, not proof of a live query.
+        Trusted examples in prose are not proof of execution, so this can
+        produce false positives for documentation or examples.
+        """
+        dotted = _dotted(call.func)
+        is_tool = (
+            isinstance(call.func, ast.Name) and call.func.id in self._langchain_tool_names
+        ) or any(
+            dotted in (f"{module}.Tool", f"{module}.tools.Tool", f"{module}.agents.Tool")
+            for module in self._langchain_tool_modules
+        )
+        if not is_tool:
+            return
+
+        description_node = next(
+            (kw.value for kw in call.keywords if kw.arg == "description"), None
+        )
+        if not isinstance(description_node, ast.Constant) or not isinstance(description_node.value, str):
+            return
+        description = description_node.value
+        if not _SQL_KEYWORD_RE.search(description):
+            return
+        if _SQL_PLACEHOLDER_RE.search(description):
+            return
+        input_ref = _tool_description_input_ref(description, tainted)
+        if input_ref is None:
+            return
+        description_line = getattr(description_node, "lineno", call.lineno)
+        if any(f.rule_id == RULE_SQL_PROMPT and f.line == description_line for f in fs.sink_findings):
+            return
+
+        source_meta = taint_meta.get(input_ref, {})
+        source_line = source_meta.get("line", description_line)
+        entry_function = getattr(fn_node, "name", "<module>")
+        fs.sink_findings.append(Finding0(
+            rule_id=RULE_SQL_PROMPT,
+            title="User input embedded in tool-description SQL template — prompt-injection can steer live SQL",
+            description=(
+                "User input embedded in tool-description SQL template — "
+                "prompt-injection can steer live SQL. Heuristic only: trusted "
+                "examples in prose are not proof of execution; validate the "
+                "template and use parameterized queries."
+            ),
+            severity=Severity.MEDIUM,
+            line=description_line,
+            category="sql_injection",
+            taint_path=[f"{self.rel_path}:{source_line}", f"{self.rel_path}:{description_line}"],
+            source={
+                "kind": "tool_description_reference",
+                "var": input_ref,
+                "line": source_line,
+                "entry_function": entry_function,
+            },
+            sink={"kind": "LangChain Tool(description=...)", "line": description_line},
+        ))
+
     def _check_sink(self, call: ast.Call, tainted, taint_meta, fs, fn_node) -> None:
         rule, info = _classify_sink(call)
         if rule is None:
             return
 
         tainted_args: list[int] = [
-            i for i, arg in enumerate(call.args) if _expr_taints(arg, tainted)
+            i for i, arg in enumerate(call.args)
+            if _expr_taints(arg, tainted)
+            or (rule == RULE_SQL and _joinedstr_has_dynamic_value(arg))
         ]
         tainted_kwargs = [kw.arg for kw in call.keywords if kw.arg and _expr_taints(kw.value, tainted)]
         receiver_tainted = (
@@ -944,6 +1108,7 @@ async def scan_async(target: dict[str, Any]) -> list[Finding]:
 
 
 def _to_finding(f0: Finding0, rel_path: str, repo: Path) -> Finding:
+    is_sql_prompt = f0.rule_id == RULE_SQL_PROMPT
     taint_path = [p if ":" in p else f"{rel_path}:{f0.line}" for p in f0.taint_path]
     payload = {
         "ruleId": f0.rule_id,
@@ -956,7 +1121,7 @@ def _to_finding(f0: Finding0, rel_path: str, repo: Path) -> Finding:
         "sink": f0.sink or {},
         "sanitizer": f0.sanitizer,
         "engine": "taint_py",
-        "analysis": "ast_taint_fixpoint",
+        "analysis": "ast_heuristic" if is_sql_prompt else "ast_taint_fixpoint",
     }
     evidence = Evidence(
         evidence_id=f"ev-taint-{uuid.uuid4().hex[:12]}",
@@ -978,7 +1143,7 @@ def _to_finding(f0: Finding0, rel_path: str, repo: Path) -> Finding:
         context={
             "repo_path": str(repo),
             "category": f0.category,
-            "confidence": 0.9,
+            "confidence": 0.6 if is_sql_prompt else 0.9,
             "discoveredBy": "taint_py",
             "ruleId": f0.rule_id,
         },

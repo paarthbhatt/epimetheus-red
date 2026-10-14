@@ -367,6 +367,65 @@ class TestEngineUnitBehavior(unittest.TestCase):
         fs = self._scan_src(src)
         self.assertFalse(any(x.engine_finding_id == "TAINT-SQL-001" for x in fs))
 
+    def test_f_string_sql_with_cast_taint_is_flagged(self) -> None:
+        src = (
+            "def q(cursor, uid):\n"
+            "    cursor.execute(f\"SELECT * FROM Transactions WHERE userId = '{str(uid)}'\")\n"
+        )
+        fs = self._scan_src(src)
+        self.assertTrue(any(x.engine_finding_id == "TAINT-SQL-001" for x in fs))
+
+    def test_f_string_sql_with_request_expression_is_flagged(self) -> None:
+        src = (
+            "def q(cursor, request):\n"
+            "    cursor.execute(f\"SELECT * FROM Transactions WHERE id = '{request.args.get('id')}'\")\n"
+        )
+        fs = self._scan_src(src)
+        self.assertTrue(any(x.engine_finding_id == "TAINT-SQL-001" for x in fs))
+
+    def test_f_string_sql_flows_to_execute_and_executemany(self) -> None:
+        src = (
+            "def q(cursor, uid, rows):\n"
+            "    query = f\"UPDATE Transactions SET userId = '{uid}'\"\n"
+            "    cursor.execute(query)\n"
+            "    cursor.executemany(f\"DELETE FROM Transactions WHERE userId = '{uid}'\", rows)\n"
+        )
+        fs = self._scan_src(src)
+        sql = [x for x in fs if x.engine_finding_id == "TAINT-SQL-001"]
+        self.assertEqual(len(sql), 2)
+
+    def test_dynamic_f_string_sql_is_flagged_at_sql_sink(self) -> None:
+        src = (
+            "class Db:\n"
+            "    def q(self, cursor, uid):\n"
+            "        cursor.execute(f\"SELECT * FROM Transactions WHERE userId = '{str(uid)}'\")\n"
+        )
+        fs = self._scan_src(src)
+        self.assertTrue(any(x.engine_finding_id == "TAINT-SQL-001" for x in fs))
+
+    def test_constant_only_f_string_sql_is_not_flagged(self) -> None:
+        src = (
+            "def q(cursor):\n"
+            "    cursor.execute(f\"SELECT * FROM Transactions WHERE active = 1\")\n"
+        )
+        fs = self._scan_src(src)
+        self.assertFalse(any(x.engine_finding_id == "TAINT-SQL-001" for x in fs))
+
+    def test_langchain_tool_sql_description_with_user_input_is_flagged(self) -> None:
+        src = (
+            "from langchain.tools import Tool\n"
+            "def build_tool(request):\n"
+            "    provided_userId = request.args.get('userId')\n"
+            "    return Tool(name='lookup', "
+            "description='SELECT * FROM users WHERE userId = provided_userId', "
+            "func=lookup)\n"
+        )
+        fs = self._scan_src(src)
+        prompt_sql = [x for x in fs if x.engine_finding_id == "TAINT-SQL-002"]
+        self.assertEqual(len(prompt_sql), 1)
+        self.assertEqual(prompt_sql[0].severity, Severity.MEDIUM)
+        self.assertIn("prompt-injection can steer live SQL", prompt_sql[0].description)
+
     def test_interprocedural_summary_flow(self) -> None:
         src = (
             "def helper(p):\n"
@@ -408,6 +467,121 @@ class TestEngineUnitBehavior(unittest.TestCase):
         self.assertEqual(f.evidence[0].payload.get("engine"), "taint_py")
         self.assertTrue(f.evidence[0].payload.get("source") is not None)
         self.assertTrue(f.evidence[0].payload.get("sink") is not None)
+
+
+class TestToolDescriptionSql(unittest.TestCase):
+    """TAINT-SQL-002 coverage for literal LangChain Tool descriptions."""
+
+    def _scan_src(self, src: str, name: str = "t.py") -> list:
+        import tempfile
+
+        with tempfile.TemporaryDirectory() as td:
+            f = Path(td) / name
+            f.write_text(src, encoding="utf-8")
+            return asyncio.run(taint_py.scan_async({"repo_path": td}))
+
+    def _sql_prompt_findings(self, src: str) -> list:
+        return [
+            finding
+            for finding in self._scan_src(src)
+            if finding.engine_finding_id == "TAINT-SQL-002"
+        ]
+
+    def test_module_level_real_shape_reports_description_line(self) -> None:
+        src = (
+            "from langchain.agents import Tool\n"
+            "def get_transactions(userId):\n"
+            "    return userId\n"
+            "\n"
+            "get_recent_transactions_tool = Tool(\n"
+            "    name='GetUserTransactions',\n"
+            "    func=get_transactions,\n"
+            "    description=\"Returns transactions: SELECT * FROM Transactions WHERE userId = provided_userId.\"\n"
+            ")\n"
+        )
+        findings = self._sql_prompt_findings(src)
+        self.assertEqual(len(findings), 1)
+        self.assertEqual(findings[0].affected, ["t.py:8"])
+        self.assertEqual(
+            findings[0].title,
+            "User input embedded in tool-description SQL template — prompt-injection can steer live SQL",
+        )
+        self.assertEqual(findings[0].evidence[0].payload.get("analysis"), "ast_heuristic")
+        self.assertEqual(findings[0].context.get("confidence"), 0.6)
+
+    def test_function_scope_taint_name_is_retained(self) -> None:
+        src = (
+            "from langchain.tools import Tool\n"
+            "def build_tool(uid):\n"
+            "    return Tool(description='SELECT * FROM users WHERE id = uid', func=f)\n"
+        )
+        self.assertEqual(len(self._sql_prompt_findings(src)), 1)
+
+    def test_all_four_sql_keywords_are_detected(self) -> None:
+        src = (
+            "from langchain.tools import Tool\n"
+            "def make_tools():\n"
+            "    return [\n"
+            "        Tool(description='SELECT * FROM users WHERE id = provided_user_id', func=f),\n"
+            "        Tool(description='INSERT INTO users (id) SELECT id FROM users WHERE id = provided_user_id', func=f),\n"
+            "        Tool(description='UPDATE users SET id = provided_user_id', func=f),\n"
+            "        Tool(description='DELETE FROM users WHERE id = provided_user_id', func=f),\n"
+            "    ]\n"
+        )
+        findings = self._sql_prompt_findings(src)
+        self.assertEqual(len(findings), 4)
+
+    def test_langchain_import_alias_and_qualified_calls_are_detected(self) -> None:
+        src = (
+            "from langchain.agents import Tool as AgentTool\n"
+            "import langchain.tools as lc_tools\n"
+            "def make_tools():\n"
+            "    first = AgentTool(description='SELECT * FROM users WHERE id = provided_id', func=f)\n"
+            "    second = lc_tools.Tool(description='UPDATE users SET id = provided_id', func=f)\n"
+            "    return first, second\n"
+        )
+        self.assertEqual(len(self._sql_prompt_findings(src)), 2)
+
+    def test_safe_sql_without_user_input_is_not_detected(self) -> None:
+        src = (
+            "from langchain.tools import Tool\n"
+            "tool = Tool(description='SELECT * FROM users WHERE active = 1', func=f)\n"
+        )
+        self.assertEqual(self._sql_prompt_findings(src), [])
+
+    def test_user_input_without_sql_is_not_detected(self) -> None:
+        src = (
+            "from langchain.tools import Tool\n"
+            "tool = Tool(description='Use provided_user_id to look up the customer', func=f)\n"
+        )
+        self.assertEqual(self._sql_prompt_findings(src), [])
+
+    def test_unrelated_tool_class_is_not_detected(self) -> None:
+        src = (
+            "class Tool:\n"
+            "    def __init__(self, **kwargs):\n"
+            "        pass\n"
+            "tool = Tool(description='SELECT * FROM users WHERE id = provided_user_id')\n"
+        )
+        self.assertEqual(self._sql_prompt_findings(src), [])
+
+    def test_nonliteral_description_is_not_detected(self) -> None:
+        src = (
+            "from langchain.tools import Tool\n"
+            "description = 'SELECT * FROM users WHERE id = provided_user_id'\n"
+            "tool = Tool(description=description, func=f)\n"
+        )
+        self.assertEqual(self._sql_prompt_findings(src), [])
+
+    def test_parameterized_template_is_not_detected(self) -> None:
+        src = (
+            "from langchain.tools import Tool\n"
+            "tool = Tool(\n"
+            "    description='SELECT * FROM users WHERE id = ? using id = provided_user_id',\n"
+            "    func=f,\n"
+            ")\n"
+        )
+        self.assertEqual(self._sql_prompt_findings(src), [])
 
 
 if __name__ == "__main__":
