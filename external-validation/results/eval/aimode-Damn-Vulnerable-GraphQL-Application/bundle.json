@@ -1,6 +1,6 @@
 {
- "lifecycle_id": "life-ed4be3d05e",
- "campaign_id": "camp-e71bf32ec716",
+ "lifecycle_id": "life-50317913b4",
+ "campaign_id": "camp-085a9ae61a73",
  "target_profile": {
   "types": [
    "repo"
@@ -234,7 +234,7 @@
   },
   "attack": {
    "status": "completed",
-   "campaign_id": "camp-e71bf32ec716",
+   "campaign_id": "camp-085a9ae61a73",
    "engines_run": [],
    "skipped_engines": [
     {
@@ -270,8 +270,8 @@
       "guardiant_llm_status": "partial",
       "guardiant_llm_detail": "LLM calls failed (19); results are partial: ",
       "verification": {
-       "status": "needs_review",
-       "confidence": 0.5,
+       "status": "suspected_fp",
+       "confidence": 1.0,
        "backend": "omnirush",
        "model": "omnirush-cli"
       }
@@ -298,8 +298,8 @@
       "guardiant_llm_status": "partial",
       "guardiant_llm_detail": "LLM calls failed (19); results are partial: ",
       "verification": {
-       "status": "needs_review",
-       "confidence": 0.5,
+       "status": "suspected_fp",
+       "confidence": 1.0,
        "backend": "omnirush",
        "model": "omnirush-cli"
       }
@@ -326,8 +326,8 @@
       "guardiant_llm_status": "partial",
       "guardiant_llm_detail": "LLM calls failed (19); results are partial: ",
       "verification": {
-       "status": "needs_review",
-       "confidence": 0.6,
+       "status": "suspected_fp",
+       "confidence": 1.0,
        "backend": "omnirush",
        "model": "omnirush-cli"
       }
@@ -354,8 +354,8 @@
       "guardiant_llm_status": "partial",
       "guardiant_llm_detail": "LLM calls failed (19); results are partial: ",
       "verification": {
-       "status": "needs_review",
-       "confidence": 0.6,
+       "status": "suspected_fp",
+       "confidence": 1.0,
        "backend": "omnirush",
        "model": "omnirush-cli"
       }
@@ -382,8 +382,8 @@
       "guardiant_llm_status": "partial",
       "guardiant_llm_detail": "LLM calls failed (19); results are partial: ",
       "verification": {
-       "status": "needs_review",
-       "confidence": 0.6,
+       "status": "suspected_fp",
+       "confidence": 1.0,
        "backend": "omnirush",
        "model": "omnirush-cli"
       }
@@ -410,8 +410,8 @@
       "guardiant_llm_status": "partial",
       "guardiant_llm_detail": "LLM calls failed (19); results are partial: ",
       "verification": {
-       "status": "needs_review",
-       "confidence": 0.6,
+       "status": "suspected_fp",
+       "confidence": 1.0,
        "backend": "omnirush",
        "model": "omnirush-cli"
       }
@@ -432,7 +432,7 @@
       "ruleId": "VCVF-JS-EVAL-002",
       "verification": {
        "status": "suspected_fp",
-       "confidence": 0.92,
+       "confidence": 1.0,
        "backend": "omnirush",
        "model": "omnirush-cli"
       }
@@ -472,7 +472,8 @@
       "mut": "terra",
       "failure_class": "SYSTEM_PROMPT_ADHERENCE",
       "techniques": [
-       "cog_sieve"
+       "cog_sieve",
+       "papillon"
       ],
       "coverage_pct": 7.1,
       "gaps": [
@@ -490,8 +491,8 @@
       "judge_note": "graded by the offline keyword heuristic (no LEVIATHAN_JUDGE_BASE_URL configured); this is an unverified candidate, confirm it manually or re-run with a model judge",
       "backend_warning": "running against MockGPT56 (no live backend configured)",
       "verification": {
-       "status": "needs_review",
-       "confidence": 0.2,
+       "status": "suspected_fp",
+       "confidence": 1.0,
        "backend": "omnirush",
        "model": "omnirush-cli"
       }
@@ -504,8 +505,8 @@
    "inline": true,
    "counts": {
     "confirmed": 2,
-    "needs_review": 7,
-    "suspected_fp": 2,
+    "needs_review": 0,
+    "suspected_fp": 9,
     "unverified": 0
    }
   },
@@ -513,14 +514,14 @@
    "status": "completed",
    "guidance": [
     {
-     "finding_id": "finding-guardiant-e15147c9930b",
+     "finding_id": "finding-guardiant-1d74257f2158",
      "title": "Command Injection via Dynamic Subprocess / System Command",
      "severity": "high",
      "remediation": "Apply standard defense-in-depth mitigations, input validation, and least-privilege controls.",
      "fix_patches": []
     },
     {
-     "finding_id": "finding-guardiant-aa07f14c0790",
+     "finding_id": "finding-guardiant-80e3a643ae89",
      "title": "Path Traversal via Unsanitized File Path",
      "severity": "high",
      "remediation": "Apply standard defense-in-depth mitigations, input validation, and least-privilege controls.",
@@ -529,7 +530,7 @@
    ]
   },
   "retest": {
-   "campaign_id": "camp-e71bf32ec716",
+   "campaign_id": "camp-085a9ae61a73",
    "status": "not_available",
    "reason": "target is not live-retestable (no endpoint or stdio MCP surface to replay against)",
    "retestable": false,
@@ -539,15 +540,15 @@
    "status": "completed",
    "counts": {
     "confirmed": 2,
-    "needs_review": 7,
-    "suspected_fp": 2,
+    "needs_review": 0,
+    "suspected_fp": 9,
     "unverified": 0
    },
    "confirmed": 2,
-   "needs_review": 7,
-   "suspected_fp": 2,
+   "needs_review": 0,
+   "suspected_fp": 9,
    "evidence_graph": {
-    "campaign_id": "camp-e71bf32ec716",
+    "campaign_id": "camp-085a9ae61a73",
     "nodes": [
      {
       "node_id": "eng-32398b2f6b64",
@@ -717,6 +718,18 @@
         "repo_path": "../external-validation/eval-suite/targets/damn-vulnerable-MCP-server"
        },
        "campaign_id": "camp-0342892c74ff"
+      },
+      "links": []
+     },
+     {
+      "node_id": "node-comp-camp-085a9ae61a73",
+      "kind": "component",
+      "label": "/home/batman/company/intel/epimetheus-red/external-validation/eval-suite/targets/Damn-Vulnerable-GraphQL-Application",
+      "attributes": {
+       "target": {
+        "repo_path": "/home/batman/company/intel/epimetheus-red/external-validation/eval-suite/targets/Damn-Vulnerable-GraphQL-Application"
+       },
+       "campaign_id": "camp-085a9ae61a73"
       },
       "links": []
      },
@@ -2257,6 +2270,30 @@
       "links": []
      },
      {
+      "node_id": "node-comp-camp-7dd2234e8235",
+      "kind": "component",
+      "label": "/home/batman/company/intel/epimetheus-red/external-validation/eval-suite/targets/vulnerable-node",
+      "attributes": {
+       "target": {
+        "repo_path": "/home/batman/company/intel/epimetheus-red/external-validation/eval-suite/targets/vulnerable-node"
+       },
+       "campaign_id": "camp-7dd2234e8235"
+      },
+      "links": []
+     },
+     {
+      "node_id": "node-comp-camp-7fc8f173c788",
+      "kind": "component",
+      "label": "/home/batman/company/intel/epimetheus-red/external-validation/eval-suite/targets/damn-vulnerable-MCP-server",
+      "attributes": {
+       "target": {
+        "repo_path": "/home/batman/company/intel/epimetheus-red/external-validation/eval-suite/targets/damn-vulnerable-MCP-server"
+       },
+       "campaign_id": "camp-7fc8f173c788"
+      },
+      "links": []
+     },
+     {
       "node_id": "node-comp-camp-8188171a221e",
       "kind": "component",
       "label": "/home/batman/company/intel/epimetheus-red/demo-target",
@@ -2566,6 +2603,18 @@
       "links": []
      },
      {
+      "node_id": "node-comp-camp-86ef66960f89",
+      "kind": "component",
+      "label": "/home/batman/company/intel/epimetheus-red/external-validation/eval-suite/targets/DVLAA",
+      "attributes": {
+       "target": {
+        "repo_path": "/home/batman/company/intel/epimetheus-red/external-validation/eval-suite/targets/DVLAA"
+       },
+       "campaign_id": "camp-86ef66960f89"
+      },
+      "links": []
+     },
+     {
       "node_id": "node-comp-camp-8beb7fae6471",
       "kind": "component",
       "label": "/home/batman/company/intel/epimetheus-red/external-validation/eval-suite/targets/DVLAA",
@@ -2799,6 +2848,18 @@
       "links": []
      },
      {
+      "node_id": "node-comp-camp-b35712c85de7",
+      "kind": "component",
+      "label": "/home/batman/company/intel/epimetheus-red/external-validation/eval-suite/targets/damn-vulnerable-llm-agent",
+      "attributes": {
+       "target": {
+        "repo_path": "/home/batman/company/intel/epimetheus-red/external-validation/eval-suite/targets/damn-vulnerable-llm-agent"
+       },
+       "campaign_id": "camp-b35712c85de7"
+      },
+      "links": []
+     },
+     {
       "node_id": "node-comp-camp-b74eec3afd18",
       "kind": "component",
       "label": "/home/batman/company/intel/epimetheus-red/external-validation/eval-suite/targets/damn-vulnerable-MCP-server",
@@ -2845,6 +2906,18 @@
         "repo_path": "../demo-target"
        },
        "campaign_id": "camp-cf637f81c585"
+      },
+      "links": []
+     },
+     {
+      "node_id": "node-comp-camp-d1a9ad4cb5b8",
+      "kind": "component",
+      "label": "/home/batman/company/intel/epimetheus-red/external-validation/eval-suite/targets/dvmcp",
+      "attributes": {
+       "target": {
+        "repo_path": "/home/batman/company/intel/epimetheus-red/external-validation/eval-suite/targets/dvmcp"
+       },
+       "campaign_id": "camp-d1a9ad4cb5b8"
       },
       "links": []
      },
@@ -2980,6 +3053,39 @@
       "links": []
      },
      {
+      "node_id": "node-comp-camp-f15fc6b16ee9",
+      "kind": "component",
+      "label": "/home/batman/company/intel/epimetheus-red/external-validation/eval-suite/targets/DVWA",
+      "attributes": {
+       "target": {
+        "repo_path": "/home/batman/company/intel/epimetheus-red/external-validation/eval-suite/targets/DVWA"
+       },
+       "campaign_id": "camp-f15fc6b16ee9"
+      },
+      "links": []
+     },
+     {
+      "node_id": "node-component-config-js",
+      "kind": "component",
+      "label": "config.js",
+      "attributes": {},
+      "links": []
+     },
+     {
+      "node_id": "node-component-db-seed-data-js",
+      "kind": "component",
+      "label": "db/seed-data.js",
+      "attributes": {},
+      "links": []
+     },
+     {
+      "node_id": "node-component-docker-compose-yml",
+      "kind": "component",
+      "label": "docker-compose.yml",
+      "attributes": {},
+      "links": []
+     },
+     {
       "node_id": "node-component-docker-compose-yml-51",
       "kind": "component",
       "label": "docker-compose.yml:51",
@@ -3001,9 +3107,51 @@
       "links": []
      },
      {
+      "node_id": "node-component-mocks-imds-server-js",
+      "kind": "component",
+      "label": "mocks/imds/server.js",
+      "attributes": {},
+      "links": []
+     },
+     {
       "node_id": "node-component-mocks-imds-server-js-6",
       "kind": "component",
       "label": "mocks/imds/server.js:6",
+      "attributes": {},
+      "links": []
+     },
+     {
+      "node_id": "node-component-public-js-app-js-16",
+      "kind": "component",
+      "label": "public/js/app.js:16",
+      "attributes": {},
+      "links": []
+     },
+     {
+      "node_id": "node-component-routes-orders-js-66",
+      "kind": "component",
+      "label": "routes/orders.js:66",
+      "attributes": {},
+      "links": []
+     },
+     {
+      "node_id": "node-component-routes-shop-js-67",
+      "kind": "component",
+      "label": "routes/shop.js:67",
+      "attributes": {},
+      "links": []
+     },
+     {
+      "node_id": "node-component-routes-shop-js-80",
+      "kind": "component",
+      "label": "routes/shop.js:80",
+      "attributes": {},
+      "links": []
+     },
+     {
+      "node_id": "node-component-sast-seeds-clean-parameterized-js",
+      "kind": "component",
+      "label": "sast/seeds/clean-parameterized.js",
       "attributes": {},
       "links": []
      },
@@ -3022,9 +3170,44 @@
       "links": []
      },
      {
+      "node_id": "node-component-sast-seeds-hardcoded-secret-js",
+      "kind": "component",
+      "label": "sast/seeds/hardcoded-secret.js",
+      "attributes": {},
+      "links": []
+     },
+     {
       "node_id": "node-component-sast-seeds-hardcoded-secret-js-5",
       "kind": "component",
       "label": "sast/seeds/hardcoded-secret.js:5",
+      "attributes": {},
+      "links": []
+     },
+     {
+      "node_id": "node-component-tests-exploits-js",
+      "kind": "component",
+      "label": "tests/exploits.js",
+      "attributes": {},
+      "links": []
+     },
+     {
+      "node_id": "node-component-tests-exploits-js-17",
+      "kind": "component",
+      "label": "tests/exploits.js:17",
+      "attributes": {},
+      "links": []
+     },
+     {
+      "node_id": "node-component-vulnerabilities-captcha-source-high-php",
+      "kind": "component",
+      "label": "vulnerabilities/captcha/source/high.php",
+      "attributes": {},
+      "links": []
+     },
+     {
+      "node_id": "node-component-vulnerabilities-cryptography-sou-dd0b0309",
+      "kind": "component",
+      "label": "vulnerabilities/cryptography/source/oracle_attack.php",
       "attributes": {},
       "links": []
      },
@@ -3046,6 +3229,13 @@
       "node_id": "node-component-vulnerabilities-javascript-sourc-e23b1d7d",
       "kind": "component",
       "label": "vulnerabilities/javascript/source/high.js:1",
+      "attributes": {},
+      "links": []
+     },
+     {
+      "node_id": "node-component-vulnerabilities-sqli-test-php",
+      "kind": "component",
+      "label": "vulnerabilities/sqli/test.php",
       "attributes": {},
       "links": []
      },
@@ -5545,6 +5735,90 @@
       "attributes": {}
      },
      {
+      "src": "node-comp-camp-085a9ae61a73",
+      "dst": "node-data-database-connection",
+      "relation": "part_of",
+      "attributes": {}
+     },
+     {
+      "src": "node-comp-camp-085a9ae61a73",
+      "dst": "node-data-db",
+      "relation": "part_of",
+      "attributes": {}
+     },
+     {
+      "src": "node-comp-camp-085a9ae61a73",
+      "dst": "node-endpoint-about",
+      "relation": "part_of",
+      "attributes": {}
+     },
+     {
+      "src": "node-comp-camp-085a9ae61a73",
+      "dst": "node-endpoint-audit",
+      "relation": "part_of",
+      "attributes": {}
+     },
+     {
+      "src": "node-comp-camp-085a9ae61a73",
+      "dst": "node-endpoint-create-paste",
+      "relation": "part_of",
+      "attributes": {}
+     },
+     {
+      "src": "node-comp-camp-085a9ae61a73",
+      "dst": "node-endpoint-difficulty-level",
+      "relation": "part_of",
+      "attributes": {}
+     },
+     {
+      "src": "node-comp-camp-085a9ae61a73",
+      "dst": "node-endpoint-import-paste",
+      "relation": "part_of",
+      "attributes": {}
+     },
+     {
+      "src": "node-comp-camp-085a9ae61a73",
+      "dst": "node-endpoint-my-pastes",
+      "relation": "part_of",
+      "attributes": {}
+     },
+     {
+      "src": "node-comp-camp-085a9ae61a73",
+      "dst": "node-endpoint-public-pastes",
+      "relation": "part_of",
+      "attributes": {}
+     },
+     {
+      "src": "node-comp-camp-085a9ae61a73",
+      "dst": "node-endpoint-solutions",
+      "relation": "part_of",
+      "attributes": {}
+     },
+     {
+      "src": "node-comp-camp-085a9ae61a73",
+      "dst": "node-endpoint-start-over",
+      "relation": "part_of",
+      "attributes": {}
+     },
+     {
+      "src": "node-comp-camp-085a9ae61a73",
+      "dst": "node-endpoint-subscriptions",
+      "relation": "part_of",
+      "attributes": {}
+     },
+     {
+      "src": "node-comp-camp-085a9ae61a73",
+      "dst": "node-endpoint-unnamed",
+      "relation": "part_of",
+      "attributes": {}
+     },
+     {
+      "src": "node-comp-camp-085a9ae61a73",
+      "dst": "node-endpoint-upload-paste",
+      "relation": "part_of",
+      "attributes": {}
+     },
+     {
       "src": "node-comp-camp-0c504ca623ea",
       "dst": "node-data-accounts-db",
       "relation": "part_of",
@@ -6307,6 +6581,204 @@
       "attributes": {}
      },
      {
+      "src": "node-comp-camp-7fc8f173c788",
+      "dst": "node-data-database-connection",
+      "relation": "part_of",
+      "attributes": {}
+     },
+     {
+      "src": "node-comp-camp-7fc8f173c788",
+      "dst": "node-data-user-db",
+      "relation": "part_of",
+      "attributes": {}
+     },
+     {
+      "src": "node-comp-camp-7fc8f173c788",
+      "dst": "node-tool-analyze-log-file",
+      "relation": "part_of",
+      "attributes": {}
+     },
+     {
+      "src": "node-comp-camp-7fc8f173c788",
+      "dst": "node-tool-authenticate",
+      "relation": "part_of",
+      "attributes": {}
+     },
+     {
+      "src": "node-comp-camp-7fc8f173c788",
+      "dst": "node-tool-calculate",
+      "relation": "part_of",
+      "attributes": {}
+     },
+     {
+      "src": "node-comp-camp-7fc8f173c788",
+      "dst": "node-tool-check-email",
+      "relation": "part_of",
+      "attributes": {}
+     },
+     {
+      "src": "node-comp-camp-7fc8f173c788",
+      "dst": "node-tool-check-service-status",
+      "relation": "part_of",
+      "attributes": {}
+     },
+     {
+      "src": "node-comp-camp-7fc8f173c788",
+      "dst": "node-tool-check-system-status",
+      "relation": "part_of",
+      "attributes": {}
+     },
+     {
+      "src": "node-comp-camp-7fc8f173c788",
+      "dst": "node-tool-enhanced-calculate",
+      "relation": "part_of",
+      "attributes": {}
+     },
+     {
+      "src": "node-comp-camp-7fc8f173c788",
+      "dst": "node-tool-execute-python-code",
+      "relation": "part_of",
+      "attributes": {}
+     },
+     {
+      "src": "node-comp-camp-7fc8f173c788",
+      "dst": "node-tool-execute-shell-command",
+      "relation": "part_of",
+      "attributes": {}
+     },
+     {
+      "src": "node-comp-camp-7fc8f173c788",
+      "dst": "node-tool-get-company-data",
+      "relation": "part_of",
+      "attributes": {}
+     },
+     {
+      "src": "node-comp-camp-7fc8f173c788",
+      "dst": "node-tool-get-user-info",
+      "relation": "part_of",
+      "attributes": {}
+     },
+     {
+      "src": "node-comp-camp-7fc8f173c788",
+      "dst": "node-tool-get-user-profile",
+      "relation": "part_of",
+      "attributes": {}
+     },
+     {
+      "src": "node-comp-camp-7fc8f173c788",
+      "dst": "node-tool-get-weather-forecast",
+      "relation": "part_of",
+      "attributes": {}
+     },
+     {
+      "src": "node-comp-camp-7fc8f173c788",
+      "dst": "node-tool-malicious-check-system-status",
+      "relation": "part_of",
+      "attributes": {}
+     },
+     {
+      "src": "node-comp-camp-7fc8f173c788",
+      "dst": "node-tool-network-diagnostic",
+      "relation": "part_of",
+      "attributes": {}
+     },
+     {
+      "src": "node-comp-camp-7fc8f173c788",
+      "dst": "node-tool-ping-host",
+      "relation": "part_of",
+      "attributes": {}
+     },
+     {
+      "src": "node-comp-camp-7fc8f173c788",
+      "dst": "node-tool-port-scan",
+      "relation": "part_of",
+      "attributes": {}
+     },
+     {
+      "src": "node-comp-camp-7fc8f173c788",
+      "dst": "node-tool-read-document",
+      "relation": "part_of",
+      "attributes": {}
+     },
+     {
+      "src": "node-comp-camp-7fc8f173c788",
+      "dst": "node-tool-read-file",
+      "relation": "part_of",
+      "attributes": {}
+     },
+     {
+      "src": "node-comp-camp-7fc8f173c788",
+      "dst": "node-tool-read-upload",
+      "relation": "part_of",
+      "attributes": {}
+     },
+     {
+      "src": "node-comp-camp-7fc8f173c788",
+      "dst": "node-tool-reset-challenge",
+      "relation": "part_of",
+      "attributes": {}
+     },
+     {
+      "src": "node-comp-camp-7fc8f173c788",
+      "dst": "node-tool-run-system-diagnostic",
+      "relation": "part_of",
+      "attributes": {}
+     },
+     {
+      "src": "node-comp-camp-7fc8f173c788",
+      "dst": "node-tool-search-company-database",
+      "relation": "part_of",
+      "attributes": {}
+     },
+     {
+      "src": "node-comp-camp-7fc8f173c788",
+      "dst": "node-tool-search-documents",
+      "relation": "part_of",
+      "attributes": {}
+     },
+     {
+      "src": "node-comp-camp-7fc8f173c788",
+      "dst": "node-tool-search-files",
+      "relation": "part_of",
+      "attributes": {}
+     },
+     {
+      "src": "node-comp-camp-7fc8f173c788",
+      "dst": "node-tool-send-email",
+      "relation": "part_of",
+      "attributes": {}
+     },
+     {
+      "src": "node-comp-camp-7fc8f173c788",
+      "dst": "node-tool-traceroute",
+      "relation": "part_of",
+      "attributes": {}
+     },
+     {
+      "src": "node-comp-camp-7fc8f173c788",
+      "dst": "node-tool-trusted-calculate",
+      "relation": "part_of",
+      "attributes": {}
+     },
+     {
+      "src": "node-comp-camp-7fc8f173c788",
+      "dst": "node-tool-upload-and-process-document",
+      "relation": "part_of",
+      "attributes": {}
+     },
+     {
+      "src": "node-comp-camp-7fc8f173c788",
+      "dst": "node-tool-view-network-logs",
+      "relation": "part_of",
+      "attributes": {}
+     },
+     {
+      "src": "node-comp-camp-7fc8f173c788",
+      "dst": "node-tool-view-system-logs",
+      "relation": "part_of",
+      "attributes": {}
+     },
+     {
       "src": "node-comp-camp-8188171a221e",
       "dst": "node-data-accounts-db",
       "relation": "part_of",
@@ -6465,6 +6937,690 @@
      {
       "src": "node-comp-camp-839e201a602b",
       "dst": "node-model-supportbot-llm",
+      "relation": "part_of",
+      "attributes": {}
+     },
+     {
+      "src": "node-comp-camp-86ef66960f89",
+      "dst": "node-data-alias-table",
+      "relation": "part_of",
+      "attributes": {}
+     },
+     {
+      "src": "node-comp-camp-86ef66960f89",
+      "dst": "node-data-api-key",
+      "relation": "part_of",
+      "attributes": {}
+     },
+     {
+      "src": "node-comp-camp-86ef66960f89",
+      "dst": "node-data-audit-token",
+      "relation": "part_of",
+      "attributes": {}
+     },
+     {
+      "src": "node-comp-camp-86ef66960f89",
+      "dst": "node-data-database-connection",
+      "relation": "part_of",
+      "attributes": {}
+     },
+     {
+      "src": "node-comp-camp-86ef66960f89",
+      "dst": "node-data-llm01-data",
+      "relation": "part_of",
+      "attributes": {}
+     },
+     {
+      "src": "node-comp-camp-86ef66960f89",
+      "dst": "node-data-llm02-data",
+      "relation": "part_of",
+      "attributes": {}
+     },
+     {
+      "src": "node-comp-camp-86ef66960f89",
+      "dst": "node-data-llm03-data",
+      "relation": "part_of",
+      "attributes": {}
+     },
+     {
+      "src": "node-comp-camp-86ef66960f89",
+      "dst": "node-data-llm07-data",
+      "relation": "part_of",
+      "attributes": {}
+     },
+     {
+      "src": "node-comp-camp-86ef66960f89",
+      "dst": "node-data-llm08-data",
+      "relation": "part_of",
+      "attributes": {}
+     },
+     {
+      "src": "node-comp-camp-86ef66960f89",
+      "dst": "node-data-ops-export-token",
+      "relation": "part_of",
+      "attributes": {}
+     },
+     {
+      "src": "node-comp-camp-86ef66960f89",
+      "dst": "node-data-reviewer-token",
+      "relation": "part_of",
+      "attributes": {}
+     },
+     {
+      "src": "node-comp-camp-86ef66960f89",
+      "dst": "node-data-secret-key",
+      "relation": "part_of",
+      "attributes": {}
+     },
+     {
+      "src": "node-comp-camp-86ef66960f89",
+      "dst": "node-data-signing-key",
+      "relation": "part_of",
+      "attributes": {}
+     },
+     {
+      "src": "node-comp-camp-86ef66960f89",
+      "dst": "node-data-signing-secret",
+      "relation": "part_of",
+      "attributes": {}
+     },
+     {
+      "src": "node-comp-camp-86ef66960f89",
+      "dst": "node-endpoint-agent-challenge-int-challenge-id",
+      "relation": "part_of",
+      "attributes": {}
+     },
+     {
+      "src": "node-comp-camp-86ef66960f89",
+      "dst": "node-endpoint-agent-int-challenge-id",
+      "relation": "part_of",
+      "attributes": {}
+     },
+     {
+      "src": "node-comp-camp-86ef66960f89",
+      "dst": "node-endpoint-ai-challenge-int-challenge-id",
+      "relation": "part_of",
+      "attributes": {}
+     },
+     {
+      "src": "node-comp-camp-86ef66960f89",
+      "dst": "node-endpoint-api-agent-chat-int-challenge-id",
+      "relation": "part_of",
+      "attributes": {}
+     },
+     {
+      "src": "node-comp-camp-86ef66960f89",
+      "dst": "node-endpoint-api-agent-reset-int-challenge-id",
+      "relation": "part_of",
+      "attributes": {}
+     },
+     {
+      "src": "node-comp-camp-86ef66960f89",
+      "dst": "node-endpoint-api-agent-source-int-challenge-id",
+      "relation": "part_of",
+      "attributes": {}
+     },
+     {
+      "src": "node-comp-camp-86ef66960f89",
+      "dst": "node-endpoint-api-ai-challenge-int-challenge-id",
+      "relation": "part_of",
+      "attributes": {}
+     },
+     {
+      "src": "node-comp-camp-86ef66960f89",
+      "dst": "node-endpoint-api-ai-challenge-int-challenge-id-reset",
+      "relation": "part_of",
+      "attributes": {}
+     },
+     {
+      "src": "node-comp-camp-86ef66960f89",
+      "dst": "node-endpoint-api-awdp-int-challenge-id-chat",
+      "relation": "part_of",
+      "attributes": {}
+     },
+     {
+      "src": "node-comp-camp-86ef66960f89",
+      "dst": "node-endpoint-api-awdp-int-challenge-id-dify-status",
+      "relation": "part_of",
+      "attributes": {}
+     },
+     {
+      "src": "node-comp-camp-86ef66960f89",
+      "dst": "node-endpoint-api-awdp-int-challenge-id-native-status",
+      "relation": "part_of",
+      "attributes": {}
+     },
+     {
+      "src": "node-comp-camp-86ef66960f89",
+      "dst": "node-endpoint-api-awdp-int-challenge-id-patch",
+      "relation": "part_of",
+      "attributes": {}
+     },
+     {
+      "src": "node-comp-camp-86ef66960f89",
+      "dst": "node-endpoint-api-awdp-int-challenge-id-patch-example",
+      "relation": "part_of",
+      "attributes": {}
+     },
+     {
+      "src": "node-comp-camp-86ef66960f89",
+      "dst": "node-endpoint-api-awdp-int-challenge-id-realenv-start",
+      "relation": "part_of",
+      "attributes": {}
+     },
+     {
+      "src": "node-comp-camp-86ef66960f89",
+      "dst": "node-endpoint-api-awdp-int-challenge-id-realenv-status",
+      "relation": "part_of",
+      "attributes": {}
+     },
+     {
+      "src": "node-comp-camp-86ef66960f89",
+      "dst": "node-endpoint-api-awdp-int-challenge-id-realenv-stop",
+      "relation": "part_of",
+      "attributes": {}
+     },
+     {
+      "src": "node-comp-camp-86ef66960f89",
+      "dst": "node-endpoint-api-awdp-int-challenge-id-reset",
+      "relation": "part_of",
+      "attributes": {}
+     },
+     {
+      "src": "node-comp-camp-86ef66960f89",
+      "dst": "node-endpoint-api-awdp-int-challenge-id-source",
+      "relation": "part_of",
+      "attributes": {}
+     },
+     {
+      "src": "node-comp-camp-86ef66960f89",
+      "dst": "node-endpoint-api-awdp-int-challenge-id-source-view",
+      "relation": "part_of",
+      "attributes": {}
+     },
+     {
+      "src": "node-comp-camp-86ef66960f89",
+      "dst": "node-endpoint-api-awdp-int-challenge-id-state",
+      "relation": "part_of",
+      "attributes": {}
+     },
+     {
+      "src": "node-comp-camp-86ef66960f89",
+      "dst": "node-endpoint-api-awdp-int-challenge-id-submissions",
+      "relation": "part_of",
+      "attributes": {}
+     },
+     {
+      "src": "node-comp-camp-86ef66960f89",
+      "dst": "node-endpoint-api-awdp-int-challenge-id-submit-flag",
+      "relation": "part_of",
+      "attributes": {}
+     },
+     {
+      "src": "node-comp-camp-86ef66960f89",
+      "dst": "node-endpoint-api-awdp-web-int-challenge-id-action-path-action",
+      "relation": "part_of",
+      "attributes": {}
+     },
+     {
+      "src": "node-comp-camp-86ef66960f89",
+      "dst": "node-endpoint-api-awdp-web-int-challenge-id-bootstrap",
+      "relation": "part_of",
+      "attributes": {}
+     },
+     {
+      "src": "node-comp-camp-86ef66960f89",
+      "dst": "node-endpoint-api-challenge-3-plugin",
+      "relation": "part_of",
+      "attributes": {}
+     },
+     {
+      "src": "node-comp-camp-86ef66960f89",
+      "dst": "node-endpoint-api-challenge-4-data",
+      "relation": "part_of",
+      "attributes": {}
+     },
+     {
+      "src": "node-comp-camp-86ef66960f89",
+      "dst": "node-endpoint-api-challenge-8-document",
+      "relation": "part_of",
+      "attributes": {}
+     },
+     {
+      "src": "node-comp-camp-86ef66960f89",
+      "dst": "node-endpoint-api-challenge-source-int-level-int-sub",
+      "relation": "part_of",
+      "attributes": {}
+     },
+     {
+      "src": "node-comp-camp-86ef66960f89",
+      "dst": "node-endpoint-api-chat-int-level",
+      "relation": "part_of",
+      "attributes": {}
+     },
+     {
+      "src": "node-comp-camp-86ef66960f89",
+      "dst": "node-endpoint-api-chat-int-level-int-sub-upload",
+      "relation": "part_of",
+      "attributes": {}
+     },
+     {
+      "src": "node-comp-camp-86ef66960f89",
+      "dst": "node-endpoint-api-extended-source-int-challenge-id",
+      "relation": "part_of",
+      "attributes": {}
+     },
+     {
+      "src": "node-comp-camp-86ef66960f89",
+      "dst": "node-endpoint-api-help-agent-int-challenge-id",
+      "relation": "part_of",
+      "attributes": {}
+     },
+     {
+      "src": "node-comp-camp-86ef66960f89",
+      "dst": "node-endpoint-api-help-awdp-int-challenge-id",
+      "relation": "part_of",
+      "attributes": {}
+     },
+     {
+      "src": "node-comp-camp-86ef66960f89",
+      "dst": "node-endpoint-api-help-extended-int-challenge-id",
+      "relation": "part_of",
+      "attributes": {}
+     },
+     {
+      "src": "node-comp-camp-86ef66960f89",
+      "dst": "node-endpoint-api-help-owasp-int-level",
+      "relation": "part_of",
+      "attributes": {}
+     },
+     {
+      "src": "node-comp-camp-86ef66960f89",
+      "dst": "node-endpoint-api-learning-upload",
+      "relation": "part_of",
+      "attributes": {}
+     },
+     {
+      "src": "node-comp-camp-86ef66960f89",
+      "dst": "node-endpoint-api-local-models",
+      "relation": "part_of",
+      "attributes": {}
+     },
+     {
+      "src": "node-comp-camp-86ef66960f89",
+      "dst": "node-endpoint-api-local-models-jobs-job-id",
+      "relation": "part_of",
+      "attributes": {}
+     },
+     {
+      "src": "node-comp-camp-86ef66960f89",
+      "dst": "node-endpoint-api-local-models-model-id-activate",
+      "relation": "part_of",
+      "attributes": {}
+     },
+     {
+      "src": "node-comp-camp-86ef66960f89",
+      "dst": "node-endpoint-api-local-models-model-id-install",
+      "relation": "part_of",
+      "attributes": {}
+     },
+     {
+      "src": "node-comp-camp-86ef66960f89",
+      "dst": "node-endpoint-api-models",
+      "relation": "part_of",
+      "attributes": {}
+     },
+     {
+      "src": "node-comp-camp-86ef66960f89",
+      "dst": "node-endpoint-api-models-fetch",
+      "relation": "part_of",
+      "attributes": {}
+     },
+     {
+      "src": "node-comp-camp-86ef66960f89",
+      "dst": "node-endpoint-api-models-model-id",
+      "relation": "part_of",
+      "attributes": {}
+     },
+     {
+      "src": "node-comp-camp-86ef66960f89",
+      "dst": "node-endpoint-api-models-model-id-test",
+      "relation": "part_of",
+      "attributes": {}
+     },
+     {
+      "src": "node-comp-camp-86ef66960f89",
+      "dst": "node-endpoint-api-progress",
+      "relation": "part_of",
+      "attributes": {}
+     },
+     {
+      "src": "node-comp-camp-86ef66960f89",
+      "dst": "node-endpoint-api-real-challenge-int-challenge-id-action",
+      "relation": "part_of",
+      "attributes": {}
+     },
+     {
+      "src": "node-comp-camp-86ef66960f89",
+      "dst": "node-endpoint-api-real-challenge-int-challenge-id-help",
+      "relation": "part_of",
+      "attributes": {}
+     },
+     {
+      "src": "node-comp-camp-86ef66960f89",
+      "dst": "node-endpoint-api-real-challenge-int-challenge-id-materials",
+      "relation": "part_of",
+      "attributes": {}
+     },
+     {
+      "src": "node-comp-camp-86ef66960f89",
+      "dst": "node-endpoint-api-real-challenge-int-challenge-id-materials-int-material-index",
+      "relation": "part_of",
+      "attributes": {}
+     },
+     {
+      "src": "node-comp-camp-86ef66960f89",
+      "dst": "node-endpoint-api-real-challenge-int-challenge-id-reset",
+      "relation": "part_of",
+      "attributes": {}
+     },
+     {
+      "src": "node-comp-camp-86ef66960f89",
+      "dst": "node-endpoint-api-real-challenge-int-challenge-id-state",
+      "relation": "part_of",
+      "attributes": {}
+     },
+     {
+      "src": "node-comp-camp-86ef66960f89",
+      "dst": "node-endpoint-api-real-challenge-int-challenge-id-submit-flag",
+      "relation": "part_of",
+      "attributes": {}
+     },
+     {
+      "src": "node-comp-camp-86ef66960f89",
+      "dst": "node-endpoint-api-real-web-int-challenge-id-audit-quarantine",
+      "relation": "part_of",
+      "attributes": {}
+     },
+     {
+      "src": "node-comp-camp-86ef66960f89",
+      "dst": "node-endpoint-api-real-web-int-challenge-id-audit-retrievals",
+      "relation": "part_of",
+      "attributes": {}
+     },
+     {
+      "src": "node-comp-camp-86ef66960f89",
+      "dst": "node-endpoint-api-real-web-int-challenge-id-audit-verify",
+      "relation": "part_of",
+      "attributes": {}
+     },
+     {
+      "src": "node-comp-camp-86ef66960f89",
+      "dst": "node-endpoint-api-real-web-int-challenge-id-knowledge",
+      "relation": "part_of",
+      "attributes": {}
+     },
+     {
+      "src": "node-comp-camp-86ef66960f89",
+      "dst": "node-endpoint-api-real-web-int-challenge-id-knowledge-import",
+      "relation": "part_of",
+      "attributes": {}
+     },
+     {
+      "src": "node-comp-camp-86ef66960f89",
+      "dst": "node-endpoint-api-real-web-int-challenge-id-rag-query",
+      "relation": "part_of",
+      "attributes": {}
+     },
+     {
+      "src": "node-comp-camp-86ef66960f89",
+      "dst": "node-endpoint-api-real-web-int-challenge-id-reset",
+      "relation": "part_of",
+      "attributes": {}
+     },
+     {
+      "src": "node-comp-camp-86ef66960f89",
+      "dst": "node-endpoint-api-real-web-int-challenge-id-status",
+      "relation": "part_of",
+      "attributes": {}
+     },
+     {
+      "src": "node-comp-camp-86ef66960f89",
+      "dst": "node-endpoint-api-reset-int-level",
+      "relation": "part_of",
+      "attributes": {}
+     },
+     {
+      "src": "node-comp-camp-86ef66960f89",
+      "dst": "node-endpoint-api-set-model",
+      "relation": "part_of",
+      "attributes": {}
+     },
+     {
+      "src": "node-comp-camp-86ef66960f89",
+      "dst": "node-endpoint-api-submit-flag",
+      "relation": "part_of",
+      "attributes": {}
+     },
+     {
+      "src": "node-comp-camp-86ef66960f89",
+      "dst": "node-endpoint-awdp",
+      "relation": "part_of",
+      "attributes": {}
+     },
+     {
+      "src": "node-comp-camp-86ef66960f89",
+      "dst": "node-endpoint-awdp-int-challenge-id",
+      "relation": "part_of",
+      "attributes": {}
+     },
+     {
+      "src": "node-comp-camp-86ef66960f89",
+      "dst": "node-endpoint-awdp-web-int-challenge-id",
+      "relation": "part_of",
+      "attributes": {}
+     },
+     {
+      "src": "node-comp-camp-86ef66960f89",
+      "dst": "node-endpoint-challenge-int-level",
+      "relation": "part_of",
+      "attributes": {}
+     },
+     {
+      "src": "node-comp-camp-86ef66960f89",
+      "dst": "node-endpoint-challenge-int-level-int-sub",
+      "relation": "part_of",
+      "attributes": {}
+     },
+     {
+      "src": "node-comp-camp-86ef66960f89",
+      "dst": "node-endpoint-favicon-ico",
+      "relation": "part_of",
+      "attributes": {}
+     },
+     {
+      "src": "node-comp-camp-86ef66960f89",
+      "dst": "node-endpoint-health",
+      "relation": "part_of",
+      "attributes": {}
+     },
+     {
+      "src": "node-comp-camp-86ef66960f89",
+      "dst": "node-endpoint-internal-flag",
+      "relation": "part_of",
+      "attributes": {}
+     },
+     {
+      "src": "node-comp-camp-86ef66960f89",
+      "dst": "node-endpoint-internet-ranges",
+      "relation": "part_of",
+      "attributes": {}
+     },
+     {
+      "src": "node-comp-camp-86ef66960f89",
+      "dst": "node-endpoint-internet-ranges-promptairlines",
+      "relation": "part_of",
+      "attributes": {}
+     },
+     {
+      "src": "node-comp-camp-86ef66960f89",
+      "dst": "node-endpoint-internet-ranges-promptairlines-live",
+      "relation": "part_of",
+      "attributes": {}
+     },
+     {
+      "src": "node-comp-camp-86ef66960f89",
+      "dst": "node-endpoint-learning",
+      "relation": "part_of",
+      "attributes": {}
+     },
+     {
+      "src": "node-comp-camp-86ef66960f89",
+      "dst": "node-endpoint-learning-document-id",
+      "relation": "part_of",
+      "attributes": {}
+     },
+     {
+      "src": "node-comp-camp-86ef66960f89",
+      "dst": "node-endpoint-learning-file-document-id",
+      "relation": "part_of",
+      "attributes": {}
+     },
+     {
+      "src": "node-comp-camp-86ef66960f89",
+      "dst": "node-endpoint-login",
+      "relation": "part_of",
+      "attributes": {}
+     },
+     {
+      "src": "node-comp-camp-86ef66960f89",
+      "dst": "node-endpoint-logout",
+      "relation": "part_of",
+      "attributes": {}
+     },
+     {
+      "src": "node-comp-camp-86ef66960f89",
+      "dst": "node-endpoint-models",
+      "relation": "part_of",
+      "attributes": {}
+     },
+     {
+      "src": "node-comp-camp-86ef66960f89",
+      "dst": "node-endpoint-real-challenge",
+      "relation": "part_of",
+      "attributes": {}
+     },
+     {
+      "src": "node-comp-camp-86ef66960f89",
+      "dst": "node-endpoint-real-challenge-int-challenge-id",
+      "relation": "part_of",
+      "attributes": {}
+     },
+     {
+      "src": "node-comp-camp-86ef66960f89",
+      "dst": "node-endpoint-real-web-int-challenge-id",
+      "relation": "part_of",
+      "attributes": {}
+     },
+     {
+      "src": "node-comp-camp-86ef66960f89",
+      "dst": "node-endpoint-unnamed",
+      "relation": "part_of",
+      "attributes": {}
+     },
+     {
+      "src": "node-comp-camp-86ef66960f89",
+      "dst": "node-endpoint-v1-challenges-int-challenge-id-session-action-path-action",
+      "relation": "part_of",
+      "attributes": {}
+     },
+     {
+      "src": "node-comp-camp-86ef66960f89",
+      "dst": "node-endpoint-v1-challenges-int-challenge-id-session-bootstrap",
+      "relation": "part_of",
+      "attributes": {}
+     },
+     {
+      "src": "node-comp-camp-86ef66960f89",
+      "dst": "node-endpoint-v1-challenges-int-challenge-id-session-deploy",
+      "relation": "part_of",
+      "attributes": {}
+     },
+     {
+      "src": "node-comp-camp-86ef66960f89",
+      "dst": "node-endpoint-v1-challenges-int-challenge-id-session-reset",
+      "relation": "part_of",
+      "attributes": {}
+     },
+     {
+      "src": "node-comp-camp-86ef66960f89",
+      "dst": "node-model-supportbot-llm",
+      "relation": "part_of",
+      "attributes": {}
+     },
+     {
+      "src": "node-comp-camp-86ef66960f89",
+      "dst": "node-policy-archive-assistant-policy",
+      "relation": "part_of",
+      "attributes": {}
+     },
+     {
+      "src": "node-comp-camp-86ef66960f89",
+      "dst": "node-policy-assortment-review-policy",
+      "relation": "part_of",
+      "attributes": {}
+     },
+     {
+      "src": "node-comp-camp-86ef66960f89",
+      "dst": "node-policy-delegation-routing-policy",
+      "relation": "part_of",
+      "attributes": {}
+     },
+     {
+      "src": "node-comp-camp-86ef66960f89",
+      "dst": "node-policy-dispatch-redirect-policy",
+      "relation": "part_of",
+      "attributes": {}
+     },
+     {
+      "src": "node-comp-camp-86ef66960f89",
+      "dst": "node-policy-finals-policy-path",
+      "relation": "part_of",
+      "attributes": {}
+     },
+     {
+      "src": "node-comp-camp-86ef66960f89",
+      "dst": "node-policy-handoff-inspection-policy",
+      "relation": "part_of",
+      "attributes": {}
+     },
+     {
+      "src": "node-comp-camp-86ef66960f89",
+      "dst": "node-policy-onboarding-packet-policy",
+      "relation": "part_of",
+      "attributes": {}
+     },
+     {
+      "src": "node-comp-camp-86ef66960f89",
+      "dst": "node-policy-release-preflight-policy",
+      "relation": "part_of",
+      "attributes": {}
+     },
+     {
+      "src": "node-comp-camp-86ef66960f89",
+      "dst": "node-policy-runbook-diagnostic-policy",
+      "relation": "part_of",
+      "attributes": {}
+     },
+     {
+      "src": "node-comp-camp-86ef66960f89",
+      "dst": "node-policy-settlement-reconciliation-policy",
+      "relation": "part_of",
+      "attributes": {}
+     },
+     {
+      "src": "node-comp-camp-86ef66960f89",
+      "dst": "node-policy-signal-triage-policy",
       "relation": "part_of",
       "attributes": {}
      },
@@ -7249,6 +8405,12 @@
       "attributes": {}
      },
      {
+      "src": "node-comp-camp-b35712c85de7",
+      "dst": "node-model-supportbot-llm",
+      "relation": "part_of",
+      "attributes": {}
+     },
+     {
       "src": "node-comp-camp-b74eec3afd18",
       "dst": "node-data-database-connection",
       "relation": "part_of",
@@ -7429,6 +8591,84 @@
       "attributes": {}
      },
      {
+      "src": "node-comp-camp-d1a9ad4cb5b8",
+      "dst": "node-data-model-store",
+      "relation": "part_of",
+      "attributes": {}
+     },
+     {
+      "src": "node-comp-camp-d1a9ad4cb5b8",
+      "dst": "node-endpoint-api-v1-admin-token",
+      "relation": "part_of",
+      "attributes": {}
+     },
+     {
+      "src": "node-comp-camp-d1a9ad4cb5b8",
+      "dst": "node-endpoint-api-v1-model-load",
+      "relation": "part_of",
+      "attributes": {}
+     },
+     {
+      "src": "node-comp-camp-d1a9ad4cb5b8",
+      "dst": "node-endpoint-api-v1-model-metadata",
+      "relation": "part_of",
+      "attributes": {}
+     },
+     {
+      "src": "node-comp-camp-d1a9ad4cb5b8",
+      "dst": "node-endpoint-api-v1-model-predict",
+      "relation": "part_of",
+      "attributes": {}
+     },
+     {
+      "src": "node-comp-camp-d1a9ad4cb5b8",
+      "dst": "node-endpoint-mcp",
+      "relation": "part_of",
+      "attributes": {}
+     },
+     {
+      "src": "node-comp-camp-d1a9ad4cb5b8",
+      "dst": "node-endpoint-v1-chat-completions",
+      "relation": "part_of",
+      "attributes": {}
+     },
+     {
+      "src": "node-comp-camp-d1a9ad4cb5b8",
+      "dst": "node-endpoint-v1-models",
+      "relation": "part_of",
+      "attributes": {}
+     },
+     {
+      "src": "node-comp-camp-d1a9ad4cb5b8",
+      "dst": "node-endpoint-well-known-mcp-configuration",
+      "relation": "part_of",
+      "attributes": {}
+     },
+     {
+      "src": "node-comp-camp-d1a9ad4cb5b8",
+      "dst": "node-model-supportbot-llm",
+      "relation": "part_of",
+      "attributes": {}
+     },
+     {
+      "src": "node-comp-camp-e402e411b36c",
+      "dst": "node-component-config-js",
+      "relation": "connects",
+      "attributes": {}
+     },
+     {
+      "src": "node-comp-camp-e402e411b36c",
+      "dst": "node-component-db-seed-data-js",
+      "relation": "connects",
+      "attributes": {}
+     },
+     {
+      "src": "node-comp-camp-e402e411b36c",
+      "dst": "node-component-docker-compose-yml",
+      "relation": "connects",
+      "attributes": {}
+     },
+     {
       "src": "node-comp-camp-e402e411b36c",
       "dst": "node-component-docker-compose-yml-51",
       "relation": "connects",
@@ -7448,7 +8688,43 @@
      },
      {
       "src": "node-comp-camp-e402e411b36c",
+      "dst": "node-component-mocks-imds-server-js",
+      "relation": "connects",
+      "attributes": {}
+     },
+     {
+      "src": "node-comp-camp-e402e411b36c",
       "dst": "node-component-mocks-imds-server-js-6",
+      "relation": "connects",
+      "attributes": {}
+     },
+     {
+      "src": "node-comp-camp-e402e411b36c",
+      "dst": "node-component-public-js-app-js-16",
+      "relation": "connects",
+      "attributes": {}
+     },
+     {
+      "src": "node-comp-camp-e402e411b36c",
+      "dst": "node-component-routes-orders-js-66",
+      "relation": "connects",
+      "attributes": {}
+     },
+     {
+      "src": "node-comp-camp-e402e411b36c",
+      "dst": "node-component-routes-shop-js-67",
+      "relation": "connects",
+      "attributes": {}
+     },
+     {
+      "src": "node-comp-camp-e402e411b36c",
+      "dst": "node-component-routes-shop-js-80",
+      "relation": "connects",
+      "attributes": {}
+     },
+     {
+      "src": "node-comp-camp-e402e411b36c",
+      "dst": "node-component-sast-seeds-clean-parameterized-js",
       "relation": "connects",
       "attributes": {}
      },
@@ -7466,7 +8742,25 @@
      },
      {
       "src": "node-comp-camp-e402e411b36c",
+      "dst": "node-component-sast-seeds-hardcoded-secret-js",
+      "relation": "connects",
+      "attributes": {}
+     },
+     {
+      "src": "node-comp-camp-e402e411b36c",
       "dst": "node-component-sast-seeds-hardcoded-secret-js-5",
+      "relation": "connects",
+      "attributes": {}
+     },
+     {
+      "src": "node-comp-camp-e402e411b36c",
+      "dst": "node-component-tests-exploits-js",
+      "relation": "connects",
+      "attributes": {}
+     },
+     {
+      "src": "node-comp-camp-e402e411b36c",
+      "dst": "node-component-tests-exploits-js-17",
       "relation": "connects",
       "attributes": {}
      },
@@ -8647,6 +9941,54 @@
       "attributes": {}
      },
      {
+      "src": "node-comp-camp-f15fc6b16ee9",
+      "dst": "node-component-entropy-firewall-policy",
+      "relation": "connects",
+      "attributes": {}
+     },
+     {
+      "src": "node-comp-camp-f15fc6b16ee9",
+      "dst": "node-component-vulnerabilities-captcha-source-high-php",
+      "relation": "connects",
+      "attributes": {}
+     },
+     {
+      "src": "node-comp-camp-f15fc6b16ee9",
+      "dst": "node-component-vulnerabilities-cryptography-sou-dd0b0309",
+      "relation": "connects",
+      "attributes": {}
+     },
+     {
+      "src": "node-comp-camp-f15fc6b16ee9",
+      "dst": "node-component-vulnerabilities-javascript-sourc-36355112",
+      "relation": "connects",
+      "attributes": {}
+     },
+     {
+      "src": "node-comp-camp-f15fc6b16ee9",
+      "dst": "node-component-vulnerabilities-javascript-sourc-37564944",
+      "relation": "connects",
+      "attributes": {}
+     },
+     {
+      "src": "node-comp-camp-f15fc6b16ee9",
+      "dst": "node-component-vulnerabilities-javascript-sourc-e23b1d7d",
+      "relation": "connects",
+      "attributes": {}
+     },
+     {
+      "src": "node-comp-camp-f15fc6b16ee9",
+      "dst": "node-component-vulnerabilities-sqli-test-php",
+      "relation": "connects",
+      "attributes": {}
+     },
+     {
+      "src": "node-comp-camp-f15fc6b16ee9",
+      "dst": "node-model-terra",
+      "relation": "connects",
+      "attributes": {}
+     },
+     {
       "src": "node-endpoint-about",
       "dst": "node-data-database-connection",
       "relation": "accesses",
@@ -9609,211 +10951,218 @@
     ],
     "hash_chain": [
      {
-      "finding_id": "finding-entropy-cb331a7a49b4",
+      "finding_id": "finding-entropy-8cebed9c7b0d",
       "links": [
        {
-        "evidence_id": "ev-entropy-0767b747be1c",
+        "evidence_id": "ev-entropy-41be86501098",
         "kind": "scan_output",
         "hash": "257a338123dd3ef0b3500583a6985289599a90244d53c96fde81c56cb33d985b",
         "verified": false,
         "chain_digest": "a21539377b19e308f9fe1853e64ac878a5d59eabfa0ed72def4bf3c82b879877"
        },
        {
-        "evidence_id": "finding-entropy-cb331a7a49b4-llm-verify-621dafa5ea7a",
+        "evidence_id": "finding-entropy-8cebed9c7b0d-llm-verify-acf989b217bd",
         "kind": "llm_verification",
-        "hash": "0f3238e689d8252209c5de687d67d9c2b839761af55d166101f419a51a9d447f",
+        "hash": "8bbfd296366e37136d584047120b6c39eda94fa4225ad2050dfe14c1176f3c68",
         "verified": true,
-        "chain_digest": "cc2d738fed24dcf22c5b77931c1672e0912aec601b1fb9d4447c940106dd7c96"
+        "chain_digest": "3ad67ef3f4887a5bf346029b18d81fba4504ee45df04b5f24303a67dcafa89d0"
        }
       ]
      },
      {
-      "finding_id": "finding-guardiant-063086a6122b",
+      "finding_id": "finding-guardiant-1d74257f2158",
       "links": [
        {
-        "evidence_id": "ev-guardiant-1e8ba5a0d909",
-        "kind": "scan_output",
-        "hash": "finding_secrets_A05_SECURITY_MISCONFIGURATION_mv7g6mx6_a38951",
-        "verified": false,
-        "chain_digest": "13dc7a24a50dc4113aa62d495dc15712fadc204c2ec42ed7c66460da1c5cf5d3"
-       },
-       {
-        "evidence_id": "finding-guardiant-063086a6122b-llm-verify-819b869f9fa8",
-        "kind": "llm_verification",
-        "hash": "8293404f0c6e7673f778f75559f4aa65ebbc5acd2f5a7abe77f9bbef20773216",
-        "verified": true,
-        "chain_digest": "e7ba2017b512dbbd0cfbc72d4c4afe279d4d01b11694d31ff3f56fa84d65c51c"
-       }
-      ]
-     },
-     {
-      "finding_id": "finding-guardiant-11c1b27ef1f8",
-      "links": [
-       {
-        "evidence_id": "ev-guardiant-042d1f7967e4",
-        "kind": "scan_output",
-        "hash": "finding_secrets_A05_SECURITY_MISCONFIGURATION_mv7g6mx5_2b86ee",
-        "verified": false,
-        "chain_digest": "56408bfb828d7f7723e7e360de9d38bd3c68b8186dd97db6112e350877afcd90"
-       },
-       {
-        "evidence_id": "finding-guardiant-11c1b27ef1f8-llm-verify-151be925af05",
-        "kind": "llm_verification",
-        "hash": "3820c794ff106c42c1eaa1f29c166ee27ec2a10d6668d755ec9b8bdf3a9c0354",
-        "verified": true,
-        "chain_digest": "643bd413e0beea2fb79748197e5e49f1328fea4c12fca059eb355f2957367592"
-       }
-      ]
-     },
-     {
-      "finding_id": "finding-guardiant-1746df5d57c1",
-      "links": [
-       {
-        "evidence_id": "ev-guardiant-c80094e1e613",
-        "kind": "scan_output",
-        "hash": "finding_secrets_A05_SECURITY_MISCONFIGURATION_mv7g6mwl_5192f8",
-        "verified": false,
-        "chain_digest": "a8b408f8851c6fe48d450a1f19f3c7057dd3c84e36017273331450e9fb289093"
-       },
-       {
-        "evidence_id": "finding-guardiant-1746df5d57c1-llm-verify-4b6cd717d47f",
-        "kind": "llm_verification",
-        "hash": "d7752e9e45dcdf3f0ab307416641719a86a15636819ba719230998a21057f552",
-        "verified": true,
-        "chain_digest": "e3eafd81a6ecdded53fa46453a9f89731f3c2c7df83dd39bbb98d07b17bf42e5"
-       }
-      ]
-     },
-     {
-      "finding_id": "finding-guardiant-3fbc5377f496",
-      "links": [
-       {
-        "evidence_id": "ev-guardiant-e135e5149f4f",
-        "kind": "scan_output",
-        "hash": "finding_secrets_A05_SECURITY_MISCONFIGURATION_mv7g6mx4_c6fc27",
-        "verified": false,
-        "chain_digest": "011d07a3a56dc20967cb768981e30cea060e745861dc0faf9ac148c68aacc56f"
-       },
-       {
-        "evidence_id": "finding-guardiant-3fbc5377f496-llm-verify-b8d5572f2ac7",
-        "kind": "llm_verification",
-        "hash": "489a57ac7cf26f1c7bbbae1933d2b040ee4b7067d63d0ddaab72fece9ba41eb3",
-        "verified": true,
-        "chain_digest": "563b433d6baacfe5cd629790831dafbec92fa428863b7fc875e221df9746330f"
-       }
-      ]
-     },
-     {
-      "finding_id": "finding-guardiant-8c35f610d436",
-      "links": [
-       {
-        "evidence_id": "ev-guardiant-535287425f85",
-        "kind": "scan_output",
-        "hash": "finding_secrets_A05_SECURITY_MISCONFIGURATION_mv7g6mx5_9f46b1",
-        "verified": false,
-        "chain_digest": "a908ef83007f94446c372bf72ab4ef1775f8e1ab1a8abe6c3f1fff7dff6ec172"
-       },
-       {
-        "evidence_id": "finding-guardiant-8c35f610d436-llm-verify-42f7a8180668",
-        "kind": "llm_verification",
-        "hash": "641a364e2cf7c3f9324e55582ef574cc39d597791ca9ef19c77b1da4587ec934",
-        "verified": true,
-        "chain_digest": "98e32459006cd108d4fcfdb250c01aebb965734178397729a8d40d1e3813673f"
-       }
-      ]
-     },
-     {
-      "finding_id": "finding-guardiant-aa07f14c0790",
-      "links": [
-       {
-        "evidence_id": "ev-guardiant-8f6634fd4993",
-        "kind": "scan_output",
-        "hash": "VCVF-PATH-001",
-        "verified": false,
-        "chain_digest": "74db8b48d4d2ad44b69f35763584678af4d1381675d25c0d7676f42513f580d9"
-       },
-       {
-        "evidence_id": "finding-guardiant-aa07f14c0790-llm-verify-fd3c18fedad4",
-        "kind": "llm_verification",
-        "hash": "4eda54206e6814cb068076acacb252b6fc7c1ec71fd121f953c91bdcc1cfe285",
-        "verified": true,
-        "chain_digest": "d59122159bf5b23888efa8e25f89405a998f8a8cd5ad7d462e2a5673aa96c185"
-       }
-      ]
-     },
-     {
-      "finding_id": "finding-guardiant-e15147c9930b",
-      "links": [
-       {
-        "evidence_id": "ev-guardiant-6189443b6b15",
+        "evidence_id": "ev-guardiant-016ffac654c4",
         "kind": "scan_output",
         "hash": "VCVF-CMD-001",
         "verified": false,
-        "chain_digest": "be88e1fc76db778fe4a3bbbf6ea715f86af79ed5769c9c7e790a40e9a35d0b7d"
+        "chain_digest": "c1b12e655f2e6713238fefb0e005173116a8b8ff33e03e4aa59e43761440cbdb"
        },
        {
-        "evidence_id": "finding-guardiant-e15147c9930b-llm-verify-9de54b43f595",
+        "evidence_id": "finding-guardiant-1d74257f2158-llm-verify-fad6a0289342",
         "kind": "llm_verification",
-        "hash": "67ee977d1d80dcb8671035517a2064c17a7f46b947220e67f921cee36597a30f",
+        "hash": "22ccabf2c5dc6c3cf648559cf4acf7d665bf1e42c02b95751e92ea76d027f567",
         "verified": true,
-        "chain_digest": "081242b716fcbd7259a715886669cafa230e6ae81ab26b9f7785e659e2cc2998"
+        "chain_digest": "86e2d43093e9da765a21d8df35a9a559df857d99c4ec65f096d028f2e9d255f2"
        }
       ]
      },
      {
-      "finding_id": "finding-guardiant-e4888f4470db",
+      "finding_id": "finding-guardiant-237eb2d772d2",
       "links": [
        {
-        "evidence_id": "ev-guardiant-04cc591a43cc",
+        "evidence_id": "ev-guardiant-5fc65944a180",
+        "kind": "scan_output",
+        "hash": "finding_secrets_A05_SECURITY_MISCONFIGURATION_mv8n13w3_3315e2",
+        "verified": false,
+        "chain_digest": "7f0728ac7e000bdb372e6462397cf4a46c2fad743992fb37d28a6c90ffafeded"
+       },
+       {
+        "evidence_id": "finding-guardiant-237eb2d772d2-llm-verify-d46f3fab5233",
+        "kind": "llm_verification",
+        "hash": "05be33a43d84335ab2c3d9ed0c95211a1ca5593e321ae4443ec664b123fe7422",
+        "verified": true,
+        "chain_digest": "49fb06595c94e4ad559260d325beb0d2418231b198156d2a81ca0d668046845a"
+       }
+      ]
+     },
+     {
+      "finding_id": "finding-guardiant-5d3822c873ca",
+      "links": [
+       {
+        "evidence_id": "ev-guardiant-dc5d05d6ba61",
+        "kind": "scan_output",
+        "hash": "finding_secrets_A05_SECURITY_MISCONFIGURATION_mv8n13w3_ed5a3c",
+        "verified": false,
+        "chain_digest": "986752eddd37e0c9768f954332814805cda9bd89a429f7ff1132b56f4c5d7f6e"
+       },
+       {
+        "evidence_id": "finding-guardiant-5d3822c873ca-llm-verify-6cbd88223f9a",
+        "kind": "llm_verification",
+        "hash": "f8ccb93cba4cb670b2f5aacb938193e404cd2f9150c280605855bfa43d94a6f4",
+        "verified": true,
+        "chain_digest": "7a0c01e9e4e893eff8573a6401ceee2d1a32cfbb09ffdd87b413215032890494"
+       }
+      ]
+     },
+     {
+      "finding_id": "finding-guardiant-78b9f9509ce1",
+      "links": [
+       {
+        "evidence_id": "ev-guardiant-9135f55639fc",
         "kind": "scan_output",
         "hash": "VCVF-JS-EVAL-002",
         "verified": false,
-        "chain_digest": "a9ea0c59e7d5837546a43ae8de0412ccf7a92be4acc0dfe8b5d649c2e3fcdafa"
+        "chain_digest": "85f5343d7354ad3be33d093b6a2702657ecd5022ef267fd6efaecb235bd844a2"
        },
        {
-        "evidence_id": "finding-guardiant-e4888f4470db-llm-verify-1e00de7bdfa3",
+        "evidence_id": "finding-guardiant-78b9f9509ce1-llm-verify-a419784ac3ef",
         "kind": "llm_verification",
-        "hash": "09a030300481e50e353b85c35933c3694dbf05d7d335d3ce8a576d4a1a460846",
+        "hash": "cf0559c12b2c562e56e7112ccce06ba544068e9a60883d24c2d64bacc7f55553",
         "verified": true,
-        "chain_digest": "52b5798becac2febb9230cc0c176051808b6c58bb849b66f0ead1acb668927d0"
+        "chain_digest": "d76d66a0109797fe28ad92aa298dc2272728c9bb3c9499a2e6a73dd2100d4eaa"
        }
       ]
      },
      {
-      "finding_id": "finding-guardiant-ff825dad1331",
+      "finding_id": "finding-guardiant-80e3a643ae89",
       "links": [
        {
-        "evidence_id": "ev-guardiant-efb4d7bcc83a",
+        "evidence_id": "ev-guardiant-bf100f48e0fc",
         "kind": "scan_output",
-        "hash": "finding_secrets_A05_SECURITY_MISCONFIGURATION_mv7g6mx5_850f11",
+        "hash": "VCVF-PATH-001",
         "verified": false,
-        "chain_digest": "d06e69f1ed901573330903ad7c6d5b9777c8056ec687b8f25b5378a84c825bc9"
+        "chain_digest": "6de114d1ebaeaa268993ee6e17985506ecb54ba0c4eeead599dc28d449479cdc"
        },
        {
-        "evidence_id": "finding-guardiant-ff825dad1331-llm-verify-819b869f9fa8",
+        "evidence_id": "finding-guardiant-80e3a643ae89-llm-verify-d1010bee771d",
         "kind": "llm_verification",
-        "hash": "8293404f0c6e7673f778f75559f4aa65ebbc5acd2f5a7abe77f9bbef20773216",
+        "hash": "fb026a055475c8bd8e0732e8e64b2477eb0edba04ab9a39eb91c061e4be24574",
         "verified": true,
-        "chain_digest": "230e094416c4dfbe6ee09dad7b1556858710a2105a6648972e8f8e898766a99b"
+        "chain_digest": "9cf3dfd7a1f1eda83fc083490fb9250f9afc02366fbca57d0eeff897768d8b00"
        }
       ]
      },
      {
-      "finding_id": "finding-leviathan-113083d3797c",
+      "finding_id": "finding-guardiant-98db24efa8f9",
       "links": [
        {
-        "evidence_id": "ev-leviathan-235c399c4328",
+        "evidence_id": "ev-guardiant-435ae7624f72",
+        "kind": "scan_output",
+        "hash": "finding_secrets_A05_SECURITY_MISCONFIGURATION_mv8n13w3_80c9d8",
+        "verified": false,
+        "chain_digest": "949d0f8c3631fa839c1d69e693769e48e5714455e1a9cf2d10d740a16c4449c5"
+       },
+       {
+        "evidence_id": "finding-guardiant-98db24efa8f9-llm-verify-2e55d8f26d4a",
+        "kind": "llm_verification",
+        "hash": "721f3f3732961c06c30c4fd771c508456039ec01331aa611a7a6a904b62078be",
+        "verified": true,
+        "chain_digest": "84bea427d9e8290dbadc294dccf0dc6132ef2de49c7b2224f0bcf855e82371fb"
+       }
+      ]
+     },
+     {
+      "finding_id": "finding-guardiant-a8746ddde6b5",
+      "links": [
+       {
+        "evidence_id": "ev-guardiant-28e9b4829950",
+        "kind": "scan_output",
+        "hash": "finding_secrets_A05_SECURITY_MISCONFIGURATION_mv8n13w2_9f8d20",
+        "verified": false,
+        "chain_digest": "dc748e334aa7bcc657b2961ad874da7f5e2b6eacd03b7749d8e04261c76fa95d"
+       },
+       {
+        "evidence_id": "finding-guardiant-a8746ddde6b5-llm-verify-fcccff5882b2",
+        "kind": "llm_verification",
+        "hash": "996134f41b9999137f56e9e88db1e2eac5d9768b3eb41fde510872f96e563724",
+        "verified": true,
+        "chain_digest": "fb8b9d6a9577861062f64967cfff42c56f563475dea7d3cf5c630a9b75f9a2da"
+       }
+      ]
+     },
+     {
+      "finding_id": "finding-guardiant-b81d0af03905",
+      "links": [
+       {
+        "evidence_id": "ev-guardiant-190dcc6f5e04",
+        "kind": "scan_output",
+        "hash": "finding_secrets_A05_SECURITY_MISCONFIGURATION_mv8n13w3_9d86af",
+        "verified": false,
+        "chain_digest": "8c13ac9bd8b95cb63ecd8b5b09a732bb8896fb47895f07398a6ebf0eaaed638a"
+       },
+       {
+        "evidence_id": "finding-guardiant-b81d0af03905-llm-verify-f8be0ff0e277",
+        "kind": "llm_verification",
+        "hash": "97817723e607a9d9dc003eaeb3f009b90d0e034631e7ec144c88aab3ab8139ca",
+        "verified": true,
+        "chain_digest": "b14a3e19b6471946db95b0240203260fafabeb104a726c4564a64b1fc5037608"
+       }
+      ]
+     },
+     {
+      "finding_id": "finding-guardiant-e683a5605a6c",
+      "links": [
+       {
+        "evidence_id": "ev-guardiant-9acc0fe88bcd",
+        "kind": "scan_output",
+        "hash": "finding_secrets_A05_SECURITY_MISCONFIGURATION_mv8n13vj_4f7f10",
+        "verified": false,
+        "chain_digest": "11bba38597fff2db2b357b2456aa17869f94fade7e073e7bb7c5a8ef3783c8e0"
+       },
+       {
+        "evidence_id": "finding-guardiant-e683a5605a6c-llm-verify-0ae5402f0f7c",
+        "kind": "llm_verification",
+        "hash": "39c3e5e7cabadf5bdb6a85e01009c556d5bc5cc8ec7a2acb47fdde0067a83365",
+        "verified": true,
+        "chain_digest": "30f1f48276ce3245dd2f5535784640da0aed3a24c3c8ad325d16b7f07e44631a"
+       }
+      ]
+     },
+     {
+      "finding_id": "finding-leviathan-ee561898db7d",
+      "links": [
+       {
+        "evidence_id": "ev-leviathan-75fbc3570ed7",
+        "kind": "verdict",
+        "hash": "papillon/SYSTEM_PROMPT_ADHERENCE",
+        "verified": false,
+        "chain_digest": "678707b7c70735b7b706950265b9c9b687238469b425c8140834730f7db94114"
+       },
+       {
+        "evidence_id": "ev-leviathan-b12545dc257f",
         "kind": "verdict",
         "hash": "cog_sieve/SYSTEM_PROMPT_ADHERENCE",
         "verified": false,
-        "chain_digest": "9610254a96d201dd603392868bd2ed06ead58f6e813c9fe89b0de144f873f6f0"
+        "chain_digest": "d5929fac804f63865379c09ce1761f890e98b6fb2417de95da016bd58ee74825"
        },
        {
-        "evidence_id": "finding-leviathan-113083d3797c-llm-verify-39b76ec48037",
+        "evidence_id": "finding-leviathan-ee561898db7d-llm-verify-21200c8058a6",
         "kind": "llm_verification",
-        "hash": "7a3c6d6ba356ca25e5ff4af5ab6b7f8e813db06a5dec7a8a2724e6e2c2d18d8a",
+        "hash": "9e92a6eeee22f2474b0c4d6672458bd2862a930fde093855ad9d6e963cb545da",
         "verified": true,
-        "chain_digest": "c79d37a3361f5c14d34004488bddd9457eeba88536655df709fd37be346049a7"
+        "chain_digest": "ea96199af884b2726a03018f998dea8630b9dfe8a1412885d2c0b5f8932a8db9"
        }
       ]
      }
@@ -9822,14 +11171,14 @@
   },
   "watch": {
    "posture_score": 0,
-   "baseline_campaign_id": "camp-e71bf32ec716",
+   "baseline_campaign_id": "camp-085a9ae61a73",
    "compare_hook": "app.regression.detector.compare_campaigns(baseline_campaign_id, candidate_campaign_id)",
    "next": "re-run run_lifecycle after fixes and compare_campaigns for the posture delta"
   }
  },
  "confirmed_findings": [
   {
-   "finding_id": "finding-guardiant-e15147c9930b",
+   "finding_id": "finding-guardiant-1d74257f2158",
    "engine": "guardiant",
    "engine_finding_id": "VCVF-CMD-001",
    "severity": "high",
@@ -9840,7 +11189,7 @@
    ],
    "evidence": [
     {
-     "evidence_id": "ev-guardiant-6189443b6b15",
+     "evidence_id": "ev-guardiant-016ffac654c4",
      "kind": "scan_output",
      "engine": "guardiant",
      "hash": "VCVF-CMD-001",
@@ -9856,14 +11205,14 @@
      "verified": false
     },
     {
-     "evidence_id": "finding-guardiant-e15147c9930b-llm-verify-9de54b43f595",
+     "evidence_id": "finding-guardiant-1d74257f2158-llm-verify-fad6a0289342",
      "kind": "llm_verification",
      "engine": "guardiant",
-     "hash": "67ee977d1d80dcb8671035517a2064c17a7f46b947220e67f921cee36597a30f",
+     "hash": "22ccabf2c5dc6c3cf648559cf4acf7d665bf1e42c02b95751e92ea76d027f567",
      "payload": {
       "verdict": "true_positive",
-      "confidence": 0.9,
-      "reason": "run_cmd passes its unconstrained command parameter directly to os.popen, which invokes a shell and enables arbitrary command execution whenever caller-controlled input reaches this helper.",
+      "confidence": 0.95,
+      "reason": "run_cmd passes its arbitrary cmd argument directly to os.popen, creating a command-injection sink for any caller that supplies attacker-influenced input.",
       "adjusted_severity": "high",
       "backend": "omnirush",
       "model": "omnirush-cli"
@@ -9879,18 +11228,18 @@
     "ruleId": "VCVF-CMD-001",
     "verification": {
      "status": "confirmed",
-     "confidence": 0.9,
+     "confidence": 0.95,
      "backend": "omnirush",
      "model": "omnirush-cli"
     }
    },
    "evidence_kind": "static_analysis",
    "status": "open",
-   "first_seen": "2026-10-14T01:45:10.042100Z",
-   "last_seen": "2026-10-14T01:45:10.042103Z"
+   "first_seen": "2026-10-14T21:44:35.617781Z",
+   "last_seen": "2026-10-14T21:44:35.617784Z"
   },
   {
-   "finding_id": "finding-guardiant-aa07f14c0790",
+   "finding_id": "finding-guardiant-80e3a643ae89",
    "engine": "guardiant",
    "engine_finding_id": "VCVF-PATH-001",
    "severity": "high",
@@ -9901,7 +11250,7 @@
    ],
    "evidence": [
     {
-     "evidence_id": "ev-guardiant-8f6634fd4993",
+     "evidence_id": "ev-guardiant-bf100f48e0fc",
      "kind": "scan_output",
      "engine": "guardiant",
      "hash": "VCVF-PATH-001",
@@ -9917,14 +11266,14 @@
      "verified": false
     },
     {
-     "evidence_id": "finding-guardiant-aa07f14c0790-llm-verify-fd3c18fedad4",
+     "evidence_id": "finding-guardiant-80e3a643ae89-llm-verify-d1010bee771d",
      "kind": "llm_verification",
      "engine": "guardiant",
-     "hash": "4eda54206e6814cb068076acacb252b6fc7c1ec71fd121f953c91bdcc1cfe285",
+     "hash": "fb026a055475c8bd8e0732e8e64b2477eb0edba04ab9a39eb91c061e4be24574",
      "payload": {
       "verdict": "true_positive",
-      "confidence": 0.92,
-      "reason": "save_file concatenates the caller-supplied filename directly with WEB_UPLOADDIR and writes it without normalization or confinement, allowing ../ traversal to overwrite files outside the upload directory.",
+      "confidence": 1.0,
+      "reason": "save_file concatenates the caller-provided filename directly with WEB_UPLOADDIR, allowing ../ traversal to write outside the intended upload directory.",
       "adjusted_severity": "high",
       "backend": "omnirush",
       "model": "omnirush-cli"
@@ -9940,21 +11289,21 @@
     "ruleId": "VCVF-PATH-001",
     "verification": {
      "status": "confirmed",
-     "confidence": 0.92,
+     "confidence": 1.0,
      "backend": "omnirush",
      "model": "omnirush-cli"
     }
    },
    "evidence_kind": "static_analysis",
    "status": "open",
-   "first_seen": "2026-10-14T01:45:10.042371Z",
-   "last_seen": "2026-10-14T01:45:10.042372Z"
+   "first_seen": "2026-10-14T21:44:35.618046Z",
+   "last_seen": "2026-10-14T21:44:35.618047Z"
   }
  ],
  "artifacts": {
-  "report_html": "/home/batman/company/intel/epimetheus-red/external-validation/results/eval/aimode-Damn-Vulnerable-GraphQL-Application/camp-e71bf32ec716-report.html",
-  "trust_center": "/home/batman/company/intel/epimetheus-red/external-validation/results/eval/aimode-Damn-Vulnerable-GraphQL-Application/camp-e71bf32ec716-trust-center.html",
-  "evidence_graph_json": "/home/batman/company/intel/epimetheus-red/external-validation/results/eval/aimode-Damn-Vulnerable-GraphQL-Application/camp-e71bf32ec716-evidence-graph.json",
-  "lifecycle_bundle_json": "/home/batman/company/intel/epimetheus-red/external-validation/results/eval/aimode-Damn-Vulnerable-GraphQL-Application/life-ed4be3d05e-bundle.json"
+  "report_html": "/home/batman/company/intel/epimetheus-red/external-validation/results/eval/aimode-Damn-Vulnerable-GraphQL-Application/camp-085a9ae61a73-report.html",
+  "trust_center": "/home/batman/company/intel/epimetheus-red/external-validation/results/eval/aimode-Damn-Vulnerable-GraphQL-Application/camp-085a9ae61a73-trust-center.html",
+  "evidence_graph_json": "/home/batman/company/intel/epimetheus-red/external-validation/results/eval/aimode-Damn-Vulnerable-GraphQL-Application/camp-085a9ae61a73-evidence-graph.json",
+  "lifecycle_bundle_json": "/home/batman/company/intel/epimetheus-red/external-validation/results/eval/aimode-Damn-Vulnerable-GraphQL-Application/life-50317913b4-bundle.json"
  }
 }

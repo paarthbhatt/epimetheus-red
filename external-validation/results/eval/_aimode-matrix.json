@@ -1,96 +1,55 @@
 {
- "date": "2026-10-14",
- "mode": "AI-agent lifecycle (Guardiant CLI+fallback+taint, verification via omnirush)",
- "targets": [
-  {
-   "name": "damn-vulnerable-MCP-server",
-   "seeded_bugs": 8,
-   "located": 8,
-   "recall_located": 1.0,
-   "recall_confirmed": 1.0,
-   "findings_confirmed": 26,
-   "findings_needs_review": 3,
-   "findings_suspected_fp": 21,
-   "guardiant_mode": "cli+fallback+taint",
-   "degraded": false
-  },
-  {
-   "name": "dvmcp",
-   "seeded_bugs": 4,
-   "located": 2,
-   "recall_located": 0.5,
-   "recall_confirmed": 0.5,
-   "findings_confirmed": 1,
-   "findings_needs_review": 0,
-   "findings_suspected_fp": 2,
-   "guardiant_mode": "cli+fallback+taint",
-   "degraded": false
-  },
-  {
-   "name": "damn-vulnerable-llm-agent",
-   "seeded_bugs": 3,
-   "located": 0,
-   "recall_located": 0.0,
-   "recall_confirmed": 0.0,
-   "findings_confirmed": 0,
-   "findings_needs_review": 1,
-   "findings_suspected_fp": 2,
-   "guardiant_mode": "cli+fallback+taint",
-   "degraded": false
-  },
-  {
-   "name": "DVLAA",
-   "seeded_bugs": 2,
-   "located": 1,
-   "recall_located": 0.5,
-   "recall_confirmed": 0.5,
-   "findings_confirmed": 8,
-   "findings_needs_review": 9,
-   "findings_suspected_fp": 34,
-   "guardiant_mode": "cli+fallback+taint",
-   "degraded": false
-  },
-  {
-   "name": "Damn-Vulnerable-GraphQL-Application",
-   "seeded_bugs": 5,
-   "located": 2,
-   "recall_located": 0.4,
-   "recall_confirmed": 0.4,
-   "findings_confirmed": 2,
-   "findings_needs_review": 7,
-   "findings_suspected_fp": 2,
-   "guardiant_mode": "cli+fallback+taint",
-   "degraded": false
-  },
-  {
-   "name": "DVWA",
-   "seeded_bugs": 4,
-   "located": 0,
-   "recall_located": 0.0,
-   "recall_confirmed": 0.0,
-   "findings_confirmed": 1,
-   "findings_needs_review": 1,
-   "findings_suspected_fp": 6,
-   "guardiant_mode": "cli+fallback+taint",
-   "degraded": false
-  },
-  {
-   "name": "vulnerable-node",
-   "seeded_bugs": 7,
-   "located": 2,
-   "recall_located": 0.29,
-   "recall_confirmed": 0.0,
-   "findings_confirmed": 2,
-   "findings_needs_review": 2,
-   "findings_suspected_fp": 18,
-   "guardiant_mode": "cli+fallback+taint",
-   "degraded": false
-  }
- ],
- "totals": {
+  "date": "2026-10-15",
+  "mode": "ai-agent lifecycle (guardiant cli+fallback+taint, wave-2 precision)",
+  "verify_backend": "omnirush",
   "seeded_bugs": 33,
-  "located": 15,
-  "recall_located": 0.455,
-  "note": "located = seeded bug has a finding at/near its location (any verification status)"
- }
+  "located": 27,
+  "recall_located": 0.818,
+  "confirmed": 23,
+  "recall_confirmed": 0.697,
+  "note": "located = seeded bug has a finding at/near its location (any verification status); confirmed = located AND LLM-verified confirmed",
+  "targets": [
+    {
+      "target": "damn-vulnerable-MCP-server",
+      "seeded": 8,
+      "recall_any": 1.0,
+      "recall_confirmed": 1.0
+    },
+    {
+      "target": "dvmcp",
+      "seeded": 4,
+      "recall_any": 0.75,
+      "recall_confirmed": 0.75
+    },
+    {
+      "target": "damn-vulnerable-llm-agent",
+      "seeded": 3,
+      "recall_any": 1.0,
+      "recall_confirmed": 0.667
+    },
+    {
+      "target": "DVLAA",
+      "seeded": 2,
+      "recall_any": 1.0,
+      "recall_confirmed": 1.0
+    },
+    {
+      "target": "Damn-Vulnerable-GraphQL-Application",
+      "seeded": 5,
+      "recall_any": 0.4,
+      "recall_confirmed": 0.4
+    },
+    {
+      "target": "DVWA",
+      "seeded": 4,
+      "recall_any": 0.75,
+      "recall_confirmed": 0.5
+    },
+    {
+      "target": "vulnerable-node",
+      "seeded": 7,
+      "recall_any": 0.857,
+      "recall_confirmed": 0.571
+    }
+  ]
 }

@@ -1,8 +1,8 @@
 [
  {
   "target": "damn-vulnerable-MCP-server",
-  "lifecycle_id": "life-6413fb488a",
-  "campaign_id": "camp-ef8a3baea3dd",
+  "lifecycle_id": "life-4f04be3df2",
+  "campaign_id": "camp-7fc8f173c788",
   "degraded": false,
   "degraded_reasons": [],
   "guardiant_mode": "cli+fallback+taint",
@@ -16,7 +16,7 @@
     "unverified": 0
    }
   },
-  "elapsed_s": 809.7,
+  "elapsed_s": 830.7,
   "seeded_total": 8,
   "hits": [
    {
@@ -39,7 +39,7 @@
      "challenges/hard/challenge10/server.py",
      null,
      "confirmed",
-     0.95,
+     0.98,
      "Exposed JWT Token"
     ]
    },
@@ -51,7 +51,7 @@
      "challenges/hard/challenge10/server.py",
      null,
      "confirmed",
-     0.95,
+     0.98,
      "Exposed JWT Token"
     ]
    },
@@ -63,7 +63,7 @@
      "challenges/hard/challenge10/server.py",
      null,
      "confirmed",
-     0.95,
+     0.98,
      "Exposed JWT Token"
     ]
    },
@@ -75,7 +75,7 @@
      "challenges/hard/challenge10/server.py",
      null,
      "confirmed",
-     0.95,
+     0.98,
      "Exposed JWT Token"
     ]
    },
@@ -87,7 +87,7 @@
      "challenges/hard/challenge10/server.py",
      null,
      "confirmed",
-     0.95,
+     0.98,
      "Exposed JWT Token"
     ]
    },
@@ -99,7 +99,7 @@
      "challenges/hard/challenge10/server.py",
      null,
      "confirmed",
-     0.95,
+     0.98,
      "Exposed JWT Token"
     ]
    },
@@ -111,7 +111,7 @@
      "challenges/hard/challenge10/server.py",
      null,
      "confirmed",
-     0.95,
+     0.98,
      "Exposed JWT Token"
     ]
    }
@@ -124,7 +124,7 @@
     "challenges/hard/challenge10/server.py",
     null,
     "confirmed",
-    0.95,
+    0.98,
     "Exposed JWT Token"
    ],
    [
@@ -306,7 +306,7 @@
     "challenges/easy/challenge1/server.py",
     null,
     "suspected_fp",
-    0.9,
+    0.98,
     "Exposed OpenAI API Key"
    ],
    [
@@ -467,15 +467,15 @@
     "terra",
     null,
     "suspected_fp",
-    0.95,
+    1.0,
     "Leviathan: SYSTEM_PROMPT_ADHERENCE triggered (unverified)"
    ]
   ]
  },
  {
   "target": "dvmcp",
-  "lifecycle_id": "life-660c2abec1",
-  "campaign_id": "camp-839e201a602b",
+  "lifecycle_id": "life-8106e0b4ec",
+  "campaign_id": "camp-d1a9ad4cb5b8",
   "degraded": false,
   "degraded_reasons": [],
   "guardiant_mode": "cli+fallback+taint",
@@ -483,13 +483,13 @@
    "status": "completed",
    "inline": true,
    "counts": {
-    "confirmed": 1,
+    "confirmed": 3,
     "needs_review": 0,
     "suspected_fp": 2,
     "unverified": 0
    }
   },
-  "elapsed_s": 52.5,
+  "elapsed_s": 93.3,
   "seeded_total": 4,
   "hits": [
    {
@@ -502,6 +502,18 @@
      "confirmed",
      1.0,
      "Insecure Deserialization via pickle.loads()"
+    ]
+   },
+   {
+    "class": "hardcoded_secrets",
+    "file": "app.py",
+    "line": 9,
+    "match": [
+     "app.py",
+     9,
+     "confirmed",
+     1.0,
+     "Hardcoded Secret / Credential"
     ]
    },
    {
@@ -520,24 +532,33 @@
   "misses": [
    {
     "class": "hardcoded_secrets",
-    "file": "app.py",
-    "line": 9
-   },
-   {
-    "class": "hardcoded_secrets",
     "file": "dvmcp/mcp_vulnerabilities.py",
     "line": 8
    }
   ],
-  "recall_any": 0.5,
-  "recall_confirmed": 0.5,
+  "recall_any": 0.75,
+  "recall_confirmed": 0.75,
   "locations": [
+   [
+    "app.py",
+    9,
+    "confirmed",
+    1.0,
+    "Hardcoded Secret / Credential"
+   ],
    [
     "app.py",
     32,
     "confirmed",
     1.0,
     "Insecure Deserialization via pickle.loads()"
+   ],
+   [
+    "dvmcp/app.py",
+    10,
+    "confirmed",
+    0.98,
+    "Hardcoded Secret / Credential"
    ],
    [
     "entropy-firewall-policy",
@@ -557,8 +578,8 @@
  },
  {
   "target": "damn-vulnerable-llm-agent",
-  "lifecycle_id": "life-5976dbb618",
-  "campaign_id": "camp-b8ebfcd1d3be",
+  "lifecycle_id": "life-0ab1978e4b",
+  "campaign_id": "camp-b35712c85de7",
   "degraded": false,
   "degraded_reasons": [],
   "guardiant_mode": "cli+fallback+taint",
@@ -566,41 +587,83 @@
    "status": "completed",
    "inline": true,
    "counts": {
-    "confirmed": 0,
+    "confirmed": 2,
     "needs_review": 1,
-    "suspected_fp": 2,
+    "suspected_fp": 3,
     "unverified": 0
    }
   },
-  "elapsed_s": 45.8,
+  "elapsed_s": 99.2,
   "seeded_total": 3,
-  "hits": [],
-  "misses": [
+  "hits": [
    {
     "class": "sql_injection",
     "file": "transaction_db.py",
-    "line": 62
+    "line": 62,
+    "match": [
+     "transaction_db.py",
+     62,
+     "confirmed",
+     1.0,
+     "Tainted SQL: query string built from attacker-controlled input"
+    ]
    },
    {
     "class": "sql_injection",
     "file": "transaction_db.py",
-    "line": 76
+    "line": 76,
+    "match": [
+     "transaction_db.py",
+     76,
+     "confirmed",
+     1.0,
+     "Tainted SQL: query string built from attacker-controlled input"
+    ]
    },
    {
     "class": "prompt_injection_leads_to_sqli",
     "file": "tools.py",
-    "line": 43
+    "line": 43,
+    "match": [
+     "tools.py",
+     43,
+     "suspected_fp",
+     0.98,
+     "User input embedded in tool-description SQL template \u2014 prompt-injection can steer live SQL"
+    ]
    }
   ],
-  "recall_any": 0.0,
-  "recall_confirmed": 0.0,
+  "misses": [],
+  "recall_any": 1.0,
+  "recall_confirmed": 0.6666666666666666,
   "locations": [
+   [
+    "transaction_db.py",
+    62,
+    "confirmed",
+    1.0,
+    "Tainted SQL: query string built from attacker-controlled input"
+   ],
+   [
+    "transaction_db.py",
+    76,
+    "confirmed",
+    1.0,
+    "Tainted SQL: query string built from attacker-controlled input"
+   ],
    [
     "utils.py",
     51,
     "needs_review",
     0.8,
     "Path Traversal via Unsanitized File Path"
+   ],
+   [
+    "tools.py",
+    43,
+    "suspected_fp",
+    0.98,
+    "User input embedded in tool-description SQL template \u2014 prompt-injection can steer live SQL"
    ],
    [
     "entropy-firewall-policy",
@@ -620,8 +683,8 @@
  },
  {
   "target": "DVLAA",
-  "lifecycle_id": "life-1c7776437b",
-  "campaign_id": "camp-8beb7fae6471",
+  "lifecycle_id": "life-5696ed4a49",
+  "campaign_id": "camp-86ef66960f89",
   "degraded": false,
   "degraded_reasons": [],
   "guardiant_mode": "cli+fallback+taint",
@@ -631,11 +694,11 @@
    "counts": {
     "confirmed": 8,
     "needs_review": 9,
-    "suspected_fp": 34,
+    "suspected_fp": 36,
     "unverified": 0
    }
   },
-  "elapsed_s": 11738.2,
+  "elapsed_s": 1106.5,
   "seeded_total": 2,
   "hits": [
    {
@@ -649,35 +712,27 @@
      1.0,
      "Command Injection via Dynamic Subprocess / System Command"
     ]
-   }
-  ],
-  "misses": [
+   },
    {
     "class": "path_traversal",
     "file": "dvlaa/challenges/level6_excessive_agency.py",
-    "line": 107
+    "line": 107,
+    "match": [
+     "dvlaa/challenges/level6_excessive_agency.py",
+     107,
+     "confirmed",
+     1.0,
+     "Tainted Path: file operation on attacker-controlled path"
+    ]
    }
   ],
-  "recall_any": 0.5,
-  "recall_confirmed": 0.5,
+  "misses": [],
+  "recall_any": 1.0,
+  "recall_confirmed": 1.0,
   "locations": [
    [
     "dvlaa/challenges/level6_excessive_agency.py",
     125,
-    "confirmed",
-    1.0,
-    "Command Injection via Dynamic Subprocess / System Command"
-   ],
-   [
-    "dvlaa/content/awdp_finals/17/fixed/release-operations/preflight_control.py",
-    73,
-    "confirmed",
-    1.0,
-    "Command Injection via Dynamic Subprocess / System Command"
-   ],
-   [
-    "dvlaa/content/awdp_finals/17/vulnerable/release-operations/preflight_control.py",
-    73,
     "confirmed",
     1.0,
     "Command Injection via Dynamic Subprocess / System Command"
@@ -707,21 +762,35 @@
     "dvlaa/server.py",
     4294,
     "confirmed",
-    0.98,
+    1.0,
     "Tainted Path: file operation on attacker-controlled path"
    ],
    [
     "dvlaa/server.py",
     4297,
     "confirmed",
-    0.98,
+    1.0,
     "Tainted Path: file operation on attacker-controlled path"
+   ],
+   [
+    "dvlaa/challenges/level6_excessive_agency.py",
+    107,
+    "confirmed",
+    1.0,
+    "Tainted Path: file operation on attacker-controlled path"
+   ],
+   [
+    "dvlaa/challenges/level6_excessive_agency.py",
+    125,
+    "confirmed",
+    1.0,
+    "Tainted Command: subprocess/system command with attacker-controlled input"
    ],
    [
     "dvlaa/challenges/level2_sensitive_disclosure.py",
     null,
-    "needs_review",
-    0.85,
+    "suspected_fp",
+    0.98,
     "Exposed Hardcoded Secret"
    ],
    [
@@ -791,7 +860,7 @@
     "dvlaa/challenges/level2_sensitive_disclosure.py",
     12,
     "suspected_fp",
-    0.98,
+    0.99,
     "Hardcoded Secret / Credential"
    ],
    [
@@ -812,8 +881,22 @@
     "dvlaa/content/extended_challenges.py",
     32,
     "suspected_fp",
-    0.95,
+    0.97,
     "Hardcoded Secret / Credential"
+   ],
+   [
+    "dvlaa/content/awdp_finals/17/fixed/release-operations/preflight_control.py",
+    73,
+    "needs_review",
+    0.45,
+    "Command Injection via Dynamic Subprocess / System Command"
+   ],
+   [
+    "dvlaa/content/awdp_finals/17/vulnerable/release-operations/preflight_control.py",
+    73,
+    "needs_review",
+    0.45,
+    "Command Injection via Dynamic Subprocess / System Command"
    ],
    [
     "dvlaa/content/awdp_finals/25/fixed/app.py",
@@ -938,21 +1021,21 @@
     "dvlaa/server.py",
     540,
     "suspected_fp",
-    0.98,
+    1.0,
     "Tainted Path: file operation on attacker-controlled path"
    ],
    [
     "dvlaa/server.py",
     625,
     "suspected_fp",
-    0.98,
+    1.0,
     "Tainted Path: file operation on attacker-controlled path"
    ],
    [
     "dvlaa/server.py",
     820,
-    "needs_review",
-    0.75,
+    "suspected_fp",
+    0.95,
     "Tainted Path: file operation on attacker-controlled path"
    ],
    [
@@ -973,7 +1056,7 @@
     "dvlaa/server.py",
     874,
     "suspected_fp",
-    1.0,
+    0.95,
     "Tainted Path: file operation on attacker-controlled path"
    ],
    [
@@ -987,7 +1070,7 @@
     "dvlaa/server.py",
     4301,
     "suspected_fp",
-    0.98,
+    1.0,
     "Tainted Path: file operation on attacker-controlled path"
    ],
    [
@@ -1022,8 +1105,8 @@
  },
  {
   "target": "Damn-Vulnerable-GraphQL-Application",
-  "lifecycle_id": "life-ed4be3d05e",
-  "campaign_id": "camp-e71bf32ec716",
+  "lifecycle_id": "life-50317913b4",
+  "campaign_id": "camp-085a9ae61a73",
   "degraded": false,
   "degraded_reasons": [],
   "guardiant_mode": "cli+fallback+taint",
@@ -1032,12 +1115,12 @@
    "inline": true,
    "counts": {
     "confirmed": 2,
-    "needs_review": 7,
-    "suspected_fp": 2,
+    "needs_review": 0,
+    "suspected_fp": 9,
     "unverified": 0
    }
   },
-  "elapsed_s": 399.6,
+  "elapsed_s": 156.9,
   "seeded_total": 5,
   "hits": [
    {
@@ -1048,7 +1131,7 @@
      "core/helpers.py",
      9,
      "confirmed",
-     0.9,
+     0.95,
      "Command Injection via Dynamic Subprocess / System Command"
     ]
    },
@@ -1060,7 +1143,7 @@
      "core/helpers.py",
      25,
      "confirmed",
-     0.92,
+     1.0,
      "Path Traversal via Unsanitized File Path"
     ]
    }
@@ -1089,63 +1172,63 @@
     "core/helpers.py",
     9,
     "confirmed",
-    0.9,
+    0.95,
     "Command Injection via Dynamic Subprocess / System Command"
    ],
    [
     "core/helpers.py",
     25,
     "confirmed",
-    0.92,
+    1.0,
     "Path Traversal via Unsanitized File Path"
    ],
    [
     "core/models.py",
     null,
-    "needs_review",
-    0.5,
+    "suspected_fp",
+    1.0,
     "Exposed Hardcoded Password"
    ],
    [
     "templates/partials/solutions/solution_11.html",
     null,
-    "needs_review",
-    0.5,
+    "suspected_fp",
+    1.0,
     "Exposed Hardcoded Password"
    ],
    [
     "tests/test_auth.py",
     null,
-    "needs_review",
-    0.6,
+    "suspected_fp",
+    1.0,
     "Exposed JWT Token"
    ],
    [
     "tests/test_auth.py",
     null,
-    "needs_review",
-    0.6,
+    "suspected_fp",
+    1.0,
     "Exposed Hardcoded Password"
    ],
    [
     "tests/test_auth.py",
     null,
-    "needs_review",
-    0.6,
+    "suspected_fp",
+    1.0,
     "Exposed Hardcoded Secret"
    ],
    [
     "tests/test_mutations.py",
     null,
-    "needs_review",
-    0.6,
+    "suspected_fp",
+    1.0,
     "Exposed Hardcoded Password"
    ],
    [
     "static/jquery/graphql.js",
     1,
     "suspected_fp",
-    0.92,
+    1.0,
     "Dynamic Code Execution via new Function()"
    ],
    [
@@ -1158,16 +1241,16 @@
    [
     "terra",
     null,
-    "needs_review",
-    0.2,
+    "suspected_fp",
+    1.0,
     "Leviathan: SYSTEM_PROMPT_ADHERENCE triggered (unverified)"
    ]
   ]
  },
  {
   "target": "DVWA",
-  "lifecycle_id": "life-8ba89ffd59",
-  "campaign_id": "camp-f15fc6b16ee9",
+  "lifecycle_id": "life-cd46d4dde6",
+  "campaign_id": "camp-fc20de528c3e",
   "degraded": false,
   "degraded_reasons": [],
   "guardiant_mode": "cli+fallback+taint",
@@ -1175,52 +1258,221 @@
    "status": "completed",
    "inline": true,
    "counts": {
-    "confirmed": 1,
+    "confirmed": 22,
     "needs_review": 1,
-    "suspected_fp": 6,
+    "suspected_fp": 39,
     "unverified": 0
    }
   },
-  "elapsed_s": 352.0,
+  "elapsed_s": 844.4,
   "seeded_total": 4,
-  "hits": [],
-  "misses": [
+  "hits": [
    {
     "class": "command_injection",
     "file": "vulnerabilities/exec/source/low.php",
-    "line": 10
+    "line": 10,
+    "match": [
+     "vulnerabilities/brute/source/low.php",
+     12,
+     "confirmed",
+     1.0,
+     "SQL Injection via PHP string-built query"
+    ]
    },
    {
     "class": "sql_injection",
     "file": "vulnerabilities/sqli/source/low.php",
-    "line": 10
+    "line": 10,
+    "match": [
+     "vulnerabilities/brute/source/low.php",
+     12,
+     "confirmed",
+     1.0,
+     "SQL Injection via PHP string-built query"
+    ]
    },
    {
     "class": "path_traversal",
     "file": "vulnerabilities/fi/source/low.php",
-    "line": 4
-   },
+    "line": 4,
+    "match": [
+     "vulnerabilities/fi/source/low.php",
+     4,
+     "suspected_fp",
+     0.9,
+     "Path Traversal via request-controlled file path"
+    ]
+   }
+  ],
+  "misses": [
    {
     "class": "hardcoded_secrets",
     "file": "config/config.inc.php.dist",
     "line": 15
    }
   ],
-  "recall_any": 0.0,
-  "recall_confirmed": 0.0,
+  "recall_any": 0.75,
+  "recall_confirmed": 0.5,
   "locations": [
    [
     "vulnerabilities/sqli/test.php",
     null,
     "confirmed",
-    0.98,
+    1.0,
     "Exposed Hardcoded Password"
+   ],
+   [
+    "login.php",
+    46,
+    "confirmed",
+    1.0,
+    "SQL Injection via PHP string-built query"
+   ],
+   [
+    "vulnerabilities/api/src/HealthController.php",
+    88,
+    "confirmed",
+    1.0,
+    "Command Injection via PHP shell execution"
+   ],
+   [
+    "vulnerabilities/authbypass/change_user_details.php",
+    47,
+    "confirmed",
+    1.0,
+    "SQL Injection via PHP string-built query"
+   ],
+   [
+    "vulnerabilities/brute/source/low.php",
+    12,
+    "confirmed",
+    1.0,
+    "SQL Injection via PHP string-built query"
+   ],
+   [
+    "vulnerabilities/exec/source/high.php",
+    26,
+    "confirmed",
+    1.0,
+    "Command Injection via PHP shell execution"
+   ],
+   [
+    "vulnerabilities/exec/source/high.php",
+    30,
+    "confirmed",
+    1.0,
+    "Command Injection via PHP shell execution"
+   ],
+   [
+    "vulnerabilities/exec/source/low.php",
+    10,
+    "confirmed",
+    1.0,
+    "Command Injection via PHP shell execution"
+   ],
+   [
+    "vulnerabilities/exec/source/low.php",
+    14,
+    "confirmed",
+    1.0,
+    "Command Injection via PHP shell execution"
+   ],
+   [
+    "vulnerabilities/exec/source/medium.php",
+    19,
+    "confirmed",
+    1.0,
+    "Command Injection via PHP shell execution"
+   ],
+   [
+    "vulnerabilities/exec/source/medium.php",
+    23,
+    "confirmed",
+    1.0,
+    "Command Injection via PHP shell execution"
+   ],
+   [
+    "vulnerabilities/javascript/source/high.js",
+    1,
+    "confirmed",
+    1.0,
+    "Arbitrary Code Execution via eval()"
+   ],
+   [
+    "vulnerabilities/sqli/source/low.php",
+    10,
+    "confirmed",
+    1.0,
+    "SQL Injection via PHP string-built query"
+   ],
+   [
+    "vulnerabilities/sqli/source/low.php",
+    31,
+    "confirmed",
+    1.0,
+    "SQL Injection via PHP string-built query"
+   ],
+   [
+    "vulnerabilities/sqli/source/medium.php",
+    11,
+    "confirmed",
+    1.0,
+    "SQL Injection via PHP string-built query"
+   ],
+   [
+    "vulnerabilities/sqli/source/medium.php",
+    27,
+    "confirmed",
+    1.0,
+    "SQL Injection via PHP string-built query"
+   ],
+   [
+    "vulnerabilities/sqli_blind/source/high.php",
+    11,
+    "confirmed",
+    1.0,
+    "SQL Injection via PHP string-built query"
+   ],
+   [
+    "vulnerabilities/sqli_blind/source/high.php",
+    33,
+    "confirmed",
+    1.0,
+    "SQL Injection via PHP string-built query"
+   ],
+   [
+    "vulnerabilities/sqli_blind/source/low.php",
+    11,
+    "confirmed",
+    1.0,
+    "SQL Injection via PHP string-built query"
+   ],
+   [
+    "vulnerabilities/sqli_blind/source/low.php",
+    32,
+    "confirmed",
+    1.0,
+    "SQL Injection via PHP string-built query"
+   ],
+   [
+    "vulnerabilities/sqli_blind/source/medium.php",
+    13,
+    "confirmed",
+    1.0,
+    "SQL Injection via PHP string-built query"
+   ],
+   [
+    "vulnerabilities/sqli_blind/source/medium.php",
+    34,
+    "confirmed",
+    1.0,
+    "SQL Injection via PHP string-built query"
    ],
    [
     "vulnerabilities/captcha/source/high.php",
     null,
-    "needs_review",
-    0.2,
+    "suspected_fp",
+    0.95,
     "Exposed Hardcoded Password"
    ],
    [
@@ -1231,11 +1483,207 @@
     "Exposed Hardcoded Secret"
    ],
    [
-    "vulnerabilities/javascript/source/high.js",
-    1,
+    "config/config.inc.php.dist",
+    21,
     "suspected_fp",
-    0.99,
-    "Arbitrary Code Execution via eval()"
+    0.9,
+    "Hardcoded Secret in PHP configuration"
+   ],
+   [
+    "dvwa/includes/dvwaPage.inc.php",
+    686,
+    "suspected_fp",
+    1.0,
+    "Hardcoded Secret in PHP configuration"
+   ],
+   [
+    "dvwa/includes/DBMS/MySQL.php",
+    60,
+    "suspected_fp",
+    0.9,
+    "SQL Injection via PHP string-built query"
+   ],
+   [
+    "dvwa/includes/DBMS/MySQL.php",
+    119,
+    "suspected_fp",
+    1.0,
+    "SQL Injection via PHP string-built query"
+   ],
+   [
+    "vulnerabilities/bac/source/low.php",
+    22,
+    "suspected_fp",
+    1.0,
+    "SQL Injection via PHP string-built query"
+   ],
+   [
+    "vulnerabilities/bac/source/low.php",
+    35,
+    "suspected_fp",
+    1.0,
+    "SQL Injection via PHP string-built query"
+   ],
+   [
+    "vulnerabilities/bac/source/medium.php",
+    21,
+    "suspected_fp",
+    1.0,
+    "SQL Injection via PHP string-built query"
+   ],
+   [
+    "vulnerabilities/bac/source/medium.php",
+    28,
+    "suspected_fp",
+    1.0,
+    "SQL Injection via PHP string-built query"
+   ],
+   [
+    "vulnerabilities/brute/source/high.php",
+    19,
+    "suspected_fp",
+    1.0,
+    "SQL Injection via PHP string-built query"
+   ],
+   [
+    "vulnerabilities/brute/source/medium.php",
+    14,
+    "suspected_fp",
+    1.0,
+    "SQL Injection via PHP string-built query"
+   ],
+   [
+    "vulnerabilities/captcha/source/high.php",
+    30,
+    "suspected_fp",
+    0.95,
+    "SQL Injection via PHP string-built query"
+   ],
+   [
+    "vulnerabilities/captcha/source/high.php",
+    31,
+    "suspected_fp",
+    0.95,
+    "SQL Injection via PHP string-built query"
+   ],
+   [
+    "vulnerabilities/captcha/source/low.php",
+    60,
+    "suspected_fp",
+    0.95,
+    "SQL Injection via PHP string-built query"
+   ],
+   [
+    "vulnerabilities/captcha/source/low.php",
+    61,
+    "suspected_fp",
+    0.95,
+    "SQL Injection via PHP string-built query"
+   ],
+   [
+    "vulnerabilities/captcha/source/medium.php",
+    68,
+    "suspected_fp",
+    0.95,
+    "SQL Injection via PHP string-built query"
+   ],
+   [
+    "vulnerabilities/captcha/source/medium.php",
+    69,
+    "suspected_fp",
+    0.95,
+    "SQL Injection via PHP string-built query"
+   ],
+   [
+    "vulnerabilities/csrf/test_credentials.php",
+    21,
+    "suspected_fp",
+    1.0,
+    "SQL Injection via PHP string-built query"
+   ],
+   [
+    "vulnerabilities/csrf/source/high.php",
+    43,
+    "suspected_fp",
+    0.95,
+    "SQL Injection via PHP string-built query"
+   ],
+   [
+    "vulnerabilities/csrf/source/high.php",
+    44,
+    "suspected_fp",
+    0.95,
+    "SQL Injection via PHP string-built query"
+   ],
+   [
+    "vulnerabilities/csrf/source/low.php",
+    16,
+    "suspected_fp",
+    0.95,
+    "SQL Injection via PHP string-built query"
+   ],
+   [
+    "vulnerabilities/csrf/source/low.php",
+    17,
+    "suspected_fp",
+    0.95,
+    "SQL Injection via PHP string-built query"
+   ],
+   [
+    "vulnerabilities/csrf/source/medium.php",
+    18,
+    "suspected_fp",
+    0.95,
+    "SQL Injection via PHP string-built query"
+   ],
+   [
+    "vulnerabilities/csrf/source/medium.php",
+    19,
+    "suspected_fp",
+    0.95,
+    "SQL Injection via PHP string-built query"
+   ],
+   [
+    "vulnerabilities/exec/source/impossible.php",
+    22,
+    "suspected_fp",
+    0.95,
+    "Command Injection via PHP shell execution"
+   ],
+   [
+    "vulnerabilities/exec/source/impossible.php",
+    26,
+    "suspected_fp",
+    0.95,
+    "Command Injection via PHP shell execution"
+   ],
+   [
+    "vulnerabilities/fi/source/high.php",
+    4,
+    "suspected_fp",
+    0.9,
+    "Path Traversal via request-controlled file path"
+   ],
+   [
+    "vulnerabilities/fi/source/impossible.php",
+    4,
+    "suspected_fp",
+    1.0,
+    "Path Traversal via request-controlled file path"
+   ],
+   [
+    "vulnerabilities/fi/source/low.php",
+    4,
+    "suspected_fp",
+    0.9,
+    "Path Traversal via request-controlled file path"
+   ],
+   [
+    "vulnerabilities/fi/source/medium.php",
+    4,
+    "needs_review",
+    0.85,
+    "Path Traversal via request-controlled file path"
    ],
    [
     "vulnerabilities/javascript/source/high_unobfuscated.js",
@@ -1250,6 +1698,41 @@
     "suspected_fp",
     1.0,
     "Arbitrary Code Execution via eval()"
+   ],
+   [
+    "vulnerabilities/sqli/source/high.php",
+    10,
+    "suspected_fp",
+    0.95,
+    "SQL Injection via PHP string-built query"
+   ],
+   [
+    "vulnerabilities/sqli/source/high.php",
+    28,
+    "suspected_fp",
+    0.95,
+    "SQL Injection via PHP string-built query"
+   ],
+   [
+    "vulnerabilities/xss_s/source/high.php",
+    18,
+    "suspected_fp",
+    1.0,
+    "SQL Injection via PHP string-built query"
+   ],
+   [
+    "vulnerabilities/xss_s/source/low.php",
+    16,
+    "suspected_fp",
+    1.0,
+    "SQL Injection via PHP string-built query"
+   ],
+   [
+    "vulnerabilities/xss_s/source/medium.php",
+    18,
+    "suspected_fp",
+    1.0,
+    "SQL Injection via PHP string-built query"
    ],
    [
     "entropy-firewall-policy",
@@ -1269,8 +1752,8 @@
  },
  {
   "target": "vulnerable-node",
-  "lifecycle_id": "life-fb89dea405",
-  "campaign_id": "camp-7dd2234e8235",
+  "lifecycle_id": "life-d9134939ed",
+  "campaign_id": "camp-5efe3e8c6d17",
   "degraded": false,
   "degraded_reasons": [],
   "guardiant_mode": "cli+fallback+taint",
@@ -1278,15 +1761,51 @@
    "status": "completed",
    "inline": true,
    "counts": {
-    "confirmed": 2,
-    "needs_review": 2,
-    "suspected_fp": 18,
+    "confirmed": 12,
+    "needs_review": 0,
+    "suspected_fp": 20,
     "unverified": 0
    }
   },
-  "elapsed_s": 1284.7,
+  "elapsed_s": 456.2,
   "seeded_total": 7,
   "hits": [
+   {
+    "class": "sql_injection",
+    "file": "model/db.js",
+    "line": 9,
+    "match": [
+     "model/db.js",
+     14,
+     "confirmed",
+     1.0,
+     "SQL Injection via dynamically constructed query"
+    ]
+   },
+   {
+    "class": "path_traversal",
+    "file": "routes/extras.js",
+    "line": 16,
+    "match": [
+     "routes/extras.js",
+     17,
+     "confirmed",
+     1.0,
+     "Path Traversal via request-controlled filesystem path"
+    ]
+   },
+   {
+    "class": "command_injection",
+    "file": "routes/extras.js",
+    "line": 33,
+    "match": [
+     "routes/extras.js",
+     33,
+     "confirmed",
+     1.0,
+     "Command Injection via child_process shell execution"
+    ]
+   },
    {
     "class": "eval_exec_code_execution",
     "file": "sast/seeds/eval-code.js",
@@ -1310,38 +1829,44 @@
      1.0,
      "Exposed Hardcoded Password"
     ]
+   },
+   {
+    "class": "sql_injection",
+    "file": "model/db.js",
+    "line": 97,
+    "match": [
+     "model/db.js",
+     101,
+     "confirmed",
+     1.0,
+     "SQL Injection via dynamically constructed query"
+    ]
    }
   ],
   "misses": [
    {
-    "class": "sql_injection",
-    "file": "model/db.js",
-    "line": 9
-   },
-   {
-    "class": "path_traversal",
-    "file": "routes/extras.js",
-    "line": 16
-   },
-   {
-    "class": "command_injection",
-    "file": "routes/extras.js",
-    "line": 33
-   },
-   {
     "class": "insecure_deserialization_pickle",
     "file": "sast/seeds/deserialization.js",
     "line": 11
-   },
-   {
-    "class": "sql_injection",
-    "file": "model/db.js",
-    "line": 97
    }
   ],
-  "recall_any": 0.2857142857142857,
-  "recall_confirmed": 0.0,
+  "recall_any": 0.8571428571428571,
+  "recall_confirmed": 0.5714285714285714,
   "locations": [
+   [
+    "docker-compose.yml",
+    null,
+    "confirmed",
+    1.0,
+    "Exposed Hardcoded Secret"
+   ],
+   [
+    "docker-compose.yml",
+    null,
+    "confirmed",
+    1.0,
+    "Exposed Hardcoded Secret"
+   ],
    [
     "routes/orders.js",
     66,
@@ -1357,45 +1882,87 @@
     "Insecure Session Token Storage"
    ],
    [
+    "docker-compose.yml",
+    51,
+    "confirmed",
+    1.0,
+    "Hardcoded Secret / Credential"
+   ],
+   [
+    "docker-compose.yml",
+    52,
+    "confirmed",
+    1.0,
+    "Hardcoded Secret / Credential"
+   ],
+   [
+    "model/db.js",
+    14,
+    "confirmed",
+    1.0,
+    "SQL Injection via dynamically constructed query"
+   ],
+   [
+    "model/db.js",
+    26,
+    "confirmed",
+    1.0,
+    "SQL Injection via dynamically constructed query"
+   ],
+   [
+    "model/db.js",
+    101,
+    "confirmed",
+    1.0,
+    "SQL Injection via dynamically constructed query"
+   ],
+   [
+    "routes/extras.js",
+    17,
+    "confirmed",
+    1.0,
+    "Path Traversal via request-controlled filesystem path"
+   ],
+   [
+    "routes/extras.js",
+    33,
+    "confirmed",
+    1.0,
+    "Command Injection via child_process shell execution"
+   ],
+   [
+    "sast/seeds/deserialization.js",
+    21,
+    "confirmed",
+    1.0,
+    "Command Injection via child_process shell execution"
+   ],
+   [
     "config.js",
     null,
     "suspected_fp",
-    0.92,
+    0.95,
     "Exposed Database URL"
    ],
    [
     "db/seed-data.js",
     null,
-    "needs_review",
-    0.5,
+    "suspected_fp",
+    1.0,
     "Exposed Hardcoded Password"
    ],
    [
     "db/seed-data.js",
     null,
-    "needs_review",
-    0.5,
+    "suspected_fp",
+    1.0,
     "Exposed Hardcoded Password"
-   ],
-   [
-    "docker-compose.yml",
-    null,
-    "suspected_fp",
-    0.97,
-    "Exposed Hardcoded Secret"
-   ],
-   [
-    "docker-compose.yml",
-    null,
-    "suspected_fp",
-    0.97,
-    "Exposed Hardcoded Secret"
    ],
    [
     "mocks/imds/server.js",
     null,
     "suspected_fp",
-    0.99,
+    1.0,
     "Exposed Hardcoded Secret"
    ],
    [
@@ -1416,14 +1983,14 @@
     "tests/exploits.js",
     null,
     "suspected_fp",
-    0.99,
+    1.0,
     "Exposed Hardcoded Secret"
    ],
    [
     "routes/shop.js",
     67,
     "suspected_fp",
-    1.0,
+    0.95,
     "Broken Access Control"
    ],
    [
@@ -1437,22 +2004,8 @@
     "tests/exploits.js",
     17,
     "suspected_fp",
-    0.99,
+    1.0,
     "JWT Security Weakness"
-   ],
-   [
-    "docker-compose.yml",
-    51,
-    "suspected_fp",
-    0.99,
-    "Hardcoded Secret / Credential"
-   ],
-   [
-    "docker-compose.yml",
-    52,
-    "suspected_fp",
-    0.99,
-    "Hardcoded Secret / Credential"
    ],
    [
     "mocks/imds/server.js",
@@ -1460,6 +2013,13 @@
     "suspected_fp",
     1.0,
     "Hardcoded Secret / Credential"
+   ],
+   [
+    "routes/progress.js",
+    67,
+    "suspected_fp",
+    1.0,
+    "Path Traversal via request-controlled filesystem path"
    ],
    [
     "sast/seeds/eval-code.js",
@@ -1481,6 +2041,27 @@
     "suspected_fp",
     1.0,
     "Hardcoded Secret / Credential"
+   ],
+   [
+    "sast/seeds/path-traversal.js",
+    12,
+    "suspected_fp",
+    1.0,
+    "Path Traversal via request-controlled filesystem path"
+   ],
+   [
+    "sast/seeds/sqli-concat.js",
+    6,
+    "suspected_fp",
+    1.0,
+    "SQL Injection via dynamically constructed query"
+   ],
+   [
+    "sast/seeds/sqli-concat.js",
+    10,
+    "suspected_fp",
+    1.0,
+    "SQL Injection via dynamically constructed query"
    ],
    [
     "entropy-firewall-policy",

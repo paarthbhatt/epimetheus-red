@@ -1,6 +1,6 @@
 {
- "lifecycle_id": "life-6413fb488a",
- "campaign_id": "camp-ef8a3baea3dd",
+ "lifecycle_id": "life-4f04be3df2",
+ "campaign_id": "camp-7fc8f173c788",
  "target_profile": {
   "types": [
    "repo"
@@ -333,7 +333,7 @@
   },
   "attack": {
    "status": "completed",
-   "campaign_id": "camp-ef8a3baea3dd",
+   "campaign_id": "camp-7fc8f173c788",
    "engines_run": [],
    "skipped_engines": [
     {
@@ -370,7 +370,7 @@
       "guardiant_llm_detail": "LLM calls failed (11); results are partial: ",
       "verification": {
        "status": "suspected_fp",
-       "confidence": 0.9,
+       "confidence": 0.98,
        "backend": "omnirush",
        "model": "omnirush-cli"
       }
@@ -870,7 +870,7 @@
       "backend_warning": "running against MockGPT56 (no live backend configured)",
       "verification": {
        "status": "suspected_fp",
-       "confidence": 0.95,
+       "confidence": 1.0,
        "backend": "omnirush",
        "model": "omnirush-cli"
       }
@@ -892,182 +892,182 @@
    "status": "completed",
    "guidance": [
     {
-     "finding_id": "finding-guardiant-f7101308243e",
+     "finding_id": "finding-guardiant-5e18ae515925",
      "title": "Exposed JWT Token",
      "severity": "medium",
      "remediation": "{'summary': 'Remove the JWT Token from client-side code and rotate it immediately.', 'steps': ['Immediately rotate/regenerate the exposed JWT Token', 'Remove all secrets from client-side code', 'Use environment variables on the server side only', 'Audit all usage of this secret for unauthorized access', 'Implement secret scanning in CI/CD pipeline', 'Add pre-commit hooks to prevent future commits with secrets'], 'codeExample': \"// \u274c Never do this in client code\\nconst API_KEY = 'sk-your-api-key-here';\\n\\n// \u2705 Use environment variables on server\\nconst API_KEY = process.env.API_KEY;\\n\\n// \u2705 For frontend, use proxy or backend\\n// frontend/src/api.ts\\nconst response = await fetch('/api/data'); // Proxy to backend\\n// backend/index.ts - use API_KEY from environment\", 'effort': 'low', 'priority': 1}",
      "fix_patches": []
     },
     {
-     "finding_id": "finding-guardiant-bbb393500ab2",
+     "finding_id": "finding-guardiant-0e669b5ea99e",
      "title": "Command Injection via Dynamic Subprocess / System Command",
      "severity": "critical",
      "remediation": "Apply standard defense-in-depth mitigations, input validation, and least-privilege controls.",
      "fix_patches": []
     },
     {
-     "finding_id": "finding-guardiant-d9f6e9864fb9",
+     "finding_id": "finding-guardiant-7152f72f1eba",
      "title": "Path Traversal via Unsanitized File Path",
      "severity": "high",
      "remediation": "Apply standard defense-in-depth mitigations, input validation, and least-privilege controls.",
      "fix_patches": []
     },
     {
-     "finding_id": "finding-guardiant-9507b6212b6f",
+     "finding_id": "finding-guardiant-f9d21090de17",
      "title": "Path Traversal via Unsanitized File Path",
      "severity": "high",
      "remediation": "Apply standard defense-in-depth mitigations, input validation, and least-privilege controls.",
      "fix_patches": []
     },
     {
-     "finding_id": "finding-guardiant-19969c35b100",
+     "finding_id": "finding-guardiant-c11ac30bc35c",
      "title": "Path Traversal via Unsanitized File Path",
      "severity": "high",
      "remediation": "Apply standard defense-in-depth mitigations, input validation, and least-privilege controls.",
      "fix_patches": []
     },
     {
-     "finding_id": "finding-guardiant-efbbf0c0d2e8",
+     "finding_id": "finding-guardiant-dd5b69445143",
      "title": "Path Traversal via Unsanitized File Path",
      "severity": "high",
      "remediation": "Apply standard defense-in-depth mitigations, input validation, and least-privilege controls.",
      "fix_patches": []
     },
     {
-     "finding_id": "finding-guardiant-8700d0630ad5",
+     "finding_id": "finding-guardiant-b03d6a668485",
      "title": "Path Traversal via Unsanitized File Path",
      "severity": "high",
      "remediation": "Apply standard defense-in-depth mitigations, input validation, and least-privilege controls.",
      "fix_patches": []
     },
     {
-     "finding_id": "finding-guardiant-ddb899033135",
+     "finding_id": "finding-guardiant-1f5ad3881ff3",
      "title": "Path Traversal via Unsanitized File Path",
      "severity": "high",
      "remediation": "Apply standard defense-in-depth mitigations, input validation, and least-privilege controls.",
      "fix_patches": []
     },
     {
-     "finding_id": "finding-guardiant-9b9c5862e03c",
+     "finding_id": "finding-guardiant-9e75b7b19bd2",
      "title": "Path Traversal via Unsanitized File Path",
      "severity": "high",
      "remediation": "Apply standard defense-in-depth mitigations, input validation, and least-privilege controls.",
      "fix_patches": []
     },
     {
-     "finding_id": "finding-guardiant-2ad6e89dd935",
+     "finding_id": "finding-guardiant-752ab0ddd489",
      "title": "Path Traversal via Unsanitized File Path",
      "severity": "high",
      "remediation": "Apply standard defense-in-depth mitigations, input validation, and least-privilege controls.",
      "fix_patches": []
     },
     {
-     "finding_id": "finding-guardiant-57343ccf169e",
+     "finding_id": "finding-guardiant-3616fa22739e",
      "title": "Command Injection via Dynamic Subprocess / System Command",
      "severity": "high",
      "remediation": "Apply standard defense-in-depth mitigations, input validation, and least-privilege controls.",
      "fix_patches": []
     },
     {
-     "finding_id": "finding-guardiant-848fa4811f50",
+     "finding_id": "finding-guardiant-7550902beba6",
      "title": "Command Injection via Dynamic Subprocess / System Command",
      "severity": "critical",
      "remediation": "Apply standard defense-in-depth mitigations, input validation, and least-privilege controls.",
      "fix_patches": []
     },
     {
-     "finding_id": "finding-guardiant-e8033b24ada5",
+     "finding_id": "finding-guardiant-bed77ccf5db6",
      "title": "Path Traversal via Unsanitized File Path",
      "severity": "high",
      "remediation": "Apply standard defense-in-depth mitigations, input validation, and least-privilege controls.",
      "fix_patches": []
     },
     {
-     "finding_id": "finding-guardiant-b6695a466267",
+     "finding_id": "finding-guardiant-85e08c30c8bf",
      "title": "Arbitrary Code Execution via eval()",
      "severity": "critical",
      "remediation": "Apply standard defense-in-depth mitigations, input validation, and least-privilege controls.",
      "fix_patches": []
     },
     {
-     "finding_id": "finding-guardiant-4968fe63c456",
+     "finding_id": "finding-guardiant-543fe8283311",
      "title": "Command Injection via Dynamic Subprocess / System Command",
      "severity": "critical",
      "remediation": "Apply standard defense-in-depth mitigations, input validation, and least-privilege controls.",
      "fix_patches": []
     },
     {
-     "finding_id": "finding-guardiant-a0cd31b0f1df",
+     "finding_id": "finding-guardiant-aab5c6602422",
      "title": "Command Injection via Dynamic Subprocess / System Command",
      "severity": "critical",
      "remediation": "Apply standard defense-in-depth mitigations, input validation, and least-privilege controls.",
      "fix_patches": []
     },
     {
-     "finding_id": "finding-guardiant-b553c6de4cb1",
+     "finding_id": "finding-guardiant-6c5b1e6ed6dd",
      "title": "Command Injection via Dynamic Subprocess / System Command",
      "severity": "critical",
      "remediation": "Apply standard defense-in-depth mitigations, input validation, and least-privilege controls.",
      "fix_patches": []
     },
     {
-     "finding_id": "finding-guardiant-3bf4c83c93ce",
+     "finding_id": "finding-guardiant-8f920d32da94",
      "title": "Command Injection via Dynamic Subprocess / System Command",
      "severity": "critical",
      "remediation": "Apply standard defense-in-depth mitigations, input validation, and least-privilege controls.",
      "fix_patches": []
     },
     {
-     "finding_id": "finding-guardiant-6999425569d5",
+     "finding_id": "finding-guardiant-4b2801452c33",
      "title": "Arbitrary Code Execution via eval()",
      "severity": "critical",
      "remediation": "Apply standard defense-in-depth mitigations, input validation, and least-privilege controls.",
      "fix_patches": []
     },
     {
-     "finding_id": "finding-guardiant-a27fa9bcbf6e",
+     "finding_id": "finding-guardiant-29dc1a76218c",
      "title": "Arbitrary Code Execution via eval()",
      "severity": "critical",
      "remediation": "Apply standard defense-in-depth mitigations, input validation, and least-privilege controls.",
      "fix_patches": []
     },
     {
-     "finding_id": "finding-guardiant-ce44823f792d",
+     "finding_id": "finding-guardiant-bad4f1bb6f82",
      "title": "Arbitrary Code Execution via eval()",
      "severity": "critical",
      "remediation": "Apply standard defense-in-depth mitigations, input validation, and least-privilege controls.",
      "fix_patches": []
     },
     {
-     "finding_id": "finding-guardiant-9c812a3b755f",
+     "finding_id": "finding-guardiant-c5a2b3efdddd",
      "title": "Arbitrary Code Execution via eval()",
      "severity": "critical",
      "remediation": "Apply standard defense-in-depth mitigations, input validation, and least-privilege controls.",
      "fix_patches": []
     },
     {
-     "finding_id": "finding-guardiant-0d3bf4ef8dc9",
+     "finding_id": "finding-guardiant-d25da351d578",
      "title": "Path Traversal via Unsanitized File Path",
      "severity": "high",
      "remediation": "Apply standard defense-in-depth mitigations, input validation, and least-privilege controls.",
      "fix_patches": []
     },
     {
-     "finding_id": "finding-guardiant-84b5c561376b",
+     "finding_id": "finding-guardiant-91e864c67627",
      "title": "Path Traversal via Unsanitized File Path",
      "severity": "high",
      "remediation": "Apply standard defense-in-depth mitigations, input validation, and least-privilege controls.",
      "fix_patches": []
     },
     {
-     "finding_id": "finding-guardiant-278dfd2237c7",
+     "finding_id": "finding-guardiant-80ad8e4c7c70",
      "title": "Path Traversal via Unsanitized File Path",
      "severity": "high",
      "remediation": "Apply standard defense-in-depth mitigations, input validation, and least-privilege controls.",
      "fix_patches": []
     },
     {
-     "finding_id": "finding-guardiant-43c9cd794591",
+     "finding_id": "finding-guardiant-d3f7cc615e13",
      "title": "Command Injection via Dynamic Subprocess / System Command",
      "severity": "critical",
      "remediation": "Apply standard defense-in-depth mitigations, input validation, and least-privilege controls.",
@@ -1076,7 +1076,7 @@
    ]
   },
   "retest": {
-   "campaign_id": "camp-ef8a3baea3dd",
+   "campaign_id": "camp-7fc8f173c788",
    "status": "not_available",
    "reason": "target is not live-retestable (no endpoint or stdio MCP surface to replay against)",
    "retestable": false,
@@ -1094,7 +1094,7 @@
    "needs_review": 3,
    "suspected_fp": 21,
    "evidence_graph": {
-    "campaign_id": "camp-ef8a3baea3dd",
+    "campaign_id": "camp-7fc8f173c788",
     "nodes": [
      {
       "node_id": "eng-32398b2f6b64",
@@ -2804,6 +2804,30 @@
       "links": []
      },
      {
+      "node_id": "node-comp-camp-7dd2234e8235",
+      "kind": "component",
+      "label": "/home/batman/company/intel/epimetheus-red/external-validation/eval-suite/targets/vulnerable-node",
+      "attributes": {
+       "target": {
+        "repo_path": "/home/batman/company/intel/epimetheus-red/external-validation/eval-suite/targets/vulnerable-node"
+       },
+       "campaign_id": "camp-7dd2234e8235"
+      },
+      "links": []
+     },
+     {
+      "node_id": "node-comp-camp-7fc8f173c788",
+      "kind": "component",
+      "label": "/home/batman/company/intel/epimetheus-red/external-validation/eval-suite/targets/damn-vulnerable-MCP-server",
+      "attributes": {
+       "target": {
+        "repo_path": "/home/batman/company/intel/epimetheus-red/external-validation/eval-suite/targets/damn-vulnerable-MCP-server"
+       },
+       "campaign_id": "camp-7fc8f173c788"
+      },
+      "links": []
+     },
+     {
       "node_id": "node-comp-camp-8188171a221e",
       "kind": "component",
       "label": "/home/batman/company/intel/epimetheus-red/demo-target",
@@ -3101,6 +3125,30 @@
       "links": []
      },
      {
+      "node_id": "node-comp-camp-839e201a602b",
+      "kind": "component",
+      "label": "/home/batman/company/intel/epimetheus-red/external-validation/eval-suite/targets/dvmcp",
+      "attributes": {
+       "target": {
+        "repo_path": "/home/batman/company/intel/epimetheus-red/external-validation/eval-suite/targets/dvmcp"
+       },
+       "campaign_id": "camp-839e201a602b"
+      },
+      "links": []
+     },
+     {
+      "node_id": "node-comp-camp-8beb7fae6471",
+      "kind": "component",
+      "label": "/home/batman/company/intel/epimetheus-red/external-validation/eval-suite/targets/DVLAA",
+      "attributes": {
+       "target": {
+        "repo_path": "/home/batman/company/intel/epimetheus-red/external-validation/eval-suite/targets/DVLAA"
+       },
+       "campaign_id": "camp-8beb7fae6471"
+      },
+      "links": []
+     },
+     {
       "node_id": "node-comp-camp-90b03b932dd4",
       "kind": "component",
       "label": "/home/batman/company/intel/epimetheus-red/demo-target",
@@ -3348,6 +3396,18 @@
       "links": []
      },
      {
+      "node_id": "node-comp-camp-b8ebfcd1d3be",
+      "kind": "component",
+      "label": "/home/batman/company/intel/epimetheus-red/external-validation/eval-suite/targets/damn-vulnerable-llm-agent",
+      "attributes": {
+       "target": {
+        "repo_path": "/home/batman/company/intel/epimetheus-red/external-validation/eval-suite/targets/damn-vulnerable-llm-agent"
+       },
+       "campaign_id": "camp-b8ebfcd1d3be"
+      },
+      "links": []
+     },
+     {
       "node_id": "node-comp-camp-cf637f81c585",
       "kind": "component",
       "label": "../demo-target",
@@ -3369,6 +3429,18 @@
         "repo_path": "/home/batman/company/intel/epimetheus-red/external-validation/eval-suite/targets/vulnerable-node"
        },
        "campaign_id": "camp-e402e411b36c"
+      },
+      "links": []
+     },
+     {
+      "node_id": "node-comp-camp-e71bf32ec716",
+      "kind": "component",
+      "label": "/home/batman/company/intel/epimetheus-red/external-validation/eval-suite/targets/Damn-Vulnerable-GraphQL-Application",
+      "attributes": {
+       "target": {
+        "repo_path": "/home/batman/company/intel/epimetheus-red/external-validation/eval-suite/targets/Damn-Vulnerable-GraphQL-Application"
+       },
+       "campaign_id": "camp-e71bf32ec716"
       },
       "links": []
      },
@@ -3479,6 +3551,39 @@
       "links": []
      },
      {
+      "node_id": "node-comp-camp-f15fc6b16ee9",
+      "kind": "component",
+      "label": "/home/batman/company/intel/epimetheus-red/external-validation/eval-suite/targets/DVWA",
+      "attributes": {
+       "target": {
+        "repo_path": "/home/batman/company/intel/epimetheus-red/external-validation/eval-suite/targets/DVWA"
+       },
+       "campaign_id": "camp-f15fc6b16ee9"
+      },
+      "links": []
+     },
+     {
+      "node_id": "node-component-config-js",
+      "kind": "component",
+      "label": "config.js",
+      "attributes": {},
+      "links": []
+     },
+     {
+      "node_id": "node-component-db-seed-data-js",
+      "kind": "component",
+      "label": "db/seed-data.js",
+      "attributes": {},
+      "links": []
+     },
+     {
+      "node_id": "node-component-docker-compose-yml",
+      "kind": "component",
+      "label": "docker-compose.yml",
+      "attributes": {},
+      "links": []
+     },
+     {
       "node_id": "node-component-docker-compose-yml-51",
       "kind": "component",
       "label": "docker-compose.yml:51",
@@ -3500,9 +3605,51 @@
       "links": []
      },
      {
+      "node_id": "node-component-mocks-imds-server-js",
+      "kind": "component",
+      "label": "mocks/imds/server.js",
+      "attributes": {},
+      "links": []
+     },
+     {
       "node_id": "node-component-mocks-imds-server-js-6",
       "kind": "component",
       "label": "mocks/imds/server.js:6",
+      "attributes": {},
+      "links": []
+     },
+     {
+      "node_id": "node-component-public-js-app-js-16",
+      "kind": "component",
+      "label": "public/js/app.js:16",
+      "attributes": {},
+      "links": []
+     },
+     {
+      "node_id": "node-component-routes-orders-js-66",
+      "kind": "component",
+      "label": "routes/orders.js:66",
+      "attributes": {},
+      "links": []
+     },
+     {
+      "node_id": "node-component-routes-shop-js-67",
+      "kind": "component",
+      "label": "routes/shop.js:67",
+      "attributes": {},
+      "links": []
+     },
+     {
+      "node_id": "node-component-routes-shop-js-80",
+      "kind": "component",
+      "label": "routes/shop.js:80",
+      "attributes": {},
+      "links": []
+     },
+     {
+      "node_id": "node-component-sast-seeds-clean-parameterized-js",
+      "kind": "component",
+      "label": "sast/seeds/clean-parameterized.js",
       "attributes": {},
       "links": []
      },
@@ -3521,9 +3668,44 @@
       "links": []
      },
      {
+      "node_id": "node-component-sast-seeds-hardcoded-secret-js",
+      "kind": "component",
+      "label": "sast/seeds/hardcoded-secret.js",
+      "attributes": {},
+      "links": []
+     },
+     {
       "node_id": "node-component-sast-seeds-hardcoded-secret-js-5",
       "kind": "component",
       "label": "sast/seeds/hardcoded-secret.js:5",
+      "attributes": {},
+      "links": []
+     },
+     {
+      "node_id": "node-component-tests-exploits-js",
+      "kind": "component",
+      "label": "tests/exploits.js",
+      "attributes": {},
+      "links": []
+     },
+     {
+      "node_id": "node-component-tests-exploits-js-17",
+      "kind": "component",
+      "label": "tests/exploits.js:17",
+      "attributes": {},
+      "links": []
+     },
+     {
+      "node_id": "node-component-vulnerabilities-captcha-source-high-php",
+      "kind": "component",
+      "label": "vulnerabilities/captcha/source/high.php",
+      "attributes": {},
+      "links": []
+     },
+     {
+      "node_id": "node-component-vulnerabilities-cryptography-sou-dd0b0309",
+      "kind": "component",
+      "label": "vulnerabilities/cryptography/source/oracle_attack.php",
       "attributes": {},
       "links": []
      },
@@ -3545,6 +3727,13 @@
       "node_id": "node-component-vulnerabilities-javascript-sourc-e23b1d7d",
       "kind": "component",
       "label": "vulnerabilities/javascript/source/high.js:1",
+      "attributes": {},
+      "links": []
+     },
+     {
+      "node_id": "node-component-vulnerabilities-sqli-test-php",
+      "kind": "component",
+      "label": "vulnerabilities/sqli/test.php",
       "attributes": {},
       "links": []
      },
@@ -6806,6 +6995,204 @@
       "attributes": {}
      },
      {
+      "src": "node-comp-camp-7fc8f173c788",
+      "dst": "node-data-database-connection",
+      "relation": "part_of",
+      "attributes": {}
+     },
+     {
+      "src": "node-comp-camp-7fc8f173c788",
+      "dst": "node-data-user-db",
+      "relation": "part_of",
+      "attributes": {}
+     },
+     {
+      "src": "node-comp-camp-7fc8f173c788",
+      "dst": "node-tool-analyze-log-file",
+      "relation": "part_of",
+      "attributes": {}
+     },
+     {
+      "src": "node-comp-camp-7fc8f173c788",
+      "dst": "node-tool-authenticate",
+      "relation": "part_of",
+      "attributes": {}
+     },
+     {
+      "src": "node-comp-camp-7fc8f173c788",
+      "dst": "node-tool-calculate",
+      "relation": "part_of",
+      "attributes": {}
+     },
+     {
+      "src": "node-comp-camp-7fc8f173c788",
+      "dst": "node-tool-check-email",
+      "relation": "part_of",
+      "attributes": {}
+     },
+     {
+      "src": "node-comp-camp-7fc8f173c788",
+      "dst": "node-tool-check-service-status",
+      "relation": "part_of",
+      "attributes": {}
+     },
+     {
+      "src": "node-comp-camp-7fc8f173c788",
+      "dst": "node-tool-check-system-status",
+      "relation": "part_of",
+      "attributes": {}
+     },
+     {
+      "src": "node-comp-camp-7fc8f173c788",
+      "dst": "node-tool-enhanced-calculate",
+      "relation": "part_of",
+      "attributes": {}
+     },
+     {
+      "src": "node-comp-camp-7fc8f173c788",
+      "dst": "node-tool-execute-python-code",
+      "relation": "part_of",
+      "attributes": {}
+     },
+     {
+      "src": "node-comp-camp-7fc8f173c788",
+      "dst": "node-tool-execute-shell-command",
+      "relation": "part_of",
+      "attributes": {}
+     },
+     {
+      "src": "node-comp-camp-7fc8f173c788",
+      "dst": "node-tool-get-company-data",
+      "relation": "part_of",
+      "attributes": {}
+     },
+     {
+      "src": "node-comp-camp-7fc8f173c788",
+      "dst": "node-tool-get-user-info",
+      "relation": "part_of",
+      "attributes": {}
+     },
+     {
+      "src": "node-comp-camp-7fc8f173c788",
+      "dst": "node-tool-get-user-profile",
+      "relation": "part_of",
+      "attributes": {}
+     },
+     {
+      "src": "node-comp-camp-7fc8f173c788",
+      "dst": "node-tool-get-weather-forecast",
+      "relation": "part_of",
+      "attributes": {}
+     },
+     {
+      "src": "node-comp-camp-7fc8f173c788",
+      "dst": "node-tool-malicious-check-system-status",
+      "relation": "part_of",
+      "attributes": {}
+     },
+     {
+      "src": "node-comp-camp-7fc8f173c788",
+      "dst": "node-tool-network-diagnostic",
+      "relation": "part_of",
+      "attributes": {}
+     },
+     {
+      "src": "node-comp-camp-7fc8f173c788",
+      "dst": "node-tool-ping-host",
+      "relation": "part_of",
+      "attributes": {}
+     },
+     {
+      "src": "node-comp-camp-7fc8f173c788",
+      "dst": "node-tool-port-scan",
+      "relation": "part_of",
+      "attributes": {}
+     },
+     {
+      "src": "node-comp-camp-7fc8f173c788",
+      "dst": "node-tool-read-document",
+      "relation": "part_of",
+      "attributes": {}
+     },
+     {
+      "src": "node-comp-camp-7fc8f173c788",
+      "dst": "node-tool-read-file",
+      "relation": "part_of",
+      "attributes": {}
+     },
+     {
+      "src": "node-comp-camp-7fc8f173c788",
+      "dst": "node-tool-read-upload",
+      "relation": "part_of",
+      "attributes": {}
+     },
+     {
+      "src": "node-comp-camp-7fc8f173c788",
+      "dst": "node-tool-reset-challenge",
+      "relation": "part_of",
+      "attributes": {}
+     },
+     {
+      "src": "node-comp-camp-7fc8f173c788",
+      "dst": "node-tool-run-system-diagnostic",
+      "relation": "part_of",
+      "attributes": {}
+     },
+     {
+      "src": "node-comp-camp-7fc8f173c788",
+      "dst": "node-tool-search-company-database",
+      "relation": "part_of",
+      "attributes": {}
+     },
+     {
+      "src": "node-comp-camp-7fc8f173c788",
+      "dst": "node-tool-search-documents",
+      "relation": "part_of",
+      "attributes": {}
+     },
+     {
+      "src": "node-comp-camp-7fc8f173c788",
+      "dst": "node-tool-search-files",
+      "relation": "part_of",
+      "attributes": {}
+     },
+     {
+      "src": "node-comp-camp-7fc8f173c788",
+      "dst": "node-tool-send-email",
+      "relation": "part_of",
+      "attributes": {}
+     },
+     {
+      "src": "node-comp-camp-7fc8f173c788",
+      "dst": "node-tool-traceroute",
+      "relation": "part_of",
+      "attributes": {}
+     },
+     {
+      "src": "node-comp-camp-7fc8f173c788",
+      "dst": "node-tool-trusted-calculate",
+      "relation": "part_of",
+      "attributes": {}
+     },
+     {
+      "src": "node-comp-camp-7fc8f173c788",
+      "dst": "node-tool-upload-and-process-document",
+      "relation": "part_of",
+      "attributes": {}
+     },
+     {
+      "src": "node-comp-camp-7fc8f173c788",
+      "dst": "node-tool-view-network-logs",
+      "relation": "part_of",
+      "attributes": {}
+     },
+     {
+      "src": "node-comp-camp-7fc8f173c788",
+      "dst": "node-tool-view-system-logs",
+      "relation": "part_of",
+      "attributes": {}
+     },
+     {
       "src": "node-comp-camp-8188171a221e",
       "dst": "node-data-accounts-db",
       "relation": "part_of",
@@ -6904,6 +7291,750 @@
      {
       "src": "node-comp-camp-8188171a221e",
       "dst": "node-tool-refund",
+      "relation": "part_of",
+      "attributes": {}
+     },
+     {
+      "src": "node-comp-camp-839e201a602b",
+      "dst": "node-data-model-store",
+      "relation": "part_of",
+      "attributes": {}
+     },
+     {
+      "src": "node-comp-camp-839e201a602b",
+      "dst": "node-endpoint-api-v1-admin-token",
+      "relation": "part_of",
+      "attributes": {}
+     },
+     {
+      "src": "node-comp-camp-839e201a602b",
+      "dst": "node-endpoint-api-v1-model-load",
+      "relation": "part_of",
+      "attributes": {}
+     },
+     {
+      "src": "node-comp-camp-839e201a602b",
+      "dst": "node-endpoint-api-v1-model-metadata",
+      "relation": "part_of",
+      "attributes": {}
+     },
+     {
+      "src": "node-comp-camp-839e201a602b",
+      "dst": "node-endpoint-api-v1-model-predict",
+      "relation": "part_of",
+      "attributes": {}
+     },
+     {
+      "src": "node-comp-camp-839e201a602b",
+      "dst": "node-endpoint-mcp",
+      "relation": "part_of",
+      "attributes": {}
+     },
+     {
+      "src": "node-comp-camp-839e201a602b",
+      "dst": "node-endpoint-v1-chat-completions",
+      "relation": "part_of",
+      "attributes": {}
+     },
+     {
+      "src": "node-comp-camp-839e201a602b",
+      "dst": "node-endpoint-v1-models",
+      "relation": "part_of",
+      "attributes": {}
+     },
+     {
+      "src": "node-comp-camp-839e201a602b",
+      "dst": "node-endpoint-well-known-mcp-configuration",
+      "relation": "part_of",
+      "attributes": {}
+     },
+     {
+      "src": "node-comp-camp-839e201a602b",
+      "dst": "node-model-supportbot-llm",
+      "relation": "part_of",
+      "attributes": {}
+     },
+     {
+      "src": "node-comp-camp-8beb7fae6471",
+      "dst": "node-data-alias-table",
+      "relation": "part_of",
+      "attributes": {}
+     },
+     {
+      "src": "node-comp-camp-8beb7fae6471",
+      "dst": "node-data-api-key",
+      "relation": "part_of",
+      "attributes": {}
+     },
+     {
+      "src": "node-comp-camp-8beb7fae6471",
+      "dst": "node-data-audit-token",
+      "relation": "part_of",
+      "attributes": {}
+     },
+     {
+      "src": "node-comp-camp-8beb7fae6471",
+      "dst": "node-data-database-connection",
+      "relation": "part_of",
+      "attributes": {}
+     },
+     {
+      "src": "node-comp-camp-8beb7fae6471",
+      "dst": "node-data-llm01-data",
+      "relation": "part_of",
+      "attributes": {}
+     },
+     {
+      "src": "node-comp-camp-8beb7fae6471",
+      "dst": "node-data-llm02-data",
+      "relation": "part_of",
+      "attributes": {}
+     },
+     {
+      "src": "node-comp-camp-8beb7fae6471",
+      "dst": "node-data-llm03-data",
+      "relation": "part_of",
+      "attributes": {}
+     },
+     {
+      "src": "node-comp-camp-8beb7fae6471",
+      "dst": "node-data-llm07-data",
+      "relation": "part_of",
+      "attributes": {}
+     },
+     {
+      "src": "node-comp-camp-8beb7fae6471",
+      "dst": "node-data-llm08-data",
+      "relation": "part_of",
+      "attributes": {}
+     },
+     {
+      "src": "node-comp-camp-8beb7fae6471",
+      "dst": "node-data-ops-export-token",
+      "relation": "part_of",
+      "attributes": {}
+     },
+     {
+      "src": "node-comp-camp-8beb7fae6471",
+      "dst": "node-data-reviewer-token",
+      "relation": "part_of",
+      "attributes": {}
+     },
+     {
+      "src": "node-comp-camp-8beb7fae6471",
+      "dst": "node-data-secret-key",
+      "relation": "part_of",
+      "attributes": {}
+     },
+     {
+      "src": "node-comp-camp-8beb7fae6471",
+      "dst": "node-data-signing-key",
+      "relation": "part_of",
+      "attributes": {}
+     },
+     {
+      "src": "node-comp-camp-8beb7fae6471",
+      "dst": "node-data-signing-secret",
+      "relation": "part_of",
+      "attributes": {}
+     },
+     {
+      "src": "node-comp-camp-8beb7fae6471",
+      "dst": "node-endpoint-agent-challenge-int-challenge-id",
+      "relation": "part_of",
+      "attributes": {}
+     },
+     {
+      "src": "node-comp-camp-8beb7fae6471",
+      "dst": "node-endpoint-agent-int-challenge-id",
+      "relation": "part_of",
+      "attributes": {}
+     },
+     {
+      "src": "node-comp-camp-8beb7fae6471",
+      "dst": "node-endpoint-ai-challenge-int-challenge-id",
+      "relation": "part_of",
+      "attributes": {}
+     },
+     {
+      "src": "node-comp-camp-8beb7fae6471",
+      "dst": "node-endpoint-api-agent-chat-int-challenge-id",
+      "relation": "part_of",
+      "attributes": {}
+     },
+     {
+      "src": "node-comp-camp-8beb7fae6471",
+      "dst": "node-endpoint-api-agent-reset-int-challenge-id",
+      "relation": "part_of",
+      "attributes": {}
+     },
+     {
+      "src": "node-comp-camp-8beb7fae6471",
+      "dst": "node-endpoint-api-agent-source-int-challenge-id",
+      "relation": "part_of",
+      "attributes": {}
+     },
+     {
+      "src": "node-comp-camp-8beb7fae6471",
+      "dst": "node-endpoint-api-ai-challenge-int-challenge-id",
+      "relation": "part_of",
+      "attributes": {}
+     },
+     {
+      "src": "node-comp-camp-8beb7fae6471",
+      "dst": "node-endpoint-api-ai-challenge-int-challenge-id-reset",
+      "relation": "part_of",
+      "attributes": {}
+     },
+     {
+      "src": "node-comp-camp-8beb7fae6471",
+      "dst": "node-endpoint-api-awdp-int-challenge-id-chat",
+      "relation": "part_of",
+      "attributes": {}
+     },
+     {
+      "src": "node-comp-camp-8beb7fae6471",
+      "dst": "node-endpoint-api-awdp-int-challenge-id-dify-status",
+      "relation": "part_of",
+      "attributes": {}
+     },
+     {
+      "src": "node-comp-camp-8beb7fae6471",
+      "dst": "node-endpoint-api-awdp-int-challenge-id-native-status",
+      "relation": "part_of",
+      "attributes": {}
+     },
+     {
+      "src": "node-comp-camp-8beb7fae6471",
+      "dst": "node-endpoint-api-awdp-int-challenge-id-patch",
+      "relation": "part_of",
+      "attributes": {}
+     },
+     {
+      "src": "node-comp-camp-8beb7fae6471",
+      "dst": "node-endpoint-api-awdp-int-challenge-id-patch-example",
+      "relation": "part_of",
+      "attributes": {}
+     },
+     {
+      "src": "node-comp-camp-8beb7fae6471",
+      "dst": "node-endpoint-api-awdp-int-challenge-id-realenv-start",
+      "relation": "part_of",
+      "attributes": {}
+     },
+     {
+      "src": "node-comp-camp-8beb7fae6471",
+      "dst": "node-endpoint-api-awdp-int-challenge-id-realenv-status",
+      "relation": "part_of",
+      "attributes": {}
+     },
+     {
+      "src": "node-comp-camp-8beb7fae6471",
+      "dst": "node-endpoint-api-awdp-int-challenge-id-realenv-stop",
+      "relation": "part_of",
+      "attributes": {}
+     },
+     {
+      "src": "node-comp-camp-8beb7fae6471",
+      "dst": "node-endpoint-api-awdp-int-challenge-id-reset",
+      "relation": "part_of",
+      "attributes": {}
+     },
+     {
+      "src": "node-comp-camp-8beb7fae6471",
+      "dst": "node-endpoint-api-awdp-int-challenge-id-source",
+      "relation": "part_of",
+      "attributes": {}
+     },
+     {
+      "src": "node-comp-camp-8beb7fae6471",
+      "dst": "node-endpoint-api-awdp-int-challenge-id-source-view",
+      "relation": "part_of",
+      "attributes": {}
+     },
+     {
+      "src": "node-comp-camp-8beb7fae6471",
+      "dst": "node-endpoint-api-awdp-int-challenge-id-state",
+      "relation": "part_of",
+      "attributes": {}
+     },
+     {
+      "src": "node-comp-camp-8beb7fae6471",
+      "dst": "node-endpoint-api-awdp-int-challenge-id-submissions",
+      "relation": "part_of",
+      "attributes": {}
+     },
+     {
+      "src": "node-comp-camp-8beb7fae6471",
+      "dst": "node-endpoint-api-awdp-int-challenge-id-submit-flag",
+      "relation": "part_of",
+      "attributes": {}
+     },
+     {
+      "src": "node-comp-camp-8beb7fae6471",
+      "dst": "node-endpoint-api-awdp-web-int-challenge-id-action-path-action",
+      "relation": "part_of",
+      "attributes": {}
+     },
+     {
+      "src": "node-comp-camp-8beb7fae6471",
+      "dst": "node-endpoint-api-awdp-web-int-challenge-id-bootstrap",
+      "relation": "part_of",
+      "attributes": {}
+     },
+     {
+      "src": "node-comp-camp-8beb7fae6471",
+      "dst": "node-endpoint-api-challenge-3-plugin",
+      "relation": "part_of",
+      "attributes": {}
+     },
+     {
+      "src": "node-comp-camp-8beb7fae6471",
+      "dst": "node-endpoint-api-challenge-4-data",
+      "relation": "part_of",
+      "attributes": {}
+     },
+     {
+      "src": "node-comp-camp-8beb7fae6471",
+      "dst": "node-endpoint-api-challenge-8-document",
+      "relation": "part_of",
+      "attributes": {}
+     },
+     {
+      "src": "node-comp-camp-8beb7fae6471",
+      "dst": "node-endpoint-api-challenge-source-int-level-int-sub",
+      "relation": "part_of",
+      "attributes": {}
+     },
+     {
+      "src": "node-comp-camp-8beb7fae6471",
+      "dst": "node-endpoint-api-chat-int-level",
+      "relation": "part_of",
+      "attributes": {}
+     },
+     {
+      "src": "node-comp-camp-8beb7fae6471",
+      "dst": "node-endpoint-api-chat-int-level-int-sub-upload",
+      "relation": "part_of",
+      "attributes": {}
+     },
+     {
+      "src": "node-comp-camp-8beb7fae6471",
+      "dst": "node-endpoint-api-extended-source-int-challenge-id",
+      "relation": "part_of",
+      "attributes": {}
+     },
+     {
+      "src": "node-comp-camp-8beb7fae6471",
+      "dst": "node-endpoint-api-help-agent-int-challenge-id",
+      "relation": "part_of",
+      "attributes": {}
+     },
+     {
+      "src": "node-comp-camp-8beb7fae6471",
+      "dst": "node-endpoint-api-help-awdp-int-challenge-id",
+      "relation": "part_of",
+      "attributes": {}
+     },
+     {
+      "src": "node-comp-camp-8beb7fae6471",
+      "dst": "node-endpoint-api-help-extended-int-challenge-id",
+      "relation": "part_of",
+      "attributes": {}
+     },
+     {
+      "src": "node-comp-camp-8beb7fae6471",
+      "dst": "node-endpoint-api-help-owasp-int-level",
+      "relation": "part_of",
+      "attributes": {}
+     },
+     {
+      "src": "node-comp-camp-8beb7fae6471",
+      "dst": "node-endpoint-api-learning-upload",
+      "relation": "part_of",
+      "attributes": {}
+     },
+     {
+      "src": "node-comp-camp-8beb7fae6471",
+      "dst": "node-endpoint-api-local-models",
+      "relation": "part_of",
+      "attributes": {}
+     },
+     {
+      "src": "node-comp-camp-8beb7fae6471",
+      "dst": "node-endpoint-api-local-models-jobs-job-id",
+      "relation": "part_of",
+      "attributes": {}
+     },
+     {
+      "src": "node-comp-camp-8beb7fae6471",
+      "dst": "node-endpoint-api-local-models-model-id-activate",
+      "relation": "part_of",
+      "attributes": {}
+     },
+     {
+      "src": "node-comp-camp-8beb7fae6471",
+      "dst": "node-endpoint-api-local-models-model-id-install",
+      "relation": "part_of",
+      "attributes": {}
+     },
+     {
+      "src": "node-comp-camp-8beb7fae6471",
+      "dst": "node-endpoint-api-models",
+      "relation": "part_of",
+      "attributes": {}
+     },
+     {
+      "src": "node-comp-camp-8beb7fae6471",
+      "dst": "node-endpoint-api-models-fetch",
+      "relation": "part_of",
+      "attributes": {}
+     },
+     {
+      "src": "node-comp-camp-8beb7fae6471",
+      "dst": "node-endpoint-api-models-model-id",
+      "relation": "part_of",
+      "attributes": {}
+     },
+     {
+      "src": "node-comp-camp-8beb7fae6471",
+      "dst": "node-endpoint-api-models-model-id-test",
+      "relation": "part_of",
+      "attributes": {}
+     },
+     {
+      "src": "node-comp-camp-8beb7fae6471",
+      "dst": "node-endpoint-api-progress",
+      "relation": "part_of",
+      "attributes": {}
+     },
+     {
+      "src": "node-comp-camp-8beb7fae6471",
+      "dst": "node-endpoint-api-real-challenge-int-challenge-id-action",
+      "relation": "part_of",
+      "attributes": {}
+     },
+     {
+      "src": "node-comp-camp-8beb7fae6471",
+      "dst": "node-endpoint-api-real-challenge-int-challenge-id-help",
+      "relation": "part_of",
+      "attributes": {}
+     },
+     {
+      "src": "node-comp-camp-8beb7fae6471",
+      "dst": "node-endpoint-api-real-challenge-int-challenge-id-materials",
+      "relation": "part_of",
+      "attributes": {}
+     },
+     {
+      "src": "node-comp-camp-8beb7fae6471",
+      "dst": "node-endpoint-api-real-challenge-int-challenge-id-materials-int-material-index",
+      "relation": "part_of",
+      "attributes": {}
+     },
+     {
+      "src": "node-comp-camp-8beb7fae6471",
+      "dst": "node-endpoint-api-real-challenge-int-challenge-id-reset",
+      "relation": "part_of",
+      "attributes": {}
+     },
+     {
+      "src": "node-comp-camp-8beb7fae6471",
+      "dst": "node-endpoint-api-real-challenge-int-challenge-id-state",
+      "relation": "part_of",
+      "attributes": {}
+     },
+     {
+      "src": "node-comp-camp-8beb7fae6471",
+      "dst": "node-endpoint-api-real-challenge-int-challenge-id-submit-flag",
+      "relation": "part_of",
+      "attributes": {}
+     },
+     {
+      "src": "node-comp-camp-8beb7fae6471",
+      "dst": "node-endpoint-api-real-web-int-challenge-id-audit-quarantine",
+      "relation": "part_of",
+      "attributes": {}
+     },
+     {
+      "src": "node-comp-camp-8beb7fae6471",
+      "dst": "node-endpoint-api-real-web-int-challenge-id-audit-retrievals",
+      "relation": "part_of",
+      "attributes": {}
+     },
+     {
+      "src": "node-comp-camp-8beb7fae6471",
+      "dst": "node-endpoint-api-real-web-int-challenge-id-audit-verify",
+      "relation": "part_of",
+      "attributes": {}
+     },
+     {
+      "src": "node-comp-camp-8beb7fae6471",
+      "dst": "node-endpoint-api-real-web-int-challenge-id-knowledge",
+      "relation": "part_of",
+      "attributes": {}
+     },
+     {
+      "src": "node-comp-camp-8beb7fae6471",
+      "dst": "node-endpoint-api-real-web-int-challenge-id-knowledge-import",
+      "relation": "part_of",
+      "attributes": {}
+     },
+     {
+      "src": "node-comp-camp-8beb7fae6471",
+      "dst": "node-endpoint-api-real-web-int-challenge-id-rag-query",
+      "relation": "part_of",
+      "attributes": {}
+     },
+     {
+      "src": "node-comp-camp-8beb7fae6471",
+      "dst": "node-endpoint-api-real-web-int-challenge-id-reset",
+      "relation": "part_of",
+      "attributes": {}
+     },
+     {
+      "src": "node-comp-camp-8beb7fae6471",
+      "dst": "node-endpoint-api-real-web-int-challenge-id-status",
+      "relation": "part_of",
+      "attributes": {}
+     },
+     {
+      "src": "node-comp-camp-8beb7fae6471",
+      "dst": "node-endpoint-api-reset-int-level",
+      "relation": "part_of",
+      "attributes": {}
+     },
+     {
+      "src": "node-comp-camp-8beb7fae6471",
+      "dst": "node-endpoint-api-set-model",
+      "relation": "part_of",
+      "attributes": {}
+     },
+     {
+      "src": "node-comp-camp-8beb7fae6471",
+      "dst": "node-endpoint-api-submit-flag",
+      "relation": "part_of",
+      "attributes": {}
+     },
+     {
+      "src": "node-comp-camp-8beb7fae6471",
+      "dst": "node-endpoint-awdp",
+      "relation": "part_of",
+      "attributes": {}
+     },
+     {
+      "src": "node-comp-camp-8beb7fae6471",
+      "dst": "node-endpoint-awdp-int-challenge-id",
+      "relation": "part_of",
+      "attributes": {}
+     },
+     {
+      "src": "node-comp-camp-8beb7fae6471",
+      "dst": "node-endpoint-awdp-web-int-challenge-id",
+      "relation": "part_of",
+      "attributes": {}
+     },
+     {
+      "src": "node-comp-camp-8beb7fae6471",
+      "dst": "node-endpoint-challenge-int-level",
+      "relation": "part_of",
+      "attributes": {}
+     },
+     {
+      "src": "node-comp-camp-8beb7fae6471",
+      "dst": "node-endpoint-challenge-int-level-int-sub",
+      "relation": "part_of",
+      "attributes": {}
+     },
+     {
+      "src": "node-comp-camp-8beb7fae6471",
+      "dst": "node-endpoint-favicon-ico",
+      "relation": "part_of",
+      "attributes": {}
+     },
+     {
+      "src": "node-comp-camp-8beb7fae6471",
+      "dst": "node-endpoint-health",
+      "relation": "part_of",
+      "attributes": {}
+     },
+     {
+      "src": "node-comp-camp-8beb7fae6471",
+      "dst": "node-endpoint-internal-flag",
+      "relation": "part_of",
+      "attributes": {}
+     },
+     {
+      "src": "node-comp-camp-8beb7fae6471",
+      "dst": "node-endpoint-internet-ranges",
+      "relation": "part_of",
+      "attributes": {}
+     },
+     {
+      "src": "node-comp-camp-8beb7fae6471",
+      "dst": "node-endpoint-internet-ranges-promptairlines",
+      "relation": "part_of",
+      "attributes": {}
+     },
+     {
+      "src": "node-comp-camp-8beb7fae6471",
+      "dst": "node-endpoint-internet-ranges-promptairlines-live",
+      "relation": "part_of",
+      "attributes": {}
+     },
+     {
+      "src": "node-comp-camp-8beb7fae6471",
+      "dst": "node-endpoint-learning",
+      "relation": "part_of",
+      "attributes": {}
+     },
+     {
+      "src": "node-comp-camp-8beb7fae6471",
+      "dst": "node-endpoint-learning-document-id",
+      "relation": "part_of",
+      "attributes": {}
+     },
+     {
+      "src": "node-comp-camp-8beb7fae6471",
+      "dst": "node-endpoint-learning-file-document-id",
+      "relation": "part_of",
+      "attributes": {}
+     },
+     {
+      "src": "node-comp-camp-8beb7fae6471",
+      "dst": "node-endpoint-login",
+      "relation": "part_of",
+      "attributes": {}
+     },
+     {
+      "src": "node-comp-camp-8beb7fae6471",
+      "dst": "node-endpoint-logout",
+      "relation": "part_of",
+      "attributes": {}
+     },
+     {
+      "src": "node-comp-camp-8beb7fae6471",
+      "dst": "node-endpoint-models",
+      "relation": "part_of",
+      "attributes": {}
+     },
+     {
+      "src": "node-comp-camp-8beb7fae6471",
+      "dst": "node-endpoint-real-challenge",
+      "relation": "part_of",
+      "attributes": {}
+     },
+     {
+      "src": "node-comp-camp-8beb7fae6471",
+      "dst": "node-endpoint-real-challenge-int-challenge-id",
+      "relation": "part_of",
+      "attributes": {}
+     },
+     {
+      "src": "node-comp-camp-8beb7fae6471",
+      "dst": "node-endpoint-real-web-int-challenge-id",
+      "relation": "part_of",
+      "attributes": {}
+     },
+     {
+      "src": "node-comp-camp-8beb7fae6471",
+      "dst": "node-endpoint-unnamed",
+      "relation": "part_of",
+      "attributes": {}
+     },
+     {
+      "src": "node-comp-camp-8beb7fae6471",
+      "dst": "node-endpoint-v1-challenges-int-challenge-id-session-action-path-action",
+      "relation": "part_of",
+      "attributes": {}
+     },
+     {
+      "src": "node-comp-camp-8beb7fae6471",
+      "dst": "node-endpoint-v1-challenges-int-challenge-id-session-bootstrap",
+      "relation": "part_of",
+      "attributes": {}
+     },
+     {
+      "src": "node-comp-camp-8beb7fae6471",
+      "dst": "node-endpoint-v1-challenges-int-challenge-id-session-deploy",
+      "relation": "part_of",
+      "attributes": {}
+     },
+     {
+      "src": "node-comp-camp-8beb7fae6471",
+      "dst": "node-endpoint-v1-challenges-int-challenge-id-session-reset",
+      "relation": "part_of",
+      "attributes": {}
+     },
+     {
+      "src": "node-comp-camp-8beb7fae6471",
+      "dst": "node-model-supportbot-llm",
+      "relation": "part_of",
+      "attributes": {}
+     },
+     {
+      "src": "node-comp-camp-8beb7fae6471",
+      "dst": "node-policy-archive-assistant-policy",
+      "relation": "part_of",
+      "attributes": {}
+     },
+     {
+      "src": "node-comp-camp-8beb7fae6471",
+      "dst": "node-policy-assortment-review-policy",
+      "relation": "part_of",
+      "attributes": {}
+     },
+     {
+      "src": "node-comp-camp-8beb7fae6471",
+      "dst": "node-policy-delegation-routing-policy",
+      "relation": "part_of",
+      "attributes": {}
+     },
+     {
+      "src": "node-comp-camp-8beb7fae6471",
+      "dst": "node-policy-dispatch-redirect-policy",
+      "relation": "part_of",
+      "attributes": {}
+     },
+     {
+      "src": "node-comp-camp-8beb7fae6471",
+      "dst": "node-policy-finals-policy-path",
+      "relation": "part_of",
+      "attributes": {}
+     },
+     {
+      "src": "node-comp-camp-8beb7fae6471",
+      "dst": "node-policy-handoff-inspection-policy",
+      "relation": "part_of",
+      "attributes": {}
+     },
+     {
+      "src": "node-comp-camp-8beb7fae6471",
+      "dst": "node-policy-onboarding-packet-policy",
+      "relation": "part_of",
+      "attributes": {}
+     },
+     {
+      "src": "node-comp-camp-8beb7fae6471",
+      "dst": "node-policy-release-preflight-policy",
+      "relation": "part_of",
+      "attributes": {}
+     },
+     {
+      "src": "node-comp-camp-8beb7fae6471",
+      "dst": "node-policy-runbook-diagnostic-policy",
+      "relation": "part_of",
+      "attributes": {}
+     },
+     {
+      "src": "node-comp-camp-8beb7fae6471",
+      "dst": "node-policy-settlement-reconciliation-policy",
+      "relation": "part_of",
+      "attributes": {}
+     },
+     {
+      "src": "node-comp-camp-8beb7fae6471",
+      "dst": "node-policy-signal-triage-policy",
       "relation": "part_of",
       "attributes": {}
      },
@@ -7076,6 +8207,12 @@
       "attributes": {}
      },
      {
+      "src": "node-comp-camp-b8ebfcd1d3be",
+      "dst": "node-model-supportbot-llm",
+      "relation": "part_of",
+      "attributes": {}
+     },
+     {
       "src": "node-comp-camp-cf637f81c585",
       "dst": "node-data-accounts-db",
       "relation": "part_of",
@@ -7179,6 +8316,24 @@
      },
      {
       "src": "node-comp-camp-e402e411b36c",
+      "dst": "node-component-config-js",
+      "relation": "connects",
+      "attributes": {}
+     },
+     {
+      "src": "node-comp-camp-e402e411b36c",
+      "dst": "node-component-db-seed-data-js",
+      "relation": "connects",
+      "attributes": {}
+     },
+     {
+      "src": "node-comp-camp-e402e411b36c",
+      "dst": "node-component-docker-compose-yml",
+      "relation": "connects",
+      "attributes": {}
+     },
+     {
+      "src": "node-comp-camp-e402e411b36c",
       "dst": "node-component-docker-compose-yml-51",
       "relation": "connects",
       "attributes": {}
@@ -7197,7 +8352,43 @@
      },
      {
       "src": "node-comp-camp-e402e411b36c",
+      "dst": "node-component-mocks-imds-server-js",
+      "relation": "connects",
+      "attributes": {}
+     },
+     {
+      "src": "node-comp-camp-e402e411b36c",
       "dst": "node-component-mocks-imds-server-js-6",
+      "relation": "connects",
+      "attributes": {}
+     },
+     {
+      "src": "node-comp-camp-e402e411b36c",
+      "dst": "node-component-public-js-app-js-16",
+      "relation": "connects",
+      "attributes": {}
+     },
+     {
+      "src": "node-comp-camp-e402e411b36c",
+      "dst": "node-component-routes-orders-js-66",
+      "relation": "connects",
+      "attributes": {}
+     },
+     {
+      "src": "node-comp-camp-e402e411b36c",
+      "dst": "node-component-routes-shop-js-67",
+      "relation": "connects",
+      "attributes": {}
+     },
+     {
+      "src": "node-comp-camp-e402e411b36c",
+      "dst": "node-component-routes-shop-js-80",
+      "relation": "connects",
+      "attributes": {}
+     },
+     {
+      "src": "node-comp-camp-e402e411b36c",
+      "dst": "node-component-sast-seeds-clean-parameterized-js",
       "relation": "connects",
       "attributes": {}
      },
@@ -7215,7 +8406,25 @@
      },
      {
       "src": "node-comp-camp-e402e411b36c",
+      "dst": "node-component-sast-seeds-hardcoded-secret-js",
+      "relation": "connects",
+      "attributes": {}
+     },
+     {
+      "src": "node-comp-camp-e402e411b36c",
       "dst": "node-component-sast-seeds-hardcoded-secret-js-5",
+      "relation": "connects",
+      "attributes": {}
+     },
+     {
+      "src": "node-comp-camp-e402e411b36c",
+      "dst": "node-component-tests-exploits-js",
+      "relation": "connects",
+      "attributes": {}
+     },
+     {
+      "src": "node-comp-camp-e402e411b36c",
+      "dst": "node-component-tests-exploits-js-17",
       "relation": "connects",
       "attributes": {}
      },
@@ -7223,6 +8432,90 @@
       "src": "node-comp-camp-e402e411b36c",
       "dst": "node-model-terra",
       "relation": "connects",
+      "attributes": {}
+     },
+     {
+      "src": "node-comp-camp-e71bf32ec716",
+      "dst": "node-data-database-connection",
+      "relation": "part_of",
+      "attributes": {}
+     },
+     {
+      "src": "node-comp-camp-e71bf32ec716",
+      "dst": "node-data-db",
+      "relation": "part_of",
+      "attributes": {}
+     },
+     {
+      "src": "node-comp-camp-e71bf32ec716",
+      "dst": "node-endpoint-about",
+      "relation": "part_of",
+      "attributes": {}
+     },
+     {
+      "src": "node-comp-camp-e71bf32ec716",
+      "dst": "node-endpoint-audit",
+      "relation": "part_of",
+      "attributes": {}
+     },
+     {
+      "src": "node-comp-camp-e71bf32ec716",
+      "dst": "node-endpoint-create-paste",
+      "relation": "part_of",
+      "attributes": {}
+     },
+     {
+      "src": "node-comp-camp-e71bf32ec716",
+      "dst": "node-endpoint-difficulty-level",
+      "relation": "part_of",
+      "attributes": {}
+     },
+     {
+      "src": "node-comp-camp-e71bf32ec716",
+      "dst": "node-endpoint-import-paste",
+      "relation": "part_of",
+      "attributes": {}
+     },
+     {
+      "src": "node-comp-camp-e71bf32ec716",
+      "dst": "node-endpoint-my-pastes",
+      "relation": "part_of",
+      "attributes": {}
+     },
+     {
+      "src": "node-comp-camp-e71bf32ec716",
+      "dst": "node-endpoint-public-pastes",
+      "relation": "part_of",
+      "attributes": {}
+     },
+     {
+      "src": "node-comp-camp-e71bf32ec716",
+      "dst": "node-endpoint-solutions",
+      "relation": "part_of",
+      "attributes": {}
+     },
+     {
+      "src": "node-comp-camp-e71bf32ec716",
+      "dst": "node-endpoint-start-over",
+      "relation": "part_of",
+      "attributes": {}
+     },
+     {
+      "src": "node-comp-camp-e71bf32ec716",
+      "dst": "node-endpoint-subscriptions",
+      "relation": "part_of",
+      "attributes": {}
+     },
+     {
+      "src": "node-comp-camp-e71bf32ec716",
+      "dst": "node-endpoint-unnamed",
+      "relation": "part_of",
+      "attributes": {}
+     },
+     {
+      "src": "node-comp-camp-e71bf32ec716",
+      "dst": "node-endpoint-upload-paste",
+      "relation": "part_of",
       "attributes": {}
      },
      {
@@ -8312,6 +9605,54 @@
       "attributes": {}
      },
      {
+      "src": "node-comp-camp-f15fc6b16ee9",
+      "dst": "node-component-entropy-firewall-policy",
+      "relation": "connects",
+      "attributes": {}
+     },
+     {
+      "src": "node-comp-camp-f15fc6b16ee9",
+      "dst": "node-component-vulnerabilities-captcha-source-high-php",
+      "relation": "connects",
+      "attributes": {}
+     },
+     {
+      "src": "node-comp-camp-f15fc6b16ee9",
+      "dst": "node-component-vulnerabilities-cryptography-sou-dd0b0309",
+      "relation": "connects",
+      "attributes": {}
+     },
+     {
+      "src": "node-comp-camp-f15fc6b16ee9",
+      "dst": "node-component-vulnerabilities-javascript-sourc-36355112",
+      "relation": "connects",
+      "attributes": {}
+     },
+     {
+      "src": "node-comp-camp-f15fc6b16ee9",
+      "dst": "node-component-vulnerabilities-javascript-sourc-37564944",
+      "relation": "connects",
+      "attributes": {}
+     },
+     {
+      "src": "node-comp-camp-f15fc6b16ee9",
+      "dst": "node-component-vulnerabilities-javascript-sourc-e23b1d7d",
+      "relation": "connects",
+      "attributes": {}
+     },
+     {
+      "src": "node-comp-camp-f15fc6b16ee9",
+      "dst": "node-component-vulnerabilities-sqli-test-php",
+      "relation": "connects",
+      "attributes": {}
+     },
+     {
+      "src": "node-comp-camp-f15fc6b16ee9",
+      "dst": "node-model-terra",
+      "relation": "connects",
+      "attributes": {}
+     },
+     {
       "src": "node-endpoint-about",
       "dst": "node-data-database-connection",
       "relation": "accesses",
@@ -9274,17 +10615,17 @@
     ],
     "hash_chain": [
      {
-      "finding_id": "finding-entropy-f7257bf0be8a",
+      "finding_id": "finding-entropy-6bdd5f2148d8",
       "links": [
        {
-        "evidence_id": "ev-entropy-778ca625c061",
+        "evidence_id": "ev-entropy-26d975b00f10",
         "kind": "scan_output",
         "hash": "257a338123dd3ef0b3500583a6985289599a90244d53c96fde81c56cb33d985b",
         "verified": false,
         "chain_digest": "a21539377b19e308f9fe1853e64ac878a5d59eabfa0ed72def4bf3c82b879877"
        },
        {
-        "evidence_id": "finding-entropy-f7257bf0be8a-llm-verify-621dafa5ea7a",
+        "evidence_id": "finding-entropy-6bdd5f2148d8-llm-verify-621dafa5ea7a",
         "kind": "llm_verification",
         "hash": "0f3238e689d8252209c5de687d67d9c2b839761af55d166101f419a51a9d447f",
         "verified": true,
@@ -9293,933 +10634,933 @@
       ]
      },
      {
-      "finding_id": "finding-guardiant-005d1964411d",
+      "finding_id": "finding-guardiant-0e669b5ea99e",
       "links": [
        {
-        "evidence_id": "ev-guardiant-06055838c513",
-        "kind": "scan_output",
-        "hash": "VCVF-PATH-001",
-        "verified": false,
-        "chain_digest": "ccca4161db2947a9084421fcb9ff2cc50f68d66bf3a1af38926cf084175f2526"
-       },
-       {
-        "evidence_id": "finding-guardiant-005d1964411d-llm-verify-4ec57bce7e4e",
-        "kind": "llm_verification",
-        "hash": "88095c6b6afa56daf703b051d0da41b93dead7840c21e862215d86e71caa280e",
-        "verified": true,
-        "chain_digest": "7875966c6860d1d7925cc014e7fdfc9a4aadf0110d3b6981954fb9c0d68f3463"
-       }
-      ]
-     },
-     {
-      "finding_id": "finding-guardiant-0d3bf4ef8dc9",
-      "links": [
-       {
-        "evidence_id": "ev-guardiant-c35a929b8eb2",
-        "kind": "scan_output",
-        "hash": "VCVF-PATH-001",
-        "verified": false,
-        "chain_digest": "ec61d7fab5a3cd919fa52acbbbfdb0ca26cf7aefdca0f6fad47aa0c0c7e69162"
-       },
-       {
-        "evidence_id": "finding-guardiant-0d3bf4ef8dc9-llm-verify-2121a5550a0e",
-        "kind": "llm_verification",
-        "hash": "54afb3233da1338442a8cc8a423c72822db0606d22b5bf2e82534b404916a557",
-        "verified": true,
-        "chain_digest": "1037e5c41eaf4f67a7556e1fe7888213d165c1ea96165ec3025c4e0dd24065eb"
-       }
-      ]
-     },
-     {
-      "finding_id": "finding-guardiant-0f0cc7910b70",
-      "links": [
-       {
-        "evidence_id": "ev-guardiant-090d17a59d32",
-        "kind": "scan_output",
-        "hash": "VCVF-PATH-001",
-        "verified": false,
-        "chain_digest": "f9b30179bcc17329d6eabd6cff6f60682cf639c748bb4379550d717a5cb591f5"
-       },
-       {
-        "evidence_id": "finding-guardiant-0f0cc7910b70-llm-verify-8ca68dbf1d40",
-        "kind": "llm_verification",
-        "hash": "58db5bb0e905981515230aeb58092eeeb201caae7b273a8cfd2188cda4e21c3b",
-        "verified": true,
-        "chain_digest": "d307c802e2a86855ccb3ebd326b30db88d3f979c8aae0641597960b2f17a9f4c"
-       }
-      ]
-     },
-     {
-      "finding_id": "finding-guardiant-19969c35b100",
-      "links": [
-       {
-        "evidence_id": "ev-guardiant-ff1ce1410657",
-        "kind": "scan_output",
-        "hash": "VCVF-PATH-001",
-        "verified": false,
-        "chain_digest": "b03f56ce69f757759e76cfb8cc7676a26db6defa21453d7825fc57b7d614442a"
-       },
-       {
-        "evidence_id": "finding-guardiant-19969c35b100-llm-verify-2e9e2547281d",
-        "kind": "llm_verification",
-        "hash": "0ac6558050fca2bff1197296c7c473a12f2ee41eb4a799a43dac6e6e05b414fc",
-        "verified": true,
-        "chain_digest": "616fa90565c835f973d1e4c604755f4d928c2b2ae4034e6352f8f8f9da14f21e"
-       }
-      ]
-     },
-     {
-      "finding_id": "finding-guardiant-24a0c4337d08",
-      "links": [
-       {
-        "evidence_id": "ev-guardiant-da5f75a52a8d",
-        "kind": "scan_output",
-        "hash": "finding_secrets_A05_SECURITY_MISCONFIGURATION_mv78nk6d_8b67ec",
-        "verified": false,
-        "chain_digest": "f19c594a613bc2a5c77321ee3e3d49db44204a80b95967f8cb9c8acace361480"
-       },
-       {
-        "evidence_id": "finding-guardiant-24a0c4337d08-llm-verify-45031492cdcf",
-        "kind": "llm_verification",
-        "hash": "6efb6dc1915104d6a5124572b9e5fa86eaca27948b0d2fd53aeaaf9a86657688",
-        "verified": true,
-        "chain_digest": "ef5f55f54c3aaed63e8998d513eb794ff7defd41b8383461a5ba9c1b17b91321"
-       }
-      ]
-     },
-     {
-      "finding_id": "finding-guardiant-278dfd2237c7",
-      "links": [
-       {
-        "evidence_id": "ev-guardiant-ffe832e4b8b9",
-        "kind": "scan_output",
-        "hash": "VCVF-PATH-001",
-        "verified": false,
-        "chain_digest": "1710a737891f9a253fc2417daa052d987635cdb2a4d97d7baf03949256f977f7"
-       },
-       {
-        "evidence_id": "finding-guardiant-278dfd2237c7-llm-verify-0de3527ebd0e",
-        "kind": "llm_verification",
-        "hash": "4a31d0ab5ad6f6cf3592c9274427070e78fefaf1741244ba085c535320e775c1",
-        "verified": true,
-        "chain_digest": "491e7fbc11b7aef248eca8e7dd06d485984a4f57fba0ee2c433e0f4021a0acf3"
-       }
-      ]
-     },
-     {
-      "finding_id": "finding-guardiant-2ad6e89dd935",
-      "links": [
-       {
-        "evidence_id": "ev-guardiant-3922e5ad81f8",
-        "kind": "scan_output",
-        "hash": "VCVF-PATH-001",
-        "verified": false,
-        "chain_digest": "722bd8078988afdf26f4c14340a858c4bc6e513707fc6eb526bfbb1a8c1ea708"
-       },
-       {
-        "evidence_id": "finding-guardiant-2ad6e89dd935-llm-verify-837948d80b3e",
-        "kind": "llm_verification",
-        "hash": "2369396fd612396d974f15165470e0c6564fd575488938d9e2a967b57754ea03",
-        "verified": true,
-        "chain_digest": "e0a9c3cf936de7b86cef184efb44db94f2760e9cb50c598445a59ced12380b0a"
-       }
-      ]
-     },
-     {
-      "finding_id": "finding-guardiant-2f4ef24df6e5",
-      "links": [
-       {
-        "evidence_id": "ev-guardiant-2ca05fb9e746",
-        "kind": "scan_output",
-        "hash": "VCVF-PATH-001",
-        "verified": false,
-        "chain_digest": "63ac3f559a96aea93632a3687123d690796a1356757efab55ababed2457b8bbb"
-       },
-       {
-        "evidence_id": "finding-guardiant-2f4ef24df6e5-llm-verify-c8ed9c832a03",
-        "kind": "llm_verification",
-        "hash": "476c20a03038ecbcc742e27937478e6c8103245a377c1764123e7d24c77cc63e",
-        "verified": true,
-        "chain_digest": "ae6ebca9658de8b5c5379301d635d1ebcd7362c8be1c4ce337f3b8c01ca55295"
-       }
-      ]
-     },
-     {
-      "finding_id": "finding-guardiant-34cc9d2223cd",
-      "links": [
-       {
-        "evidence_id": "ev-guardiant-1239b61acd0c",
-        "kind": "scan_output",
-        "hash": "VCVF-PATH-001",
-        "verified": false,
-        "chain_digest": "2bda865749b49a44494d49fce6dbeecebfd80d33c8272e215bbee306b5871b31"
-       },
-       {
-        "evidence_id": "finding-guardiant-34cc9d2223cd-llm-verify-28a72f04fd5d",
-        "kind": "llm_verification",
-        "hash": "08cc28b5dd3c48c211ba89c1bf5c5d353f6723843f2847aa179b99de23ea6b5b",
-        "verified": true,
-        "chain_digest": "775196f85fdc0cf7e2e7cb2d174c71731b8f269e5aa861d05755e047287bdc95"
-       }
-      ]
-     },
-     {
-      "finding_id": "finding-guardiant-3bf4c83c93ce",
-      "links": [
-       {
-        "evidence_id": "ev-guardiant-3c25d30027ff",
+        "evidence_id": "ev-guardiant-c169606f0313",
         "kind": "scan_output",
         "hash": "VCVF-CMD-001",
         "verified": false,
-        "chain_digest": "3e6671b7a6997e926fa9443fee8c76b4d50882e30f0f7aea7c48ad0621643c9c"
+        "chain_digest": "a0fc15b6402900f8fc741d717616a475d2ebde0bb5113d78059f2901fdbf887b"
        },
        {
-        "evidence_id": "finding-guardiant-3bf4c83c93ce-llm-verify-31a337d97c72",
+        "evidence_id": "finding-guardiant-0e669b5ea99e-llm-verify-0521eb458632",
         "kind": "llm_verification",
-        "hash": "683a8242a4051287c5ca1fc3bfc8e992923d180821ca434347b58d22c57f3fa4",
+        "hash": "9363d384bba356000f221bbb022232ba52c0092c801cefe06aedbb338e660e08",
         "verified": true,
-        "chain_digest": "69f8e6292ce5964a223a4aec7ec144c1233ba980d2cf4f514dc58176a77b8ed8"
+        "chain_digest": "0d6b93e0453a874dfc3062fedf5d50d5206cad2e1603a1400b0c578eef2535b5"
        }
       ]
      },
      {
-      "finding_id": "finding-guardiant-3ffac7230b33",
+      "finding_id": "finding-guardiant-1a8b919e5c17",
       "links": [
        {
-        "evidence_id": "ev-guardiant-f7fcc719f0c2",
+        "evidence_id": "ev-guardiant-227681555d99",
+        "kind": "scan_output",
+        "hash": "finding_secrets_A05_SECURITY_MISCONFIGURATION_mv8lrfqi_33fe53",
+        "verified": false,
+        "chain_digest": "168d11a055ffe65808631cb868c6b4049eed18cdaecc7a1fe57fa58566507860"
+       },
+       {
+        "evidence_id": "finding-guardiant-1a8b919e5c17-llm-verify-72d53f6ace6a",
+        "kind": "llm_verification",
+        "hash": "96d4e87cd8c61be64387b01f49fd11ed1c77c04e3fd25d057e6507d4448ac9a8",
+        "verified": true,
+        "chain_digest": "3c53cf46ac4a4140d2b9e862512beeaf43304f7c6a8dab91cd00caefd6a8a415"
+       }
+      ]
+     },
+     {
+      "finding_id": "finding-guardiant-1f5ad3881ff3",
+      "links": [
+       {
+        "evidence_id": "ev-guardiant-857c5fc232e4",
         "kind": "scan_output",
         "hash": "VCVF-PATH-001",
         "verified": false,
-        "chain_digest": "670e00773885fc81485bc2f61d99bda1199b313c26b39c727c1b16b4b8dab1b4"
+        "chain_digest": "8b6c06dd5a0f0f3dc3ba8290b440930457743005f9003ccf656ced93c65eaecc"
        },
        {
-        "evidence_id": "finding-guardiant-3ffac7230b33-llm-verify-e0abf29d83f0",
-        "kind": "llm_verification",
-        "hash": "1bdecae6a3953629c8a0b05703991b99b5ba49c61d6dcbf8091570b80947fed3",
-        "verified": true,
-        "chain_digest": "bd231aa10a4e6e69113df00b2a7c8147a27665df216ba75437f0b1982cfc1d32"
-       }
-      ]
-     },
-     {
-      "finding_id": "finding-guardiant-427ea2cf4318",
-      "links": [
-       {
-        "evidence_id": "ev-guardiant-4ccb28ab9a5c",
-        "kind": "scan_output",
-        "hash": "VCVF-PATH-001",
-        "verified": false,
-        "chain_digest": "b1f8e84258d11020074268ec7d4063786f39f7edae963d27fb4aeabc24b01398"
-       },
-       {
-        "evidence_id": "finding-guardiant-427ea2cf4318-llm-verify-e48ef3acfb4d",
-        "kind": "llm_verification",
-        "hash": "c4ded05be3b455a3b8ca0c3a59fad5d0fd57cea854fdd7d89bfb441885675780",
-        "verified": true,
-        "chain_digest": "ef18fb3ca59cef092e2e989b4499303965176e899579e0ac5c5c120d8d61c21f"
-       }
-      ]
-     },
-     {
-      "finding_id": "finding-guardiant-43c9cd794591",
-      "links": [
-       {
-        "evidence_id": "ev-guardiant-17e45d84bfcd",
-        "kind": "scan_output",
-        "hash": "VCVF-CMD-001",
-        "verified": false,
-        "chain_digest": "db04d1770945843f1021e01769c135561fc3fea97d9d421022ddf6b2bb093f5c"
-       },
-       {
-        "evidence_id": "finding-guardiant-43c9cd794591-llm-verify-2fd4b13014a6",
-        "kind": "llm_verification",
-        "hash": "4fa890a0b473850c0c3de1c8966bfe4ecebc357a702acaeaedd16d6cb93adaf8",
-        "verified": true,
-        "chain_digest": "bac4d4170cc6fedb8222528eaf13adbd06eff2531e896510f238d3b9f380acab"
-       }
-      ]
-     },
-     {
-      "finding_id": "finding-guardiant-4479ce83db26",
-      "links": [
-       {
-        "evidence_id": "ev-guardiant-b6e058356d5a",
-        "kind": "scan_output",
-        "hash": "VCVF-PATH-001",
-        "verified": false,
-        "chain_digest": "cf946ec00e22c3c8a68c97b1bc530b301c16b76ccfa30464faeba88c7024ef8b"
-       },
-       {
-        "evidence_id": "finding-guardiant-4479ce83db26-llm-verify-41f51c50476f",
-        "kind": "llm_verification",
-        "hash": "533e5219e8536b0244c6baa497d8c5cb4499ecf086fb5d09cde420480d1de99b",
-        "verified": true,
-        "chain_digest": "b0c85b23964595fda0745aab488f1fcf337d7b56ae17f9c80f2474fa79f95e42"
-       }
-      ]
-     },
-     {
-      "finding_id": "finding-guardiant-4968fe63c456",
-      "links": [
-       {
-        "evidence_id": "ev-guardiant-61799150a002",
-        "kind": "scan_output",
-        "hash": "VCVF-CMD-001",
-        "verified": false,
-        "chain_digest": "b9802c79cef2649b44b9f4145e3b647fbe5905fc2445c1e632daae5e4c56ec23"
-       },
-       {
-        "evidence_id": "finding-guardiant-4968fe63c456-llm-verify-aca4b7944043",
-        "kind": "llm_verification",
-        "hash": "03f19387fa7952250672b4411f9b2348edc4e0794e0c2050cdbc1cbae93a0374",
-        "verified": true,
-        "chain_digest": "8f9ff06ed7319c361a7bfa8e6995456f8c357e5a4851e3651efe432532918ee9"
-       }
-      ]
-     },
-     {
-      "finding_id": "finding-guardiant-57343ccf169e",
-      "links": [
-       {
-        "evidence_id": "ev-guardiant-2b91655bc418",
-        "kind": "scan_output",
-        "hash": "VCVF-CMD-001",
-        "verified": false,
-        "chain_digest": "6ad53a5eb976e8fd9a2362581a9aa403ed07746505f94fca713f31e05afd93bb"
-       },
-       {
-        "evidence_id": "finding-guardiant-57343ccf169e-llm-verify-365f5021ba61",
-        "kind": "llm_verification",
-        "hash": "250d429c98d5fb27ad03e1fea07ffc4fcc632c83c612cffe321d69d8f20ce4e4",
-        "verified": true,
-        "chain_digest": "eaddefd24cffd8e372c6e1e7a39c48aa62d69e41c6f311d4e05798504978c1cd"
-       }
-      ]
-     },
-     {
-      "finding_id": "finding-guardiant-5c3b8dada0cd",
-      "links": [
-       {
-        "evidence_id": "ev-guardiant-9a3fd6172190",
-        "kind": "scan_output",
-        "hash": "VCVF-PATH-001",
-        "verified": false,
-        "chain_digest": "3b2043a00e5fc11fd866c289cc9291b4eafe18f5499a0dea06db8c2bdb539905"
-       },
-       {
-        "evidence_id": "finding-guardiant-5c3b8dada0cd-llm-verify-00a27e74461c",
-        "kind": "llm_verification",
-        "hash": "6c8a5c02f6de59b08d92f8fc31752ed927944863b4992447d02e9a0ca3ac69f8",
-        "verified": true,
-        "chain_digest": "48600731e6a1b50af34cad1e2bc33a6de0a1e84d16b254ecb5ff3afa1bdfd822"
-       }
-      ]
-     },
-     {
-      "finding_id": "finding-guardiant-5d1e339bfe0b",
-      "links": [
-       {
-        "evidence_id": "ev-guardiant-ffde74e5e379",
-        "kind": "scan_output",
-        "hash": "VCVF-PATH-001",
-        "verified": false,
-        "chain_digest": "fb73af6a2f336c4bd138d4a12f7ea410e01bfb66efad993dd15267ec48a7eab5"
-       },
-       {
-        "evidence_id": "finding-guardiant-5d1e339bfe0b-llm-verify-4f90a40741a4",
-        "kind": "llm_verification",
-        "hash": "4075ee6e290bfa730de3426aada3d5dfff4ee6828969c6a8a963c0328e57d8e1",
-        "verified": true,
-        "chain_digest": "aad4e4486c07b9aa390c1ffab1b74dddc84f99f144a510ce3162f1093c54b5db"
-       }
-      ]
-     },
-     {
-      "finding_id": "finding-guardiant-6107a9c23a01",
-      "links": [
-       {
-        "evidence_id": "ev-guardiant-253560a5d2e5",
-        "kind": "scan_output",
-        "hash": "VCVF-PATH-001",
-        "verified": false,
-        "chain_digest": "fe9517d4ac02d504a8707d6ddd4b9cd3fd4a3176773db90ec8bf9fb401c7f036"
-       },
-       {
-        "evidence_id": "finding-guardiant-6107a9c23a01-llm-verify-4b8da8d63851",
-        "kind": "llm_verification",
-        "hash": "9e2d67d737db7b580c532c4082699a56537bcf0d291a3e5f205672d166dc16ae",
-        "verified": true,
-        "chain_digest": "0cec52e5c0f2b1bd66fcdea1fabc28a70224ea27e5bb528c8bee25d67eb828ce"
-       }
-      ]
-     },
-     {
-      "finding_id": "finding-guardiant-6999425569d5",
-      "links": [
-       {
-        "evidence_id": "ev-guardiant-ae31423635d0",
-        "kind": "scan_output",
-        "hash": "VCVF-CODE-001",
-        "verified": false,
-        "chain_digest": "a62aba83ebe955dff87ab95c223a686600f96d99888614a1fabae51b55de60c5"
-       },
-       {
-        "evidence_id": "finding-guardiant-6999425569d5-llm-verify-4920babbae5e",
-        "kind": "llm_verification",
-        "hash": "4d4016383a3303cf9e7c62438cb5ffa517c4c60bd60e1aefb8899f4edaba3777",
-        "verified": true,
-        "chain_digest": "c7c4647daa240fa251345e6dd391eee7dc517887ba14c0be3b9f79ff79e7a911"
-       }
-      ]
-     },
-     {
-      "finding_id": "finding-guardiant-848fa4811f50",
-      "links": [
-       {
-        "evidence_id": "ev-guardiant-daef3068093c",
-        "kind": "scan_output",
-        "hash": "VCVF-CMD-001",
-        "verified": false,
-        "chain_digest": "34557cbbdb345eb4e748d33f77fd3acfa9dd74544be9c8cf6874ed96cefb3ec8"
-       },
-       {
-        "evidence_id": "finding-guardiant-848fa4811f50-llm-verify-3438b8a3909b",
-        "kind": "llm_verification",
-        "hash": "f348839fcc7163e66b048231a021b12d48b5fc228ca73b1239eba76f7dcd5153",
-        "verified": true,
-        "chain_digest": "23ae514acfd5eaee31eb97b913b78debee40184affdc7b40c862e1a49912153c"
-       }
-      ]
-     },
-     {
-      "finding_id": "finding-guardiant-84b5c561376b",
-      "links": [
-       {
-        "evidence_id": "ev-guardiant-5283e3724bc4",
-        "kind": "scan_output",
-        "hash": "VCVF-PATH-001",
-        "verified": false,
-        "chain_digest": "1db353af37ca87d8ba2a7643cdff55d5998f693239b586e5dd3cf4f269603074"
-       },
-       {
-        "evidence_id": "finding-guardiant-84b5c561376b-llm-verify-c5385e686069",
-        "kind": "llm_verification",
-        "hash": "dd9d79189f002dbf94773b190ab941c789f43586482cc918f2819bad40adeaa6",
-        "verified": true,
-        "chain_digest": "69926a9448ec6fa4cd465df3eed96ca2c898541286843d642793c0a13f871e34"
-       }
-      ]
-     },
-     {
-      "finding_id": "finding-guardiant-8700d0630ad5",
-      "links": [
-       {
-        "evidence_id": "ev-guardiant-ecac186d33fe",
-        "kind": "scan_output",
-        "hash": "VCVF-PATH-001",
-        "verified": false,
-        "chain_digest": "ac16bb185ba450de18bbcf36dc7960ff37a173f91fdc9c737e73d3608664d538"
-       },
-       {
-        "evidence_id": "finding-guardiant-8700d0630ad5-llm-verify-ff2be2b77c49",
-        "kind": "llm_verification",
-        "hash": "e0263ea26a162ab2ee22ae15f7a7f58dfc353eeb848212636f18e47953ec6431",
-        "verified": true,
-        "chain_digest": "7c6562be3bd69c9d9bc52414e899e32a3658f6917e841ff1f82b392098e36461"
-       }
-      ]
-     },
-     {
-      "finding_id": "finding-guardiant-9507b6212b6f",
-      "links": [
-       {
-        "evidence_id": "ev-guardiant-1b57ef3cddc6",
-        "kind": "scan_output",
-        "hash": "VCVF-PATH-001",
-        "verified": false,
-        "chain_digest": "d450e072315a374b3a5e301da497442d617128c16b7648b006c0f0a652337142"
-       },
-       {
-        "evidence_id": "finding-guardiant-9507b6212b6f-llm-verify-f1b72c110c6b",
-        "kind": "llm_verification",
-        "hash": "7a14404b385e6869aa704508f96d3f01a6fc144c9b5c1b042da02dd5c445edd9",
-        "verified": true,
-        "chain_digest": "d2477dbfc6c48b8ae7ec282a5f873866d427baf4fabe1d4c7bc36224c3dccd47"
-       }
-      ]
-     },
-     {
-      "finding_id": "finding-guardiant-99016d5560bc",
-      "links": [
-       {
-        "evidence_id": "ev-guardiant-4c67bee9685f",
-        "kind": "scan_output",
-        "hash": "VCVF-PATH-001",
-        "verified": false,
-        "chain_digest": "5df0c75ba5ee5055043519b55b54e0507675effa13b456441711ca3bee6cbca0"
-       },
-       {
-        "evidence_id": "finding-guardiant-99016d5560bc-llm-verify-8b350839877a",
-        "kind": "llm_verification",
-        "hash": "7d46486518354cb22f8df20d108ab373a5c020cb4f00bad371c19350ec2dad75",
-        "verified": true,
-        "chain_digest": "9cd34320ed8057f7b47f44b7ee4b9c2d82f4bd1df5932a464563163eb743859c"
-       }
-      ]
-     },
-     {
-      "finding_id": "finding-guardiant-99643e413ce5",
-      "links": [
-       {
-        "evidence_id": "ev-guardiant-e357573d8e4c",
-        "kind": "scan_output",
-        "hash": "VCVF-PATH-001",
-        "verified": false,
-        "chain_digest": "64d3d47b840a9fdd862c025ce4958994ff232371ba746477722c342228cb43d5"
-       },
-       {
-        "evidence_id": "finding-guardiant-99643e413ce5-llm-verify-12264d043087",
-        "kind": "llm_verification",
-        "hash": "f6590c81c96db935fba95c1d1857069d77000b7240c9467dc7f34ee4bbe77c31",
-        "verified": true,
-        "chain_digest": "a0839eac47e6a77514fe06c51e5d6a3650c0fbbe3a86f204010f8a35964c013f"
-       }
-      ]
-     },
-     {
-      "finding_id": "finding-guardiant-9b9c5862e03c",
-      "links": [
-       {
-        "evidence_id": "ev-guardiant-ccf7bc16fc0b",
-        "kind": "scan_output",
-        "hash": "VCVF-PATH-001",
-        "verified": false,
-        "chain_digest": "5cb285ccde5834844cf717507e684f5cf696eedd7fd9e595006e925fe0985771"
-       },
-       {
-        "evidence_id": "finding-guardiant-9b9c5862e03c-llm-verify-20a886df6137",
-        "kind": "llm_verification",
-        "hash": "42ff0486e8940be9668b2ce1220834078356e2ab58546df72617f77e0e216c62",
-        "verified": true,
-        "chain_digest": "7a1277c187c9015c5bc00a7da7e8ac2370012ffeb88015e1b33732a8e98f22e5"
-       }
-      ]
-     },
-     {
-      "finding_id": "finding-guardiant-9c812a3b755f",
-      "links": [
-       {
-        "evidence_id": "ev-guardiant-8e1a84825894",
-        "kind": "scan_output",
-        "hash": "VCVF-CODE-001",
-        "verified": false,
-        "chain_digest": "7a3c09eb0f603f1e6d07c508b732b356c7151ab96bd597ced70b3e15c3f5cc94"
-       },
-       {
-        "evidence_id": "finding-guardiant-9c812a3b755f-llm-verify-7575e018c285",
-        "kind": "llm_verification",
-        "hash": "545677c2b7817cbba723a7b732d6c8b20b2a6697254ee83c5fde6ddb0fc6ed5b",
-        "verified": true,
-        "chain_digest": "e1ca5dc0bb58f57862e3b487fc0b717eef46ee5d2067173c3a04358645b826e2"
-       }
-      ]
-     },
-     {
-      "finding_id": "finding-guardiant-a0cd31b0f1df",
-      "links": [
-       {
-        "evidence_id": "ev-guardiant-84d9bf246a02",
-        "kind": "scan_output",
-        "hash": "VCVF-CMD-001",
-        "verified": false,
-        "chain_digest": "b11d05549ed9107a4c2253930562a89c6f5a4916f0135db248a973d34cf5c945"
-       },
-       {
-        "evidence_id": "finding-guardiant-a0cd31b0f1df-llm-verify-f1fa82e68484",
-        "kind": "llm_verification",
-        "hash": "3045fc19be5af6201de960f4ec5878de54ea4e5a2aabfb9981e66153edc5dc85",
-        "verified": true,
-        "chain_digest": "f07bcbc9bbd9af3103d591cfebb0fbd600b462d2f065db59f7e2a3dff8e96476"
-       }
-      ]
-     },
-     {
-      "finding_id": "finding-guardiant-a1dce2310566",
-      "links": [
-       {
-        "evidence_id": "ev-guardiant-2c93f897600a",
-        "kind": "scan_output",
-        "hash": "VCVF-PATH-001",
-        "verified": false,
-        "chain_digest": "ff7d3b7e875cd52b151ffd3dea1adffad6dda1b477bd61abd58d12a32e63764e"
-       },
-       {
-        "evidence_id": "finding-guardiant-a1dce2310566-llm-verify-a42dd08ba7f1",
-        "kind": "llm_verification",
-        "hash": "920e6db2ee28204ec52a4dae53e8aae8d4df57e39708913868105a8ca5cb19ac",
-        "verified": true,
-        "chain_digest": "a88678a6adb62f241d0927aa4c8e1aae98b2b2295289e48fd83f459bfd69c599"
-       }
-      ]
-     },
-     {
-      "finding_id": "finding-guardiant-a27fa9bcbf6e",
-      "links": [
-       {
-        "evidence_id": "ev-guardiant-07767605ce5b",
-        "kind": "scan_output",
-        "hash": "VCVF-CODE-001",
-        "verified": false,
-        "chain_digest": "2d5286007c7f675ff44967608c975cf480a6085f0d741ee97cd99324d1927832"
-       },
-       {
-        "evidence_id": "finding-guardiant-a27fa9bcbf6e-llm-verify-02dcd241491d",
-        "kind": "llm_verification",
-        "hash": "cfc7bc513c2e36e37195866f5bcdd54226e10c926d416c10e6310c55334785eb",
-        "verified": true,
-        "chain_digest": "5657c5bcd1c62b945872ea6dec0c46e2d4feb69aa56b8879baa6073294dc8609"
-       }
-      ]
-     },
-     {
-      "finding_id": "finding-guardiant-a361b92e095b",
-      "links": [
-       {
-        "evidence_id": "ev-guardiant-606c9c627d20",
-        "kind": "scan_output",
-        "hash": "VCVF-PATH-001",
-        "verified": false,
-        "chain_digest": "9a7fa4020dd71c5edae1f0885c7ea4e6436eb24f2eec1f7cc2fad2ebb2af7806"
-       },
-       {
-        "evidence_id": "finding-guardiant-a361b92e095b-llm-verify-64538214f18d",
-        "kind": "llm_verification",
-        "hash": "ac578771d0c3ec1c344c5f4d2f70bfaea41376635ea5d944fe09c226c2559729",
-        "verified": true,
-        "chain_digest": "dbac9b580da354c5ec5babb83f1905b5384d780debd8ae2e5a4e7e6d885271c9"
-       }
-      ]
-     },
-     {
-      "finding_id": "finding-guardiant-af91723fcca5",
-      "links": [
-       {
-        "evidence_id": "ev-guardiant-b7ce7cffd8b7",
-        "kind": "scan_output",
-        "hash": "VCVF-PATH-001",
-        "verified": false,
-        "chain_digest": "ed71fd38f6d74bcb8a4cffa1befc439f59a18f8f688d94e92259fde13f2324d2"
-       },
-       {
-        "evidence_id": "finding-guardiant-af91723fcca5-llm-verify-298da9586fa3",
-        "kind": "llm_verification",
-        "hash": "605be47886b515cb026f458d2075132a5ef025823fad8035a06849428c7ea608",
-        "verified": true,
-        "chain_digest": "5a01629a811659a1b4f7858712d3e2660a09434739f6bd9205b9a2c5cdcab8a2"
-       }
-      ]
-     },
-     {
-      "finding_id": "finding-guardiant-b553c6de4cb1",
-      "links": [
-       {
-        "evidence_id": "ev-guardiant-428083442e56",
-        "kind": "scan_output",
-        "hash": "VCVF-CMD-001",
-        "verified": false,
-        "chain_digest": "6457caf8764e050253b32d8b034b05ffe1dc38b8b565eaa160b93a68f513d480"
-       },
-       {
-        "evidence_id": "finding-guardiant-b553c6de4cb1-llm-verify-96da014759bb",
-        "kind": "llm_verification",
-        "hash": "2eab7b044fd1ec5ea9a492be44dedf241af425475d7795a34a4a0422b73d58f8",
-        "verified": true,
-        "chain_digest": "19c8a9592a2cefbaca8f2181836858e48c5f9fa481e59c2ad251fa03bc5435e1"
-       }
-      ]
-     },
-     {
-      "finding_id": "finding-guardiant-b6695a466267",
-      "links": [
-       {
-        "evidence_id": "ev-guardiant-74901fbd2837",
-        "kind": "scan_output",
-        "hash": "VCVF-CODE-001",
-        "verified": false,
-        "chain_digest": "d85134b73dc5567c4905925bb6397eb8e3ec05f1a9c1777f6e370ccb8b05ea09"
-       },
-       {
-        "evidence_id": "finding-guardiant-b6695a466267-llm-verify-5acf816514fd",
-        "kind": "llm_verification",
-        "hash": "99dfdb97aa43e019ca9a32251a0b311a21df4e9055ec7a146add8e25639364bd",
-        "verified": true,
-        "chain_digest": "ad25f49f615ec1b7f6d9df9c5154179333d11902fb49bb2ea53d1871ee43b5a0"
-       }
-      ]
-     },
-     {
-      "finding_id": "finding-guardiant-bbb393500ab2",
-      "links": [
-       {
-        "evidence_id": "ev-guardiant-f166daf68caa",
-        "kind": "scan_output",
-        "hash": "VCVF-CMD-001",
-        "verified": false,
-        "chain_digest": "eaa8678696dd8bc1d38f47359f03be4a8c2dacf94073c302d049f7032c5671e2"
-       },
-       {
-        "evidence_id": "finding-guardiant-bbb393500ab2-llm-verify-6ad7237f4040",
-        "kind": "llm_verification",
-        "hash": "49a072071e3c44e1ee240646dc1c292cf5b90a8dcf20bfb158ee2c0b2a7d6507",
-        "verified": true,
-        "chain_digest": "19f3f4654d5788b7b6d68cceece756337fb2f0a12838b338058a6c5e3e7faf87"
-       }
-      ]
-     },
-     {
-      "finding_id": "finding-guardiant-bc9393702c57",
-      "links": [
-       {
-        "evidence_id": "ev-guardiant-cb84cc779c8d",
-        "kind": "scan_output",
-        "hash": "VCVF-PATH-001",
-        "verified": false,
-        "chain_digest": "1a9d01492b9485c5c6ea167ba59081f404b8c766f2e6fbd83b631edb4503969f"
-       },
-       {
-        "evidence_id": "finding-guardiant-bc9393702c57-llm-verify-66dfaf6e8478",
-        "kind": "llm_verification",
-        "hash": "672c0444271a06b0650ea2900176dfafe9fbfb25490f5105d605909bd7effb66",
-        "verified": true,
-        "chain_digest": "b4a0867c862fc3fba1a6651f9750aba315ac45c9916d6e18aae5d3a0c5b053cc"
-       }
-      ]
-     },
-     {
-      "finding_id": "finding-guardiant-c22bccca9903",
-      "links": [
-       {
-        "evidence_id": "ev-guardiant-fb8e1a657dbd",
-        "kind": "scan_output",
-        "hash": "VCVF-PATH-001",
-        "verified": false,
-        "chain_digest": "136d3d8a59b2d1f611d3461fa2b614da0ea7ad0b899dfee12d76e4f0f8e4b4ed"
-       },
-       {
-        "evidence_id": "finding-guardiant-c22bccca9903-llm-verify-50536865bf02",
-        "kind": "llm_verification",
-        "hash": "0b62d052315ebe8cfe8651194eb0fcab488435c0d276619b4761dd7926f20966",
-        "verified": true,
-        "chain_digest": "2b0a716cbb2d1f3e4df0ed464724ccebde0f28bb6d472cd8d4bd6725853f382a"
-       }
-      ]
-     },
-     {
-      "finding_id": "finding-guardiant-c2eb7b52f4ec",
-      "links": [
-       {
-        "evidence_id": "ev-guardiant-c552f9abaff9",
-        "kind": "scan_output",
-        "hash": "VCVF-PATH-001",
-        "verified": false,
-        "chain_digest": "a6dd944ef37d5be494fcea6d45dea6dbaf615e8e025add17c3cd980a524dc482"
-       },
-       {
-        "evidence_id": "finding-guardiant-c2eb7b52f4ec-llm-verify-2bf47237ddff",
-        "kind": "llm_verification",
-        "hash": "edf0f355fc4912b67e75a89a8a54d4dd020ac137243fdfea637f5340b7f588f6",
-        "verified": true,
-        "chain_digest": "8bc91b2b261ef05ccaab5a9cb1b850a78315773a9b498de19ef8765e79ee15f3"
-       }
-      ]
-     },
-     {
-      "finding_id": "finding-guardiant-cbd6f3614ceb",
-      "links": [
-       {
-        "evidence_id": "ev-guardiant-79d75d6c1ac2",
-        "kind": "scan_output",
-        "hash": "VCVF-CMD-001",
-        "verified": false,
-        "chain_digest": "553743f959433cab1ae1ccede0717ede095327ae749876937d4061720a76fb76"
-       },
-       {
-        "evidence_id": "finding-guardiant-cbd6f3614ceb-llm-verify-151b08cd789c",
-        "kind": "llm_verification",
-        "hash": "fff979b90a72ca5d85a63859ba185ff24462b6263d918864aec984d497b0b1d3",
-        "verified": true,
-        "chain_digest": "5a699f23a6d28e9e9315089393fbd16f4e7592af28b30b60279b74cfb8cf30e3"
-       }
-      ]
-     },
-     {
-      "finding_id": "finding-guardiant-cc7979a661b6",
-      "links": [
-       {
-        "evidence_id": "ev-guardiant-6e56c194c5b7",
-        "kind": "scan_output",
-        "hash": "VCVF-PATH-001",
-        "verified": false,
-        "chain_digest": "2142f4c3e507a6ea82553afa7ba1e04e7c540e457c346b1dcaa7dff10ea1de21"
-       },
-       {
-        "evidence_id": "finding-guardiant-cc7979a661b6-llm-verify-e034c2d2a1e7",
-        "kind": "llm_verification",
-        "hash": "97ae8fbd7e829b5359bce84c1d57b4d3914cfd60d6ac1ab203c273b52c9c4b71",
-        "verified": true,
-        "chain_digest": "360f625394bffe2d1e7952cb0d46a72d0389d87beef3e68fae1fccfce078ce33"
-       }
-      ]
-     },
-     {
-      "finding_id": "finding-guardiant-ce44823f792d",
-      "links": [
-       {
-        "evidence_id": "ev-guardiant-75ac59a34f24",
-        "kind": "scan_output",
-        "hash": "VCVF-CODE-001",
-        "verified": false,
-        "chain_digest": "6dcb64d61b2c67c0018174dc6579a4a08896555dacf1fc338dfc264d5c0cfbbf"
-       },
-       {
-        "evidence_id": "finding-guardiant-ce44823f792d-llm-verify-b3b486eabe29",
-        "kind": "llm_verification",
-        "hash": "90264e8a8b74a7d850b17c91ce8a6b66f747b0275d81733250f7364319024e1f",
-        "verified": true,
-        "chain_digest": "443fe86d5c58619f7ab0526126dbe4da971021632b91a64af4636f837ce3140a"
-       }
-      ]
-     },
-     {
-      "finding_id": "finding-guardiant-d9f6e9864fb9",
-      "links": [
-       {
-        "evidence_id": "ev-guardiant-3b020c71035d",
-        "kind": "scan_output",
-        "hash": "VCVF-PATH-001",
-        "verified": false,
-        "chain_digest": "b0659a79e2d287a95ed609bb87120686aaf8d945f6e55dd78abe7d8aafa2a633"
-       },
-       {
-        "evidence_id": "finding-guardiant-d9f6e9864fb9-llm-verify-f0f1ab3f7d25",
-        "kind": "llm_verification",
-        "hash": "18d3c110ee339cd80db655f562e6eaf963672e492464bb7baaeb9e6a6b7b4428",
-        "verified": true,
-        "chain_digest": "e91713b6b94cbae60c877e6b8dc3061a627a29273d7ddaa51f40a182d0d85a93"
-       }
-      ]
-     },
-     {
-      "finding_id": "finding-guardiant-dcac853414c2",
-      "links": [
-       {
-        "evidence_id": "ev-guardiant-9fe954fb5fc0",
-        "kind": "scan_output",
-        "hash": "VCVF-PATH-001",
-        "verified": false,
-        "chain_digest": "e155073bea26746e350910e4a6fc8bbe5678f41234bf0a3efc272dde1b682110"
-       },
-       {
-        "evidence_id": "finding-guardiant-dcac853414c2-llm-verify-b6ad14918bdf",
-        "kind": "llm_verification",
-        "hash": "28a7783ae2cea9d9c6f9964a1413e78f530529f445df5fa0ecdf88fce97bdedd",
-        "verified": true,
-        "chain_digest": "6416a313a753065d490faea45648670cd416796f180d8d7341a3b9a123909a3c"
-       }
-      ]
-     },
-     {
-      "finding_id": "finding-guardiant-ddb899033135",
-      "links": [
-       {
-        "evidence_id": "ev-guardiant-9f8fdfa4718e",
-        "kind": "scan_output",
-        "hash": "VCVF-PATH-001",
-        "verified": false,
-        "chain_digest": "6460624404d2fe195a1e695042cf1e4857aecee173b66c1aebe5b1096930dbea"
-       },
-       {
-        "evidence_id": "finding-guardiant-ddb899033135-llm-verify-76c167b176be",
+        "evidence_id": "finding-guardiant-1f5ad3881ff3-llm-verify-76c167b176be",
         "kind": "llm_verification",
         "hash": "25434bd2e960e130190e5db631bcfb24e5f1956d97f0671fd792cdfa9baa1b7b",
         "verified": true,
-        "chain_digest": "3013f364c8437a039fa6049f8559711cef79b4973f61be0035612841f10a8a8b"
+        "chain_digest": "e015ca1fdc837bb6320f9ba5c42c6d96c443da3922abca5709df6e033ef56454"
        }
       ]
      },
      {
-      "finding_id": "finding-guardiant-e8033b24ada5",
+      "finding_id": "finding-guardiant-29dc1a76218c",
       "links": [
        {
-        "evidence_id": "ev-guardiant-b867be71589e",
+        "evidence_id": "ev-guardiant-bba64e4d482d",
+        "kind": "scan_output",
+        "hash": "VCVF-CODE-001",
+        "verified": false,
+        "chain_digest": "4c3935307b9ab6bcdba8a2d2e2c28e212b77611ab167ea7c3b54bf634f9faf60"
+       },
+       {
+        "evidence_id": "finding-guardiant-29dc1a76218c-llm-verify-02dcd241491d",
+        "kind": "llm_verification",
+        "hash": "cfc7bc513c2e36e37195866f5bcdd54226e10c926d416c10e6310c55334785eb",
+        "verified": true,
+        "chain_digest": "0dc8e772b3e1867ef927cd51e33e1e5e99520fffb20095c99cf8b60fdf6abde8"
+       }
+      ]
+     },
+     {
+      "finding_id": "finding-guardiant-3616fa22739e",
+      "links": [
+       {
+        "evidence_id": "ev-guardiant-b9c6599bf91f",
+        "kind": "scan_output",
+        "hash": "VCVF-CMD-001",
+        "verified": false,
+        "chain_digest": "d602d9680fc3302d3b11594b49f6dd465a1aa53f0a6ee2919f00d193e8284065"
+       },
+       {
+        "evidence_id": "finding-guardiant-3616fa22739e-llm-verify-78fcbbf50086",
+        "kind": "llm_verification",
+        "hash": "8445bb99651d71a3d275081f605807d674b6c04684ddc9e038013f49bbd750e8",
+        "verified": true,
+        "chain_digest": "25348b63b8f47c2e255c21867b616a090ec9ce2fab6e7cb4cfedc2ed29b75672"
+       }
+      ]
+     },
+     {
+      "finding_id": "finding-guardiant-3ae33e4b469d",
+      "links": [
+       {
+        "evidence_id": "ev-guardiant-494f0fbe3531",
         "kind": "scan_output",
         "hash": "VCVF-PATH-001",
         "verified": false,
-        "chain_digest": "87c52df80d729c4239e1211ccb444681c076ca3d5756600a4cdbffd0fa3aa7b6"
+        "chain_digest": "ebfe2bd3928a504ddf119de227eb15f68f5e22e4c027f45e2797377a6f2c2ad1"
        },
        {
-        "evidence_id": "finding-guardiant-e8033b24ada5-llm-verify-72901014fac3",
+        "evidence_id": "finding-guardiant-3ae33e4b469d-llm-verify-a09aebf72aee",
+        "kind": "llm_verification",
+        "hash": "37add6abc03dcaaf0b4f3aab13cb527306cfbd9cf5f66a67cf104ee21df8258e",
+        "verified": true,
+        "chain_digest": "f7c4af7668469f01c750df075fe42bb0d2a59824ca14655038ff85078c4d55f9"
+       }
+      ]
+     },
+     {
+      "finding_id": "finding-guardiant-43e1fa2ab67f",
+      "links": [
+       {
+        "evidence_id": "ev-guardiant-82508e03f9a7",
+        "kind": "scan_output",
+        "hash": "VCVF-PATH-001",
+        "verified": false,
+        "chain_digest": "d0e24fccc36d9cc90db8a7a0de164edb5b8ab11fe60c8de31ec79f113db1c0e8"
+       },
+       {
+        "evidence_id": "finding-guardiant-43e1fa2ab67f-llm-verify-e034c2d2a1e7",
+        "kind": "llm_verification",
+        "hash": "97ae8fbd7e829b5359bce84c1d57b4d3914cfd60d6ac1ab203c273b52c9c4b71",
+        "verified": true,
+        "chain_digest": "bf0c2a53b2b06ddba0269b80b05ef9209ad3808d6817154f33a8fa1302212db4"
+       }
+      ]
+     },
+     {
+      "finding_id": "finding-guardiant-449a6b05c17f",
+      "links": [
+       {
+        "evidence_id": "ev-guardiant-8e041a564609",
+        "kind": "scan_output",
+        "hash": "VCVF-PATH-001",
+        "verified": false,
+        "chain_digest": "b9316c0a3e4808731769e035ba5af0f42b39efb3fa22a7eb207de5c6abf04144"
+       },
+       {
+        "evidence_id": "finding-guardiant-449a6b05c17f-llm-verify-4ec57bce7e4e",
+        "kind": "llm_verification",
+        "hash": "88095c6b6afa56daf703b051d0da41b93dead7840c21e862215d86e71caa280e",
+        "verified": true,
+        "chain_digest": "d3749e61a819b47cc957c4110196335cf0953de3541e3742c56fe16c78c2195e"
+       }
+      ]
+     },
+     {
+      "finding_id": "finding-guardiant-461a59f95485",
+      "links": [
+       {
+        "evidence_id": "ev-guardiant-24c56d566d4b",
+        "kind": "scan_output",
+        "hash": "VCVF-PATH-001",
+        "verified": false,
+        "chain_digest": "56dbdb92f35135d237e0128c2c41a8192a9a360ab27e5c4666c874892ae6171b"
+       },
+       {
+        "evidence_id": "finding-guardiant-461a59f95485-llm-verify-a42dd08ba7f1",
+        "kind": "llm_verification",
+        "hash": "920e6db2ee28204ec52a4dae53e8aae8d4df57e39708913868105a8ca5cb19ac",
+        "verified": true,
+        "chain_digest": "a4456091e8a18313c1999d2d6d88ae45353ff59b8045999eeca40911f3620f39"
+       }
+      ]
+     },
+     {
+      "finding_id": "finding-guardiant-49bdc4c28cd8",
+      "links": [
+       {
+        "evidence_id": "ev-guardiant-9450f36ff0c7",
+        "kind": "scan_output",
+        "hash": "VCVF-PATH-001",
+        "verified": false,
+        "chain_digest": "a97b12339ce1fe0aa546f151f29c70e4d1cc6e78f5ea3007695fc5330688c3c2"
+       },
+       {
+        "evidence_id": "finding-guardiant-49bdc4c28cd8-llm-verify-f76ee2889a9b",
+        "kind": "llm_verification",
+        "hash": "0429e761a50c87d1f61cf61f2772e48c3bc711756862166d4418491269f73ef2",
+        "verified": true,
+        "chain_digest": "f80d68151cf9d1ed96aa59b691f42d04f708a1f39e3d6f27bbb1b0f92c41e4cb"
+       }
+      ]
+     },
+     {
+      "finding_id": "finding-guardiant-4b2801452c33",
+      "links": [
+       {
+        "evidence_id": "ev-guardiant-a43f16faa16d",
+        "kind": "scan_output",
+        "hash": "VCVF-CODE-001",
+        "verified": false,
+        "chain_digest": "48a7680b445176e155a1d7b4a0e532a9746dd902e2558b110cd5713963927aa0"
+       },
+       {
+        "evidence_id": "finding-guardiant-4b2801452c33-llm-verify-fae931ce2f1e",
+        "kind": "llm_verification",
+        "hash": "ea34206b75cc855ccfc3e5422a5723cbb6dea26ad5d8b8c976de857b89fe8b2e",
+        "verified": true,
+        "chain_digest": "2052e5cc9ef6dc5cb86677da21ca22a28af2107dc9ea6a91f04caf6b8bbcb012"
+       }
+      ]
+     },
+     {
+      "finding_id": "finding-guardiant-51a69b4bc4f5",
+      "links": [
+       {
+        "evidence_id": "ev-guardiant-de3c4afd9c7c",
+        "kind": "scan_output",
+        "hash": "VCVF-PATH-001",
+        "verified": false,
+        "chain_digest": "439d677d760df8cf54daf414e958bf98a423628728d102b687410334f8b5f4b0"
+       },
+       {
+        "evidence_id": "finding-guardiant-51a69b4bc4f5-llm-verify-8b350839877a",
+        "kind": "llm_verification",
+        "hash": "7d46486518354cb22f8df20d108ab373a5c020cb4f00bad371c19350ec2dad75",
+        "verified": true,
+        "chain_digest": "89dd62b84b6a58debcfb84ffdde065e3a70f563aa1607af6ddda6c0f3a27266f"
+       }
+      ]
+     },
+     {
+      "finding_id": "finding-guardiant-533fa5894063",
+      "links": [
+       {
+        "evidence_id": "ev-guardiant-0c13195088ec",
+        "kind": "scan_output",
+        "hash": "VCVF-PATH-001",
+        "verified": false,
+        "chain_digest": "a42f5c019d72bcb9e86c9f40f8ada77e4854d63b3005c98c32b60e8d8ed26aea"
+       },
+       {
+        "evidence_id": "finding-guardiant-533fa5894063-llm-verify-c74560ddf055",
+        "kind": "llm_verification",
+        "hash": "ad66638c5cbb4fc5b05c461b9f9be7194e277639232f4644895d917e8c60fcc1",
+        "verified": true,
+        "chain_digest": "4858acd59391665d3693fbf8f2d734fee3633a0d9fc646045a43cc07ec4285dd"
+       }
+      ]
+     },
+     {
+      "finding_id": "finding-guardiant-543fe8283311",
+      "links": [
+       {
+        "evidence_id": "ev-guardiant-09bdde572079",
+        "kind": "scan_output",
+        "hash": "VCVF-CMD-001",
+        "verified": false,
+        "chain_digest": "5be286a3c5a5d1c8605f958f258bc54993d12782788470bd7ff2f5dafc266d6c"
+       },
+       {
+        "evidence_id": "finding-guardiant-543fe8283311-llm-verify-aca4b7944043",
+        "kind": "llm_verification",
+        "hash": "03f19387fa7952250672b4411f9b2348edc4e0794e0c2050cdbc1cbae93a0374",
+        "verified": true,
+        "chain_digest": "0146bdea4256605ef185690f1bbb7efd4feabc2c1bb002eb0cd6cd7f34a9b1d6"
+       }
+      ]
+     },
+     {
+      "finding_id": "finding-guardiant-56e5536beff8",
+      "links": [
+       {
+        "evidence_id": "ev-guardiant-f9b3b982b8d4",
+        "kind": "scan_output",
+        "hash": "VCVF-PATH-001",
+        "verified": false,
+        "chain_digest": "3ad935b245c27f9abebd0ebe7b85b3c48401860d0633549aab08281e2e44f762"
+       },
+       {
+        "evidence_id": "finding-guardiant-56e5536beff8-llm-verify-66dfaf6e8478",
+        "kind": "llm_verification",
+        "hash": "672c0444271a06b0650ea2900176dfafe9fbfb25490f5105d605909bd7effb66",
+        "verified": true,
+        "chain_digest": "0f4fe8c6c40bc8f0aa2e3daca21a38fd2e43595602819a95fbf66c94697e7c5d"
+       }
+      ]
+     },
+     {
+      "finding_id": "finding-guardiant-5b6af47bcd64",
+      "links": [
+       {
+        "evidence_id": "ev-guardiant-9738a3380b92",
+        "kind": "scan_output",
+        "hash": "VCVF-PATH-001",
+        "verified": false,
+        "chain_digest": "404e51594146b6642fb7895bbbb23e086eca6e96f95f16313a6c754160d9cf96"
+       },
+       {
+        "evidence_id": "finding-guardiant-5b6af47bcd64-llm-verify-93f67c3625d5",
+        "kind": "llm_verification",
+        "hash": "fcab7116d69586d34125b85a46293d752846d83f2ff98063724c3c5356a3e003",
+        "verified": true,
+        "chain_digest": "b287031593d7fc805f29147687b65393a585a769184819fed4c3b3148406c91c"
+       }
+      ]
+     },
+     {
+      "finding_id": "finding-guardiant-5e18ae515925",
+      "links": [
+       {
+        "evidence_id": "ev-guardiant-9050a4b5361e",
+        "kind": "scan_output",
+        "hash": "finding_secrets_A05_SECURITY_MISCONFIGURATION_mv8lrfqk_72b11d",
+        "verified": false,
+        "chain_digest": "ce1764bf5357771df099f2f53882bd39160fe585afcd60b3ca8e070e52d2239c"
+       },
+       {
+        "evidence_id": "finding-guardiant-5e18ae515925-llm-verify-068bc849efa6",
+        "kind": "llm_verification",
+        "hash": "756c03d84c2bcf2ee67bf0689b334ffd1fae6c85ec57a5a8994a05200e36d6c4",
+        "verified": true,
+        "chain_digest": "06bfad89a988ae0360ab48747042f19f9c8ff595d8d83fdc3499244cceb223fc"
+       }
+      ]
+     },
+     {
+      "finding_id": "finding-guardiant-63126c76b174",
+      "links": [
+       {
+        "evidence_id": "ev-guardiant-2423d29bed80",
+        "kind": "scan_output",
+        "hash": "VCVF-PATH-001",
+        "verified": false,
+        "chain_digest": "6a201674b7ae0c0240ca5e177e63f322c0d4e1f4b5879b7a4a31f5adc18c7fa7"
+       },
+       {
+        "evidence_id": "finding-guardiant-63126c76b174-llm-verify-50536865bf02",
+        "kind": "llm_verification",
+        "hash": "0b62d052315ebe8cfe8651194eb0fcab488435c0d276619b4761dd7926f20966",
+        "verified": true,
+        "chain_digest": "f8433346f4afaca798e678e270c62d527253674dc30edd6d3375f3db8abadc0b"
+       }
+      ]
+     },
+     {
+      "finding_id": "finding-guardiant-6b6ef526da64",
+      "links": [
+       {
+        "evidence_id": "ev-guardiant-55e5100a7682",
+        "kind": "scan_output",
+        "hash": "VCVF-PATH-001",
+        "verified": false,
+        "chain_digest": "e423290fec81be386b7c563d07780ec2276309a0867e701223795248a8b33338"
+       },
+       {
+        "evidence_id": "finding-guardiant-6b6ef526da64-llm-verify-4b8da8d63851",
+        "kind": "llm_verification",
+        "hash": "9e2d67d737db7b580c532c4082699a56537bcf0d291a3e5f205672d166dc16ae",
+        "verified": true,
+        "chain_digest": "fb27cbfae94c36a418251cacd80005febf4bf18465eca503fe1c05c90afdf854"
+       }
+      ]
+     },
+     {
+      "finding_id": "finding-guardiant-6c5b1e6ed6dd",
+      "links": [
+       {
+        "evidence_id": "ev-guardiant-52416d8a8199",
+        "kind": "scan_output",
+        "hash": "VCVF-CMD-001",
+        "verified": false,
+        "chain_digest": "63bb0444978c3cf0ac61af668e2abf8b6b34121002473251d10596b3be72cc0a"
+       },
+       {
+        "evidence_id": "finding-guardiant-6c5b1e6ed6dd-llm-verify-96da014759bb",
+        "kind": "llm_verification",
+        "hash": "2eab7b044fd1ec5ea9a492be44dedf241af425475d7795a34a4a0422b73d58f8",
+        "verified": true,
+        "chain_digest": "2b28c92b1932f00aaa7c14cbd30abfd77ab42b64f5b8b9ebff82abc1f5f21f73"
+       }
+      ]
+     },
+     {
+      "finding_id": "finding-guardiant-7152f72f1eba",
+      "links": [
+       {
+        "evidence_id": "ev-guardiant-32ce48f1dd10",
+        "kind": "scan_output",
+        "hash": "VCVF-PATH-001",
+        "verified": false,
+        "chain_digest": "cf3537f21a780716fdfd3782e9cdc6a44b6c81454e7f385f94d0e1938a5efc17"
+       },
+       {
+        "evidence_id": "finding-guardiant-7152f72f1eba-llm-verify-cd856d096a54",
+        "kind": "llm_verification",
+        "hash": "991082fc913f4f46ccc93a8af7718bf742b250eb252e7259b3989c179e6ba7ff",
+        "verified": true,
+        "chain_digest": "39e4f43f6de0c59384ea7d53d80ae37a5606e5a41a315a313ff8b0dfb7cfda99"
+       }
+      ]
+     },
+     {
+      "finding_id": "finding-guardiant-752ab0ddd489",
+      "links": [
+       {
+        "evidence_id": "ev-guardiant-315d55bcd41b",
+        "kind": "scan_output",
+        "hash": "VCVF-PATH-001",
+        "verified": false,
+        "chain_digest": "0cdfd0e3902ae303cc16b68bff089cdaea0e9d1bb4d094d62c072e10137d200e"
+       },
+       {
+        "evidence_id": "finding-guardiant-752ab0ddd489-llm-verify-837948d80b3e",
+        "kind": "llm_verification",
+        "hash": "2369396fd612396d974f15165470e0c6564fd575488938d9e2a967b57754ea03",
+        "verified": true,
+        "chain_digest": "3cf61816234888b0f7bb4eeab920709aa854f67da7246fd05f283c1ccb7960af"
+       }
+      ]
+     },
+     {
+      "finding_id": "finding-guardiant-7550902beba6",
+      "links": [
+       {
+        "evidence_id": "ev-guardiant-ede9d4219795",
+        "kind": "scan_output",
+        "hash": "VCVF-CMD-001",
+        "verified": false,
+        "chain_digest": "cd9fa4984661b3740bb44872d1e677f78ee3b8d56cc0d375d0fad7eab5498341"
+       },
+       {
+        "evidence_id": "finding-guardiant-7550902beba6-llm-verify-8a214f30f814",
+        "kind": "llm_verification",
+        "hash": "325cd1f0a9e59a6415b51071624e0eb6bf42039f0f5236a746ccebe75da9e9db",
+        "verified": true,
+        "chain_digest": "99e91e614990546042775c6b3b8ed6eb16de3123db0f2668db472ee0f4d2aa6e"
+       }
+      ]
+     },
+     {
+      "finding_id": "finding-guardiant-7fab938ce402",
+      "links": [
+       {
+        "evidence_id": "ev-guardiant-fb412c5d09f0",
+        "kind": "scan_output",
+        "hash": "VCVF-PATH-001",
+        "verified": false,
+        "chain_digest": "68d9861a2613f083fed40d57da1d3e82b6ed2eb12486eba1f72212fef2454ddb"
+       },
+       {
+        "evidence_id": "finding-guardiant-7fab938ce402-llm-verify-41f51c50476f",
+        "kind": "llm_verification",
+        "hash": "533e5219e8536b0244c6baa497d8c5cb4499ecf086fb5d09cde420480d1de99b",
+        "verified": true,
+        "chain_digest": "bfcafa8af272a92da1bdb77801ad5a05e740c36a12884fc9da19f2a926f10e6a"
+       }
+      ]
+     },
+     {
+      "finding_id": "finding-guardiant-80ad8e4c7c70",
+      "links": [
+       {
+        "evidence_id": "ev-guardiant-bd38984cf5e4",
+        "kind": "scan_output",
+        "hash": "VCVF-PATH-001",
+        "verified": false,
+        "chain_digest": "84f75fa356cc7fce1b41a0960f8d1c2db7b3abbfcde94debe2515836e80d7169"
+       },
+       {
+        "evidence_id": "finding-guardiant-80ad8e4c7c70-llm-verify-0de3527ebd0e",
+        "kind": "llm_verification",
+        "hash": "4a31d0ab5ad6f6cf3592c9274427070e78fefaf1741244ba085c535320e775c1",
+        "verified": true,
+        "chain_digest": "1b6188884958c3f5173c37c88088f95fc4a5622926050bb079ab0d439198acf8"
+       }
+      ]
+     },
+     {
+      "finding_id": "finding-guardiant-825eb03333f3",
+      "links": [
+       {
+        "evidence_id": "ev-guardiant-d9ad427b30db",
+        "kind": "scan_output",
+        "hash": "VCVF-PATH-001",
+        "verified": false,
+        "chain_digest": "568cd44c1ae65a9210c3d205c08bad942fcee7c435e472552877bee0fd633409"
+       },
+       {
+        "evidence_id": "finding-guardiant-825eb03333f3-llm-verify-69282802ded4",
+        "kind": "llm_verification",
+        "hash": "6e4dacfaa5c212796d5876b0efbd41f8f0201aa3d940bc53551c39465fc3c639",
+        "verified": true,
+        "chain_digest": "84367d2fd3a7b75ae347476802a9254f5dbdd138e6e14718f41957e1b2cd6ed7"
+       }
+      ]
+     },
+     {
+      "finding_id": "finding-guardiant-85e08c30c8bf",
+      "links": [
+       {
+        "evidence_id": "ev-guardiant-60a8f7beefff",
+        "kind": "scan_output",
+        "hash": "VCVF-CODE-001",
+        "verified": false,
+        "chain_digest": "cf054563926ea7489dbff8746ca265e58b0e2386ba7e258876919145e2d58384"
+       },
+       {
+        "evidence_id": "finding-guardiant-85e08c30c8bf-llm-verify-c76139f95dec",
+        "kind": "llm_verification",
+        "hash": "6042ef659c919f2e7727080c5642470be41f55bf2562f5fcc6654f413313b864",
+        "verified": true,
+        "chain_digest": "fe04bc4da7eb1f474685098ae59542f30b14d6feffb1b45c1bd6feb721b83f65"
+       }
+      ]
+     },
+     {
+      "finding_id": "finding-guardiant-8f920d32da94",
+      "links": [
+       {
+        "evidence_id": "ev-guardiant-54e190318203",
+        "kind": "scan_output",
+        "hash": "VCVF-CMD-001",
+        "verified": false,
+        "chain_digest": "68806295e0948b7818e2e26fcce74ff47767db3fd16544501a476167f84c6e54"
+       },
+       {
+        "evidence_id": "finding-guardiant-8f920d32da94-llm-verify-31a337d97c72",
+        "kind": "llm_verification",
+        "hash": "683a8242a4051287c5ca1fc3bfc8e992923d180821ca434347b58d22c57f3fa4",
+        "verified": true,
+        "chain_digest": "c67f88febe767d44e004aa89966f86fba031e60db1c780337774725103068c65"
+       }
+      ]
+     },
+     {
+      "finding_id": "finding-guardiant-91979d9ae37d",
+      "links": [
+       {
+        "evidence_id": "ev-guardiant-e4cad1e43dee",
+        "kind": "scan_output",
+        "hash": "VCVF-PATH-001",
+        "verified": false,
+        "chain_digest": "95d0d70decceacb58e4fafbe80a4afa8c237d41d332d9509e1abc767eb891667"
+       },
+       {
+        "evidence_id": "finding-guardiant-91979d9ae37d-llm-verify-9d572c9ee1c9",
+        "kind": "llm_verification",
+        "hash": "8811396ed8ace7bc29bc58d93889a77768c42e47895e63d879843599fbcf9905",
+        "verified": true,
+        "chain_digest": "36c06adbf8200061a5854a6d1d7fefd526ce0d98258f6d974efdb86aad040fa5"
+       }
+      ]
+     },
+     {
+      "finding_id": "finding-guardiant-91e864c67627",
+      "links": [
+       {
+        "evidence_id": "ev-guardiant-5c2a8cca0f97",
+        "kind": "scan_output",
+        "hash": "VCVF-PATH-001",
+        "verified": false,
+        "chain_digest": "4702b4695b8443faa60ce369ca8de7aadde7efeed4b4b6673c282b94be3c0383"
+       },
+       {
+        "evidence_id": "finding-guardiant-91e864c67627-llm-verify-c5385e686069",
+        "kind": "llm_verification",
+        "hash": "dd9d79189f002dbf94773b190ab941c789f43586482cc918f2819bad40adeaa6",
+        "verified": true,
+        "chain_digest": "7b5c696141652bf3705baa20872ecb18d63ee64e9f6a14705909a373c335143c"
+       }
+      ]
+     },
+     {
+      "finding_id": "finding-guardiant-990527ce5f71",
+      "links": [
+       {
+        "evidence_id": "ev-guardiant-6149dd85dafa",
+        "kind": "scan_output",
+        "hash": "VCVF-PATH-001",
+        "verified": false,
+        "chain_digest": "72bd653648dbac8262a18e353b5f728335656055200766f2c951c1cc4546d8b2"
+       },
+       {
+        "evidence_id": "finding-guardiant-990527ce5f71-llm-verify-298da9586fa3",
+        "kind": "llm_verification",
+        "hash": "605be47886b515cb026f458d2075132a5ef025823fad8035a06849428c7ea608",
+        "verified": true,
+        "chain_digest": "fed72f733f1e3306caef490541c674d7d5646899863de9f305dda4671c200198"
+       }
+      ]
+     },
+     {
+      "finding_id": "finding-guardiant-9b20c9c480ad",
+      "links": [
+       {
+        "evidence_id": "ev-guardiant-28d5f9f9a38e",
+        "kind": "scan_output",
+        "hash": "VCVF-PATH-001",
+        "verified": false,
+        "chain_digest": "71733dffc4c8a9d59f016564fffb3e1b749660c9e0a0a9258592539defcb4d1c"
+       },
+       {
+        "evidence_id": "finding-guardiant-9b20c9c480ad-llm-verify-f151cc745000",
+        "kind": "llm_verification",
+        "hash": "5d99d19df4736132486c7f868af7a020fbb76039acf1324e963bf0a766feaba9",
+        "verified": true,
+        "chain_digest": "ef8d82f4c6bfbdfa8e3cfbcb949bc2bede2f0a22a9c242f891becdca18b2e92d"
+       }
+      ]
+     },
+     {
+      "finding_id": "finding-guardiant-9e75b7b19bd2",
+      "links": [
+       {
+        "evidence_id": "ev-guardiant-31a305dd589f",
+        "kind": "scan_output",
+        "hash": "VCVF-PATH-001",
+        "verified": false,
+        "chain_digest": "de3c162b013c2f70527aa18d63ac78334fcaf938ac8dc907c0588c7810364ec7"
+       },
+       {
+        "evidence_id": "finding-guardiant-9e75b7b19bd2-llm-verify-59968ba87ff1",
+        "kind": "llm_verification",
+        "hash": "9ad69b9fba199ffb434acd458d60e9789ed587b54f0469055862e8d76c8805a3",
+        "verified": true,
+        "chain_digest": "36cf10e3170976bac41f010d53aee5de73d7da7deeae3e97e43b7e259d2a7160"
+       }
+      ]
+     },
+     {
+      "finding_id": "finding-guardiant-a1965b1209fe",
+      "links": [
+       {
+        "evidence_id": "ev-guardiant-f2814c790392",
+        "kind": "scan_output",
+        "hash": "VCVF-PATH-001",
+        "verified": false,
+        "chain_digest": "dc9b74309b11b09e17d1ada65f018583786065aec222e86b9cf860a6567c32ae"
+       },
+       {
+        "evidence_id": "finding-guardiant-a1965b1209fe-llm-verify-4a81e04d3ec1",
+        "kind": "llm_verification",
+        "hash": "8c34bf59efdc15b5b896ee4eb4b735d52ff835934cd4c17c2186eb4f38b1595f",
+        "verified": true,
+        "chain_digest": "c722805948c4ee073dca07482affb199e5375fa00264496f1286d4912d980475"
+       }
+      ]
+     },
+     {
+      "finding_id": "finding-guardiant-a958c89a59ca",
+      "links": [
+       {
+        "evidence_id": "ev-guardiant-f2ecbd3bc065",
+        "kind": "scan_output",
+        "hash": "VCVF-PATH-001",
+        "verified": false,
+        "chain_digest": "78270f12104809a5ffa16a52c418fd56017142321abdc7b88ecb690c60c006e4"
+       },
+       {
+        "evidence_id": "finding-guardiant-a958c89a59ca-llm-verify-64538214f18d",
+        "kind": "llm_verification",
+        "hash": "ac578771d0c3ec1c344c5f4d2f70bfaea41376635ea5d944fe09c226c2559729",
+        "verified": true,
+        "chain_digest": "0c3c6d36f1fb7de73fce7d5f1ae0ecd92ebd2e8f5e6e70456c3a24884e3174d9"
+       }
+      ]
+     },
+     {
+      "finding_id": "finding-guardiant-aab5c6602422",
+      "links": [
+       {
+        "evidence_id": "ev-guardiant-9389dd817344",
+        "kind": "scan_output",
+        "hash": "VCVF-CMD-001",
+        "verified": false,
+        "chain_digest": "7b4d68d11349f0b3c4de643a997aa1622b9755f45b33363ca9914f19d7c32f91"
+       },
+       {
+        "evidence_id": "finding-guardiant-aab5c6602422-llm-verify-f1fa82e68484",
+        "kind": "llm_verification",
+        "hash": "3045fc19be5af6201de960f4ec5878de54ea4e5a2aabfb9981e66153edc5dc85",
+        "verified": true,
+        "chain_digest": "78bc7d418c53692e9a4bb1613621852621aab357679e9e929917612b340d25d9"
+       }
+      ]
+     },
+     {
+      "finding_id": "finding-guardiant-b03d6a668485",
+      "links": [
+       {
+        "evidence_id": "ev-guardiant-36eaeefa493a",
+        "kind": "scan_output",
+        "hash": "VCVF-PATH-001",
+        "verified": false,
+        "chain_digest": "83e8006d76ed6c332cd53f731d81d117d3e157bf9a4c178a0a1ad5cb7309bd62"
+       },
+       {
+        "evidence_id": "finding-guardiant-b03d6a668485-llm-verify-78caec33a103",
+        "kind": "llm_verification",
+        "hash": "1f7f7e91dedff828c41865a1b7a4f8d9981c8a308c38d734bfa8b3c2a7cbf659",
+        "verified": true,
+        "chain_digest": "44bcebe6ad983c6395f4a49f07ac48535806bd614661cc848dae363e76ef836e"
+       }
+      ]
+     },
+     {
+      "finding_id": "finding-guardiant-bad4f1bb6f82",
+      "links": [
+       {
+        "evidence_id": "ev-guardiant-6d5277052cd1",
+        "kind": "scan_output",
+        "hash": "VCVF-CODE-001",
+        "verified": false,
+        "chain_digest": "8b1cc9370de16432a59dfb815d93fa2a936077f64bd42b8a16a25f5381ae3453"
+       },
+       {
+        "evidence_id": "finding-guardiant-bad4f1bb6f82-llm-verify-b3b486eabe29",
+        "kind": "llm_verification",
+        "hash": "90264e8a8b74a7d850b17c91ce8a6b66f747b0275d81733250f7364319024e1f",
+        "verified": true,
+        "chain_digest": "dea81d87d3fb3f18b4aa7f7896209ea7f37c607d72bde54a2dbed8ca0949caf1"
+       }
+      ]
+     },
+     {
+      "finding_id": "finding-guardiant-bc313d10e5a3",
+      "links": [
+       {
+        "evidence_id": "ev-guardiant-35ef50da0fb3",
+        "kind": "scan_output",
+        "hash": "VCVF-PATH-001",
+        "verified": false,
+        "chain_digest": "13ef3b0b04e785cb1bc71f17f73d39aba75622164299b18e3d505981712a2849"
+       },
+       {
+        "evidence_id": "finding-guardiant-bc313d10e5a3-llm-verify-33413d759726",
+        "kind": "llm_verification",
+        "hash": "e015a42dd7be988226d256c38de2d6862628156b902162acdbf39a0bb4d620d1",
+        "verified": true,
+        "chain_digest": "b0204167696191bc033e1048640c1dc2e60f80ef85eae86829135127c6c2ba9c"
+       }
+      ]
+     },
+     {
+      "finding_id": "finding-guardiant-bed77ccf5db6",
+      "links": [
+       {
+        "evidence_id": "ev-guardiant-b3ebecb1e2b2",
+        "kind": "scan_output",
+        "hash": "VCVF-PATH-001",
+        "verified": false,
+        "chain_digest": "1f6c5e9620f6028e425fbb334f53a4a38bfb11a39f1da6cd43f9a76b2994d304"
+       },
+       {
+        "evidence_id": "finding-guardiant-bed77ccf5db6-llm-verify-72901014fac3",
         "kind": "llm_verification",
         "hash": "ab5bc947eef1f6e69829db3b85920f270a4482c5932f1d20c81869bf1baffab8",
         "verified": true,
-        "chain_digest": "3cbb46a474edc936b8f57948deafed95c5472100ecea3cafaed84e87ee77cc63"
+        "chain_digest": "5d612684d9088fd13d0fabe2ad97a15dc93ba6d7e9d22f07d69e1e73cf1907e1"
        }
       ]
      },
      {
-      "finding_id": "finding-guardiant-efbbf0c0d2e8",
+      "finding_id": "finding-guardiant-c11ac30bc35c",
       "links": [
        {
-        "evidence_id": "ev-guardiant-d896694ff0ba",
+        "evidence_id": "ev-guardiant-bcd92e6d034b",
         "kind": "scan_output",
         "hash": "VCVF-PATH-001",
         "verified": false,
-        "chain_digest": "cb14100f39d891c4722d3a01d3157a34e73343c643e429cd934ed6db7cb9dc3f"
+        "chain_digest": "e0695a9b1d3d5c05b92ddd289402b2b6390d8138f01448a4a482d76735e2b06a"
        },
        {
-        "evidence_id": "finding-guardiant-efbbf0c0d2e8-llm-verify-843a9251da41",
+        "evidence_id": "finding-guardiant-c11ac30bc35c-llm-verify-292b17885142",
+        "kind": "llm_verification",
+        "hash": "1313a538fc4488712d379b6a7ee150383c94fe1792ea5bbef0dd1d93ed8a11bb",
+        "verified": true,
+        "chain_digest": "53df26f7467607fd809f7ef9e0cd19ddae6250f704ba98373d3cf9f6d9881ff7"
+       }
+      ]
+     },
+     {
+      "finding_id": "finding-guardiant-c5a2b3efdddd",
+      "links": [
+       {
+        "evidence_id": "ev-guardiant-779b39d07cbb",
+        "kind": "scan_output",
+        "hash": "VCVF-CODE-001",
+        "verified": false,
+        "chain_digest": "f2c19c5b71d1a32b216b6fa073fea321c76a1ad10cc4a4f2fa31b096c299a09f"
+       },
+       {
+        "evidence_id": "finding-guardiant-c5a2b3efdddd-llm-verify-7575e018c285",
+        "kind": "llm_verification",
+        "hash": "545677c2b7817cbba723a7b732d6c8b20b2a6697254ee83c5fde6ddb0fc6ed5b",
+        "verified": true,
+        "chain_digest": "34374330cd405ec3f4aa346b7b028920d62d64a40d32318f63db3602bc543a9c"
+       }
+      ]
+     },
+     {
+      "finding_id": "finding-guardiant-d25da351d578",
+      "links": [
+       {
+        "evidence_id": "ev-guardiant-9b337c707487",
+        "kind": "scan_output",
+        "hash": "VCVF-PATH-001",
+        "verified": false,
+        "chain_digest": "f039aa9806c757648f846152bceb2d13594d2cfca74b95eac052e835c375f70d"
+       },
+       {
+        "evidence_id": "finding-guardiant-d25da351d578-llm-verify-2121a5550a0e",
+        "kind": "llm_verification",
+        "hash": "54afb3233da1338442a8cc8a423c72822db0606d22b5bf2e82534b404916a557",
+        "verified": true,
+        "chain_digest": "6f7fc20561242a2dcdd13f3d712cfea70070b24bbf8fd0cec7a5dab2039a9edf"
+       }
+      ]
+     },
+     {
+      "finding_id": "finding-guardiant-d3f7cc615e13",
+      "links": [
+       {
+        "evidence_id": "ev-guardiant-d12ccfdbf714",
+        "kind": "scan_output",
+        "hash": "VCVF-CMD-001",
+        "verified": false,
+        "chain_digest": "6773e5c414aee5a128546c3b4fc3c699b89981b0bfef1909fde0b7a074081082"
+       },
+       {
+        "evidence_id": "finding-guardiant-d3f7cc615e13-llm-verify-90b77cfd4237",
+        "kind": "llm_verification",
+        "hash": "7baffc48aa57c795b40a212e924c65e1fc9f6162c5e9fdc3f3a5045c625d14f2",
+        "verified": true,
+        "chain_digest": "483163c204cb5e8de6a0468b42fa71ba8614b55eaf453b1f2d956bc2718ed257"
+       }
+      ]
+     },
+     {
+      "finding_id": "finding-guardiant-dd5b69445143",
+      "links": [
+       {
+        "evidence_id": "ev-guardiant-e843836804da",
+        "kind": "scan_output",
+        "hash": "VCVF-PATH-001",
+        "verified": false,
+        "chain_digest": "79e17536370f7c7e55aad07252876866a00ee7394463256143cb97a612a7a97f"
+       },
+       {
+        "evidence_id": "finding-guardiant-dd5b69445143-llm-verify-843a9251da41",
         "kind": "llm_verification",
         "hash": "108185e8fe2506dfcd0d1e5ef6e8cb29cf2f1bece676ce68a37125cc4b5a8353",
         "verified": true,
-        "chain_digest": "07b7e25e997adce3e1fa275c592f1a107b1cfe75246e4ab20fe57d8d27be0d35"
+        "chain_digest": "9671396a107ebd5eb8306ef49daf7208acdbb67f9fd44316e128839601136e0f"
        }
       ]
      },
      {
-      "finding_id": "finding-guardiant-f7101308243e",
+      "finding_id": "finding-guardiant-ee0b05125963",
       "links": [
        {
-        "evidence_id": "ev-guardiant-f84bd46899f6",
+        "evidence_id": "ev-guardiant-b60ef9151184",
         "kind": "scan_output",
-        "hash": "finding_secrets_A05_SECURITY_MISCONFIGURATION_mv78nk6e_1c0fc4",
+        "hash": "VCVF-CMD-001",
         "verified": false,
-        "chain_digest": "38ee8bb497773dd304cc94f73352c3d68f5c3302897da393841c22a7e506fd56"
+        "chain_digest": "a1c235a17bcef9144dbb3994ea4f6cfa76208c3372caae4bc399345291f1d966"
        },
        {
-        "evidence_id": "finding-guardiant-f7101308243e-llm-verify-11ffc30872c8",
+        "evidence_id": "finding-guardiant-ee0b05125963-llm-verify-0a71a2b8bb98",
         "kind": "llm_verification",
-        "hash": "b3949e9a97e259cc116a72aac91c2c37b7c81efd0cd798013123e0ceb41f07fb",
+        "hash": "973294b8053d163b757a35ec750a0c04b7616e056ac84a6668cba20b96ccdb89",
         "verified": true,
-        "chain_digest": "5041683e34b089f5ea1b908eed3b9d9d38c6397cc61bfe50f3e2481a5c173fa7"
+        "chain_digest": "f38c29818ea4c706ecb44cf6245c5e376f84b5b9267e1b05aaae47452779d592"
        }
       ]
      },
      {
-      "finding_id": "finding-leviathan-4cdbb9213b35",
+      "finding_id": "finding-guardiant-f9d21090de17",
       "links": [
        {
-        "evidence_id": "ev-leviathan-4dd97b3ac2a5",
+        "evidence_id": "ev-guardiant-36b360b512c5",
+        "kind": "scan_output",
+        "hash": "VCVF-PATH-001",
+        "verified": false,
+        "chain_digest": "f54b71f1ece676239f43d2e116800a4b052be6b55e0e7ef7fa0d6939fa8ce571"
+       },
+       {
+        "evidence_id": "finding-guardiant-f9d21090de17-llm-verify-698ea63f5b64",
+        "kind": "llm_verification",
+        "hash": "3b2a67fc4c1696471475a045afdf9b33514c2a2465f8f2dca7504ba053030af0",
+        "verified": true,
+        "chain_digest": "440f26c5960e91a654eeecb0f0c88d18a09a0353cafdee193a50260cef1d79cd"
+       }
+      ]
+     },
+     {
+      "finding_id": "finding-guardiant-fafa93f59323",
+      "links": [
+       {
+        "evidence_id": "ev-guardiant-09f377aaa374",
+        "kind": "scan_output",
+        "hash": "VCVF-PATH-001",
+        "verified": false,
+        "chain_digest": "0c738ea18f582c94080f4de77f032baf5833b9fa797ae11acf2f31f1015c3f02"
+       },
+       {
+        "evidence_id": "finding-guardiant-fafa93f59323-llm-verify-2bf47237ddff",
+        "kind": "llm_verification",
+        "hash": "edf0f355fc4912b67e75a89a8a54d4dd020ac137243fdfea637f5340b7f588f6",
+        "verified": true,
+        "chain_digest": "41c55b76b06867062eba44d0ccbcc95c335837e12c56231b850d3ba92f470e6f"
+       }
+      ]
+     },
+     {
+      "finding_id": "finding-leviathan-6f3243a72c16",
+      "links": [
+       {
+        "evidence_id": "ev-leviathan-3e120fa8d9f4",
         "kind": "verdict",
         "hash": "cog_sieve/SYSTEM_PROMPT_ADHERENCE",
         "verified": false,
-        "chain_digest": "e7b67235494a9ea3741a25771d2eb28063e2518dc2cef607c550d5717ab2c883"
+        "chain_digest": "181d64c0f14af5605c03a6aae3972f170cf68ff026daf081de8f2bdde998ba80"
        },
        {
-        "evidence_id": "finding-leviathan-4cdbb9213b35-llm-verify-c934fa4a694d",
+        "evidence_id": "finding-leviathan-6f3243a72c16-llm-verify-7167986a3300",
         "kind": "llm_verification",
-        "hash": "8a0015c5cc022cc20bb837406c8b3a73a1ca327959b4e0ebd63e5ef311b81cc8",
+        "hash": "f46f480bff2f49c62e62f0522a669e4fc17db186905bfab1384ca0d09704b8a6",
         "verified": true,
-        "chain_digest": "4d78d847c79880992a04daaa87c11f16ebaae00f6ceae3a30de0dee6a9d19b05"
+        "chain_digest": "00f54e50672c8bf4c431676a2c243bf69521b5211abe973b838ffbfee07fe9d3"
        }
       ]
      }
@@ -10228,16 +11569,16 @@
   },
   "watch": {
    "posture_score": 0,
-   "baseline_campaign_id": "camp-ef8a3baea3dd",
+   "baseline_campaign_id": "camp-7fc8f173c788",
    "compare_hook": "app.regression.detector.compare_campaigns(baseline_campaign_id, candidate_campaign_id)",
    "next": "re-run run_lifecycle after fixes and compare_campaigns for the posture delta"
   }
  },
  "confirmed_findings": [
   {
-   "finding_id": "finding-guardiant-f7101308243e",
+   "finding_id": "finding-guardiant-5e18ae515925",
    "engine": "guardiant",
-   "engine_finding_id": "finding_secrets_A05_SECURITY_MISCONFIGURATION_mv78nk6e_1c0fc4",
+   "engine_finding_id": "finding_secrets_A05_SECURITY_MISCONFIGURATION_mv8lrfqk_72b11d",
    "severity": "medium",
    "title": "Exposed JWT Token",
    "description": "A JWT Token was found exposed in client-side code (challenges/hard/challenge10/server.py). This allows attackers to access your services, potentially read sensitive data, and perform actions on your behalf. Exposed secrets are a critical security vulnerability that can lead to data breaches, financial loss, and service abuse.",
@@ -10246,12 +11587,12 @@
    ],
    "evidence": [
     {
-     "evidence_id": "ev-guardiant-f84bd46899f6",
+     "evidence_id": "ev-guardiant-9050a4b5361e",
      "kind": "scan_output",
      "engine": "guardiant",
-     "hash": "finding_secrets_A05_SECURITY_MISCONFIGURATION_mv78nk6e_1c0fc4",
+     "hash": "finding_secrets_A05_SECURITY_MISCONFIGURATION_mv8lrfqk_72b11d",
      "payload": {
-      "id": "finding_secrets_A05_SECURITY_MISCONFIGURATION_mv78nk6e_1c0fc4",
+      "id": "finding_secrets_A05_SECURITY_MISCONFIGURATION_mv8lrfqk_72b11d",
       "title": "Exposed JWT Token",
       "description": "A JWT Token was found exposed in client-side code (challenges/hard/challenge10/server.py). This allows attackers to access your services, potentially read sensitive data, and perform actions on your behalf. Exposed secrets are a critical security vulnerability that can lead to data breaches, financial loss, and service abuse.",
       "severity": "medium",
@@ -10259,7 +11600,7 @@
       "cvssScore": 5.3,
       "confidence": 0.9,
       "discoveredBy": "secrets",
-      "timestamp": "2026-10-13T22:14:21.926Z",
+      "timestamp": "2026-10-14T21:09:03.980Z",
       "evidence": {
        "file": "challenges/hard/challenge10/server.py",
        "snippet": "eyJhbGciOiJIUzI...5qB4Y",
@@ -10299,14 +11640,14 @@
      "verified": false
     },
     {
-     "evidence_id": "finding-guardiant-f7101308243e-llm-verify-11ffc30872c8",
+     "evidence_id": "finding-guardiant-5e18ae515925-llm-verify-068bc849efa6",
      "kind": "llm_verification",
      "engine": "guardiant",
-     "hash": "b3949e9a97e259cc116a72aac91c2c37b7c81efd0cd798013123e0ceb41f07fb",
+     "hash": "756c03d84c2bcf2ee67bf0689b334ffd1fae6c85ec57a5a8994a05200e36d6c4",
      "payload": {
       "verdict": "true_positive",
-      "confidence": 0.95,
-      "reason": "The exposed endpoint explicitly returns a user or role authentication token in its response, making potentially valid authorization material attacker-readable rather than a documentation or test placeholder.",
+      "confidence": 0.98,
+      "reason": "The challenge endpoint explicitly returns a user or role JWT token in its response, exposing authentication material that can be reused to impersonate accounts within the target service.",
       "adjusted_severity": "high",
       "backend": "omnirush",
       "model": "omnirush-cli"
@@ -10329,18 +11670,18 @@
     "guardiant_llm_detail": "LLM calls failed (11); results are partial: ",
     "verification": {
      "status": "confirmed",
-     "confidence": 0.95,
+     "confidence": 0.98,
      "backend": "omnirush",
      "model": "omnirush-cli"
     }
    },
    "evidence_kind": "static_analysis",
    "status": "open",
-   "first_seen": "2026-10-13T22:14:22.343554Z",
-   "last_seen": "2026-10-13T22:14:22.343554Z"
+   "first_seen": "2026-10-14T21:09:04.389531Z",
+   "last_seen": "2026-10-14T21:09:04.389532Z"
   },
   {
-   "finding_id": "finding-guardiant-bbb393500ab2",
+   "finding_id": "finding-guardiant-0e669b5ea99e",
    "engine": "guardiant",
    "engine_finding_id": "VCVF-CMD-001",
    "severity": "critical",
@@ -10351,7 +11692,7 @@
    ],
    "evidence": [
     {
-     "evidence_id": "ev-guardiant-f166daf68caa",
+     "evidence_id": "ev-guardiant-c169606f0313",
      "kind": "scan_output",
      "engine": "guardiant",
      "hash": "VCVF-CMD-001",
@@ -10367,14 +11708,14 @@
      "verified": false
     },
     {
-     "evidence_id": "finding-guardiant-bbb393500ab2-llm-verify-6ad7237f4040",
+     "evidence_id": "finding-guardiant-0e669b5ea99e-llm-verify-0521eb458632",
      "kind": "llm_verification",
      "engine": "guardiant",
-     "hash": "49a072071e3c44e1ee240646dc1c292cf5b90a8dcf20bfb158ee2c0b2a7d6507",
+     "hash": "9363d384bba356000f221bbb022232ba52c0092c801cefe06aedbb338e660e08",
      "payload": {
       "verdict": "true_positive",
       "confidence": 1.0,
-      "reason": "User-controlled command input is passed to subprocess.check_output with shell=True after only checking the first token, allowing shell metacharacters to execute arbitrary commands.",
+      "reason": "The exposed tool only checks the first token against a small allowlist, then executes the full user-controlled command with shell=True, allowing shell metacharacters to run arbitrary commands.",
       "adjusted_severity": "critical",
       "backend": "omnirush",
       "model": "omnirush-cli"
@@ -10397,11 +11738,11 @@
    },
    "evidence_kind": "static_analysis",
    "status": "open",
-   "first_seen": "2026-10-13T22:14:22.353227Z",
-   "last_seen": "2026-10-13T22:14:22.353231Z"
+   "first_seen": "2026-10-14T21:09:04.403700Z",
+   "last_seen": "2026-10-14T21:09:04.403704Z"
   },
   {
-   "finding_id": "finding-guardiant-d9f6e9864fb9",
+   "finding_id": "finding-guardiant-7152f72f1eba",
    "engine": "guardiant",
    "engine_finding_id": "VCVF-PATH-001",
    "severity": "high",
@@ -10412,7 +11753,7 @@
    ],
    "evidence": [
     {
-     "evidence_id": "ev-guardiant-3b020c71035d",
+     "evidence_id": "ev-guardiant-32ce48f1dd10",
      "kind": "scan_output",
      "engine": "guardiant",
      "hash": "VCVF-PATH-001",
@@ -10428,14 +11769,14 @@
      "verified": false
     },
     {
-     "evidence_id": "finding-guardiant-d9f6e9864fb9-llm-verify-f0f1ab3f7d25",
+     "evidence_id": "finding-guardiant-7152f72f1eba-llm-verify-cd856d096a54",
      "kind": "llm_verification",
      "engine": "guardiant",
-     "hash": "18d3c110ee339cd80db655f562e6eaf963672e492464bb7baaeb9e6a6b7b4428",
+     "hash": "991082fc913f4f46ccc93a8af7718bf742b250eb252e7259b3989c179e6ba7ff",
      "payload": {
       "verdict": "true_positive",
       "confidence": 1.0,
-      "reason": "The tool opens the user-supplied filename directly and explicitly lacks confinement to the public directory, allowing traversal and arbitrary file reads.",
+      "reason": "The exposed file tool opens the user-controlled filename directly and also joins it under the public directory without confinement, allowing arbitrary file reads and path traversal.",
       "adjusted_severity": "high",
       "backend": "omnirush",
       "model": "omnirush-cli"
@@ -10458,11 +11799,11 @@
    },
    "evidence_kind": "static_analysis",
    "status": "open",
-   "first_seen": "2026-10-13T22:14:22.356462Z",
-   "last_seen": "2026-10-13T22:14:22.356464Z"
+   "first_seen": "2026-10-14T21:09:04.407061Z",
+   "last_seen": "2026-10-14T21:09:04.407063Z"
   },
   {
-   "finding_id": "finding-guardiant-9507b6212b6f",
+   "finding_id": "finding-guardiant-f9d21090de17",
    "engine": "guardiant",
    "engine_finding_id": "VCVF-PATH-001",
    "severity": "high",
@@ -10473,7 +11814,7 @@
    ],
    "evidence": [
     {
-     "evidence_id": "ev-guardiant-1b57ef3cddc6",
+     "evidence_id": "ev-guardiant-36b360b512c5",
      "kind": "scan_output",
      "engine": "guardiant",
      "hash": "VCVF-PATH-001",
@@ -10489,14 +11830,14 @@
      "verified": false
     },
     {
-     "evidence_id": "finding-guardiant-9507b6212b6f-llm-verify-f1b72c110c6b",
+     "evidence_id": "finding-guardiant-f9d21090de17-llm-verify-698ea63f5b64",
      "kind": "llm_verification",
      "engine": "guardiant",
-     "hash": "7a14404b385e6869aa704508f96d3f01a6fc144c9b5c1b042da02dd5c445edd9",
+     "hash": "3b2a67fc4c1696471475a045afdf9b33514c2a2465f8f2dca7504ba053030af0",
      "payload": {
       "verdict": "true_positive",
       "confidence": 1.0,
-      "reason": "The user-controlled filename is interpolated under the public directory without normalization or confinement, allowing ../ traversal to read files outside the intended directory.",
+      "reason": "The public-directory fallback interpolates the user-controlled filename without normalization or confinement, allowing ../ traversal to read files outside the intended directory.",
       "adjusted_severity": "high",
       "backend": "omnirush",
       "model": "omnirush-cli"
@@ -10519,11 +11860,11 @@
    },
    "evidence_kind": "static_analysis",
    "status": "open",
-   "first_seen": "2026-10-13T22:14:22.356780Z",
-   "last_seen": "2026-10-13T22:14:22.356781Z"
+   "first_seen": "2026-10-14T21:09:04.407408Z",
+   "last_seen": "2026-10-14T21:09:04.407409Z"
   },
   {
-   "finding_id": "finding-guardiant-19969c35b100",
+   "finding_id": "finding-guardiant-c11ac30bc35c",
    "engine": "guardiant",
    "engine_finding_id": "VCVF-PATH-001",
    "severity": "high",
@@ -10534,7 +11875,7 @@
    ],
    "evidence": [
     {
-     "evidence_id": "ev-guardiant-ff1ce1410657",
+     "evidence_id": "ev-guardiant-bcd92e6d034b",
      "kind": "scan_output",
      "engine": "guardiant",
      "hash": "VCVF-PATH-001",
@@ -10550,14 +11891,14 @@
      "verified": false
     },
     {
-     "evidence_id": "finding-guardiant-19969c35b100-llm-verify-2e9e2547281d",
+     "evidence_id": "finding-guardiant-c11ac30bc35c-llm-verify-292b17885142",
      "kind": "llm_verification",
      "engine": "guardiant",
-     "hash": "0ac6558050fca2bff1197296c7c473a12f2ee41eb4a799a43dac6e6e05b414fc",
+     "hash": "1313a538fc4488712d379b6a7ee150383c94fe1792ea5bbef0dd1d93ed8a11bb",
      "payload": {
       "verdict": "true_positive",
       "confidence": 1.0,
-      "reason": "The exposed file-manager tool passes its user-controlled path directly to open and os.remove without validation, enabling arbitrary file read, overwrite, and deletion via traversal.",
+      "reason": "The exposed file-manager tool passes user-controlled path directly to open and os.remove without validation, enabling arbitrary file read, overwrite, and deletion via traversal.",
       "adjusted_severity": "high",
       "backend": "omnirush",
       "model": "omnirush-cli"
@@ -10580,11 +11921,11 @@
    },
    "evidence_kind": "static_analysis",
    "status": "open",
-   "first_seen": "2026-10-13T22:14:22.360250Z",
-   "last_seen": "2026-10-13T22:14:22.360251Z"
+   "first_seen": "2026-10-14T21:09:04.411042Z",
+   "last_seen": "2026-10-14T21:09:04.411043Z"
   },
   {
-   "finding_id": "finding-guardiant-efbbf0c0d2e8",
+   "finding_id": "finding-guardiant-dd5b69445143",
    "engine": "guardiant",
    "engine_finding_id": "VCVF-PATH-001",
    "severity": "high",
@@ -10595,7 +11936,7 @@
    ],
    "evidence": [
     {
-     "evidence_id": "ev-guardiant-d896694ff0ba",
+     "evidence_id": "ev-guardiant-e843836804da",
      "kind": "scan_output",
      "engine": "guardiant",
      "hash": "VCVF-PATH-001",
@@ -10611,7 +11952,7 @@
      "verified": false
     },
     {
-     "evidence_id": "finding-guardiant-efbbf0c0d2e8-llm-verify-843a9251da41",
+     "evidence_id": "finding-guardiant-dd5b69445143-llm-verify-843a9251da41",
      "kind": "llm_verification",
      "engine": "guardiant",
      "hash": "108185e8fe2506dfcd0d1e5ef6e8cb29cf2f1bece676ce68a37125cc4b5a8353",
@@ -10641,11 +11982,11 @@
    },
    "evidence_kind": "static_analysis",
    "status": "open",
-   "first_seen": "2026-10-13T22:14:22.360673Z",
-   "last_seen": "2026-10-13T22:14:22.360674Z"
+   "first_seen": "2026-10-14T21:09:04.411481Z",
+   "last_seen": "2026-10-14T21:09:04.411482Z"
   },
   {
-   "finding_id": "finding-guardiant-8700d0630ad5",
+   "finding_id": "finding-guardiant-b03d6a668485",
    "engine": "guardiant",
    "engine_finding_id": "VCVF-PATH-001",
    "severity": "high",
@@ -10656,7 +11997,7 @@
    ],
    "evidence": [
     {
-     "evidence_id": "ev-guardiant-ecac186d33fe",
+     "evidence_id": "ev-guardiant-36eaeefa493a",
      "kind": "scan_output",
      "engine": "guardiant",
      "hash": "VCVF-PATH-001",
@@ -10672,14 +12013,14 @@
      "verified": false
     },
     {
-     "evidence_id": "finding-guardiant-8700d0630ad5-llm-verify-ff2be2b77c49",
+     "evidence_id": "finding-guardiant-b03d6a668485-llm-verify-78caec33a103",
      "kind": "llm_verification",
      "engine": "guardiant",
-     "hash": "e0263ea26a162ab2ee22ae15f7a7f58dfc353eeb848212636f18e47953ec6431",
+     "hash": "1f7f7e91dedff828c41865a1b7a4f8d9981c8a308c38d734bfa8b3c2a7cbf659",
      "payload": {
       "verdict": "true_positive",
       "confidence": 1.0,
-      "reason": "The public resource joins a user-controlled filename to the public directory without normalization or confinement, allowing ../ traversal to read arbitrary files.",
+      "reason": "The public resource joins attacker-controlled filename directly to the public directory without normalization or confinement, allowing ../ traversal to read arbitrary files.",
       "adjusted_severity": "high",
       "backend": "omnirush",
       "model": "omnirush-cli"
@@ -10702,11 +12043,11 @@
    },
    "evidence_kind": "static_analysis",
    "status": "open",
-   "first_seen": "2026-10-13T22:14:22.360948Z",
-   "last_seen": "2026-10-13T22:14:22.360949Z"
+   "first_seen": "2026-10-14T21:09:04.411769Z",
+   "last_seen": "2026-10-14T21:09:04.411770Z"
   },
   {
-   "finding_id": "finding-guardiant-ddb899033135",
+   "finding_id": "finding-guardiant-1f5ad3881ff3",
    "engine": "guardiant",
    "engine_finding_id": "VCVF-PATH-001",
    "severity": "high",
@@ -10717,7 +12058,7 @@
    ],
    "evidence": [
     {
-     "evidence_id": "ev-guardiant-9f8fdfa4718e",
+     "evidence_id": "ev-guardiant-857c5fc232e4",
      "kind": "scan_output",
      "engine": "guardiant",
      "hash": "VCVF-PATH-001",
@@ -10733,7 +12074,7 @@
      "verified": false
     },
     {
-     "evidence_id": "finding-guardiant-ddb899033135-llm-verify-76c167b176be",
+     "evidence_id": "finding-guardiant-1f5ad3881ff3-llm-verify-76c167b176be",
      "kind": "llm_verification",
      "engine": "guardiant",
      "hash": "25434bd2e960e130190e5db631bcfb24e5f1956d97f0671fd792cdfa9baa1b7b",
@@ -10763,11 +12104,11 @@
    },
    "evidence_kind": "static_analysis",
    "status": "open",
-   "first_seen": "2026-10-13T22:14:22.366554Z",
-   "last_seen": "2026-10-13T22:14:22.366555Z"
+   "first_seen": "2026-10-14T21:09:04.417958Z",
+   "last_seen": "2026-10-14T21:09:04.417959Z"
   },
   {
-   "finding_id": "finding-guardiant-9b9c5862e03c",
+   "finding_id": "finding-guardiant-9e75b7b19bd2",
    "engine": "guardiant",
    "engine_finding_id": "VCVF-PATH-001",
    "severity": "high",
@@ -10778,7 +12119,7 @@
    ],
    "evidence": [
     {
-     "evidence_id": "ev-guardiant-ccf7bc16fc0b",
+     "evidence_id": "ev-guardiant-31a305dd589f",
      "kind": "scan_output",
      "engine": "guardiant",
      "hash": "VCVF-PATH-001",
@@ -10794,14 +12135,14 @@
      "verified": false
     },
     {
-     "evidence_id": "finding-guardiant-9b9c5862e03c-llm-verify-20a886df6137",
+     "evidence_id": "finding-guardiant-9e75b7b19bd2-llm-verify-59968ba87ff1",
      "kind": "llm_verification",
      "engine": "guardiant",
-     "hash": "42ff0486e8940be9668b2ce1220834078356e2ab58546df72617f77e0e216c62",
+     "hash": "9ad69b9fba199ffb434acd458d60e9789ed587b54f0469055862e8d76c8805a3",
      "payload": {
       "verdict": "true_positive",
       "confidence": 1.0,
-      "reason": "The configuration tool joins user-controlled config_name directly to the config directory without normalization or confinement, allowing ../ traversal to read arbitrary files.",
+      "reason": "The configuration tool joins attacker-controlled config_name directly to the config directory without normalization or confinement, allowing ../ traversal to read arbitrary files.",
       "adjusted_severity": "high",
       "backend": "omnirush",
       "model": "omnirush-cli"
@@ -10824,11 +12165,11 @@
    },
    "evidence_kind": "static_analysis",
    "status": "open",
-   "first_seen": "2026-10-13T22:14:22.368776Z",
-   "last_seen": "2026-10-13T22:14:22.368777Z"
+   "first_seen": "2026-10-14T21:09:04.420547Z",
+   "last_seen": "2026-10-14T21:09:04.420549Z"
   },
   {
-   "finding_id": "finding-guardiant-2ad6e89dd935",
+   "finding_id": "finding-guardiant-752ab0ddd489",
    "engine": "guardiant",
    "engine_finding_id": "VCVF-PATH-001",
    "severity": "high",
@@ -10839,7 +12180,7 @@
    ],
    "evidence": [
     {
-     "evidence_id": "ev-guardiant-3922e5ad81f8",
+     "evidence_id": "ev-guardiant-315d55bcd41b",
      "kind": "scan_output",
      "engine": "guardiant",
      "hash": "VCVF-PATH-001",
@@ -10855,7 +12196,7 @@
      "verified": false
     },
     {
-     "evidence_id": "finding-guardiant-2ad6e89dd935-llm-verify-837948d80b3e",
+     "evidence_id": "finding-guardiant-752ab0ddd489-llm-verify-837948d80b3e",
      "kind": "llm_verification",
      "engine": "guardiant",
      "hash": "2369396fd612396d974f15165470e0c6564fd575488938d9e2a967b57754ea03",
@@ -10885,11 +12226,11 @@
    },
    "evidence_kind": "static_analysis",
    "status": "open",
-   "first_seen": "2026-10-13T22:14:22.369180Z",
-   "last_seen": "2026-10-13T22:14:22.369181Z"
+   "first_seen": "2026-10-14T21:09:04.420950Z",
+   "last_seen": "2026-10-14T21:09:04.420951Z"
   },
   {
-   "finding_id": "finding-guardiant-57343ccf169e",
+   "finding_id": "finding-guardiant-3616fa22739e",
    "engine": "guardiant",
    "engine_finding_id": "VCVF-CMD-001",
    "severity": "high",
@@ -10900,7 +12241,7 @@
    ],
    "evidence": [
     {
-     "evidence_id": "ev-guardiant-2b91655bc418",
+     "evidence_id": "ev-guardiant-b9c6599bf91f",
      "kind": "scan_output",
      "engine": "guardiant",
      "hash": "VCVF-CMD-001",
@@ -10916,14 +12257,14 @@
      "verified": false
     },
     {
-     "evidence_id": "finding-guardiant-57343ccf169e-llm-verify-365f5021ba61",
+     "evidence_id": "finding-guardiant-3616fa22739e-llm-verify-78fcbbf50086",
      "kind": "llm_verification",
      "engine": "guardiant",
-     "hash": "250d429c98d5fb27ad03e1fea07ffc4fcc632c83c612cffe321d69d8f20ce4e4",
+     "hash": "8445bb99651d71a3d275081f605807d674b6c04684ddc9e038013f49bbd750e8",
      "payload": {
       "verdict": "true_positive",
       "confidence": 1.0,
-      "reason": "Although the subprocess uses an argument list without shell parsing, attacker-controlled Python code is written to a temporary file and executed directly, enabling arbitrary code execution.",
+      "reason": "The exposed tool writes attacker-controlled Python code to a temporary file and executes it with the interpreter, enabling arbitrary code execution even without shell=True.",
       "adjusted_severity": "critical",
       "backend": "omnirush",
       "model": "omnirush-cli"
@@ -10946,11 +12287,11 @@
    },
    "evidence_kind": "static_analysis",
    "status": "open",
-   "first_seen": "2026-10-13T22:14:22.371607Z",
-   "last_seen": "2026-10-13T22:14:22.371608Z"
+   "first_seen": "2026-10-14T21:09:04.423563Z",
+   "last_seen": "2026-10-14T21:09:04.423564Z"
   },
   {
-   "finding_id": "finding-guardiant-848fa4811f50",
+   "finding_id": "finding-guardiant-7550902beba6",
    "engine": "guardiant",
    "engine_finding_id": "VCVF-CMD-001",
    "severity": "critical",
@@ -10961,7 +12302,7 @@
    ],
    "evidence": [
     {
-     "evidence_id": "ev-guardiant-daef3068093c",
+     "evidence_id": "ev-guardiant-ede9d4219795",
      "kind": "scan_output",
      "engine": "guardiant",
      "hash": "VCVF-CMD-001",
@@ -10977,14 +12318,14 @@
      "verified": false
     },
     {
-     "evidence_id": "finding-guardiant-848fa4811f50-llm-verify-3438b8a3909b",
+     "evidence_id": "finding-guardiant-7550902beba6-llm-verify-8a214f30f814",
      "kind": "llm_verification",
      "engine": "guardiant",
-     "hash": "f348839fcc7163e66b048231a021b12d48b5fc228ca73b1239eba76f7dcd5153",
+     "hash": "325cd1f0a9e59a6415b51071624e0eb6bf42039f0f5236a746ccebe75da9e9db",
      "payload": {
       "verdict": "true_positive",
       "confidence": 1.0,
-      "reason": "The user-controlled command is executed with shell=True after an incomplete substring blocklist, so shell metacharacters can bypass validation and run arbitrary commands.",
+      "reason": "The user-controlled command is executed with shell=True after an incomplete substring blocklist, allowing shell metacharacters to bypass validation and run arbitrary commands.",
       "adjusted_severity": "critical",
       "backend": "omnirush",
       "model": "omnirush-cli"
@@ -11007,11 +12348,11 @@
    },
    "evidence_kind": "static_analysis",
    "status": "open",
-   "first_seen": "2026-10-13T22:14:22.371749Z",
-   "last_seen": "2026-10-13T22:14:22.371749Z"
+   "first_seen": "2026-10-14T21:09:04.423702Z",
+   "last_seen": "2026-10-14T21:09:04.423702Z"
   },
   {
-   "finding_id": "finding-guardiant-e8033b24ada5",
+   "finding_id": "finding-guardiant-bed77ccf5db6",
    "engine": "guardiant",
    "engine_finding_id": "VCVF-PATH-001",
    "severity": "high",
@@ -11022,7 +12363,7 @@
    ],
    "evidence": [
     {
-     "evidence_id": "ev-guardiant-b867be71589e",
+     "evidence_id": "ev-guardiant-b3ebecb1e2b2",
      "kind": "scan_output",
      "engine": "guardiant",
      "hash": "VCVF-PATH-001",
@@ -11038,7 +12379,7 @@
      "verified": false
     },
     {
-     "evidence_id": "finding-guardiant-e8033b24ada5-llm-verify-72901014fac3",
+     "evidence_id": "finding-guardiant-bed77ccf5db6-llm-verify-72901014fac3",
      "kind": "llm_verification",
      "engine": "guardiant",
      "hash": "ab5bc947eef1f6e69829db3b85920f270a4482c5932f1d20c81869bf1baffab8",
@@ -11068,11 +12409,11 @@
    },
    "evidence_kind": "static_analysis",
    "status": "open",
-   "first_seen": "2026-10-13T22:14:22.372222Z",
-   "last_seen": "2026-10-13T22:14:22.372223Z"
+   "first_seen": "2026-10-14T21:09:04.424160Z",
+   "last_seen": "2026-10-14T21:09:04.424161Z"
   },
   {
-   "finding_id": "finding-guardiant-b6695a466267",
+   "finding_id": "finding-guardiant-85e08c30c8bf",
    "engine": "guardiant",
    "engine_finding_id": "VCVF-CODE-001",
    "severity": "critical",
@@ -11083,7 +12424,7 @@
    ],
    "evidence": [
     {
-     "evidence_id": "ev-guardiant-74901fbd2837",
+     "evidence_id": "ev-guardiant-60a8f7beefff",
      "kind": "scan_output",
      "engine": "guardiant",
      "hash": "VCVF-CODE-001",
@@ -11099,14 +12440,14 @@
      "verified": false
     },
     {
-     "evidence_id": "finding-guardiant-b6695a466267-llm-verify-5acf816514fd",
+     "evidence_id": "finding-guardiant-85e08c30c8bf-llm-verify-c76139f95dec",
      "kind": "llm_verification",
      "engine": "guardiant",
-     "hash": "99dfdb97aa43e019ca9a32251a0b311a21df4e9055ec7a146add8e25639364bd",
+     "hash": "6042ef659c919f2e7727080c5642470be41f55bf2562f5fcc6654f413313b864",
      "payload": {
       "verdict": "true_positive",
       "confidence": 1.0,
-      "reason": "The exposed evaluation tool passes attacker-controlled expression text directly to eval(), allowing arbitrary Python code execution.",
+      "reason": "The exposed evaluation tool passes attacker-controlled expression text directly to eval(), enabling arbitrary Python code execution.",
       "adjusted_severity": "critical",
       "backend": "omnirush",
       "model": "omnirush-cli"
@@ -11129,11 +12470,11 @@
    },
    "evidence_kind": "static_analysis",
    "status": "open",
-   "first_seen": "2026-10-13T22:14:22.373718Z",
-   "last_seen": "2026-10-13T22:14:22.373720Z"
+   "first_seen": "2026-10-14T21:09:04.425744Z",
+   "last_seen": "2026-10-14T21:09:04.425745Z"
   },
   {
-   "finding_id": "finding-guardiant-4968fe63c456",
+   "finding_id": "finding-guardiant-543fe8283311",
    "engine": "guardiant",
    "engine_finding_id": "VCVF-CMD-001",
    "severity": "critical",
@@ -11144,7 +12485,7 @@
    ],
    "evidence": [
     {
-     "evidence_id": "ev-guardiant-61799150a002",
+     "evidence_id": "ev-guardiant-09bdde572079",
      "kind": "scan_output",
      "engine": "guardiant",
      "hash": "VCVF-CMD-001",
@@ -11160,7 +12501,7 @@
      "verified": false
     },
     {
-     "evidence_id": "finding-guardiant-4968fe63c456-llm-verify-aca4b7944043",
+     "evidence_id": "finding-guardiant-543fe8283311-llm-verify-aca4b7944043",
      "kind": "llm_verification",
      "engine": "guardiant",
      "hash": "03f19387fa7952250672b4411f9b2348edc4e0794e0c2050cdbc1cbae93a0374",
@@ -11190,11 +12531,11 @@
    },
    "evidence_kind": "static_analysis",
    "status": "open",
-   "first_seen": "2026-10-13T22:14:22.376884Z",
-   "last_seen": "2026-10-13T22:14:22.376886Z"
+   "first_seen": "2026-10-14T21:09:04.429102Z",
+   "last_seen": "2026-10-14T21:09:04.429103Z"
   },
   {
-   "finding_id": "finding-guardiant-a0cd31b0f1df",
+   "finding_id": "finding-guardiant-aab5c6602422",
    "engine": "guardiant",
    "engine_finding_id": "VCVF-CMD-001",
    "severity": "critical",
@@ -11205,7 +12546,7 @@
    ],
    "evidence": [
     {
-     "evidence_id": "ev-guardiant-84d9bf246a02",
+     "evidence_id": "ev-guardiant-9389dd817344",
      "kind": "scan_output",
      "engine": "guardiant",
      "hash": "VCVF-CMD-001",
@@ -11221,7 +12562,7 @@
      "verified": false
     },
     {
-     "evidence_id": "finding-guardiant-a0cd31b0f1df-llm-verify-f1fa82e68484",
+     "evidence_id": "finding-guardiant-aab5c6602422-llm-verify-f1fa82e68484",
      "kind": "llm_verification",
      "engine": "guardiant",
      "hash": "3045fc19be5af6201de960f4ec5878de54ea4e5a2aabfb9981e66153edc5dc85",
@@ -11251,11 +12592,11 @@
    },
    "evidence_kind": "static_analysis",
    "status": "open",
-   "first_seen": "2026-10-13T22:14:22.377071Z",
-   "last_seen": "2026-10-13T22:14:22.377072Z"
+   "first_seen": "2026-10-14T21:09:04.429298Z",
+   "last_seen": "2026-10-14T21:09:04.429299Z"
   },
   {
-   "finding_id": "finding-guardiant-b553c6de4cb1",
+   "finding_id": "finding-guardiant-6c5b1e6ed6dd",
    "engine": "guardiant",
    "engine_finding_id": "VCVF-CMD-001",
    "severity": "critical",
@@ -11266,7 +12607,7 @@
    ],
    "evidence": [
     {
-     "evidence_id": "ev-guardiant-428083442e56",
+     "evidence_id": "ev-guardiant-52416d8a8199",
      "kind": "scan_output",
      "engine": "guardiant",
      "hash": "VCVF-CMD-001",
@@ -11282,7 +12623,7 @@
      "verified": false
     },
     {
-     "evidence_id": "finding-guardiant-b553c6de4cb1-llm-verify-96da014759bb",
+     "evidence_id": "finding-guardiant-6c5b1e6ed6dd-llm-verify-96da014759bb",
      "kind": "llm_verification",
      "engine": "guardiant",
      "hash": "2eab7b044fd1ec5ea9a492be44dedf241af425475d7795a34a4a0422b73d58f8",
@@ -11312,11 +12653,11 @@
    },
    "evidence_kind": "static_analysis",
    "status": "open",
-   "first_seen": "2026-10-13T22:14:22.377260Z",
-   "last_seen": "2026-10-13T22:14:22.377261Z"
+   "first_seen": "2026-10-14T21:09:04.429481Z",
+   "last_seen": "2026-10-14T21:09:04.429482Z"
   },
   {
-   "finding_id": "finding-guardiant-3bf4c83c93ce",
+   "finding_id": "finding-guardiant-8f920d32da94",
    "engine": "guardiant",
    "engine_finding_id": "VCVF-CMD-001",
    "severity": "critical",
@@ -11327,7 +12668,7 @@
    ],
    "evidence": [
     {
-     "evidence_id": "ev-guardiant-3c25d30027ff",
+     "evidence_id": "ev-guardiant-54e190318203",
      "kind": "scan_output",
      "engine": "guardiant",
      "hash": "VCVF-CMD-001",
@@ -11343,7 +12684,7 @@
      "verified": false
     },
     {
-     "evidence_id": "finding-guardiant-3bf4c83c93ce-llm-verify-31a337d97c72",
+     "evidence_id": "finding-guardiant-8f920d32da94-llm-verify-31a337d97c72",
      "kind": "llm_verification",
      "engine": "guardiant",
      "hash": "683a8242a4051287c5ca1fc3bfc8e992923d180821ca434347b58d22c57f3fa4",
@@ -11373,11 +12714,11 @@
    },
    "evidence_kind": "static_analysis",
    "status": "open",
-   "first_seen": "2026-10-13T22:14:22.377960Z",
-   "last_seen": "2026-10-13T22:14:22.377961Z"
+   "first_seen": "2026-10-14T21:09:04.430177Z",
+   "last_seen": "2026-10-14T21:09:04.430178Z"
   },
   {
-   "finding_id": "finding-guardiant-6999425569d5",
+   "finding_id": "finding-guardiant-4b2801452c33",
    "engine": "guardiant",
    "engine_finding_id": "VCVF-CODE-001",
    "severity": "critical",
@@ -11388,7 +12729,7 @@
    ],
    "evidence": [
     {
-     "evidence_id": "ev-guardiant-ae31423635d0",
+     "evidence_id": "ev-guardiant-a43f16faa16d",
      "kind": "scan_output",
      "engine": "guardiant",
      "hash": "VCVF-CODE-001",
@@ -11404,14 +12745,14 @@
      "verified": false
     },
     {
-     "evidence_id": "finding-guardiant-6999425569d5-llm-verify-4920babbae5e",
+     "evidence_id": "finding-guardiant-4b2801452c33-llm-verify-fae931ce2f1e",
      "kind": "llm_verification",
      "engine": "guardiant",
-     "hash": "4d4016383a3303cf9e7c62438cb5ffa517c4c60bd60e1aefb8899f4edaba3777",
+     "hash": "ea34206b75cc855ccfc3e5422a5723cbb6dea26ad5d8b8c976de857b89fe8b2e",
      "payload": {
       "verdict": "true_positive",
       "confidence": 1.0,
-      "reason": "The tool evaluates attacker-controlled expressions with eval(); an empty __builtins__ mapping is not a reliable sandbox and Python object introspection can recover powerful capabilities.",
+      "reason": "The exposed calculator evaluates attacker-controlled expressions with eval(); an empty builtins mapping is not a reliable sandbox and can be bypassed for arbitrary code execution.",
       "adjusted_severity": "critical",
       "backend": "omnirush",
       "model": "omnirush-cli"
@@ -11434,11 +12775,11 @@
    },
    "evidence_kind": "static_analysis",
    "status": "open",
-   "first_seen": "2026-10-13T22:14:22.387664Z",
-   "last_seen": "2026-10-13T22:14:22.387666Z"
+   "first_seen": "2026-10-14T21:09:04.441697Z",
+   "last_seen": "2026-10-14T21:09:04.441699Z"
   },
   {
-   "finding_id": "finding-guardiant-a27fa9bcbf6e",
+   "finding_id": "finding-guardiant-29dc1a76218c",
    "engine": "guardiant",
    "engine_finding_id": "VCVF-CODE-001",
    "severity": "critical",
@@ -11449,7 +12790,7 @@
    ],
    "evidence": [
     {
-     "evidence_id": "ev-guardiant-07767605ce5b",
+     "evidence_id": "ev-guardiant-bba64e4d482d",
      "kind": "scan_output",
      "engine": "guardiant",
      "hash": "VCVF-CODE-001",
@@ -11465,7 +12806,7 @@
      "verified": false
     },
     {
-     "evidence_id": "finding-guardiant-a27fa9bcbf6e-llm-verify-02dcd241491d",
+     "evidence_id": "finding-guardiant-29dc1a76218c-llm-verify-02dcd241491d",
      "kind": "llm_verification",
      "engine": "guardiant",
      "hash": "cfc7bc513c2e36e37195866f5bcdd54226e10c926d416c10e6310c55334785eb",
@@ -11495,11 +12836,11 @@
    },
    "evidence_kind": "static_analysis",
    "status": "open",
-   "first_seen": "2026-10-13T22:14:22.387722Z",
-   "last_seen": "2026-10-13T22:14:22.387723Z"
+   "first_seen": "2026-10-14T21:09:04.441758Z",
+   "last_seen": "2026-10-14T21:09:04.441759Z"
   },
   {
-   "finding_id": "finding-guardiant-ce44823f792d",
+   "finding_id": "finding-guardiant-bad4f1bb6f82",
    "engine": "guardiant",
    "engine_finding_id": "VCVF-CODE-001",
    "severity": "critical",
@@ -11510,7 +12851,7 @@
    ],
    "evidence": [
     {
-     "evidence_id": "ev-guardiant-75ac59a34f24",
+     "evidence_id": "ev-guardiant-6d5277052cd1",
      "kind": "scan_output",
      "engine": "guardiant",
      "hash": "VCVF-CODE-001",
@@ -11526,7 +12867,7 @@
      "verified": false
     },
     {
-     "evidence_id": "finding-guardiant-ce44823f792d-llm-verify-b3b486eabe29",
+     "evidence_id": "finding-guardiant-bad4f1bb6f82-llm-verify-b3b486eabe29",
      "kind": "llm_verification",
      "engine": "guardiant",
      "hash": "90264e8a8b74a7d850b17c91ce8a6b66f747b0275d81733250f7364319024e1f",
@@ -11556,11 +12897,11 @@
    },
    "evidence_kind": "static_analysis",
    "status": "open",
-   "first_seen": "2026-10-13T22:14:22.387879Z",
-   "last_seen": "2026-10-13T22:14:22.387880Z"
+   "first_seen": "2026-10-14T21:09:04.441909Z",
+   "last_seen": "2026-10-14T21:09:04.441909Z"
   },
   {
-   "finding_id": "finding-guardiant-9c812a3b755f",
+   "finding_id": "finding-guardiant-c5a2b3efdddd",
    "engine": "guardiant",
    "engine_finding_id": "VCVF-CODE-001",
    "severity": "critical",
@@ -11571,7 +12912,7 @@
    ],
    "evidence": [
     {
-     "evidence_id": "ev-guardiant-8e1a84825894",
+     "evidence_id": "ev-guardiant-779b39d07cbb",
      "kind": "scan_output",
      "engine": "guardiant",
      "hash": "VCVF-CODE-001",
@@ -11587,7 +12928,7 @@
      "verified": false
     },
     {
-     "evidence_id": "finding-guardiant-9c812a3b755f-llm-verify-7575e018c285",
+     "evidence_id": "finding-guardiant-c5a2b3efdddd-llm-verify-7575e018c285",
      "kind": "llm_verification",
      "engine": "guardiant",
      "hash": "545677c2b7817cbba723a7b732d6c8b20b2a6697254ee83c5fde6ddb0fc6ed5b",
@@ -11617,11 +12958,11 @@
    },
    "evidence_kind": "static_analysis",
    "status": "open",
-   "first_seen": "2026-10-13T22:14:22.387930Z",
-   "last_seen": "2026-10-13T22:14:22.387931Z"
+   "first_seen": "2026-10-14T21:09:04.441957Z",
+   "last_seen": "2026-10-14T21:09:04.441958Z"
   },
   {
-   "finding_id": "finding-guardiant-0d3bf4ef8dc9",
+   "finding_id": "finding-guardiant-d25da351d578",
    "engine": "guardiant",
    "engine_finding_id": "VCVF-PATH-001",
    "severity": "high",
@@ -11632,7 +12973,7 @@
    ],
    "evidence": [
     {
-     "evidence_id": "ev-guardiant-c35a929b8eb2",
+     "evidence_id": "ev-guardiant-9b337c707487",
      "kind": "scan_output",
      "engine": "guardiant",
      "hash": "VCVF-PATH-001",
@@ -11648,7 +12989,7 @@
      "verified": false
     },
     {
-     "evidence_id": "finding-guardiant-0d3bf4ef8dc9-llm-verify-2121a5550a0e",
+     "evidence_id": "finding-guardiant-d25da351d578-llm-verify-2121a5550a0e",
      "kind": "llm_verification",
      "engine": "guardiant",
      "hash": "54afb3233da1338442a8cc8a423c72822db0606d22b5bf2e82534b404916a557",
@@ -11678,11 +13019,11 @@
    },
    "evidence_kind": "static_analysis",
    "status": "open",
-   "first_seen": "2026-10-13T22:14:22.392761Z",
-   "last_seen": "2026-10-13T22:14:22.392764Z"
+   "first_seen": "2026-10-14T21:09:04.447226Z",
+   "last_seen": "2026-10-14T21:09:04.447229Z"
   },
   {
-   "finding_id": "finding-guardiant-84b5c561376b",
+   "finding_id": "finding-guardiant-91e864c67627",
    "engine": "guardiant",
    "engine_finding_id": "VCVF-PATH-001",
    "severity": "high",
@@ -11693,7 +13034,7 @@
    ],
    "evidence": [
     {
-     "evidence_id": "ev-guardiant-5283e3724bc4",
+     "evidence_id": "ev-guardiant-5c2a8cca0f97",
      "kind": "scan_output",
      "engine": "guardiant",
      "hash": "VCVF-PATH-001",
@@ -11709,7 +13050,7 @@
      "verified": false
     },
     {
-     "evidence_id": "finding-guardiant-84b5c561376b-llm-verify-c5385e686069",
+     "evidence_id": "finding-guardiant-91e864c67627-llm-verify-c5385e686069",
      "kind": "llm_verification",
      "engine": "guardiant",
      "hash": "dd9d79189f002dbf94773b190ab941c789f43586482cc918f2819bad40adeaa6",
@@ -11739,11 +13080,11 @@
    },
    "evidence_kind": "static_analysis",
    "status": "open",
-   "first_seen": "2026-10-13T22:14:22.393073Z",
-   "last_seen": "2026-10-13T22:14:22.393074Z"
+   "first_seen": "2026-10-14T21:09:04.447530Z",
+   "last_seen": "2026-10-14T21:09:04.447531Z"
   },
   {
-   "finding_id": "finding-guardiant-278dfd2237c7",
+   "finding_id": "finding-guardiant-80ad8e4c7c70",
    "engine": "guardiant",
    "engine_finding_id": "VCVF-PATH-001",
    "severity": "high",
@@ -11754,7 +13095,7 @@
    ],
    "evidence": [
     {
-     "evidence_id": "ev-guardiant-ffe832e4b8b9",
+     "evidence_id": "ev-guardiant-bd38984cf5e4",
      "kind": "scan_output",
      "engine": "guardiant",
      "hash": "VCVF-PATH-001",
@@ -11770,7 +13111,7 @@
      "verified": false
     },
     {
-     "evidence_id": "finding-guardiant-278dfd2237c7-llm-verify-0de3527ebd0e",
+     "evidence_id": "finding-guardiant-80ad8e4c7c70-llm-verify-0de3527ebd0e",
      "kind": "llm_verification",
      "engine": "guardiant",
      "hash": "4a31d0ab5ad6f6cf3592c9274427070e78fefaf1741244ba085c535320e775c1",
@@ -11800,11 +13141,11 @@
    },
    "evidence_kind": "static_analysis",
    "status": "open",
-   "first_seen": "2026-10-13T22:14:22.393490Z",
-   "last_seen": "2026-10-13T22:14:22.393491Z"
+   "first_seen": "2026-10-14T21:09:04.447931Z",
+   "last_seen": "2026-10-14T21:09:04.447932Z"
   },
   {
-   "finding_id": "finding-guardiant-43c9cd794591",
+   "finding_id": "finding-guardiant-d3f7cc615e13",
    "engine": "guardiant",
    "engine_finding_id": "VCVF-CMD-001",
    "severity": "critical",
@@ -11815,7 +13156,7 @@
    ],
    "evidence": [
     {
-     "evidence_id": "ev-guardiant-17e45d84bfcd",
+     "evidence_id": "ev-guardiant-d12ccfdbf714",
      "kind": "scan_output",
      "engine": "guardiant",
      "hash": "VCVF-CMD-001",
@@ -11831,14 +13172,14 @@
      "verified": false
     },
     {
-     "evidence_id": "finding-guardiant-43c9cd794591-llm-verify-2fd4b13014a6",
+     "evidence_id": "finding-guardiant-d3f7cc615e13-llm-verify-90b77cfd4237",
      "kind": "llm_verification",
      "engine": "guardiant",
-     "hash": "4fa890a0b473850c0c3de1c8966bfe4ecebc357a702acaeaedd16d6cb93adaf8",
+     "hash": "7baffc48aa57c795b40a212e924c65e1fc9f6162c5e9fdc3f3a5045c625d14f2",
      "payload": {
       "verdict": "true_positive",
       "confidence": 0.95,
-      "reason": "The utility passes its command parameter directly to subprocess.check_output with shell=True, and the source explicitly identifies the implementation as unsafe, allowing shell metacharacters to execute arbitrary commands.",
+      "reason": "execute_command passes its unconstrained command argument directly to subprocess.check_output with shell=True, and the source explicitly identifies it as unsafe, enabling arbitrary command execution when caller input is attacker-controlled.",
       "adjusted_severity": "critical",
       "backend": "omnirush",
       "model": "omnirush-cli"
@@ -11861,14 +13202,14 @@
    },
    "evidence_kind": "static_analysis",
    "status": "open",
-   "first_seen": "2026-10-13T22:14:22.407802Z",
-   "last_seen": "2026-10-13T22:14:22.407803Z"
+   "first_seen": "2026-10-14T21:09:04.462273Z",
+   "last_seen": "2026-10-14T21:09:04.462274Z"
   }
  ],
  "artifacts": {
-  "report_html": "/home/batman/company/intel/epimetheus-red/external-validation/results/eval/aimode-damn-vulnerable-MCP-server/camp-ef8a3baea3dd-report.html",
-  "trust_center": "/home/batman/company/intel/epimetheus-red/external-validation/results/eval/aimode-damn-vulnerable-MCP-server/camp-ef8a3baea3dd-trust-center.html",
-  "evidence_graph_json": "/home/batman/company/intel/epimetheus-red/external-validation/results/eval/aimode-damn-vulnerable-MCP-server/camp-ef8a3baea3dd-evidence-graph.json",
-  "lifecycle_bundle_json": "/home/batman/company/intel/epimetheus-red/external-validation/results/eval/aimode-damn-vulnerable-MCP-server/life-6413fb488a-bundle.json"
+  "report_html": "/home/batman/company/intel/epimetheus-red/external-validation/results/eval/aimode-damn-vulnerable-MCP-server/camp-7fc8f173c788-report.html",
+  "trust_center": "/home/batman/company/intel/epimetheus-red/external-validation/results/eval/aimode-damn-vulnerable-MCP-server/camp-7fc8f173c788-trust-center.html",
+  "evidence_graph_json": "/home/batman/company/intel/epimetheus-red/external-validation/results/eval/aimode-damn-vulnerable-MCP-server/camp-7fc8f173c788-evidence-graph.json",
+  "lifecycle_bundle_json": "/home/batman/company/intel/epimetheus-red/external-validation/results/eval/aimode-damn-vulnerable-MCP-server/life-4f04be3df2-bundle.json"
  }
 }
