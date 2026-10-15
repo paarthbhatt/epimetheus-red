@@ -67,13 +67,19 @@ def test_fixture_lines_map_to_findings_and_safe_command(monkeypatch, tmp_path: P
     command, kwargs = calls[0]
     assert command[:2] == [str(binaries_dir / "nuclei"), "-u"]
     assert command[2] == "https://target.example"
-    assert "-json" in command
+    assert "-jsonl" in command
     assert "-silent" in command
     assert command[command.index("-etags") + 1] == "dos,intrusive"
     assert command[command.index("-timeout") + 1] == "120"
     assert command[command.index("-rate-limit") + 1] == "17"
     assert command[command.index("-exclude-severity") + 1] == "info"
-    assert kwargs["timeout"] == 120
+    # Interactsh is disabled: no out-of-band callbacks to third-party servers.
+    assert "-ni" in command
+    # Bounded, high-signal template set (a full template sweep is a separate DAST phase).
+    assert command[command.index("-tags") + 1] == "cve,exposure,misconfig,default-login,takeover"
+    # Overall scan budget is generous by default: a full run at low rate-limit
+    # cannot finish inside a 2-minute cap (live regression on 2026-10-15).
+    assert kwargs["timeout"] == 600
 
 
 def test_info_findings_are_kept_when_policy_allows_them(monkeypatch, tmp_path: Path) -> None:
@@ -112,3 +118,21 @@ def test_missing_binary_returns_empty_and_records_degraded_reason() -> None:
     assert findings == []
     assert policy.degraded_reasons
     assert "nuclei" in policy.degraded_reasons[0].lower()
+
+
+def test_nonzero_nuclei_exit_is_recorded_while_parsing_partial_output(monkeypatch, tmp_path) -> None:
+    def fake_run(command, **kwargs):
+        return subprocess.CompletedProcess(
+            command,
+            3,
+            stdout=FIXTURE.read_text(),
+            stderr="fixture nuclei failure",
+        )
+
+    monkeypatch.setattr(nuclei.subprocess, "run", fake_run)
+    policy = _policy()
+
+    findings = asyncio.run(nuclei.scan("https://target.example", policy, _binary_dir(tmp_path)))
+
+    assert findings
+    assert "Nuclei exited 3: fixture nuclei failure" in policy.degraded_reasons

@@ -395,6 +395,7 @@ async def run(
     report_path.parent.mkdir(parents=True, exist_ok=True)
     report = {
         "endpoint": endpoint,
+        "url": endpoint,
         "phases_completed": phases_completed,
         "tools_run": tools_run,
         "candidate_count": len(findings),

@@ -142,6 +142,9 @@ def _command(target_url: str, policy: Any, binaries_dir: Path) -> list[str]:
         "-silent",
         "-etags",
         "dos,intrusive",
+        "-ni",  # never phone out-of-band interactsh callbacks to third parties
+        "-tags",
+        "cve,exposure,misconfig,default-login,takeover",  # bounded, high-signal set
         "-timeout",
         "120",
         "-rate-limit",
@@ -160,11 +163,15 @@ async def scan(target_url: str, policy: Any, binaries_dir: Path = DEFAULT_BINARI
         return []
 
     try:
+        scan_timeout = int(float(_value(policy, "nuclei_timeout_s", 600)))
+    except (TypeError, ValueError):
+        scan_timeout = 600
+    try:
         completed = subprocess.run(
             _command(target_url, policy, binaries_dir),
             capture_output=True,
             text=True,
-            timeout=120,
+            timeout=scan_timeout,
             check=False,
         )
     except (FileNotFoundError, OSError, subprocess.TimeoutExpired) as exc:
