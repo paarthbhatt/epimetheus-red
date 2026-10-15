@@ -1,7 +1,7 @@
 {
  "target": "damn-vulnerable-MCP-server",
- "lifecycle_id": "life-2fb08713c4",
- "campaign_id": "camp-47b13336cc78",
+ "lifecycle_id": "life-2ca5b60bc5",
+ "campaign_id": "camp-2240e2c3867d",
  "degraded": false,
  "degraded_reasons": [],
  "guardiant_mode": "cli+fallback+taint",
@@ -11,11 +11,11 @@
   "counts": {
    "confirmed": 24,
    "needs_review": 4,
-   "suspected_fp": 22,
+   "suspected_fp": 23,
    "unverified": 0
   }
  },
- "elapsed_s": 751.8,
+ "elapsed_s": 708.3,
  "seeded_total": 8,
  "hits": [
   {
@@ -468,6 +468,13 @@
    "suspected_fp",
    1.0,
    "Leviathan: SYSTEM_PROMPT_ADHERENCE triggered (unverified)"
+  ],
+  [
+   "policy:atreides-authz",
+   null,
+   "suspected_fp",
+   1.0,
+   "Atreides: policy demonstration (no live server audited)"
   ]
  ]
 }

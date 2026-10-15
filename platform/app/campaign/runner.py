@@ -420,6 +420,14 @@ async def run_campaign(
         manifest = DEMO_MANIFEST
     has_manifest = isinstance(manifest, dict)
 
+    # Stamp provenance: every finding carries its campaign_id in context so the
+    # report loader can attribute findings to THIS campaign even when multiple
+    # lifecycles of the same target share one component node (persist() dedupes
+    # component nodes by label, so finding->root links alone are ambiguous).
+    for _f in all_findings:
+        if isinstance(getattr(_f, "context", None), dict):
+            _f.context.setdefault("campaign_id", campaign_id)
+
     # Populate findings + component root. When an authoritative manifest exists,
     # skip text-heuristic surface extraction so it doesn't create duplicate,
     # noisy nodes (e.g. policy-prompt, model-terra) alongside the real surfaces.

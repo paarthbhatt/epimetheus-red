@@ -441,6 +441,45 @@ def precision_stats(findings: list[Finding]) -> dict[str, int]:
     return stats
 
 
+class EmptyReportError(RuntimeError):
+    """Raised when a report would render from an empty/zeroed campaign state.
+
+    Publication gate 0: a report that would show '0 findings / posture 100'
+    for a campaign that actually has findings (or a posture of 100 while the
+    campaign summary carries critical/high findings) is a rendering failure,
+    not a report. Refuse to render rather than ship a misleading artifact.
+    """
+
+
+def assert_renderable(
+    findings: list[Finding],
+    campaign_summary: dict[str, Any] | None = None,
+    *,
+    allow_empty: bool = False,
+) -> None:
+    """Gate 0 + 2: refuse to render a report from inconsistent or empty state.
+
+    allow_empty exists ONLY for internal diagnostics/tests that deliberately
+    exercise the empty-state rendering path; publication paths must never
+    set it.
+    """
+    if not findings:
+        if allow_empty:
+            return
+        raise EmptyReportError(
+            "report would render zero findings — refusing (gate 0: no empty render)"
+        )
+    if campaign_summary:
+        # Gate 2 half-check at render time: if the summary recorded engines_run,
+        # a posture of 100 with critical/high findings present is inconsistent.
+        summary_findings = int(campaign_summary.get("findings", 0) or 0)
+        if summary_findings and len(findings) != summary_findings:
+            raise EmptyReportError(
+                f"rendered findings ({len(findings)}) != summary count "
+                f"({summary_findings}) — refusing (gate 1: bundle-vs-report)"
+            )
+
+
 def _attestation_lines(
     campaign_summary: dict[str, Any] | None,
 ) -> tuple[list[str], list[str]]:
@@ -876,8 +915,12 @@ def build_html_report(
     campaign_summary: dict[str, Any] | None = None,
     confirmed_only: bool = False,
     retest_note: str | None = None,
+    allow_empty: bool = False,
 ) -> str:
-    """Generate the branded, print-ready HTML assessment report for a campaign."""
+    """Generate the branded, print-ready HTML assessment report for a campaign.
+
+    allow_empty: internal/testing only — publication paths must never set it.
+    """
     ctx = _report_context(
         campaign_id,
         client=client,
@@ -895,6 +938,8 @@ def build_html_report(
         ctx["findings"] = [f for f in ctx["findings"] if f.finding_id not in _ids]
         suspected = []
     ctx["suspected_findings"] = suspected
+    # Publication gate 0/1: refuse to render a zeroed or inconsistent report.
+    assert_renderable(ctx["findings"], campaign_summary, allow_empty=allow_empty)
     ctx["campaign_summary"] = campaign_summary
     ctx["retest_note"] = retest_note
     ctx["precision_stats"] = precision_stats(ctx["findings"])

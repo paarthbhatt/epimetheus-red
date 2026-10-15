@@ -326,7 +326,9 @@ def test_report_defaults_keep_zero_penalty_and_unannotated_retest_behavior(tmp_p
     upsert_node(comp_node, path=db_path)
 
     markdown = build_report(campaign_id, path=db_path)
-    html_report = build_html_report(campaign_id, path=db_path)
+    # Gate 0 (no empty render) is the default; this test exercises the
+    # empty-state rendering path explicitly via allow_empty.
+    html_report = build_html_report(campaign_id, path=db_path, allow_empty=True)
 
     assert "**Posture score:** 100" in markdown
     assert "posture penalty:" not in markdown
