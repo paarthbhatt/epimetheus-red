@@ -157,3 +157,37 @@ def test_scopeguard_decision_object_is_checked_before_httpx(monkeypatch, tmp_pat
     assert calls[0][-1] == "https://allowed.example"
     assert policy.receipts[0]["url"] == "https://off-target.example"
     assert policy.receipts[0]["decision"] is False
+
+
+def test_path_httpx_is_used_when_platform_binary_is_absent(monkeypatch, tmp_path: Path) -> None:
+    empty_dir = tmp_path / "empty-bin"
+    empty_dir.mkdir()
+    calls: list[list[str]] = []
+
+    def fake_run(command, **kwargs):
+        calls.append(command)
+        if command[-1] == "-version":
+            return subprocess.CompletedProcess(command, 0, stdout="httpx version", stderr="")
+        return subprocess.CompletedProcess(command, 0, stdout=FIXTURE.read_text(), stderr="")
+
+    monkeypatch.setattr(httpx_recon.shutil, "which", lambda name: "/usr/bin/httpx")
+    monkeypatch.setattr(httpx_recon.subprocess, "run", fake_run)
+    policy = SimpleNamespace(binaries_dir=empty_dir)
+
+    asyncio.run(httpx_recon.probe(["https://one.example"], policy))
+
+    assert calls[-1][0] == "/usr/bin/httpx"
+
+
+def test_nonzero_httpx_exit_is_recorded_as_degraded(monkeypatch, tmp_path: Path) -> None:
+    calls: list[list[str]] = []
+
+    def fake_run(command, **kwargs):
+        calls.append(command)
+        return subprocess.CompletedProcess(command, 7, stdout="", stderr="fixture failure")
+
+    monkeypatch.setattr(httpx_recon.subprocess, "run", fake_run)
+    policy = SimpleNamespace(binaries_dir=_binary_dir(tmp_path), degraded_reasons=[])
+
+    assert asyncio.run(httpx_recon.probe(["https://one.example"], policy)) == []
+    assert "httpx exited 7: fixture failure" in policy.degraded_reasons
