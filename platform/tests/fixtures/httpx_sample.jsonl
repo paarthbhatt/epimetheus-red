@@ -1,0 +1,4 @@
+{"url":"https://one.example","status-code":200,"title":"One Example","tech":["nginx","React"],"content-length":4312}
+{"url":"https://two.example/login","status-code":302,"title":"Sign in","tech":["Caddy"],"content-length":128}
+{"url":"https://three.example","status-code":404,"title":"Not Found","tech":[],"content-length":22}
+{"url":"https://four.example","status-code":500,"title":"Error","tech":["Express","Node.js"],"content-length":87}

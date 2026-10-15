@@ -1,0 +1,13 @@
+[
+  ["original"],
+  ["https://example.com/home"],
+  ["https://example.com/api/v1/users"],
+  ["https://example.com/api/v1/users"],
+  ["https://example.com/graphql?query=users"],
+  ["https://example.com/internal/metrics"],
+  ["https://example.com/debug/status"],
+  ["https://example.com/admin/users"],
+  ["https://example.com/auth/login"],
+  ["https://example.com/users/123"],
+  ["https://evil.example.net/admin/evil"]
+]
