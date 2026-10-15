@@ -61,3 +61,6 @@ external-validation/targets/
 external-validation/eval-suite/targets/
 .vercel
 .prowl/
+
+# omnirush in-project wave orders (local only)
+.waves/

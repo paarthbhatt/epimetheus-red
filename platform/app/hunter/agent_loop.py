@@ -7,6 +7,7 @@ import json
 import re
 from dataclasses import dataclass
 from pathlib import Path
+from types import SimpleNamespace
 from typing import Any, Mapping
 from urllib.parse import urlsplit
 
@@ -19,6 +20,12 @@ _HEADINGS = re.compile(r"^## PHASE (\d+)\b", re.MULTILINE)
 _TARGET_KEYS = frozenset({"url", "urls", "target", "targets", "endpoint", "endpoints", "uri"})
 class LoopLimitError(RuntimeError):
     pass
+
+
+class ScopeDeniedError(RuntimeError):
+    """Raised when a URL fails Hunter's hard scope guard."""
+
+
 @dataclass(frozen=True)
 class CycleResult:
     done: bool
@@ -227,3 +234,172 @@ class HunterAgent:
             if result.done:
                 return result
         raise LoopLimitError(f"{_phase(ctx)} exceeded {MAX_CYCLES_PER_PHASE} cycles")
+
+
+def _hunter_host(endpoint: str) -> str:
+    parsed = urlsplit(endpoint)
+    if parsed.scheme.lower() not in {"http", "https"} or not parsed.netloc or not parsed.hostname:
+        raise ValueError("Hunter endpoint must be an absolute HTTP(S) URL")
+    return parsed.hostname
+
+
+def _scope_detail(guard: Any, endpoint: str, decision: Any) -> dict[str, Any]:
+    recorder = getattr(guard, "receipt", None)
+    if callable(recorder):
+        detail = recorder(endpoint, decision)
+        if isinstance(detail, Mapping):
+            return dict(detail)
+    return {
+        "url": endpoint,
+        "decision": bool(getattr(decision, "allowed", decision)),
+        "reason": str(getattr(decision, "reason", decision)),
+    }
+
+
+async def run(
+    endpoint: str,
+    *,
+    out_dir: str | Path = "reports/hunter",
+    scope_policy: Any | None = None,
+    scope_guard: Any | None = None,
+    binaries_dir: str | Path | None = None,
+    detailed: bool = False,
+) -> list[Any] | dict[str, Any]:
+    """Run the bounded URL Hunter entry point.
+
+    The campaign runner consumes the default list-of-Finding result. The CLI
+    requests ``detailed=True`` for the operator summary and standalone report.
+    All network-capable adapters are imported lazily so scope denial and
+    ``--help`` remain safe and deterministic.
+    """
+    host = _hunter_host(endpoint)
+    from .plan import make_plan
+    from .receipts import Receipt, ReceiptKind
+    from .scope_guard import ScopeGuard, ScopePolicy
+    from .state_machine import HunterContext, HunterState, PhaseError
+
+    if scope_guard is None:
+        if scope_policy is None:
+            scope_policy = ScopePolicy(
+                allowed_hosts={host},
+                allowed_schemes={"http", "https"},
+                include_subdomains=True,
+            )
+        scope_guard = ScopeGuard(scope_policy)
+
+    context = HunterContext(target=endpoint, scope_policy=scope_guard)
+    phase_receipts = {state.value: 0 for state in HunterState}
+    phases_completed: list[str] = []
+
+    def record(phase: HunterState, kind: ReceiptKind, detail: Any) -> None:
+        context.receipts.append(Receipt(kind, detail))
+        phase_receipts[phase.value] += 1
+
+    decision = scope_guard.check(endpoint)
+    if not getattr(decision, "allowed", decision):
+        detail = _scope_detail(scope_guard, endpoint, decision)
+        record(HunterState.H0_SCOPE, ReceiptKind.SCOPE_DENIED, detail)
+        raise ScopeDeniedError(str(detail.get("reason") or "SCOPE DENIED"))
+    if hasattr(scope_guard, "acquire") and not scope_guard.acquire(host):
+        detail = {
+            "url": endpoint,
+            "decision": False,
+            "reason": "SCOPE DENIED: rate limit exhausted",
+        }
+        record(HunterState.H0_SCOPE, ReceiptKind.SCOPE_DENIED, detail)
+        raise ScopeDeniedError(detail["reason"])
+
+    record(HunterState.H0_SCOPE, ReceiptKind.SCOPE_OK, _scope_detail(scope_guard, endpoint, decision))
+    context.transition(HunterState.H1_PASSIVE)
+    phases_completed.extend((HunterState.H0_SCOPE.value, HunterState.H1_PASSIVE.value))
+
+    binary_path = Path(binaries_dir) if binaries_dir is not None else Path(__file__).resolve().parents[2] / "bin"
+    policy = SimpleNamespace(
+        scope_guard=scope_guard,
+        binaries_dir=binary_path,
+        rate_limit=150,
+        allow_info=False,
+        degraded_reasons=[],
+        receipts=[],
+    )
+    tools_run: list[str] = []
+    findings: list[Any] = []
+
+    # H2: a scope-approved live probe. The adapter is fixture-testable and
+    # degrades to an empty result when the bundled binary is unavailable.
+    context.transition(HunterState.H2_ACTIVE)
+    phases_completed.append(HunterState.H2_ACTIVE.value)
+    from .adapters import httpx_recon
+
+    tools_run.append("httpx")
+    recon = await httpx_recon.probe([endpoint], policy)
+    record(HunterState.H2_ACTIVE, ReceiptKind.PROBE, {
+        "tool": "httpx",
+        "target": endpoint,
+        "records": len(recon),
+    })
+    context.transition(HunterState.H3_SURFACE)
+    phases_completed.append(HunterState.H3_SURFACE.value)
+
+    # H4: select one methodology vector and scan for candidates. Nuclei maps
+    # its output directly into the platform Finding/Evidence contract.
+    plan = make_plan({"types": ["web_api_endpoint"]})
+    context.phase_outputs["plan"] = plan.to_dict()
+    context.transition(HunterState.H4_HUNT)
+    phases_completed.append(HunterState.H4_HUNT.value)
+    from .adapters import nuclei
+
+    tools_run.append("nuclei")
+    findings = await nuclei.scan(endpoint, policy, binary_path)
+    for finding in findings:
+        if isinstance(getattr(finding, "context", None), dict):
+            finding.context.setdefault("hunter_candidate", True)
+            finding.context.setdefault("hunter_vector", plan.primary_vector)
+        context.findings_so_far.append(finding)
+        record(HunterState.H4_HUNT, ReceiptKind.EVIDENCE, {
+            "finding_id": getattr(finding, "finding_id", ""),
+            "candidate": True,
+        })
+
+    # Advance only when the existing methodology gates pass. In particular,
+    # authz candidates without two principals remain candidates for review.
+    for state in (HunterState.H5_CHAIN, HunterState.H6_POC, HunterState.H7_REPORT):
+        try:
+            context.transition(state)
+        except PhaseError:
+            break
+        phases_completed.append(state.value)
+
+    confirmed_count = sum(
+        1
+        for finding in findings
+        if isinstance(getattr(finding, "context", None), dict)
+        and (finding.context.get("verification") or {}).get("status") == "confirmed"
+    )
+    report_path = Path(out_dir) / "hunter-report.json"
+    report_path.parent.mkdir(parents=True, exist_ok=True)
+    report = {
+        "endpoint": endpoint,
+        "phases_completed": phases_completed,
+        "tools_run": tools_run,
+        "candidate_count": len(findings),
+        "confirmed_count": confirmed_count,
+        "per_phase_receipts": phase_receipts,
+        "degraded_reasons": list(policy.degraded_reasons),
+        "findings": [
+            finding.model_dump(mode="json") if hasattr(finding, "model_dump") else finding
+            for finding in findings
+        ],
+    }
+    report_path.write_text(json.dumps(report, indent=2, default=str), encoding="utf-8")
+
+    if not detailed:
+        return findings
+    return {
+        **report,
+        "receipts_by_phase": phase_receipts,
+        "report_path": str(report_path),
+    }
+
+
+run_hunter = run

@@ -26,6 +26,7 @@ import json
 import uuid
 from pathlib import Path
 from typing import Any
+from urllib.parse import urlsplit
 
 try:
     from app.campaign.runner import run_campaign
@@ -56,7 +57,7 @@ except ImportError:  # pragma: no cover - flat-package fallback
     from regression.detector import compute_posture_score
     from schema.models import Finding
 
-ENGINES = ("guardiant", "atreides", "entropy", "leviathan", "agentyc")
+ENGINES = ("guardiant", "hunter", "atreides", "entropy", "leviathan", "agentyc")
 
 
 class AIModePolicyError(RuntimeError):
@@ -66,6 +67,25 @@ class AIModePolicyError(RuntimeError):
 def _is_http_mcp_url(url: str) -> bool:
     lowered = str(url).lower()
     return "/mcp" in lowered or lowered.endswith("/sse") or ".mcp." in lowered
+
+
+def _is_web_endpoint(endpoint: Any) -> bool:
+    if not isinstance(endpoint, str):
+        return False
+    parsed = urlsplit(endpoint)
+    return parsed.scheme.lower() in {"http", "https"} and bool(parsed.netloc)
+
+
+def _has_mcp_surface(target: dict[str, Any], surface: dict[str, Any] | None) -> bool:
+    """Return whether the target already names an MCP surface."""
+    if any(target.get(key) for key in ("mcp", "mcp_config", "mcp_tools", "tools", "actions", "atreides")):
+        return True
+    if isinstance(target.get("mcp_server"), dict):
+        return True
+    endpoint = target.get("endpoint")
+    if endpoint and _is_http_mcp_url(str(endpoint)):
+        return True
+    return bool(surface and (surface.get("mcp_servers") or surface.get("tools")))
 
 
 def _load_trace_file(trace_file: str) -> Any:
@@ -112,6 +132,7 @@ def classify_target(
     endpoint = target.get("endpoint")
     mcp_server = isinstance(target.get("mcp_server"), dict)
     has_trace = bool(target.get("trace"))
+    has_mcp_surface = _has_mcp_surface(target, surface)
 
     types: list[str] = []
     if repo:
@@ -150,6 +171,13 @@ def classify_target(
         engines["atreides"] = "MCP tool surface discovered in repo manifest"
     else:
         skipped["atreides"] = "atreides requires mcp_command or an MCP-over-HTTP surface; none provided"
+
+    # Hunter: live web reconnaissance and candidate scanning. MCP surfaces have
+    # their own authorization engine and must not be double-routed here.
+    if _is_web_endpoint(endpoint) and not has_mcp_surface:
+        engines["hunter"] = "live web endpoint provided; Hunter runs recon + candidate scanning"
+    else:
+        skipped["hunter"] = "hunter requires a live HTTP(S) web endpoint without an MCP surface; none provided"
 
     # Entropy: prompt-injection engine — needs a live or stdio LLM-backed
     # surface to actually send probes to.
