@@ -24,6 +24,7 @@ class Severity(str, enum.Enum):
 
 class Engine(str, enum.Enum):
     GUARDIANT = "guardiant"      # code security
+    HUNTER = "hunter"            # URL reconnaissance and vulnerability candidates
     ENTROPY = "entropy"          # prompt-injection / LLM interaction
     LEVIATHAN = "leviathan"      # adversarial red-team
     ATREIDES = "atreides"        # MCP / tool authorization
