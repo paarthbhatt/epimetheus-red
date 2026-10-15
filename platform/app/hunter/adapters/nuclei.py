@@ -148,7 +148,10 @@ def _command(target_url: str, policy: Any, binaries_dir: Path) -> list[str]:
         "-timeout",
         "120",
         "-rate-limit",
-        str(_value(policy, "rate_limit", _value(policy, "rate_limit_rps", 150))),
+        # Scanner rate is separate from the polite probe budget: a template sweep
+        # needs real throughput or it never finishes (live regression 2026-10-15:
+        # rate_limit=1 -> 600s budget exhausted with no result).
+        str(_value(policy, "nuclei_rate_limit", 50)),
     ]
     if not _allows_info(policy):
         command.extend(["-exclude-severity", "info"])

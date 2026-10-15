@@ -71,7 +71,7 @@ def test_fixture_lines_map_to_findings_and_safe_command(monkeypatch, tmp_path: P
     assert "-silent" in command
     assert command[command.index("-etags") + 1] == "dos,intrusive"
     assert command[command.index("-timeout") + 1] == "120"
-    assert command[command.index("-rate-limit") + 1] == "17"
+    assert command[command.index("-rate-limit") + 1] == "50"
     assert command[command.index("-exclude-severity") + 1] == "info"
     # Interactsh is disabled: no out-of-band callbacks to third-party servers.
     assert "-ni" in command
