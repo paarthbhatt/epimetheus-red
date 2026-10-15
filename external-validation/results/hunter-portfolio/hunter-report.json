@@ -1,0 +1,34 @@
+{
+  "endpoint": "https://www.parthbhatt.tech",
+  "url": "https://www.parthbhatt.tech",
+  "phases_completed": [
+    "H0-Scope",
+    "H1-Passive",
+    "H2-Active",
+    "H3-Surface",
+    "H4-Hunt",
+    "H5-Chain",
+    "H6-PoC",
+    "H7-Report"
+  ],
+  "tools_run": [
+    "httpx",
+    "nuclei"
+  ],
+  "candidate_count": 0,
+  "confirmed_count": 0,
+  "per_phase_receipts": {
+    "H0-Scope": 1,
+    "H1-Passive": 0,
+    "H2-Active": 1,
+    "H3-Surface": 0,
+    "H4-Hunt": 0,
+    "H5-Chain": 0,
+    "H6-PoC": 0,
+    "H7-Report": 0
+  },
+  "degraded_reasons": [],
+  "status": "completed",
+  "block_reason": null,
+  "findings": []
+}
