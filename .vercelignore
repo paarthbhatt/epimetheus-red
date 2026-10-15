@@ -1,0 +1,10 @@
+.prowl
+.prowl/
+**/*.db
+**/*.db-journal
+platform/data/
+external-validation/targets/
+external-validation/eval-suite/targets/
+engines/Guardiant/node_modules/
+node_modules/
+.git

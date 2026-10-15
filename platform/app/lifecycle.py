@@ -323,6 +323,19 @@ async def run_lifecycle(
             surface = discover_surface(repo_path)
         except Exception as exc:  # discovery is best-effort; never fake it
             surface = {"error": str(exc)}
+    # Discovery-to-runner bridge: when the repo itself exposes an MCP tool
+    # surface, hand it to run_campaign so the Atreides router sees it. Without
+    # this the router's has_mcp check (target keys only) never fires for
+    # repo-only targets, even when discovery proves 12 MCP servers exist.
+    if surface and "error" not in surface:
+        discovered_servers = surface.get("mcp_servers") or []
+        discovered_tools = surface.get("tools") or []
+        if discovered_servers and not target.get("mcp_server"):
+            target["mcp_tools"] = discovered_tools
+            target["mcp_servers_discovered"] = [
+                {"name": s.get("name"), "module": s.get("module")}
+                for s in discovered_servers
+            ]
     target_profile = classify_target(target, surface)
     if repo_path:
         target_profile["repo"] = _repo_profile(repo_path)

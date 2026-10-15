@@ -59,3 +59,5 @@ external-validation/targets/
 
 # ground-truth clones stay local; manifest.json is committed
 external-validation/eval-suite/targets/
+.vercel
+.prowl/
