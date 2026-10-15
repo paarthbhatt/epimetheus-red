@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import json
+import shutil
 import subprocess
 from pathlib import Path
 from typing import Any
@@ -117,8 +118,29 @@ async def probe(targets: list[str], policy: Any) -> list[dict[str, Any]]:
 
     binaries_dir = Path(_value(policy, "binaries_dir", DEFAULT_BINARIES_DIR))
     binary = binaries_dir / "httpx"
-
     results: list[dict[str, Any]] = []
+    if not binary.is_file():
+        path_binary = shutil.which("httpx")
+        if path_binary:
+            try:
+                version_check = subprocess.run(
+                    [path_binary, "-version"],
+                    capture_output=True,
+                    text=True,
+                    timeout=10,
+                    check=False,
+                )
+            except (FileNotFoundError, OSError, subprocess.TimeoutExpired):
+                version_check = None
+            if version_check is not None and version_check.returncode == 0:
+                binary = Path(path_binary)
+            else:
+                _record_degraded(policy, "httpx on PATH is not a compatible ProjectDiscovery binary")
+                return results
+        else:
+            _record_degraded(policy, "httpx binary missing from platform/bin and PATH")
+            return results
+
     command_base = [str(binary), "-json", "-silent", "-status-code", "-title", "-tech-detect", "-no-color"]
     try:
         completed = subprocess.run(
@@ -131,6 +153,14 @@ async def probe(targets: list[str], policy: Any) -> list[dict[str, Any]]:
     except (FileNotFoundError, OSError, subprocess.TimeoutExpired) as exc:
         _record_degraded(policy, f"httpx unavailable: {exc}")
         return results
+    if getattr(completed, "returncode", 0):
+        detail = str(
+            getattr(completed, "stderr", "") or getattr(completed, "stdout", "") or ""
+        ).strip()[:500]
+        _record_degraded(
+            policy,
+            f"httpx exited {completed.returncode}" + (f": {detail}" if detail else ""),
+        )
     for line in (completed.stdout or "").splitlines():
         raw_line = line.strip()
         if not raw_line:

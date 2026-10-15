@@ -107,6 +107,23 @@ def _hunter_target(target: dict[str, Any]) -> str | None:
     return endpoint
 
 
+def _hunter_has_evidence_receipt(finding: Any) -> bool:
+    """Require the Hunter Iron Law receipt before campaign publication."""
+    context = getattr(finding, "context", None)
+    if not isinstance(context, dict):
+        return False
+    finding_id = str(getattr(finding, "finding_id", ""))
+    receipts = context.get("hunter_receipts")
+    if not isinstance(receipts, list):
+        return False
+    return any(
+        isinstance(receipt, dict)
+        and str(receipt.get("kind", "")).upper() == "EVIDENCE"
+        and str(receipt.get("finding_id", "")) == finding_id
+        for receipt in receipts
+    )
+
+
 async def run_campaign(
     target: dict[str, Any],
     verify: bool = False,
@@ -411,7 +428,21 @@ async def run_campaign(
                     "error": str(res),
                 })
             elif isinstance(res, list):
-                all_findings.extend(res)
+                if eng_name == "hunter":
+                    accepted = [f for f in res if _hunter_has_evidence_receipt(f)]
+                    blocked = [f for f in res if f not in accepted]
+                    all_findings.extend(accepted)
+                    if blocked:
+                        ids = ", ".join(str(getattr(f, "finding_id", "unknown")) for f in blocked)
+                        skipped_engines.append({
+                            "engine": "hunter",
+                            "error": (
+                                "Iron Law blocked Hunter finding(s) without an EVIDENCE receipt: "
+                                f"{ids}"
+                            ),
+                        })
+                else:
+                    all_findings.extend(res)
             elif eng_name == "hunter":
                 skipped_engines.append({
                     "engine": "hunter",

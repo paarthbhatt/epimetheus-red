@@ -138,7 +138,7 @@ def _command(target_url: str, policy: Any, binaries_dir: Path) -> list[str]:
         str(binaries_dir / "nuclei"),
         "-u",
         target_url,
-        "-json",
+        "-jsonl",
         "-silent",
         "-etags",
         "dos,intrusive",
@@ -170,6 +170,14 @@ async def scan(target_url: str, policy: Any, binaries_dir: Path = DEFAULT_BINARI
     except (FileNotFoundError, OSError, subprocess.TimeoutExpired) as exc:
         _record_degraded(policy, f"Nuclei unavailable: {exc}")
         return []
+    if getattr(completed, "returncode", 0):
+        detail = str(
+            getattr(completed, "stderr", "") or getattr(completed, "stdout", "") or ""
+        ).strip()[:500]
+        _record_degraded(
+            policy,
+            f"Nuclei exited {completed.returncode}" + (f": {detail}" if detail else ""),
+        )
 
     findings: list[Finding] = []
     for line in (completed.stdout or "").splitlines():

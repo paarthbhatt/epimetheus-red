@@ -314,10 +314,16 @@ async def run(
     phases_completed.extend((HunterState.H0_SCOPE.value, HunterState.H1_PASSIVE.value))
 
     binary_path = Path(binaries_dir) if binaries_dir is not None else Path(__file__).resolve().parents[2] / "bin"
+    scope_config = getattr(scope_guard, "policy", None)
+    configured_rate = getattr(scope_config, "rate_limit_rps", 1)
+    try:
+        rate_limit = max(1, int(float(configured_rate)))
+    except (TypeError, ValueError):
+        rate_limit = 1
     policy = SimpleNamespace(
         scope_guard=scope_guard,
         binaries_dir=binary_path,
-        rate_limit=150,
+        rate_limit=rate_limit,
         allow_info=False,
         degraded_reasons=[],
         receipts=[],
@@ -355,6 +361,10 @@ async def run(
         if isinstance(getattr(finding, "context", None), dict):
             finding.context.setdefault("hunter_candidate", True)
             finding.context.setdefault("hunter_vector", plan.primary_vector)
+            finding.context.setdefault("hunter_receipts", []).append({
+                "kind": ReceiptKind.EVIDENCE.value,
+                "finding_id": getattr(finding, "finding_id", ""),
+            })
         context.findings_so_far.append(finding)
         record(HunterState.H4_HUNT, ReceiptKind.EVIDENCE, {
             "finding_id": getattr(finding, "finding_id", ""),
@@ -363,10 +373,15 @@ async def run(
 
     # Advance only when the existing methodology gates pass. In particular,
     # authz candidates without two principals remain candidates for review.
+    block_reason: str | None = None
     for state in (HunterState.H5_CHAIN, HunterState.H6_POC, HunterState.H7_REPORT):
         try:
             context.transition(state)
-        except PhaseError:
+        except PhaseError as exc:
+            block_reason = str(exc)
+            record(state, ReceiptKind.IRON_LAW_BLOCK, {"reason": block_reason})
+            policy.degraded_reasons.append(f"Iron Law blocked Hunter findings: {block_reason}")
+            findings = []
             break
         phases_completed.append(state.value)
 
@@ -386,6 +401,8 @@ async def run(
         "confirmed_count": confirmed_count,
         "per_phase_receipts": phase_receipts,
         "degraded_reasons": list(policy.degraded_reasons),
+        "status": "blocked" if block_reason else "completed",
+        "block_reason": block_reason,
         "findings": [
             finding.model_dump(mode="json") if hasattr(finding, "model_dump") else finding
             for finding in findings

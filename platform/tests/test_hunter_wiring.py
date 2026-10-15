@@ -66,6 +66,11 @@ def test_runner_persists_hunter_findings_with_other_engine_results(monkeypatch, 
                 payload={"fixture": True},
             )
         ],
+        context={
+            "hunter_receipts": [
+                {"kind": "EVIDENCE", "finding_id": "hunter-fixture-1"}
+            ]
+        },
     )
 
     async def fake_hunter(endpoint: str):
