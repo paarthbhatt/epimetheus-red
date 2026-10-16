@@ -20,12 +20,12 @@
   "per_phase_receipts": {
     "H0-Scope": 1,
     "H1-Passive": 0,
-    "H2-Active": 1,
-    "H3-Surface": 0,
-    "H4-Hunt": 0,
+    "H2-Active": 2,
+    "H3-Surface": 2,
+    "H4-Hunt": 1,
     "H5-Chain": 0,
-    "H6-PoC": 0,
-    "H7-Report": 0
+    "H6-PoC": 1,
+    "H7-Report": 1
   },
   "degraded_reasons": [],
   "status": "completed",
