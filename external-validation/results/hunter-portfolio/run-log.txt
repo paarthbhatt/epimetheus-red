@@ -7,7 +7,7 @@
   "findings": [],
   "per_phase_receipts": {
     "H0-Scope": 1,
-    "H1-Passive": 0,
+    "H1-Passive": 2,
     "H2-Active": 2,
     "H3-Surface": 2,
     "H4-Hunt": 1,
@@ -27,7 +27,7 @@
   ],
   "receipts_by_phase": {
     "H0-Scope": 1,
-    "H1-Passive": 0,
+    "H1-Passive": 2,
     "H2-Active": 2,
     "H3-Surface": 2,
     "H4-Hunt": 1,
@@ -38,7 +38,12 @@
   "report_path": "../external-validation/results/hunter-portfolio/hunter-report.json",
   "status": "completed",
   "tools_run": [
+    "crtsh",
+    "wayback",
     "httpx",
+    "wafw00f",
+    "katana",
+    "gobuster",
     "nuclei"
   ],
   "url": "https://www.parthbhatt.tech"

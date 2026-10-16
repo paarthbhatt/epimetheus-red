@@ -12,14 +12,19 @@
     "H7-Report"
   ],
   "tools_run": [
+    "crtsh",
+    "wayback",
     "httpx",
+    "wafw00f",
+    "katana",
+    "gobuster",
     "nuclei"
   ],
   "candidate_count": 0,
   "confirmed_count": 0,
   "per_phase_receipts": {
     "H0-Scope": 1,
-    "H1-Passive": 0,
+    "H1-Passive": 2,
     "H2-Active": 2,
     "H3-Surface": 2,
     "H4-Hunt": 1,
