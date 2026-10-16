@@ -82,7 +82,7 @@ export default function Platform() {
       <PageHero
         label="Platform"
         accent="shards"
-        title="Five engines. One campaign. One finding schema."
+        title="Six engines. One campaign. One finding schema."
         lede="AI exploits cross layers: a prompt reaches a tool, the tool reaches data, the data was never meant to leave. Epimetheus Red attacks every layer in the same campaign and links the results on one graph."
       >
         <a className="btn" href={CONTACT}>
@@ -104,12 +104,12 @@ export default function Platform() {
               <span className="label-n">//</span> One schema
             </Reveal>
             <Reveal as="h2" i={1} id="schema-title">
-              Five engines, one shape of finding.
+              Six engines, one shape of finding.
             </Reveal>
             <Reveal as="p" i={2} className="lede">
               Every engine is normalised into the same finding and evidence model. That is what lets a prompt-injection
-              finding from Entropy sit on the same graph as the tool boundary Atreides evaluates and the code sink
-              Guardiant found.
+               finding from Entropy sit on the same graph as the tool boundary Atreides evaluates, the code sink
+               Guardiant found and the web authorization path Hunter verifies.
             </Reveal>
           </div>
           <Reveal i={2}>
@@ -157,7 +157,7 @@ export default function Platform() {
         </div>
       </section>
 
-      <CtaBand title="Run all five against your app." />
+       <CtaBand title="Run all six against your app." />
     </Layout>
   );
 }

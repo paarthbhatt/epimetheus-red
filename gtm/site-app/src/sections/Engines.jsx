@@ -23,9 +23,9 @@ export default function Engines({ motionOn }) {
         <div className="wrap engines-grid">
           <div>
             <p className="label">
-              <span className="label-n">03</span> Five engines, one campaign
+              <span className="label-n">03</span> Six engines, one campaign
             </p>
-            <h2 id="engines-title">Five layers attacked at once. One finding schema.</h2>
+            <h2 id="engines-title">Six layers attacked at once. One finding schema.</h2>
             <ol className="engine-list">
               {ENGINES.map((e, i) => (
                 <li key={e.name} className={`engine${active === i ? ' is-active' : ''}`} aria-current={active === i ? 'true' : undefined}>
@@ -45,7 +45,7 @@ export default function Engines({ motionOn }) {
           {motionOn && (
             <div className="engine-counter mono" aria-hidden="true">
               <span className="counter-now">0{Math.max(0, active) + 1}</span>
-              <span className="counter-of">/ 05</span>
+              <span className="counter-of">/ 06</span>
             </div>
           )}
         </div>

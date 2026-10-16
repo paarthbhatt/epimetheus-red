@@ -2032,7 +2032,7 @@ main:focus {
   border: 1px solid var(--er-border);
   border-top: 2px solid var(--er-red);
 }
-.offer-price {
+.offer-commercial {
   display: flex;
   align-items: baseline;
   gap: 0.8rem;
@@ -2041,17 +2041,12 @@ main:focus {
   font-size: 3.2rem;
   line-height: 1;
 }
-.offer-price .mono {
+.offer-commercial .mono {
   font-size: 0.72rem;
   font-weight: 400;
   text-transform: uppercase;
   letter-spacing: 0.1em;
   color: var(--er-text-faint);
-}
-.offer-standard {
-  max-width: 19rem;
-  font-size: 0.86rem;
-  color: var(--er-text-dim);
 }
 .offer-turn {
   font-size: 0.76rem;
@@ -2132,74 +2127,6 @@ main:focus {
   .timeline li::before {
     top: 0.3rem;
     left: -7px;
-  }
-}
-.tiers {
-  margin-top: 3rem;
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 1rem;
-}
-.tier {
-  container-type: inline-size;
-}
-.tier-inner {
-  --c: 14px;
-  height: 100%;
-  display: grid;
-  gap: 0.6rem;
-  align-content: start;
-  padding: 1.5rem;
-  background: var(--er-surface);
-  border: 1px solid var(--er-border);
-  clip-path: polygon(var(--c) 0, 100% 0, 100% calc(100% - var(--c)), calc(100% - var(--c)) 100%, 0 100%, 0 var(--c));
-}
-.tier.featured .tier-inner {
-  border-color: var(--er-red);
-  background: linear-gradient(180deg, var(--er-red-glow), var(--er-surface) 55%);
-}
-.tier h3 {
-  font-size: 1rem;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
-}
-.tier-price {
-  font-family: var(--display);
-  font-weight: 700;
-  font-size: 2.2rem;
-  line-height: 1.1;
-}
-.tier-note {
-  font-size: 0.68rem;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--er-text-faint);
-}
-@container (max-width: 220px) {
-  .tier-price {
-    font-size: 1.7rem;
-  }
-}
-.tier-partner {
-  margin-top: 0.3rem;
-  padding-top: 0.7rem;
-  border-top: 1px solid var(--er-border);
-  font-size: 0.72rem;
-  letter-spacing: 0.04em;
-  color: var(--er-red);
-}
-.tiers-fine {
-  margin-top: 1.6rem;
-  max-width: 60ch;
-}
-@media (max-width: 1000px) {
-  .tiers {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
-@media (max-width: 560px) {
-  .tiers {
-    grid-template-columns: minmax(0, 1fr);
   }
 }
 .faq {

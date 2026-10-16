@@ -1,7 +1,7 @@
 import { useMemo, useRef } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
 import {
-  OctahedronGeometry, IcosahedronGeometry, DodecahedronGeometry, TetrahedronGeometry,
+  BoxGeometry, OctahedronGeometry, IcosahedronGeometry, DodecahedronGeometry, TetrahedronGeometry,
   CylinderGeometry, BufferGeometry, Float32BufferAttribute, LineBasicNodeMaterial, Color,
 } from 'three/webgpu';
 import { facetize } from './facets.js';
@@ -10,7 +10,7 @@ import { story } from '../story.js';
 import { damp } from './damp.js';
 
 const R = 1.55;
-const COUNT = 5;
+const COUNT = 6;
 const DIM = new Color('#2c3036');
 const RED = new Color('#E8232A');
 
@@ -23,6 +23,7 @@ export function engineGeometries() {
     new TetrahedronGeometry(0.5, 0),
     new DodecahedronGeometry(0.4, 0),
     new CylinderGeometry(0.3, 0.42, 0.55, 6, 1),
+    new BoxGeometry(0.48, 0.48, 0.48),
   ].map((g, i) => facetize(g, 101 + i));
 }
 

@@ -15,11 +15,11 @@ assets resolve relatively; entries live in `src/entries/`, pages in `src/pages/`
 | URL | Page | Grounded in |
 |---|---|---|
 | `/` | Home: 3D hero, proof band, lifecycle, problem, engines, fix loop, graph, research, product, standards | moat one-pager, demo teardown, campaign output |
-| `/platform/` | The five engines, the finding schema, console / report / Trust Center frames | `platform/app/adapters/*.py`, `platform/reports` |
+| `/platform/` | The six engines, the finding schema, console / report / Trust Center frames | `platform/app/adapters/*.py`, `platform/app/hunter`, `platform/reports` |
 | `/how-it-works/` | Discover, Attack, Verify, Prove, Watch; the fix loop; SVG attack graph | VISION.md, `app/discovery`, `app/retest`, `app/regression`, demo teardown |
 | `/research/` | Teardown index and the attack catalog | `ai-red-teaming/attack-catalog.md` |
 | `/research/supportbot-teardown/` | The teardown, rendered at build time from `gtm/content/demo-teardown.md` | the doc itself |
-| `/assessment/` | Baseline offer, timeline, tiers, FAQ | `gtm/03-sales-acquisition.md` |
+| `/assessment/` | Baseline scope, timeline, delivery notes, FAQ | `gtm/03-sales-acquisition.md` |
 | `/about/` | Mission, stage, shipped vs roadmap, principles | moat one-pager section 6 |
 
 Only the home page loads GSAP and the 3D chunk. Sub-pages use Lenis, `motion`

@@ -26,7 +26,7 @@ export default function Graph({ motionOn, still }) {
             <p className="label">
               <span className="label-n">05</span> The moat
             </p>
-            <h2 id="graph-title">Not five alert lists. One evidence graph.</h2>
+            <h2 id="graph-title">Not six alert lists. One evidence graph.</h2>
             <p className="lede">
               Findings from every engine land on the same typed graph of your system. A prompt injection is linked to
               the policy it overrides, the tool it reaches and the data behind it. Every edge is backed by execution

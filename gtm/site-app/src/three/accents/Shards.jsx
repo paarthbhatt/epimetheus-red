@@ -6,12 +6,12 @@ import { story } from '../../story.js';
 import { damp } from '../damp.js';
 import Dust from './Dust.jsx';
 
-const COUNT = 5;
+const COUNT = 6;
 const R = 1.7;
 const DWELL = 4.5; // seconds each engine holds the red signal
 
-// Platform: the five engine solids from the Home carousel (Guardiant, Entropy,
-// Atreides, Agentyc, Leviathan in order), ambient and slowly orbiting. The red signal
+// Platform: the six engine solids from the Home carousel (Guardiant, Entropy,
+// Leviathan, Agentyc, Atreides, Hunter in order), ambient and slowly orbiting. The red signal
 // passes from one engine to the next, never more than one at a time.
 export default function Shards({ drive }) {
   const orbit = useRef();

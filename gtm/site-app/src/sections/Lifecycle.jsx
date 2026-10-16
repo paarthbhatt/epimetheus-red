@@ -18,7 +18,7 @@ export default function Lifecycle() {
               </Reveal>
             </div>
             <Reveal as="p" i={2} className="lede">
-              One loop, run on every change: map what the AI app can reach, attack it from five layers, replay each
+              One loop, run on every change: map what the AI app can reach, attack it from six layers, replay each
               exploit after the fix, keep the proof, and catch the regression when it comes back.
             </Reveal>
           </div>
