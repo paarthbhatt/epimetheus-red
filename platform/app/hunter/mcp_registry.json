@@ -1,0 +1,17 @@
+{
+  "version": 1,
+  "servers": [
+    {
+      "name": "graphql-inspector",
+      "command": ["python", "-m", "hunter_mcp_graphql"],
+      "tools": ["graphql.introspect", "graphql.schema"],
+      "trust_tier": "curated"
+    },
+    {
+      "name": "http-surface-reader",
+      "command": ["python", "-m", "hunter_mcp_http_surface"],
+      "tools": ["http.headers", "http.links"],
+      "trust_tier": "curated"
+    }
+  ]
+}

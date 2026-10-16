@@ -67,3 +67,34 @@ confirmed counts, receipt counts by phase, and the standalone report path.
 Scope denial exits non-zero and prints the denial reason. In a campaign, a
 Hunter error is recorded in `skipped_engines`; other engines and the shared
 verify/report pipeline continue unchanged.
+
+## Full autonomy map
+
+| Phase | Executable work | Proof output |
+| --- | --- | --- |
+| H0 | Scope guard and rate-limit admission | Scope receipt |
+| H1 | Passive certificates, archive, and JavaScript surface collection | Recon receipts |
+| H2 | Httpx host probe and fingerprinting | Probe receipt |
+| H3 | Surface endpoints and optional capability self-service | Surface/MCP receipts |
+| H4 | Nuclei plus the selected 4.1–4.8 methodology playbook | Candidate evidence |
+| H5 | Compatible recon → surface → hunt findings become causal chains | `cross_engine_exploit` edge and chain Finding |
+| H6 | Confirmed finding request/response becomes a replay-only PoC | Redacted curl and replay record |
+| H7 | Shared verifier annotates confidence and report consumes only honest status | Verification receipt and report data |
+
+H5 never invents a receipt ID: a participating Hunter finding must carry an
+explicit evidence receipt. Chains require at least two compatible findings and
+reuse the graph store's `cross_engine_exploit` relation. H6 does not execute a
+new request; its curl line is an operator instruction only. H7 uses the
+platform verifier and a finding cannot become confirmed without the calibrated
+0.90 verdict threshold and mechanical evidence anchor.
+
+## MCP self-service
+
+When a phase declares a missing capability, `app.hunter.mcp_selfserve` can look
+up a reviewed server in `platform/app/hunter/mcp_registry.json`. It is
+**disabled by default** and requires `mcp_selfserve: true` in the engagement
+policy. The module launches only the registry command, only allowlisted tools,
+over stdio, with a bounded timeout and capped stdout. Every attempt records a
+receipt naming the server, tool, and reason. Private and loopback URLs in a
+registry command are hard-denied; the registry is committed and never fetched
+at runtime.

@@ -291,9 +291,13 @@ async def run(
     phase_receipts = {state.value: 0 for state in HunterState}
     phases_completed: list[str] = []
 
-    def record(phase: HunterState, kind: ReceiptKind, detail: Any) -> None:
+    def record(phase: HunterState, kind: ReceiptKind, detail: Any) -> str:
+        receipt_id = f"phase-{phase.value}-{phase_receipts[phase.value] + 1}"
+        if isinstance(detail, dict):
+            detail = {**detail, "receipt_id": receipt_id}
         context.receipts.append(Receipt(kind, detail))
         phase_receipts[phase.value] += 1
+        return receipt_id
 
     decision = scope_guard.check(endpoint)
     if not getattr(decision, "allowed", decision):
@@ -347,6 +351,11 @@ async def run(
     context.transition(HunterState.H3_SURFACE)
     phases_completed.append(HunterState.H3_SURFACE.value)
 
+    from .mcp_selfserve import self_serve
+    needed_capability = context.phase_outputs.get("needed_capability")
+    if needed_capability:
+        self_serve(context, str(needed_capability), reason="H3 surface phase capability gap")
+
     # H4: select one methodology vector and scan for candidates. Nuclei maps
     # its output directly into the platform Finding/Evidence contract.
     plan = make_plan({"types": ["web_api_endpoint"]})
@@ -366,10 +375,33 @@ async def run(
                 "finding_id": getattr(finding, "finding_id", ""),
             })
         context.findings_so_far.append(finding)
-        record(HunterState.H4_HUNT, ReceiptKind.EVIDENCE, {
+        evidence_receipt_id = record(HunterState.H4_HUNT, ReceiptKind.EVIDENCE, {
             "finding_id": getattr(finding, "finding_id", ""),
             "candidate": True,
         })
+        if isinstance(getattr(finding, "context", None), dict):
+            finding.context.setdefault("hunter_receipts", []).append({
+                "kind": ReceiptKind.EVIDENCE.value,
+                "finding_id": getattr(finding, "finding_id", ""),
+                "receipt_id": evidence_receipt_id,
+            })
+
+    # H5/H6/H7 append-only autonomy hooks. Each module is fixture-safe and
+    # degrades to an empty/needs-review result rather than fabricating proof.
+    from .chain import build_causal_chains
+    from .poc import attach_pocs
+    from .verify_bridge import verify_hunter_findings
+
+    chain_findings = build_causal_chains(list(findings), campaign_id=endpoint, context=context)
+    if chain_findings:
+        findings.extend(chain_findings)
+        context.findings_so_far.extend(chain_findings)
+        record(HunterState.H5_CHAIN, ReceiptKind.EVIDENCE, {"chains": len(chain_findings)})
+    findings = attach_pocs(findings)
+    record(HunterState.H6_POC, ReceiptKind.PROBE, {"pocs": sum(1 for finding in findings if (getattr(finding, "context", None) or {}).get("poc"))})
+    findings = verify_hunter_findings(findings)
+    context.findings_so_far = list(findings)
+    record(HunterState.H7_REPORT, ReceiptKind.VERIFY, {"findings": len(findings)})
 
     # Advance only when the existing methodology gates pass. In particular,
     # authz candidates without two principals remain candidates for review.

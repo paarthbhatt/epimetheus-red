@@ -326,6 +326,9 @@ def load_attack_paths(campaign_id: str, path: str | Path | None = None) -> list[
             "engines": attrs.get("engines", []),
             "edge_kinds": attrs.get("edge_kinds", []),
             "narrative": attrs.get("narrative", ""),
+            "finding_ids": attrs.get("finding_ids", []),
+            "receipt_ids": attrs.get("receipt_ids", []),
+            "receipt_ids_by_finding": attrs.get("receipt_ids_by_finding", {}),
             "path": [{"node_id": nid, "label": labels.get(nid, nid)} for nid in node_path],
         })
     # Widest chains (most engines) first, then stable.

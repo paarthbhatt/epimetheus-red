@@ -5,6 +5,7 @@ import argparse
 import asyncio
 import json
 import sys
+from pathlib import Path
 
 from app.hunter.agent_loop import ScopeDeniedError, run
 
@@ -23,6 +24,12 @@ def build_parser() -> argparse.ArgumentParser:
     return parser
 
 
+def _write_summary(out_dir: str, summary: dict) -> None:
+    path = Path(out_dir) / "hunter-summary.json"
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(summary, indent=2, sort_keys=True, default=str), encoding="utf-8")
+
+
 def main(argv: list[str] | None = None) -> int:
     args = build_parser().parse_args(argv)
     try:
@@ -39,6 +46,7 @@ def main(argv: list[str] | None = None) -> int:
             "per_phase_receipts": {},
             "report_path": None,
         }
+        _write_summary(args.out_dir, denial)
         print(json.dumps(denial, sort_keys=True))
         print(f"ERROR: {exc}", file=sys.stderr)
         return 2
@@ -46,8 +54,9 @@ def main(argv: list[str] | None = None) -> int:
         print(f"ERROR: Hunter failed: {exc}", file=sys.stderr)
         return 1
 
+    _write_summary(args.out_dir, summary)
     print(json.dumps(summary, indent=2, sort_keys=True, default=str))
-    return 0
+    return 1 if summary.get("status") == "blocked" else 0
 
 
 if __name__ == "__main__":
