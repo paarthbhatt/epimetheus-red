@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import ipaddress
+import importlib.util
 import json
 import shlex
 import subprocess
@@ -97,6 +98,22 @@ def _argv(server: Mapping[str, Any]) -> list[str]:
     return [str(value) for value in command] if isinstance(command, list) else shlex.split(str(command))
 
 
+def _command_resolves(command: list[str]) -> tuple[bool, str | None]:
+    """Refuse registry entries whose Python module/file is absent before Popen."""
+    if "-m" in command:
+        index = command.index("-m")
+        if index + 1 >= len(command):
+            return False, "module absent"
+        module_name = command[index + 1]
+        if importlib.util.find_spec(module_name) is None:
+            return False, "module absent"
+    elif command and command[0].endswith("python") and len(command) > 1 and not str(command[1]).startswith("-"):
+        script = Path(command[1])
+        if not script.is_file():
+            return False, "module absent"
+    return True, None
+
+
 def _tool_names(payload: Any) -> list[str]:
     if isinstance(payload, Mapping):
         if isinstance(payload.get("tools"), list):
@@ -137,6 +154,10 @@ def self_serve(
     command = _argv(server)
     if not command or _private_url_in_command(command):
         _receipt(ctx, "scope_denied", server=server.get("name"), capability=capability, reason="private or loopback MCP command")
+        return None
+    resolves, error = _command_resolves(command)
+    if not resolves:
+        _receipt(ctx, "error", server=server.get("name"), tool=capability, error=error or "module absent")
         return None
     allowlisted = {str(tool) for tool in server.get("tools", [])}
     if capability not in allowlisted:

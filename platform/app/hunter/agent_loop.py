@@ -328,10 +328,16 @@ async def run(
         scope_guard=scope_guard,
         binaries_dir=binary_path,
         rate_limit=rate_limit,
+        full_autonomy=bool(getattr(scope_config, "full_autonomy", True)),
+        mcp_selfserve=bool(getattr(scope_config, "mcp_selfserve", True)),
+        vector=getattr(scope_config, "vector", None),
+        principals=getattr(scope_config, "principals", []),
         allow_info=False,
         degraded_reasons=[],
         receipts=[],
     )
+    context.policy = policy
+    context.scope_guard = scope_guard
     tools_run: list[str] = []
     findings: list[Any] = []
 
@@ -348,8 +354,32 @@ async def run(
         "target": endpoint,
         "records": len(recon),
     })
+    from .adapters import wafw00f
+
+    waf = await wafw00f.detect(endpoint, policy, binary_path)
+    waf = waf or []
+    context.phase_outputs[HunterState.H2_ACTIVE.value] = {"httpx": recon, "wafw00f": waf}
+    record(HunterState.H2_ACTIVE, ReceiptKind.PROBE, {
+        "tool": "wafw00f",
+        "target": endpoint,
+        "records": len(waf),
+    })
     context.transition(HunterState.H3_SURFACE)
     phases_completed.append(HunterState.H3_SURFACE.value)
+
+    from .adapters import katana
+    from .adapters import gobuster
+
+    crawled = await katana.crawl(endpoint, policy, binary_path)
+    crawled = crawled or []
+    discovered_urls = [str(item.get("url")) for item in crawled if isinstance(item, dict) and item.get("url")]
+    directories = await gobuster.enumerate(endpoint, policy, binary_path)
+    directories = directories or []
+    surface = {"endpoints": [{"url": url, "route": url} for url in [endpoint, *discovered_urls]], "urls": discovered_urls, "directories": directories, "waf": waf}
+    context.surface = surface
+    context.phase_outputs[HunterState.H3_SURFACE.value] = surface
+    record(HunterState.H3_SURFACE, ReceiptKind.PROBE, {"tool": "katana", "target": endpoint, "records": len(crawled)})
+    record(HunterState.H3_SURFACE, ReceiptKind.PROBE, {"tool": "gobuster", "target": endpoint, "records": len(directories)})
 
     from .mcp_selfserve import self_serve
     needed_capability = context.phase_outputs.get("needed_capability")
@@ -358,14 +388,16 @@ async def run(
 
     # H4: select one methodology vector and scan for candidates. Nuclei maps
     # its output directly into the platform Finding/Evidence contract.
-    plan = make_plan({"types": ["web_api_endpoint"]})
+    requested_vector = getattr(scope_config, "vector", None) if scope_config is not None else None
+    requested_vector = requested_vector or "authz"
+    plan = make_plan({"types": ["web_api_endpoint"], "type": requested_vector})
     context.phase_outputs["plan"] = plan.to_dict()
     context.transition(HunterState.H4_HUNT)
     phases_completed.append(HunterState.H4_HUNT.value)
     from .adapters import nuclei
 
     tools_run.append("nuclei")
-    findings = await nuclei.scan(endpoint, policy, binary_path)
+    findings = (await nuclei.scan(endpoint, policy, binary_path)) or []
     for finding in findings:
         if isinstance(getattr(finding, "context", None), dict):
             finding.context.setdefault("hunter_candidate", True)
@@ -378,6 +410,58 @@ async def run(
         evidence_receipt_id = record(HunterState.H4_HUNT, ReceiptKind.EVIDENCE, {
             "finding_id": getattr(finding, "finding_id", ""),
             "candidate": True,
+        })
+
+    from . import playbook_router
+
+    if policy.full_autonomy:
+        record(HunterState.H4_HUNT, ReceiptKind.EVIDENCE, {
+            "playbook": requested_vector,
+            "vector": plan.primary_vector,
+            "attempted": True,
+        })
+        playbook_findings = playbook_router.run(context, requested_vector)
+        receipt_ids = {
+            str(item.get("receipt_id"))
+            for item in context.receipts
+            if isinstance(item, dict) and item.get("receipt_id")
+        }
+        for finding in playbook_findings:
+            finding_context = dict(finding.context or {})
+            evidence_receipts = [
+                item
+                for item in finding_context.get("hunter_receipts", [])
+                if isinstance(item, dict)
+                and item.get("kind") == ReceiptKind.EVIDENCE.value
+                and item.get("finding_id") == finding.finding_id
+                and (not item.get("receipt_id") or str(item["receipt_id"]) in receipt_ids)
+            ]
+            if not evidence_receipts:
+                record(HunterState.H4_HUNT, ReceiptKind.IRON_LAW_BLOCK, {
+                    "finding_id": finding.finding_id,
+                    "reason": "playbook finding has no valid evidence receipt",
+                    "source": "playbook",
+                })
+                continue
+            finding.context = {
+                **finding_context,
+                "hunter_candidate": True,
+                "hunter_vector": requested_vector,
+            }
+            findings.append(finding)
+            context.findings_so_far.append(finding)
+            record(HunterState.H4_HUNT, ReceiptKind.EVIDENCE, {
+                "finding_id": finding.finding_id,
+                "candidate": True,
+                "source": "playbook",
+                "playbook": requested_vector,
+                "vector": plan.primary_vector,
+            })
+    else:
+        record(HunterState.H4_HUNT, ReceiptKind.PROBE, {
+            "playbook": requested_vector,
+            "vector": plan.primary_vector,
+            "status": "skipped_full_autonomy_disabled",
         })
         if isinstance(getattr(finding, "context", None), dict):
             finding.context.setdefault("hunter_receipts", []).append({

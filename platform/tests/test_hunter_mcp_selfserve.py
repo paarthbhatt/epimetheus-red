@@ -47,3 +47,27 @@ def test_timeout_is_bounded_and_recorded(tmp_path):
     ctx = SimpleNamespace(policy={"mcp_selfserve": True}, receipts=[])
     assert self_serve(ctx, "fixture.inspect", registry_path=path, timeout=0.01) is None
     assert ctx.receipts[-1]["status"] == "timeout"
+
+
+def test_absent_registry_module_refuses_before_popen(monkeypatch, tmp_path):
+    path = _registry(tmp_path, command=[sys.executable, "-m", "definitely_missing_hunter_mcp_module"], tools=["fixture.inspect"])
+    ctx = SimpleNamespace(policy={"mcp_selfserve": True}, receipts=[])
+    called = False
+
+    def boom(*args, **kwargs):
+        nonlocal called
+        called = True
+        raise AssertionError("Popen must not run for an absent module")
+
+    monkeypatch.setattr("app.hunter.mcp_selfserve.subprocess.Popen", boom)
+    assert self_serve(ctx, "fixture.inspect", registry_path=path) is None
+    assert called is False
+    assert ctx.receipts[-1]["status"] == "error"
+    assert ctx.receipts[-1]["error"] == "module absent"
+
+
+def test_curated_modules_round_trip_tools_list(monkeypatch):
+    from app import hunter_mcp_graphql, hunter_mcp_http_surface
+
+    assert hunter_mcp_graphql.handle("tools/list")["tools"]
+    assert hunter_mcp_http_surface.handle('{"method":"tools/list"}')["tools"]
