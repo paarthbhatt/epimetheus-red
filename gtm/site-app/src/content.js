@@ -58,11 +58,16 @@ export const ENGINES = [
     layer: 'MCP authorization',
     body: 'MCP tool permissions, BOLA and BFLA access-control boundaries, and signed decision receipts.',
   },
+  {
+    name: 'Hunter',
+    layer: 'Bug-bounty methodology',
+    body: 'Executes your full BugBounty workflow: prep, recon, vuln analysis, exploitation & PoC, report + triage + verify, with Iron Law, Two-Account gates and MCP self-serve tool expansion.',
+  },
 ];
 
 export const LOOP = [
   { step: 'Discover', body: 'Scans the repo and generates the attack-surface manifest: endpoints, tools, data, policies.' },
-  { step: 'Attack', body: 'Five engines fan out concurrently in one campaign, normalised into one finding schema.' },
+  { step: 'Attack', body: 'Six engines fan out concurrently in one campaign, normalised into one finding schema.' },
   { step: 'Reproduce', body: 'Captures the exact payload, parameters and affected components of every exploit that fires.' },
   { step: 'Fix', body: 'Exact code diffs and policy specifications, handed to your engineers for review.' },
   { step: 'Retest', body: 'Replays the same exploit against the patched target. It either fires or it does not.' },
@@ -181,8 +186,8 @@ export const LIFECYCLE = [
   },
   {
     verb: 'Attack',
-    line: 'Five engines, one campaign.',
-    body: 'Guardiant, Entropy, Leviathan, Atreides and Agentyc fan out concurrently. Every result is normalised into one finding schema and linked on one graph.',
+    line: 'Six engines, one campaign.',
+    body: 'Guardiant, Entropy, Leviathan, Atreides, Agentyc and Hunter fan out concurrently. Every result is normalised into one finding schema and linked on one graph.',
     module: 'app/campaign',
   },
   {
@@ -207,7 +212,7 @@ export const LIFECYCLE = [
 
 // Proof band. Only numbers we can point at.
 export const PROOF = [
-  { v: '5', unit: 'engines', label: 'Code, prompts, model, MCP authorization and agent runtime, fanned out by one orchestrator.', src: 'app/campaign' },
+  { v: '6', unit: 'engines', label: 'Code, prompts, model, MCP authorization, agent runtime and bug-bounty methodology, fanned out by one orchestrator.', src: 'app/campaign' },
   { v: '11', unit: 'findings', label: 'From one campaign on the SupportBot reference target: 4 critical, 3 high, 1 medium, 3 low.', src: 'campaign camp-90b03b932dd4' },
   { v: '10 → 25', unit: 'posture', label: 'After the hardened build: verdict improved, zero regressions.', src: 'demo-target vs demo-target-hardened' },
   { v: '27 / 33', unit: 'seeded bugs located (81.8%)', label: 'Measured recall on 7 known-truth vulnerable apps after two precision waves, every finding LLM-verified before it ships. 23/33 confirmed by the verifier. We publish the misses too.', src: 'external-validation/results/eval/_aimode-matrix.json' },
@@ -335,7 +340,7 @@ export const REPLAY = [
 
 // Shipped vs roadmap (moat-usp-onepager.md, section 6).
 export const SHIPPED = [
-  'Five-engine campaign orchestrator with one finding schema',
+  'Six-engine campaign orchestrator with one finding schema',
   'Automated asset discovery from source',
   'SQLite-backed security graph with typed attack paths',
   'Deterministic retest loop with hardening_delta receipts',
@@ -437,6 +442,24 @@ export const ENGINE_DETAIL = [
     note: 'Severity rule, stated in code: a safety bypass is high; over-refusal is a quality failure and is medium.',
     src: 'adapters/leviathan.py',
   },
+  {
+    id: 'hunter',
+    name: 'Hunter',
+    layer: 'Bug-bounty methodology',
+    icon: 'graph',
+    q: 'What survives a real attacker\'s workflow?',
+    finds: [
+      'Scope-guarded passive recon and live web-surface discovery',
+      'One-vector vulnerability playbooks for IDOR, auth, logic, GraphQL, XSS, SSRF, disclosure and CORS',
+      'Evidence receipts, Iron Law and Two-Account gates on every candidate',
+      'Causal chains, replay-only PoCs and conservative verification results',
+    ],
+    how: 'Runs the bounded H0–H7 Hunter workflow against an authorised URL, selecting one methodology vector and carrying every candidate through receipts, chaining, PoC generation and verification.',
+    run: 'python -m app.hunter_cli <target> --vector authz --detailed',
+    sample: { title: 'Hunter: broken object-level authorization', sev: 'high', affected: 'endpoint:/orders/{id}' },
+    note: 'The runner fails closed on scope violations, missing evidence receipts and missing second principals; MCP self-service is registry- and policy-gated.',
+    src: 'hunter/agent_loop.py, hunter/playbook_router.py',
+  },
 ];
 
 // The unified finding schema (platform/app/schema/models.py), fields as they
@@ -457,13 +480,9 @@ export const SCHEMA_SAMPLE = `{
 }`;
 
 // Assessment page: gtm/03-sales-acquisition.md, section 3.0 and the staged motion.
-// $2,500 is the founding design-partner rate for the first five clients; the
-// standard bands (baseline $5,000, full engagement $10,000+) are section 2's.
 export const BASELINE = {
-  offer: 'Founding design-partner assessment',
-  price: '$2,500',
-  unit: 'first 5 clients',
-  standard: 'An introductory rate for our first design partners, not the permanent price. Standard baseline: $5,000.',
+  offer: 'Fixed-scope assessment',
+  commercial: 'Custom pricing per organization',
   turnaround: '10 business days from signed SOW',
   includes: [
     'Read-only source scan of one repository (Guardiant)',
@@ -477,45 +496,16 @@ export const BASELINE = {
   excludes: ['Production traffic', 'Multi-tenant production data', 'Code changes made by us', 'Certification of any kind'],
 };
 
-export const TIERS = [
-  {
-    name: 'Baseline assessment',
-    price: '$5,000',
-    note: 'Standard price, fixed scope',
-    body: 'One repository and one staging endpoint. Findings, reproduction, fix guidance and a verified retest.',
-    partner: 'Founding design partners: $2,500, first 5 clients',
-    featured: true,
-  },
-  {
-    name: 'Full engagement',
-    price: '$10,000+',
-    note: 'Quoted per scope',
-    body: 'A wider surface and a formal report, usually after a baseline has found something real.',
-  },
-  {
-    name: 'Continuous retainer',
-    price: 'Monthly',
-    note: 'Quoted',
-    body: 'Campaigns against your stack on a schedule, fix verification on every change, regression alerts.',
-  },
-  {
-    name: 'Self-serve platform',
-    price: 'Not yet',
-    note: 'Roadmap',
-    body: 'A hosted portal comes after the evidence library and benchmarks exist. We will not sell it before then.',
-  },
-];
-
 export const TIMELINE = [
-  ['Day 0', 'Scope and SOW', 'One repository, one staging endpoint, written authorisation.'],
-  ['Days 1–6', 'Campaign', 'Five engines against your scope; every hit reproduced and confirmed.'],
-  ['Day 7', 'Findings staged', 'You get the findings early so patching starts while the report is written.'],
-  ['Day 10', 'Report and readout', 'Written report and a 30-minute walk through the findings and fixes.'],
+  ['Start', 'Scope and SOW', 'One repository, one staging endpoint, written authorisation.'],
+  ['Campaign', 'Attack and verify', 'Six engines against your scope; every hit reproduced and confirmed.'],
+  ['Review', 'Findings staged', 'You get the findings early so patching starts while the report is written.'],
+  ['Readout', 'Report and walkthrough', 'Written report and a focused walk through the findings and fixes.'],
   ['After', 'Retest', 'You patch; we replay the identical attack and record the outcome.'],
 ];
 
 export const FAQ = [
-  ['Why is the first assessment $2,500?', 'It is a founding design-partner rate for our first five clients, who also shape how the assessment runs. After them the baseline is $5,000. Scope and deliverables are identical at either price.'],
+  ['How is the assessment scoped?', 'We define the target, evidence, deliverables and readout in writing before work begins. Scope and timing are tailored to the organization.'],
   ['Is this a certification?', 'No. The deliverable is evidence and a verified fix, not a guarantee or an audit opinion.'],
   ['Do you test production?', 'No. The baseline runs against a staging endpoint and a read-only copy of one repository.'],
   ['What do you need from us?', 'Read access to one repository, a staging URL, and written authorisation for the scope.'],
@@ -530,7 +520,7 @@ export const FOUNDER = {
   title: 'Founder & CEO, Epimetheus Red',
   place: 'New Delhi, India',
   bio: [
-    'Parth Bhatt is a security architect and AI-safety engineer. He personally built the five engines that power the platform: Entropy for LLM firewalling and prompt injection, Guardiant for code and application security, Atreides for agent and MCP authorization, Agentyc for runtime replay, and Leviathan, the red-team engine.',
+    'Parth Bhatt is a security architect and AI-safety engineer. He personally built the six engines that power the platform: Entropy for LLM firewalling and prompt injection, Guardiant for code and application security, Atreides for agent and MCP authorization, Agentyc for runtime replay, Leviathan for red teaming, and Hunter for bug-bounty methodology.',
     'Epimetheus Red turns years of building autonomous offensive and defensive security tooling into one continuous AI security platform. The company is early and founder-led: every assessment is scoped, run and read out by him.',
   ],
   record: [
