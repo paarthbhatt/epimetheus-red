@@ -62,12 +62,20 @@ def test_h4_calls_router_and_converts_playbook_output_to_candidate(monkeypatch, 
         finding.context["hunter_receipts"] = [{"kind": "EVIDENCE", "finding_id": finding.finding_id, "receipt_id": receipt_id}]
         return [finding]
 
+    async def fake_crtsh(domain, policy):
+        return []
+
+    async def fake_wayback(domain, policy, limit=500):
+        return []
+
     monkeypatch.setattr("app.hunter.adapters.httpx_recon.probe", fake_probe)
     monkeypatch.setattr("app.hunter.adapters.wafw00f.detect", fake_waf)
     monkeypatch.setattr("app.hunter.adapters.katana.crawl", fake_katana)
     monkeypatch.setattr("app.hunter.adapters.gobuster.enumerate", fake_gobuster)
     monkeypatch.setattr("app.hunter.adapters.nuclei.scan", fake_nuclei)
     monkeypatch.setattr("app.hunter.playbook_router.run", fake_router)
+    monkeypatch.setattr("app.hunter.adapters.crtsh.subdomains", fake_crtsh)
+    monkeypatch.setattr("app.hunter.adapters.wayback.endpoints", fake_wayback)
 
     result = asyncio.run(
         agent_loop.run(
@@ -93,6 +101,8 @@ def test_h4_actual_idor_playbook_skips_without_second_principal(monkeypatch, tmp
     monkeypatch.setattr("app.hunter.adapters.katana.crawl", lambda *args: asyncio.sleep(0))
     monkeypatch.setattr("app.hunter.adapters.gobuster.enumerate", lambda *args: asyncio.sleep(0))
     monkeypatch.setattr("app.hunter.adapters.nuclei.scan", lambda *args: asyncio.sleep(0))
+    monkeypatch.setattr("app.hunter.adapters.crtsh.subdomains", lambda *args: asyncio.sleep(0))
+    monkeypatch.setattr("app.hunter.adapters.wayback.endpoints", lambda *args: asyncio.sleep(0))
 
     captured = []
     from app.hunter import playbook_router
@@ -120,6 +130,8 @@ def test_unreceipted_playbook_finding_is_not_confirmed(monkeypatch, tmp_path: Pa
     monkeypatch.setattr("app.hunter.adapters.katana.crawl", empty)
     monkeypatch.setattr("app.hunter.adapters.gobuster.enumerate", empty)
     monkeypatch.setattr("app.hunter.adapters.nuclei.scan", empty)
+    monkeypatch.setattr("app.hunter.adapters.crtsh.subdomains", empty)
+    monkeypatch.setattr("app.hunter.adapters.wayback.endpoints", empty)
 
     finding = _finding()
 

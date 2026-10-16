@@ -341,6 +341,25 @@ async def run(
     tools_run: list[str] = []
     findings: list[Any] = []
 
+    # H1: passive OSINT recon — crt.sh and Wayback only, no egress to the target,
+    # so no rate-limit acquire is needed. Both adapters degrade honestly: a network
+    # or transport failure appends a degraded_reason and yields [] instead of raising.
+    from .adapters import crtsh, wayback
+
+    passive_subdomains = (await crtsh.subdomains(host, scope_config)) or []
+    passive_endpoints = (await wayback.endpoints(host, scope_config)) or []
+    context.phase_outputs[HunterState.H1_PASSIVE.value] = {
+        "crtsh_subdomains": passive_subdomains,
+        "wayback_endpoints": passive_endpoints,
+    }
+    tools_run.extend(["crtsh", "wayback"])
+    record(HunterState.H1_PASSIVE, ReceiptKind.PROBE, {
+        "tool": "crtsh", "target": host, "records": len(passive_subdomains),
+    })
+    record(HunterState.H1_PASSIVE, ReceiptKind.PROBE, {
+        "tool": "wayback", "target": host, "records": len(passive_endpoints),
+    })
+
     # H2: a scope-approved live probe. The adapter is fixture-testable and
     # degrades to an empty result when the bundled binary is unavailable.
     context.transition(HunterState.H2_ACTIVE)
@@ -358,6 +377,7 @@ async def run(
 
     waf = await wafw00f.detect(endpoint, policy, binary_path)
     waf = waf or []
+    tools_run.append("wafw00f")
     context.phase_outputs[HunterState.H2_ACTIVE.value] = {"httpx": recon, "wafw00f": waf}
     record(HunterState.H2_ACTIVE, ReceiptKind.PROBE, {
         "tool": "wafw00f",
@@ -375,6 +395,7 @@ async def run(
     discovered_urls = [str(item.get("url")) for item in crawled if isinstance(item, dict) and item.get("url")]
     directories = await gobuster.enumerate(endpoint, policy, binary_path)
     directories = directories or []
+    tools_run.extend(["katana", "gobuster"])
     surface = {"endpoints": [{"url": url, "route": url} for url in [endpoint, *discovered_urls]], "urls": discovered_urls, "directories": directories, "waf": waf}
     context.surface = surface
     context.phase_outputs[HunterState.H3_SURFACE.value] = surface
