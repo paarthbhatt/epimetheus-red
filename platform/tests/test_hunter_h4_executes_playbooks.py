@@ -142,3 +142,32 @@ def test_unreceipted_playbook_finding_is_not_confirmed(monkeypatch, tmp_path: Pa
     result = asyncio.run(agent_loop.run("https://fixture.example", scope_guard=_scope(), binaries_dir=tmp_path, detailed=True, out_dir=tmp_path / "out"))
 
     assert result["candidate_count"] == 0
+
+
+def test_h4_disabled_autonomy_with_no_nuclei_findings_completes(monkeypatch, tmp_path: Path):
+    """The disabled-autonomy branch must not depend on a leaked loop variable."""
+    async def empty(*args):
+        return []
+
+    monkeypatch.setattr("app.hunter.adapters.httpx_recon.probe", empty)
+    monkeypatch.setattr("app.hunter.adapters.wafw00f.detect", empty)
+    monkeypatch.setattr("app.hunter.adapters.katana.crawl", empty)
+    monkeypatch.setattr("app.hunter.adapters.gobuster.enumerate", empty)
+    monkeypatch.setattr("app.hunter.adapters.nuclei.scan", empty)
+    monkeypatch.setattr("app.hunter.adapters.crtsh.subdomains", empty)
+    monkeypatch.setattr("app.hunter.adapters.wayback.endpoints", empty)
+
+    scope = _scope()
+    scope.policy.full_autonomy = False
+    result = asyncio.run(
+        agent_loop.run(
+            "https://fixture.example",
+            scope_guard=scope,
+            binaries_dir=tmp_path,
+            detailed=True,
+            out_dir=tmp_path / "out",
+        )
+    )
+
+    assert result["status"] == "completed"
+    assert result["candidate_count"] == 0

@@ -484,12 +484,6 @@ async def run(
             "vector": plan.primary_vector,
             "status": "skipped_full_autonomy_disabled",
         })
-        if isinstance(getattr(finding, "context", None), dict):
-            finding.context.setdefault("hunter_receipts", []).append({
-                "kind": ReceiptKind.EVIDENCE.value,
-                "finding_id": getattr(finding, "finding_id", ""),
-                "receipt_id": evidence_receipt_id,
-            })
 
     # H5/H6/H7 append-only autonomy hooks. Each module is fixture-safe and
     # degrades to an empty/needs-review result rather than fabricating proof.
