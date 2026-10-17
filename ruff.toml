@@ -1,0 +1,13 @@
+# Epimetheus Red lint baseline.
+# Scope: error-class rules only — syntax errors, undefined names, redefinitions.
+# Cosmetic pyflakes findings (F401/F841/F541) exist in the codebase; widening
+# the selection is a deliberate future cleanup, tracked here so the gate that
+# ships today is honest about what it enforces.
+target-version = "py311"
+line-length = 100
+# Engine submodules are vendored third-party trees with their own conventions.
+extend-exclude = ["engines", "platform/.venv", "gtm/site-app/node_modules"]
+
+[lint]
+select = ["E9", "F821", "F811", "F7"]
+
