@@ -16,4 +16,12 @@ def demo_target_path() -> Path:
 
 
 def demo_hardened_path() -> Path:
-    return REPO_ROOT / "demo-target-hardened"
+    checkout = REPO_ROOT / "demo-target-hardened"
+    if (checkout / "app.py").is_file():
+        return checkout
+    return FIXTURE_ROOT / "demo-target-hardened"
+
+
+def demo_checkout_available() -> bool:
+    """Whether the optional root-level demo checkout is present."""
+    return (REPO_ROOT / "demo-target" / "app.py").is_file()

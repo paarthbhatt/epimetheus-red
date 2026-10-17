@@ -8,7 +8,7 @@ import pytest
 
 from app.campaign.runner import run_campaign
 from app.discovery.scanner import discover_surface
-from tests.demo_paths import demo_target_path
+from tests.demo_paths import demo_checkout_available, demo_target_path
 from app.graph.manifest import ingest_manifest
 from app.graph.store import (
     get_finding_nodes,
@@ -150,6 +150,10 @@ def test_campaign_against_demo_target_no_manifest_populates_graph(demo_target_di
     assert linked_findings > 0
 
 
+@pytest.mark.skipif(
+    not demo_checkout_available(),
+    reason="relative-path assertion requires the optional root demo-target checkout",
+)
 def test_discover_surface_relative_path():
     """discover_surface works with relative path '../demo-target'."""
     manifest = discover_surface("../demo-target")

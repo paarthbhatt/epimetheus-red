@@ -9,11 +9,15 @@ from __future__ import annotations
 
 import asyncio
 import json
+import pytest
 
 # The adapter import puts engines/leviathan on sys.path, so it must come first.
 from app.adapters import leviathan
 from app.adapters.leviathan import JUDGE_HEURISTIC_NOTE
 from app.schema.models import Severity
+
+if not getattr(leviathan, "_LEVIATHAN_AVAILABLE", False):
+    pytest.skip("Leviathan submodule is not checked out", allow_module_level=True)
 
 import engine.judge as engine_judge
 from engine.backend import ModelBackend

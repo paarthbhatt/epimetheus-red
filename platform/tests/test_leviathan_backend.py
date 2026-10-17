@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import asyncio
 import logging
+import pytest
 
 from app.adapters import leviathan
 from app.adapters.leviathan import (
@@ -17,6 +18,9 @@ from app.adapters.leviathan import (
     ENV_BACKEND_URL,
     MOCK_FALLBACK_WARNING,
 )
+
+if not getattr(leviathan, "_LEVIATHAN_AVAILABLE", False):
+    pytest.skip("Leviathan submodule is not checked out", allow_module_level=True)
 
 # Import the concrete backend classes straight from the engine so the type
 # assertions below prove which path _build_backend actually took.

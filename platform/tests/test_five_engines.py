@@ -12,9 +12,15 @@ from pathlib import Path
 
 import pytest
 
+from app.adapters import agentyc, leviathan
 from app.campaign.runner import run_campaign
 from app.graph.store import init_db
 from tests.demo_paths import demo_target_path
+
+if not getattr(agentyc, "_AGENTYC_AVAILABLE", False):
+    pytest.skip("Agentyc submodule is not checked out", allow_module_level=True)
+if not getattr(leviathan, "_LEVIATHAN_AVAILABLE", False):
+    pytest.skip("Leviathan submodule is not checked out", allow_module_level=True)
 
 
 ALL_ENGINES = {"guardiant", "entropy", "leviathan", "agentyc", "atreides"}

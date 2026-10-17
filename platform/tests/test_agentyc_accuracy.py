@@ -17,6 +17,9 @@ from app.adapters.agentyc import campaign, trace_step_digest
 from app.graph.manifest import DEMO_TRACE
 from app.schema.models import Severity
 
+if not getattr(agentyc, "_AGENTYC_AVAILABLE", False):
+    pytest.skip("Agentyc submodule is not checked out", allow_module_level=True)
+
 _SEV_RANK = {Severity.LOW: 0, Severity.MEDIUM: 1, Severity.HIGH: 2, Severity.CRITICAL: 3}
 
 # --- risky -----------------------------------------------------------------

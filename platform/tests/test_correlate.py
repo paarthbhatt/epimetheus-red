@@ -165,6 +165,11 @@ def test_demo_target_campaign_yields_cross_engine_chain(tmp_path):
         import pytest
 
         pytest.skip(f"demo-target not checked out at {demo_repo}")
+    from app.adapters import agentyc, leviathan
+    if not getattr(agentyc, "_AGENTYC_AVAILABLE", False):
+        pytest.skip("Agentyc submodule is not checked out")
+    if not getattr(leviathan, "_LEVIATHAN_AVAILABLE", False):
+        pytest.skip("Leviathan submodule is not checked out")
 
     async def _run():
         db_path = tmp_path / "demo_correlate.db"

@@ -5,9 +5,13 @@ import asyncio
 
 import pytest
 
+from app.adapters import agentyc
 from app.campaign.runner import run_campaign
 from app.graph.store import init_db, list_findings
 from app.schema.models import Engine, Evidence, Finding, FindingStatus, Severity
+
+if not getattr(agentyc, "_AGENTYC_AVAILABLE", False):
+    pytest.skip("Agentyc submodule is not checked out", allow_module_level=True)
 
 
 # ---------------------------------------------------------------------------

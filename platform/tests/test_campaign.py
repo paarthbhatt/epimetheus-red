@@ -215,6 +215,10 @@ def test_run_campaign_all_three_engines(monkeypatch, tmp_path):
     """Test run_campaign with demo-target repo_path, verifying guardiant, entropy, and leviathan all fire."""
     import asyncio
     from pathlib import Path
+    from app.campaign import runner
+
+    if not getattr(runner.leviathan, "_LEVIATHAN_AVAILABLE", False):
+        pytest.skip("Leviathan submodule is not checked out")
 
     async def _test():
         db_path = tmp_path / "all_engines_campaign.db"

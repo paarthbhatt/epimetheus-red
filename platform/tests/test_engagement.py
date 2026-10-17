@@ -12,6 +12,7 @@ from app.engagement.orchestrator import (
 )
 from app.graph.store import init_db
 from tests.demo_paths import (
+    demo_checkout_available,
     demo_hardened_path as resolve_demo_hardened,
     demo_target_path as resolve_demo_target,
 )
@@ -143,6 +144,10 @@ def test_retest_engagement_shows_resolved_and_posture_delta(
     assert updated_record["fixed_repo_path"] == str(Path(demo_hardened_path).resolve())
 
 
+@pytest.mark.skipif(
+    not demo_checkout_available(),
+    reason="relative-path assertion requires the optional root demo-target checkout",
+)
 def test_run_engagement_relative_path(tmp_path: Path):
     """run_engagement works cleanly with relative path '../demo-target'."""
     db_path = tmp_path / "rel_path_test.db"
