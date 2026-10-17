@@ -299,8 +299,11 @@ async def scan(target: dict[str, Any]) -> list[Finding]:
             # Node counts worker threads against RLIMIT_NPROC; retain the
             # memory, CPU, file-size, and descriptor limits without preventing
             # the real CLI from starting its worker pool.
+            # Address space: node v26 (V8 heap + JIT + worker pool) aborts with
+            # SIGABRT at 1.5GB under ASLR variance; 3GB keeps a real runaway
+            # bound while leaving headroom for the CLI's virtual mappings.
             **sandbox_kwargs(
-                replace(DEFAULT_LIMITS, address_space=1536 * 1024 * 1024),
+                replace(DEFAULT_LIMITS, address_space=3072 * 1024 * 1024),
                 allow_threads=True,
             ),
         )
