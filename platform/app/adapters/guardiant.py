@@ -15,6 +15,7 @@ import shutil
 import sys
 import tempfile
 import uuid
+from dataclasses import replace
 from pathlib import Path
 from typing import Any
 
@@ -28,10 +29,10 @@ if str(_PLATFORM_DIR) not in sys.path:
 
 try:
     from app.schema.models import Engine, Evidence, Finding, FindingStatus, Severity
-    from app.runtime.sandbox import sandbox_kwargs
+    from app.runtime.sandbox import DEFAULT_LIMITS, sandbox_kwargs
 except ImportError:
     from schema.models import Engine, Evidence, Finding, FindingStatus, Severity
-    from runtime.sandbox import sandbox_kwargs
+    from runtime.sandbox import DEFAULT_LIMITS, sandbox_kwargs
 
 
 # LLM provider API-key env vars the Guardiant CLI auto-detects. By default the
@@ -295,7 +296,13 @@ async def scan(target: dict[str, Any]) -> list[Finding]:
             stdout=asyncio.subprocess.PIPE,
             stderr=asyncio.subprocess.PIPE,
             env=scan_env,
-            **sandbox_kwargs(),
+            # Node counts worker threads against RLIMIT_NPROC; retain the
+            # memory, CPU, file-size, and descriptor limits without preventing
+            # the real CLI from starting its worker pool.
+            **sandbox_kwargs(
+                replace(DEFAULT_LIMITS, address_space=1536 * 1024 * 1024),
+                allow_threads=True,
+            ),
         )
         stdout, stderr = await proc.communicate()
 

@@ -22,7 +22,7 @@ class ResourceLimits:
     cpu_seconds: int = 60
     file_size: int = 10 * 1024 * 1024
     open_files: int = 64
-    processes: int = 1
+    processes: int | None = 1
 
 
 DEFAULT_LIMITS = ResourceLimits()
@@ -37,13 +37,14 @@ def apply_resource_limits(limits: ResourceLimits = DEFAULT_LIMITS) -> None:
     """
     if resource is None:
         return
-    requested = (
+    requested = [
         ("RLIMIT_AS", limits.address_space),
         ("RLIMIT_CPU", limits.cpu_seconds),
         ("RLIMIT_FSIZE", limits.file_size),
         ("RLIMIT_NOFILE", limits.open_files),
-        ("RLIMIT_NPROC", limits.processes),
-    )
+    ]
+    if limits.processes is not None:
+        requested.append(("RLIMIT_NPROC", limits.processes))
     for name, value in requested:
         kind = getattr(resource, name, None)
         if kind is None:
@@ -56,8 +57,25 @@ def apply_resource_limits(limits: ResourceLimits = DEFAULT_LIMITS) -> None:
             continue
 
 
-def sandbox_kwargs(limits: ResourceLimits = DEFAULT_LIMITS) -> dict[str, Any]:
-    """Return subprocess kwargs for the current platform."""
+def sandbox_kwargs(
+    limits: ResourceLimits = DEFAULT_LIMITS,
+    *,
+    allow_threads: bool = False,
+) -> dict[str, Any]:
+    """Return subprocess kwargs for the current platform.
+
+    Linux counts native threads against ``RLIMIT_NPROC``. Node-based adapters
+    need a small worker-thread pool, so they can retain the other limits while
+    explicitly opting out of the process-count cap.
+    """
     if os.name != "posix" or resource is None:
         return {}
+    if allow_threads:
+        limits = ResourceLimits(
+            address_space=limits.address_space,
+            cpu_seconds=limits.cpu_seconds,
+            file_size=limits.file_size,
+            open_files=limits.open_files,
+            processes=None,
+        )
     return {"preexec_fn": lambda: apply_resource_limits(limits)}
