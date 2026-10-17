@@ -38,7 +38,7 @@ The platform deliberately does **not** run every engine for every target. Discov
 ```text
 epimetheus-red/
 ├── platform/                 # FastAPI orchestration layer, graph, REST API, dashboard
-├── engines/                  # Vendored engine source — no nested clones required
+├── engines/                  # Engine source tracked as git submodules (clone --recursive)
 │   ├── Guardiant/            # code-security AI agent swarm
 │   ├── entropy-firewall/     # prompt-injection / jailbreak firewall
 │   ├── leviathan/            # adversarial red-team engine
@@ -57,15 +57,15 @@ The deliberately vulnerable `SupportBot` target remains a separate repo: [`epime
 | **Guardiant** | AI-assisted source-code security, secrets, authorization, injection, supply-chain analysis | ✅ campaign adapter / CLI |
 | **Entropy** | Prompt injection, jailbreak, obfuscation, policy-bypass detection | ✅ in-process adapter |
 | **Leviathan** | Adversarial robustness and attack campaign results | ✅ in-process adapter |
-| **Atreides** | MCP tool authorization and signed decision receipts | 🔜 next integration |
-| **Agentyc** | Runtime telemetry, incident evidence, replay | 🔜 next integration |
+| **Atreides** | MCP tool authorization and signed decision receipts | ✅ campaign adapter |
+| **Agentyc** | Runtime telemetry, incident evidence, replay | ✅ campaign adapter |
 
 ## MVP status
 
 The MVP backend is operational:
 
 - Unified `Finding` / `Evidence` schema
-- Three working engine adapters: Guardiant, Entropy, Leviathan
+- Five working engine adapters: Guardiant, Entropy, Leviathan, Atreides, Agentyc
 - Campaign runner with graceful per-engine degradation
 - SQLite Security Graph store and REST API
 - Dashboard: Overview, Findings, Attack Lab, status/retest workflow

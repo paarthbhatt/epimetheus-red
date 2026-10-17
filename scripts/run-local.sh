@@ -11,7 +11,7 @@ if [[ ! -x "$PLATFORM/.venv/bin/python" ]]; then
 fi
 
 export GUARDIANT_PATH="$ROOT/engines/Guardiant"
-export GUARDIANT_ENABLE_AI="${GUARDIANT_ENABLE_AI:-1}"
+export GUARDIANT_ENABLE_AI="${GUARDIANT_ENABLE_AI:-0}"
 
 cd "$PLATFORM"
 # shellcheck disable=SC1091

@@ -1,19 +1,22 @@
 #!/usr/bin/env bash
-# Set up Epimetheus Red from one clone. No engine submodule/init step required.
+# Set up Epimetheus Red from one clone, including its engine submodules.
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 PLATFORM="$ROOT/platform"
 
 command -v python3 >/dev/null || { echo "Python 3 is required." >&2; exit 1; }
-command -v node >/dev/null || { echo "Node.js 22 LTS is required for Guardiant." >&2; exit 1; }
+command -v node >/dev/null || { echo "Node.js 20+ is required for Guardiant." >&2; exit 1; }
 command -v pnpm >/dev/null || { echo "pnpm 9+ is required for Guardiant." >&2; exit 1; }
 
 NODE_MAJOR="$(node -p 'process.versions.node.split(".")[0]')"
-if [[ "$NODE_MAJOR" != "22" ]]; then
-  echo "Node 22 LTS is required (found $(node -v)). Run: mise install" >&2
+if (( NODE_MAJOR < 20 )); then
+  echo "Node.js 20+ is required (found $(node -v)). Run: mise install" >&2
   exit 1
 fi
+
+cd "$ROOT"
+git submodule update --init --recursive
 
 cd "$PLATFORM"
 python3 -m venv .venv
