@@ -14,16 +14,16 @@ import pytest
 
 from app.campaign.runner import run_campaign
 from app.graph.store import init_db
+from tests.demo_paths import demo_target_path
 
 
-REPO_ROOT = Path(__file__).resolve().parent.parent.parent
 ALL_ENGINES = {"guardiant", "entropy", "leviathan", "agentyc", "atreides"}
 
 
 @pytest.fixture
 def demo_target_dir() -> Path:
-    p = REPO_ROOT / "demo-target"
-    assert p.exists(), f"demo-target not found at {p}"
+    p = demo_target_path()
+    assert p.exists(), f"demo-target fixture not found at {p}"
     return p
 
 

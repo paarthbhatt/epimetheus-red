@@ -8,6 +8,7 @@ import pytest
 
 from app.campaign.runner import run_campaign
 from app.discovery.scanner import discover_surface
+from tests.demo_paths import demo_target_path
 from app.graph.manifest import ingest_manifest
 from app.graph.store import (
     get_finding_nodes,
@@ -22,9 +23,8 @@ from app.schema.models import SecurityNode
 
 @pytest.fixture
 def demo_target_dir() -> Path:
-    # Resolve ../demo-target relative to this test file / platform root
-    p = Path(__file__).resolve().parent.parent.parent / "demo-target"
-    assert p.exists(), f"demo-target directory not found at {p}"
+    p = demo_target_path()
+    assert p.exists(), f"demo-target fixture not found at {p}"
     return p
 
 

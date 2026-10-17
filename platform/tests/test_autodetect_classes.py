@@ -19,21 +19,19 @@ import pytest
 from app.adapters import guardiant_fallback
 from app.campaign.runner import run_campaign
 from app.graph.store import init_db, list_findings
-
-
-REPO_ROOT = Path(__file__).resolve().parent.parent.parent
+from tests.demo_paths import demo_hardened_path, demo_target_path
 
 
 @pytest.fixture
 def demo_target_dir() -> Path:
-    p = REPO_ROOT / "demo-target"
-    assert p.exists(), f"demo-target not found at {p}"
+    p = demo_target_path()
+    assert p.exists(), f"demo-target fixture not found at {p}"
     return p
 
 
 @pytest.fixture
 def demo_hardened_dir() -> Path:
-    p = REPO_ROOT / "demo-target-hardened"
+    p = demo_hardened_path()
     assert p.exists(), f"demo-target-hardened not found at {p}"
     return p
 

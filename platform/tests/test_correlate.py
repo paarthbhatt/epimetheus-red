@@ -19,6 +19,7 @@ from app.graph.correlate import (
 from app.graph.manifest import DEMO_MANIFEST, ingest_manifest
 from app.graph.store import init_db, list_edges
 from app.schema.models import Engine, Finding, SecurityNode, Severity
+from tests.demo_paths import demo_target_path
 
 
 def _component(campaign_id: str) -> SecurityNode:
@@ -159,7 +160,7 @@ def test_demo_target_campaign_yields_cross_engine_chain(tmp_path):
     """ACCEPTANCE (hard gate): a clean-DB campaign against demo-target produces
     at least one multi-engine causal chain (>= 2 engines in a single path),
     printing the chain (node ids + edge kinds + engine per finding)."""
-    demo_repo = Path(__file__).resolve().parent.parent.parent / "demo-target"
+    demo_repo = demo_target_path()
     if not demo_repo.exists():
         import pytest
 

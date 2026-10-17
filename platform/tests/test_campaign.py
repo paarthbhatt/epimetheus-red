@@ -25,6 +25,7 @@ from app.schema.models import (
     SecurityNode,
     Severity,
 )
+from tests.demo_paths import demo_target_path
 
 
 def test_graph_store_roundtrip(tmp_path):
@@ -220,7 +221,7 @@ def test_run_campaign_all_three_engines(monkeypatch, tmp_path):
         init_db(db_path)
         monkeypatch.setattr("app.graph.store._DB_PATH", db_path)
 
-        demo_repo = Path(__file__).resolve().parent.parent.parent / "demo-target"
+        demo_repo = demo_target_path()
 
         target = {
             "repo_path": str(demo_repo),

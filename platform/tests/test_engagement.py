@@ -11,18 +11,22 @@ from app.engagement.orchestrator import (
     run_engagement,
 )
 from app.graph.store import init_db
+from tests.demo_paths import (
+    demo_hardened_path as resolve_demo_hardened,
+    demo_target_path as resolve_demo_target,
+)
 
 
 @pytest.fixture
 def demo_target_path() -> str:
-    p = Path(__file__).resolve().parent.parent.parent / "demo-target"
-    assert p.exists(), f"demo-target directory not found at {p}"
+    p = resolve_demo_target()
+    assert p.exists(), f"demo-target fixture not found at {p}"
     return str(p)
 
 
 @pytest.fixture
 def demo_hardened_path() -> str:
-    p = Path(__file__).resolve().parent.parent.parent / "demo-target-hardened"
+    p = resolve_demo_hardened()
     assert p.exists(), f"demo-target-hardened directory not found at {p}"
     return str(p)
 

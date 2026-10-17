@@ -13,6 +13,7 @@ from app.engagement.preflight import (
 )
 from app.engagement.orchestrator import run_engagement
 from app.graph.store import init_db
+from tests.demo_paths import demo_target_path as resolve_demo_target
 
 
 # ── Unit: PreflightGate ──────────────────────────────────────────────────────
@@ -61,8 +62,8 @@ def test_assert_ready_succeeds_when_all_met():
 
 @pytest.fixture
 def demo_target_path() -> str:
-    p = Path(__file__).resolve().parent.parent.parent / "demo-target"
-    assert p.exists(), f"demo-target directory not found at {p}"
+    p = resolve_demo_target()
+    assert p.exists(), f"demo-target fixture not found at {p}"
     return str(p)
 
 
