@@ -7,6 +7,8 @@ import subprocess
 from pathlib import Path
 from typing import Any
 
+from app.runtime.sandbox import sandbox_kwargs
+
 
 PLATFORM_DIR = Path(__file__).resolve().parents[3]
 DEFAULT_BINARIES_DIR = PLATFORM_DIR / "bin"
@@ -129,6 +131,7 @@ async def probe(targets: list[str], policy: Any) -> list[dict[str, Any]]:
                     text=True,
                     timeout=10,
                     check=False,
+                    **sandbox_kwargs(),
                 )
             except (FileNotFoundError, OSError, subprocess.TimeoutExpired):
                 version_check = None
@@ -149,6 +152,7 @@ async def probe(targets: list[str], policy: Any) -> list[dict[str, Any]]:
             text=True,
             timeout=120,
             check=False,
+            **sandbox_kwargs(),
         )
     except (FileNotFoundError, OSError, subprocess.TimeoutExpired) as exc:
         _record_degraded(policy, f"httpx unavailable: {exc}")

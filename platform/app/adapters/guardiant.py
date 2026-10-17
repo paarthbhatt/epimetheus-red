@@ -28,8 +28,10 @@ if str(_PLATFORM_DIR) not in sys.path:
 
 try:
     from app.schema.models import Engine, Evidence, Finding, FindingStatus, Severity
+    from app.runtime.sandbox import sandbox_kwargs
 except ImportError:
     from schema.models import Engine, Evidence, Finding, FindingStatus, Severity
+    from runtime.sandbox import sandbox_kwargs
 
 
 # LLM provider API-key env vars the Guardiant CLI auto-detects. By default the
@@ -293,6 +295,7 @@ async def scan(target: dict[str, Any]) -> list[Finding]:
             stdout=asyncio.subprocess.PIPE,
             stderr=asyncio.subprocess.PIPE,
             env=scan_env,
+            **sandbox_kwargs(),
         )
         stdout, stderr = await proc.communicate()
 

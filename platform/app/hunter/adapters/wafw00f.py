@@ -6,6 +6,8 @@ import subprocess
 from pathlib import Path
 from typing import Any
 
+from app.runtime.sandbox import sandbox_kwargs
+
 PLATFORM_DIR = Path(__file__).resolve().parents[3]
 DEFAULT_BINARIES_DIR = PLATFORM_DIR / "bin"
 
@@ -41,7 +43,7 @@ async def detect(target_url: str, policy: Any, binaries_dir: Path = DEFAULT_BINA
         return []
     command = [str(binary), target_url, "--format", "json", "--output", "-", "--no-colors"]
     try:
-        completed = subprocess.run(command, capture_output=True, text=True, timeout=60, check=False)
+        completed = subprocess.run(command, capture_output=True, text=True, timeout=60, check=False, **sandbox_kwargs())
     except (FileNotFoundError, OSError, subprocess.TimeoutExpired) as exc:
         reasons = _value(policy, "degraded_reasons")
         if reasons is not None:

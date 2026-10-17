@@ -11,6 +11,8 @@ from pathlib import Path
 from typing import Any, Mapping
 from urllib.parse import urlsplit
 
+from app.runtime.sandbox import sandbox_kwargs
+
 
 REGISTRY_PATH = Path(__file__).with_name("mcp_registry.json")
 DEFAULT_TIMEOUT = 5.0
@@ -164,7 +166,14 @@ def self_serve(
         _receipt(ctx, "skipped_not_allowlisted", server=server.get("name"), capability=capability)
         return None
     try:
-        process = subprocess.Popen(command, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
+        process = subprocess.Popen(
+            command,
+            stdin=subprocess.PIPE,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.PIPE,
+            text=True,
+            **sandbox_kwargs(),
+        )
         stdout, stderr = process.communicate("tools/list\n", timeout=float(timeout))
     except subprocess.TimeoutExpired:
         process.kill()

@@ -6,6 +6,8 @@ import subprocess
 from pathlib import Path
 from typing import Any
 
+from app.runtime.sandbox import sandbox_kwargs
+
 PLATFORM_DIR = Path(__file__).resolve().parents[3]
 DEFAULT_BINARIES_DIR = PLATFORM_DIR / "bin"
 _LINE = re.compile(r"^(?P<url>\S+)\s+\(Status:\s*(?P<status>\d+)\)\s*\[Size:\s*(?P<size>\d+)\]")
@@ -53,7 +55,7 @@ async def enumerate(target_url: str, policy: Any, binaries_dir: Path = DEFAULT_B
         return []
     command = [str(binary), "dir", "--url", target_url, "--wordlist", str(wordlist), "--quiet", "--no-progress", "--no-color", "--expanded", "--threads", "1", "--delay", f"{_value(policy, 'gobuster_delay_ms', 1000)}ms"]
     try:
-        completed = subprocess.run(command, capture_output=True, text=True, timeout=120, check=False)
+        completed = subprocess.run(command, capture_output=True, text=True, timeout=120, check=False, **sandbox_kwargs())
     except (FileNotFoundError, OSError, subprocess.TimeoutExpired) as exc:
         reasons = _value(policy, "degraded_reasons")
         if reasons is not None:

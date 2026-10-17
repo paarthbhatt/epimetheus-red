@@ -4,9 +4,14 @@ This file is intentionally separate from the W15-owned test modules.
 """
 from __future__ import annotations
 
+import subprocess
+import sys
+from dataclasses import replace
+
 from fastapi.testclient import TestClient
 
 from app.main import app
+from app.runtime.sandbox import DEFAULT_LIMITS, apply_resource_limits, sandbox_kwargs
 
 
 def test_post_api_key_gate_blocks_and_allows_campaign(monkeypatch):
@@ -32,3 +37,28 @@ def test_post_api_key_gate_blocks_and_allows_campaign(monkeypatch):
 
         # Read-only endpoints remain public while the gate is enabled.
         assert client.get("/health").status_code == 200
+
+
+def test_sandbox_limits_kill_a_runaway_process():
+    limits = replace(DEFAULT_LIMITS, cpu_seconds=1)
+    process = subprocess.Popen(
+        [sys.executable, "-c", "while True: pass"],
+        stdout=subprocess.DEVNULL,
+        stderr=subprocess.DEVNULL,
+        **sandbox_kwargs(limits),
+    )
+    try:
+        process.wait(timeout=5)
+    except subprocess.TimeoutExpired:
+        process.kill()
+        process.wait()
+        raise AssertionError("sandbox did not stop the runaway process")
+    assert process.returncode != 0
+
+
+def test_sandbox_defaults_match_work_order():
+    assert DEFAULT_LIMITS.address_space == 512 * 1024 * 1024
+    assert DEFAULT_LIMITS.cpu_seconds == 60
+    assert DEFAULT_LIMITS.file_size == 10 * 1024 * 1024
+    assert DEFAULT_LIMITS.open_files == 64
+    assert DEFAULT_LIMITS.processes == 1

@@ -37,8 +37,10 @@ if str(_PLATFORM_DIR) not in sys.path:
 
 try:
     from app.schema.models import Engine, Evidence, Finding, FindingStatus, Severity
+    from app.runtime.sandbox import sandbox_kwargs
 except ImportError:
     from schema.models import Engine, Evidence, Finding, FindingStatus, Severity
+    from runtime.sandbox import sandbox_kwargs
 
 _ATREIDES_PATH = os.environ.get(
     "ATREIDES_PATH",
@@ -238,6 +240,7 @@ async def _probe_stdio(command: str, args: list[str], cwd: str | None, timeout: 
             stdout=asyncio.subprocess.PIPE,
             stderr=asyncio.subprocess.PIPE,
             cwd=cwd,
+            **sandbox_kwargs(),
         )
     except (FileNotFoundError, OSError) as exc:
         obs.error = f"could not launch stdio MCP server: {exc}"

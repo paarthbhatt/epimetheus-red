@@ -8,6 +8,7 @@ from pathlib import Path
 from typing import Any
 
 from app.schema.models import Engine, Evidence, Finding, Severity
+from app.runtime.sandbox import sandbox_kwargs
 
 PLATFORM_DIR = Path(__file__).resolve().parents[3]
 DEFAULT_BINARIES_DIR = PLATFORM_DIR / "bin"
@@ -62,7 +63,7 @@ def scan(target_url: str, context_or_policy: Any, binaries_dir: Path = DEFAULT_B
         return []
     command = [str(binary), "scan", target_url, "--format", "jsonl", "--silence", "--no-color", "--rate-limit", str(_value(policy, "dalfox_rate_limit", 50)), "--timeout", str(_value(policy, "dalfox_timeout", 10)), "--scan-timeout", str(_value(policy, "dalfox_scan_timeout", 60))]
     try:
-        completed = subprocess.run(command, capture_output=True, text=True, timeout=90, check=False)
+        completed = subprocess.run(command, capture_output=True, text=True, timeout=90, check=False, **sandbox_kwargs())
     except (FileNotFoundError, OSError, subprocess.TimeoutExpired) as exc:
         reasons = _value(policy, "degraded_reasons")
         if reasons is not None:

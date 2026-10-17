@@ -9,6 +9,7 @@ from pathlib import Path
 from typing import Any
 
 from app.schema.models import Engine, Evidence, Finding, Severity
+from app.runtime.sandbox import sandbox_kwargs
 
 
 PLATFORM_DIR = Path(__file__).resolve().parents[3]
@@ -176,6 +177,7 @@ async def scan(target_url: str, policy: Any, binaries_dir: Path = DEFAULT_BINARI
             text=True,
             timeout=scan_timeout,
             check=False,
+            **sandbox_kwargs(),
         )
     except (FileNotFoundError, OSError, subprocess.TimeoutExpired) as exc:
         _record_degraded(policy, f"Nuclei unavailable: {exc}")

@@ -7,6 +7,8 @@ from pathlib import Path
 from typing import Any
 from urllib.parse import urlsplit
 
+from app.runtime.sandbox import sandbox_kwargs
+
 PLATFORM_DIR = Path(__file__).resolve().parents[3]
 DEFAULT_BINARIES_DIR = PLATFORM_DIR / "bin"
 
@@ -57,7 +59,7 @@ async def crawl(target_url: str, policy: Any, binaries_dir: Path = DEFAULT_BINAR
         return []
     command = [str(binary), "-u", target_url, "-d", "2", "-jc", "-kf", "all", "-jsonl", "-silent"]
     try:
-        completed = subprocess.run(command, capture_output=True, text=True, timeout=120, check=False)
+        completed = subprocess.run(command, capture_output=True, text=True, timeout=120, check=False, **sandbox_kwargs())
     except (FileNotFoundError, OSError, subprocess.TimeoutExpired) as exc:
         _degraded(policy, f"katana unavailable: {exc}")
         return []
