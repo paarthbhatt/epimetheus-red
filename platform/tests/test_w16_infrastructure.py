@@ -12,6 +12,7 @@ from fastapi.testclient import TestClient
 
 from app.main import app
 from app.runtime.sandbox import DEFAULT_LIMITS, apply_resource_limits, sandbox_kwargs
+from app.tenancy import Tenant, create_tenant, delete_tenant, get_tenant, list_tenants, update_tenant
 
 
 def test_post_api_key_gate_blocks_and_allows_campaign(monkeypatch):
@@ -62,3 +63,18 @@ def test_sandbox_defaults_match_work_order():
     assert DEFAULT_LIMITS.file_size == 10 * 1024 * 1024
     assert DEFAULT_LIMITS.open_files == 64
     assert DEFAULT_LIMITS.processes == 1
+
+
+def test_tenant_crud(tmp_path):
+    db = tmp_path / "tenants.db"
+    tenant = Tenant.new("tenant-a", "Acme", "/srv/acme")
+    assert create_tenant(tenant, db) == tenant
+    assert get_tenant("tenant-a", db) == tenant
+    assert list_tenants(db) == [tenant]
+
+    updated = Tenant(tenant.id, "Acme Security", "/srv/acme-v2", tenant.created_at)
+    assert update_tenant(updated, db) == updated
+    assert get_tenant("tenant-a", db) == updated
+    assert delete_tenant("tenant-a", db) is True
+    assert get_tenant("tenant-a", db) is None
+    assert delete_tenant("tenant-a", db) is False

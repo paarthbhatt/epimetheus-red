@@ -100,6 +100,19 @@ def init_db(path: str | Path | None = None) -> None:
         conn.execute("CREATE INDEX IF NOT EXISTS idx_engagements_client ON engagements(client);")
         conn.execute("CREATE INDEX IF NOT EXISTS idx_engagements_campaign ON engagements(campaign_id);")
 
+        # Tenant ownership seam. Campaign/findings queries remain unchanged for
+        # now; future service boundaries can add tenant_id without migrating the
+        # existing graph contract.
+        conn.execute("""
+            CREATE TABLE IF NOT EXISTS tenants (
+                id TEXT PRIMARY KEY,
+                name TEXT NOT NULL,
+                repo_path TEXT NOT NULL,
+                created_at TEXT NOT NULL,
+                UNIQUE(id)
+            );
+        """)
+
 
 def upsert_finding(finding: Finding, path: str | Path | None = None) -> None:
     """Store or update a Finding in the database."""
@@ -486,4 +499,3 @@ def list_engagements(path: str | Path | None = None) -> list[dict[str, Any]]:
     with get_connection(path) as conn:
         cur = conn.execute("SELECT json_blob FROM engagements ORDER BY created_at DESC")
         return [json.loads(row[0]) for row in cur.fetchall() if row[0]]
-
