@@ -192,6 +192,24 @@ def test_repo_lifecycle_happy_path(monkeypatch, tmp_path):
     assert isinstance(bundle["stages"]["watch"]["posture_score"], int)
 
 
+def test_attack_stage_reports_engines_from_campaign_result(monkeypatch, tmp_path):
+    monkeypatch.setenv("GUARDIANT_ENABLE_AI", "1")
+    db_path = tmp_path / "lc-engines.db"
+    init_db(db_path)
+    findings = [make_finding("f-engine", engine=Engine.GUARDIANT)]
+    install_fakes(monkeypatch, findings, campaign_extra={"by_engine": {"guardiant": 1}})
+
+    bundle = run(
+        lifecycle.run_lifecycle(
+            repo_path="/fake/repo",
+            db_path=db_path,
+            out_dir=tmp_path / "out",
+        )
+    )
+
+    assert bundle["stages"]["attack"]["engines_run"] == ["guardiant"]
+
+
 def test_degraded_propagation_static_fallback_only(monkeypatch, tmp_path):
     monkeypatch.setenv("GUARDIANT_ENABLE_AI", "1")
     db_path = tmp_path / "lc.db"

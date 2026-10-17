@@ -561,7 +561,7 @@ async def run_lifecycle(
             "attack": {
                 "status": "completed",
                 "campaign_id": campaign_id,
-                "engines_run": campaign_result.get("engines_run", []),
+                "engines_run": sorted(campaign_result.get("by_engine", {}).keys()),
                 "skipped_engines": campaign_result.get("skipped_engines", []),
                 "findings_total": campaign_result.get("findings", len(findings)),
                 "guardiant_mode": campaign_result.get("guardiant_mode"),
