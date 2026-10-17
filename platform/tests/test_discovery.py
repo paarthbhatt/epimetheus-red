@@ -2,13 +2,14 @@
 from __future__ import annotations
 
 import asyncio
+import os
 from pathlib import Path
 
 import pytest
 
 from app.campaign.runner import run_campaign
 from app.discovery.scanner import discover_surface
-from tests.demo_paths import demo_checkout_available, demo_target_path
+from tests.demo_paths import demo_target_path
 from app.graph.manifest import ingest_manifest
 from app.graph.store import (
     get_finding_nodes,
@@ -150,13 +151,19 @@ def test_campaign_against_demo_target_no_manifest_populates_graph(demo_target_di
     assert linked_findings > 0
 
 
-@pytest.mark.skipif(
-    not demo_checkout_available(),
-    reason="relative-path assertion requires the optional root demo-target checkout",
-)
-def test_discover_surface_relative_path():
-    """discover_surface works with relative path '../demo-target'."""
-    manifest = discover_surface("../demo-target")
+def test_discover_surface_relative_path(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
+    """discover_surface resolves a relative repo path against the cwd.
+
+    Runs from an unrelated cwd with a relative path back to the demo target
+    (root checkout when present, committed fixture otherwise) so the test
+    passes on clean clones without the gitignored repo-root demo-target.
+    """
+    target = demo_target_path()
+    monkeypatch.chdir(tmp_path)
+    rel_path = os.path.relpath(target, tmp_path)
+    assert not os.path.isabs(rel_path)
+
+    manifest = discover_surface(rel_path)
     assert len(manifest.get("endpoints", [])) >= 3
     assert any(t.get("id") == "refund" for t in manifest.get("tools", []))
 

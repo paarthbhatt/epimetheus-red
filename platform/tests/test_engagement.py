@@ -1,6 +1,7 @@
 """Tests for Epimetheus Red Engagement Orchestrator."""
 from __future__ import annotations
 
+import os
 from pathlib import Path
 import pytest
 
@@ -12,7 +13,6 @@ from app.engagement.orchestrator import (
 )
 from app.graph.store import init_db
 from tests.demo_paths import (
-    demo_checkout_available,
     demo_hardened_path as resolve_demo_hardened,
     demo_target_path as resolve_demo_target,
 )
@@ -144,23 +144,39 @@ def test_retest_engagement_shows_resolved_and_posture_delta(
     assert updated_record["fixed_repo_path"] == str(Path(demo_hardened_path).resolve())
 
 
-@pytest.mark.skipif(
-    not demo_checkout_available(),
-    reason="relative-path assertion requires the optional root demo-target checkout",
-)
-def test_run_engagement_relative_path(tmp_path: Path):
-    """run_engagement works cleanly with relative path '../demo-target'."""
+def test_run_engagement_relative_path(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
+    """run_engagement resolves a relative repo path against the cwd.
+
+    Runs from an unrelated cwd with a relative path back to the demo target
+    (root checkout when present, committed fixture otherwise) so the test
+    passes on clean clones without the gitignored repo-root demo-target.
+    """
+    target = resolve_demo_target()
+    assert target.exists(), f"demo-target fixture not found at {target}"
+
     db_path = tmp_path / "rel_path_test.db"
     out_dir = tmp_path / "rel_reports"
+    init_db(db_path)
+
+    # chdir to a neutral cwd so the relative path is actually exercised.
+    cwd_dir = tmp_path / "cwd"
+    cwd_dir.mkdir()
+    monkeypatch.chdir(cwd_dir)
+    rel_path = os.path.relpath(target, cwd_dir)
+    assert not os.path.isabs(rel_path)
 
     summary = run_engagement(
-        "../demo-target",
+        rel_path,
         "RelativeTarget",
         output_dir=out_dir,
         path=db_path,
     )
     assert summary["findings"] > 0
     assert Path(summary["report_path"]).exists()
+    # The relative path was resolved to the real target, not the cwd.
+    record = get_engagement(summary["engagement_id"], path=db_path)
+    assert record is not None
+    assert record["repo_path"] == str(target.resolve())
 
 
 def test_run_engagement_missing_repo_raises(tmp_path: Path):
