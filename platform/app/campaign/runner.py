@@ -347,10 +347,14 @@ async def run_campaign(
         engine_keys.append("hunter")
 
     # 3. Entropy (prompt injection / LLM firewall)
-    if entropy is None or not hasattr(entropy, "evaluate"):
+    if (
+        entropy is None
+        or not hasattr(entropy, "evaluate")
+        or not getattr(entropy, "_ENTROPY_AVAILABLE", True)
+    ):
         skipped_engines.append({
             "engine": "entropy",
-            "error": "entropy adapter not available",
+            "error": "entropy engine unavailable; skipped prompt-injection evaluation",
         })
     else:
         prompts = target.get("prompts")

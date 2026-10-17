@@ -102,6 +102,10 @@ async def _rerun(finding: Finding, target: dict[str, Any]) -> list[Finding]:
     ctx = dict(finding.context or {})
 
     if engine is Engine.ENTROPY:
+        if not getattr(entropy_adapter, "_ENTROPY_AVAILABLE", True):
+            raise RetestUnavailable(
+                "entropy engine unavailable; cannot retest the stored prompt"
+            )
         prompt = ctx.get("prompt")
         if not prompt:
             raise RetestUnavailable("entropy finding has no stored prompt to replay")

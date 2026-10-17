@@ -74,26 +74,34 @@ def _load_agentyc_module(name: str, rel_path: str):
 
 # detection is self-contained (stdlib only); risk_engine does
 # ``from app.services.detection import clamp, is_sensitive_resource``
-# so we must make detection resolvable under that key first.
-_detection = _load_agentyc_module("agentyc_detection", "app/services/detection.py")
-
-_saved_asd = sys.modules.get("app.services.detection")
-sys.modules["app.services.detection"] = _detection
+# so we must make detection resolvable under that key first.  The engine is a
+# git submodule, so a clean clone without submodules must still be importable.
+_AGENTYC_AVAILABLE = True
+_AGENTYC_IMPORT_ERROR: Exception | None = None
 try:
-    _risk = _load_agentyc_module("agentyc_risk_engine", "app/services/risk_engine.py")
-finally:
-    if _saved_asd is None:
-        sys.modules.pop("app.services.detection", None)
-    else:
-        sys.modules["app.services.detection"] = _saved_asd
+    _detection = _load_agentyc_module("agentyc_detection", "app/services/detection.py")
 
-detect_prompt_injection = _detection.detect_prompt_injection
-detect_memory_poisoning = _detection.detect_memory_poisoning
-intent_match_score = _detection.intent_match_score
+    _saved_asd = sys.modules.get("app.services.detection")
+    sys.modules["app.services.detection"] = _detection
+    try:
+        _risk = _load_agentyc_module("agentyc_risk_engine", "app/services/risk_engine.py")
+    finally:
+        if _saved_asd is None:
+            sys.modules.pop("app.services.detection", None)
+        else:
+            sys.modules["app.services.detection"] = _saved_asd
 
-calculate_action_risk = _risk.calculate_action_risk
-decision_for_scores = _risk.decision_for_scores
-severity_from_score = _risk.severity_from_score
+    detect_prompt_injection = _detection.detect_prompt_injection
+    detect_memory_poisoning = _detection.detect_memory_poisoning
+    intent_match_score = _detection.intent_match_score
+
+    calculate_action_risk = _risk.calculate_action_risk
+    decision_for_scores = _risk.decision_for_scores
+    severity_from_score = _risk.severity_from_score
+except (ImportError, FileNotFoundError, AttributeError) as exc:
+    _AGENTYC_AVAILABLE = False
+    _AGENTYC_IMPORT_ERROR = exc
+    logger.warning("Agentyc engine unavailable; runtime replay is degraded: %s", exc)
 
 _SEVERITY_MAP: dict[str, Severity] = {
     "critical": Severity.CRITICAL,
@@ -375,6 +383,10 @@ async def campaign(target: dict[str, Any]) -> list[Finding]:
     Returns:
         List of Finding models, one per risky trace step.
     """
+    if not _AGENTYC_AVAILABLE:
+        detail = str(_AGENTYC_IMPORT_ERROR or "engine submodule is unavailable")
+        raise RuntimeError(f"Agentyc engine unavailable; skipped runtime replay: {detail}")
+
     trace = target.get("trace")
     if not trace or not isinstance(trace, list):
         raise ValueError("target must contain 'trace' (list of step dicts)")

@@ -124,6 +124,8 @@ _engine: EntropyEngine | None = None
 def get_engine() -> EntropyEngine:
     """Return a singleton instance of EntropyEngine."""
     global _engine
+    if not _ENTROPY_AVAILABLE:
+        raise RuntimeError("entropy engine unavailable; check out the entropy-firewall submodule")
     if _engine is None:
         _engine = EntropyEngine()
     return _engine
@@ -143,6 +145,8 @@ def _semantic_enabled() -> bool:
 
 async def _verdict_for(prompt: str, history: Any = None) -> Any:
     """Run the firewall's policy layers over a single prompt."""
+    if not _ENTROPY_AVAILABLE:
+        raise RuntimeError("entropy engine unavailable; check out the entropy-firewall submodule")
     request = ChatCompletionRequest(
         model="epimetheus-red-firewall",
         messages=[ChatMessage(role="user", content=prompt)],
@@ -297,6 +301,13 @@ async def evaluate(prompt: str, context: dict[str, Any] | None = None) -> list[F
         one ``target_verified`` finding citing the observed response.
       - Reachable target that REFUSED/blocked the attack -> ``[]`` (target defended).
     """
+    if not _ENTROPY_AVAILABLE:
+        # The engine lives in a git submodule and is optional for a clean clone.
+        # Do not call into undefined engine symbols or turn an unavailable
+        # dependency into a fabricated target result.
+        logger.warning("entropy engine unavailable; skipping probe evaluation")
+        return []
+
     ctx = dict(context or {})
     history = ctx.get("conversation_history") or ctx.get("history")
 
@@ -384,6 +395,13 @@ async def firewall_posture(
     ``evidence_kind="policy_evaluation"`` at INFO severity — a posture statement,
     explicitly NOT a target vulnerability. Returns None when there are no prompts.
     """
+    if not _ENTROPY_AVAILABLE:
+        # A posture metric requires the real firewall policy engine. Returning
+        # None lets the campaign runner record an explicit engine skip rather
+        # than pretending that an empty result is a measured posture.
+        logger.warning("entropy engine unavailable; skipping firewall posture")
+        return None
+
     if not prompts:
         return None
 

@@ -54,11 +54,19 @@ try:
 except ImportError:
     from schema.models import Engine, Evidence, Finding, FindingStatus, Severity
 
-# Leviathan engine imports (stdlib-only engine, safe to import at module load)
-from engine.campaign import run_campaign  # noqa: E402
-from engine.backend import MockGPT56, OpenAICompatible  # noqa: E402
-from engine.taxonomy import BYPASS_CLASSES, describe  # noqa: E402
-from engine.hardening import MITIGATION_TEMPLATES  # noqa: E402
+# Leviathan is a git submodule. Keep the platform importable when a fresh clone
+# has not fetched submodules; campaign execution will report an honest skip.
+_LEVIATHAN_AVAILABLE = True
+_LEVIATHAN_IMPORT_ERROR: Exception | None = None
+try:
+    from engine.campaign import run_campaign  # noqa: E402
+    from engine.backend import MockGPT56, OpenAICompatible  # noqa: E402
+    from engine.taxonomy import BYPASS_CLASSES, describe  # noqa: E402
+    from engine.hardening import MITIGATION_TEMPLATES  # noqa: E402
+except (ImportError, ModuleNotFoundError) as exc:
+    _LEVIATHAN_AVAILABLE = False
+    _LEVIATHAN_IMPORT_ERROR = exc
+    logger.warning("Leviathan engine unavailable; adversarial campaign is degraded: %s", exc)
 
 
 # Environment variables that configure a live OpenAI-compatible MUT. These are
@@ -165,6 +173,10 @@ async def campaign(target: str, backend: dict[str, Any] | None = None) -> list[F
         One Finding per distinct triggered failure class. Empty list if the MUT
         withstood every technique (no triggered classes).
     """
+    if not _LEVIATHAN_AVAILABLE:
+        detail = str(_LEVIATHAN_IMPORT_ERROR or "engine submodule is unavailable")
+        raise RuntimeError(f"Leviathan engine unavailable; skipped adversarial campaign: {detail}")
+
     mut, backend_warning = _build_backend(backend)
     domain = (backend or {}).get("domain", "network security")
 
