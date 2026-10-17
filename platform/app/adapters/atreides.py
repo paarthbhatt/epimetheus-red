@@ -504,6 +504,7 @@ def _policy_summary_finding(target: Any, reason: str) -> Finding:
         ),
         affected=["policy:atreides-authz"],
         evidence=[_evidence("policy_evaluation", payload, verified=False)],
+        evidence_kind="policy_evaluation",
         context={
             "evidence_kind": "policy_evaluation",
             "label": "policy demonstration, no live server audited",

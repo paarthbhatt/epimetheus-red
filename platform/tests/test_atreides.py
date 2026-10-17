@@ -38,6 +38,7 @@ def test_atreides_adapter_provided_actions_without_server_are_policy_only():
     # No live target was audited: this is a demonstration, not a vulnerability.
     assert f.severity == Severity.INFO
     assert f.context["evidence_kind"] == "policy_evaluation"
+    assert f.evidence_kind == "policy_evaluation"
     assert "no live server audited" in f.description.lower()
     assert f.evidence[0].kind == "policy_evaluation"
     assert f.evidence[0].verified is False
@@ -57,6 +58,7 @@ def test_atreides_adapter_tools_without_server_emit_no_vulnerabilities():
     f = findings[0]
     assert f.severity == Severity.INFO
     assert f.context["evidence_kind"] == "policy_evaluation"
+    assert f.evidence_kind == "policy_evaluation"
     # No CRITICAL/HIGH invented from tool names.
     assert all(x.severity == Severity.INFO for x in findings)
     assert set(f.context["declared_tools"]) == {"filesystem.read_secret", "workspace.publish_release_notes"}
