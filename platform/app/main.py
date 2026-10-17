@@ -2,10 +2,13 @@
 from __future__ import annotations
 
 from contextlib import asynccontextmanager
+import hmac
+import os
 from pathlib import Path
 from typing import AsyncGenerator
 
-from fastapi import FastAPI
+from fastapi import FastAPI, Request
+from fastapi.responses import JSONResponse
 
 try:
     from app.graph.store import init_db
@@ -40,6 +43,25 @@ def create_app() -> FastAPI:
     app.include_router(findings_router)
     app.include_router(ui_router)
     mount_static(app)
+
+    @app.middleware("http")
+    async def api_key_gate(request: Request, call_next):
+        """Protect state-changing API calls when an operator key is configured.
+
+        Development remains open when ``ER_API_KEY`` is unset or empty. Read-only
+        GET endpoints stay public so dashboards and health checks remain usable.
+        """
+        expected = os.environ.get("ER_API_KEY", "")
+        if expected and request.method == "POST":
+            authorization = request.headers.get("authorization", "")
+            supplied = authorization.removeprefix("Bearer ").strip()
+            if not authorization.startswith("Bearer ") or not hmac.compare_digest(supplied, expected):
+                return JSONResponse(
+                    status_code=401,
+                    content={"detail": "Bearer API key required"},
+                    headers={"WWW-Authenticate": "Bearer"},
+                )
+        return await call_next(request)
 
     @app.get("/health")
     def health() -> dict[str, bool]:
