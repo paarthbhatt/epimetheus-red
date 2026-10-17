@@ -25,6 +25,22 @@ def _mk_finding(db_path, prompt: str, name: str, severity=Severity.HIGH) -> Find
     return f
 
 
+def _mk_guardiant_finding(db_path) -> Finding:
+    finding = Finding(
+        finding_id=f"finding-guardiant-{uuid.uuid4().hex[:12]}",
+        engine=Engine.GUARDIANT,
+        engine_finding_id="missing-authz",
+        severity=Severity.HIGH,
+        title="Guardiant: missing authorization",
+        description="stored source finding",
+        affected=["app.py:10"],
+        context={"repo_path": "/original/target"},
+        status=FindingStatus.OPEN,
+    )
+    upsert_finding(finding, path=db_path)
+    return finding
+
+
 # Retest verifies a finding against the TARGET, not against the firewall's own
 # verdict. So a retest supplies a target model and the outcome depends on how the
 # (patched or unpatched) target responds to the replayed attack.
@@ -96,7 +112,7 @@ def test_retest_unavailable_without_reachable_target(tmp_path):
         store._resolve_path = orig  # type: ignore
 
     assert res["outcome"] == "unavailable"
-    assert res["status"] == "open"  # unchanged
+    assert res["status"] == "unavailable"  # finding remains open; result reports the outcome
 
 
 def test_retest_unavailable_when_no_replay_input(tmp_path):
@@ -123,7 +139,46 @@ def test_retest_unavailable_when_no_replay_input(tmp_path):
         store._resolve_path = orig  # type: ignore
 
     assert res["outcome"] == "unavailable"
-    assert res["status"] == "open"  # unchanged
+    assert res["status"] == "unavailable"  # finding remains open; result reports the outcome
+
+
+def test_guardiant_retest_unavailable_for_nonexistent_target(tmp_path):
+    db = tmp_path / "retest-missing-repo.db"
+    init_db(db)
+    finding = _mk_guardiant_finding(db)
+
+    import app.graph.store as store
+    orig = store._resolve_path
+    store._resolve_path = lambda p=None: db  # type: ignore
+    try:
+        result = asyncio.run(retest_finding(finding.finding_id, {"repo_path": str(tmp_path / "missing")}))
+    finally:
+        store._resolve_path = orig  # type: ignore
+
+    assert result["outcome"] == "unavailable"
+    assert result["status"] == "unavailable"
+    assert "no inspectable source files" in result["detail"]
+
+
+def test_guardiant_retest_unavailable_for_readme_only_target(tmp_path):
+    db = tmp_path / "retest-readme-only.db"
+    init_db(db)
+    target = tmp_path / "empty-target"
+    target.mkdir()
+    (target / "README.md").write_text("placeholder", encoding="utf-8")
+    finding = _mk_guardiant_finding(db)
+
+    import app.graph.store as store
+    orig = store._resolve_path
+    store._resolve_path = lambda p=None: db  # type: ignore
+    try:
+        result = asyncio.run(retest_finding(finding.finding_id, {"repo_path": str(target)}))
+    finally:
+        store._resolve_path = orig  # type: ignore
+
+    assert result["outcome"] == "unavailable"
+    assert result["status"] == "unavailable"
+    assert "no inspectable source files" in result["detail"]
 
 
 def test_retest_campaign_summarizes(tmp_path):

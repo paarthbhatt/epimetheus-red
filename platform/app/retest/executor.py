@@ -20,6 +20,7 @@ proof is durable and shows up in the assessment report.
 from __future__ import annotations
 
 import uuid
+from pathlib import Path
 from typing import Any
 
 try:
@@ -67,6 +68,23 @@ except Exception:  # pragma: no cover
 # not actionable, so a re-run that only yields INFO means the exploit no longer
 # lands -> treat as fixed.
 _ACTIONABLE = {Severity.CRITICAL, Severity.HIGH, Severity.MEDIUM, Severity.LOW}
+_SOURCE_SUFFIXES = frozenset({
+    ".c", ".cc", ".cpp", ".cs", ".go", ".java", ".js", ".jsx", ".php",
+    ".py", ".rb", ".rs", ".swift", ".ts", ".tsx", ".vue",
+})
+_IGNORED_SOURCE_DIRS = frozenset({".git", "__pycache__", "build", "dist", "node_modules", ".venv", "venv"})
+
+
+def _has_source_files(repo: str) -> bool:
+    """Return whether a Guardiant target contains inspectable source code."""
+    root = Path(repo).expanduser()
+    if not root.is_dir():
+        return False
+    for path in root.rglob("*"):
+        if path.is_file() and path.suffix.lower() in _SOURCE_SUFFIXES:
+            if not any(part in _IGNORED_SOURCE_DIRS for part in path.relative_to(root).parts):
+                return True
+    return False
 
 
 def _key(f: Finding) -> str:
@@ -119,6 +137,10 @@ async def _rerun(finding: Finding, target: dict[str, Any]) -> list[Finding]:
         repo = target.get("repo_path") or ctx.get("repo_path")
         if not repo:
             raise RetestUnavailable("guardiant finding has no stored repo_path to replay")
+        if not _has_source_files(str(repo)):
+            raise RetestUnavailable(
+                f"guardiant retest target contains no inspectable source files: {repo}"
+            )
         scan_target = {"repo_path": repo}
         if guardiant_adapter is not None and hasattr(guardiant_adapter, "scan"):
             try:
@@ -126,7 +148,12 @@ async def _rerun(finding: Finding, target: dict[str, Any]) -> list[Finding]:
             except Exception:
                 pass
         if guardiant_fallback_adapter is not None and hasattr(guardiant_fallback_adapter, "scan"):
-            return await guardiant_fallback_adapter.scan(scan_target)
+            try:
+                return await guardiant_fallback_adapter.scan(scan_target)
+            except Exception as err:
+                raise RetestUnavailable(
+                    f"guardiant retest could not inspect target {repo}: {err}"
+                ) from err
         raise RetestUnavailable("no guardiant adapter available to replay")
 
     if engine is Engine.ATREIDES:
@@ -182,7 +209,7 @@ async def retest_finding(finding_id: str, target: dict[str, Any] | None = None) 
             "engine": finding.engine.value,
             "previous_status": previous_status,
             "outcome": "unavailable",
-            "status": previous_status,
+            "status": "unavailable",
             "detail": str(err),
         }
 
