@@ -7,6 +7,7 @@ from __future__ import annotations
 import subprocess
 import sys
 from dataclasses import replace
+from pathlib import Path
 
 from fastapi.testclient import TestClient
 
@@ -65,7 +66,7 @@ def test_sandbox_defaults_match_work_order():
     assert DEFAULT_LIMITS.processes == 1
 
 
-def test_tenant_crud(tmp_path):
+def test_tenant_crud(tmp_path: Path):
     db = tmp_path / "tenants.db"
     tenant = Tenant.new("tenant-a", "Acme", "/srv/acme")
     assert create_tenant(tenant, db) == tenant

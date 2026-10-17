@@ -1,13 +1,14 @@
-"""Small persistence seam for future tenant-aware platform services."""
+"""Small tenant ownership seam for future multi-tenant enforcement."""
 from __future__ import annotations
 
 from dataclasses import dataclass
 from datetime import UTC, datetime
 from pathlib import Path
+from typing import Any
 
 try:
     from app.graph.store import get_connection, init_db
-except ImportError:  # pragma: no cover - direct-script fallback
+except ImportError:  # pragma: no cover
     from graph.store import get_connection, init_db
 
 
@@ -20,16 +21,20 @@ class Tenant:
 
     @classmethod
     def new(cls, tenant_id: str, name: str, repo_path: str) -> "Tenant":
-        return cls(
-            id=tenant_id,
-            name=name,
-            repo_path=repo_path,
-            created_at=datetime.now(UTC).isoformat(),
-        )
+        return cls(tenant_id, name, repo_path, datetime.now(UTC).isoformat())
+
+
+def _from_row(row: Any) -> Tenant:
+    return Tenant(
+        id=str(row["id"]),
+        name=str(row["name"]),
+        repo_path=str(row["repo_path"]),
+        created_at=str(row["created_at"]),
+    )
 
 
 def create_tenant(tenant: Tenant, path: str | Path | None = None) -> Tenant:
-    """Insert a tenant, preserving the database's unique id constraint."""
+    """Create a tenant, rejecting duplicate IDs."""
     init_db(path)
     with get_connection(path) as conn:
         conn.execute(
@@ -42,22 +47,17 @@ def create_tenant(tenant: Tenant, path: str | Path | None = None) -> Tenant:
 def get_tenant(tenant_id: str, path: str | Path | None = None) -> Tenant | None:
     init_db(path)
     with get_connection(path) as conn:
-        row = conn.execute(
-            "SELECT id, name, repo_path, created_at FROM tenants WHERE id = ?",
-            (tenant_id,),
-        ).fetchone()
-    if row is None:
-        return None
-    return Tenant(**dict(row))
+        row = conn.execute("SELECT id, name, repo_path, created_at FROM tenants WHERE id = ?", (tenant_id,)).fetchone()
+    return _from_row(row) if row is not None else None
 
 
 def list_tenants(path: str | Path | None = None) -> list[Tenant]:
     init_db(path)
     with get_connection(path) as conn:
         rows = conn.execute(
-            "SELECT id, name, repo_path, created_at FROM tenants ORDER BY id"
+            "SELECT id, name, repo_path, created_at FROM tenants ORDER BY created_at, id"
         ).fetchall()
-    return [Tenant(**dict(row)) for row in rows]
+    return [_from_row(row) for row in rows]
 
 
 def update_tenant(tenant: Tenant, path: str | Path | None = None) -> Tenant | None:

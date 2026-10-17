@@ -100,9 +100,6 @@ def init_db(path: str | Path | None = None) -> None:
         conn.execute("CREATE INDEX IF NOT EXISTS idx_engagements_client ON engagements(client);")
         conn.execute("CREATE INDEX IF NOT EXISTS idx_engagements_campaign ON engagements(campaign_id);")
 
-        # Tenant ownership seam. Campaign/findings queries remain unchanged for
-        # now; future service boundaries can add tenant_id without migrating the
-        # existing graph contract.
         conn.execute("""
             CREATE TABLE IF NOT EXISTS tenants (
                 id TEXT PRIMARY KEY,
@@ -112,6 +109,7 @@ def init_db(path: str | Path | None = None) -> None:
                 UNIQUE(id)
             );
         """)
+        conn.execute("CREATE INDEX IF NOT EXISTS idx_tenants_name ON tenants(name);")
 
 
 def upsert_finding(finding: Finding, path: str | Path | None = None) -> None:
