@@ -251,7 +251,10 @@ def get_finding_nodes(finding_id: str, path: str | Path | None = None) -> list[s
     """Return node_ids linked to a finding."""
     init_db(path)
     with get_connection(path) as conn:
-        cur = conn.execute("SELECT node_id FROM finding_nodes WHERE finding_id = ?", (finding_id,))
+        cur = conn.execute(
+            "SELECT node_id FROM finding_nodes WHERE finding_id = ? ORDER BY node_id ASC",
+            (finding_id,),
+        )
         return [row[0] for row in cur.fetchall()]
 
 
@@ -328,7 +331,7 @@ def get_finding_chain(finding_id: str, path: str | Path | None = None) -> list[S
         return [nodes[i] for i in node_ids if i in nodes]
 
     with get_connection(path) as conn:
-        edge_rows = conn.execute("SELECT src, dst FROM edges").fetchall()
+        edge_rows = conn.execute("SELECT src, dst FROM edges ORDER BY src ASC, dst ASC").fetchall()
     adjacency: dict[str, list[str]] = {}
     for row in edge_rows:
         adjacency.setdefault(row[0], []).append(row[1])

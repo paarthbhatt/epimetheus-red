@@ -60,14 +60,47 @@ def _keys(finding: Finding) -> set[str]:
 
 
 def _compatible(findings: list[Finding]) -> list[list[Finding]]:
-    groups: list[list[Finding]] = []
-    for index, left in enumerate(findings):
-        for right in findings[index + 1:]:
-            if left.finding_id == right.finding_id:
+    """Group findings into transitive compatibility sets, deterministically.
+
+    Union-find over pairwise key overlap, then each set is emitted in
+    finding_id order. Grouping (rather than emitting independent pairs) keeps
+    every compatible finding — e.g. the hunter finding that supplies the
+    receipt provenance — inside the chain, while the fixed emission order
+    makes the result independent of the order engines returned results in.
+    """
+    ordered = sorted(findings, key=lambda f: f.finding_id)
+    unique_ids = [f.finding_id for f in ordered]
+    parent: dict[str, str] = {fid: fid for fid in unique_ids}
+
+    def find(node: str) -> str:
+        while parent[node] != node:
+            parent[node] = parent[parent[node]]
+            node = parent[node]
+        return node
+
+    def union(left: str, right: str) -> None:
+        root_l, root_r = find(left), find(right)
+        if root_l == root_r:
+            return
+        # Smaller id becomes the root so group ordering is canonical.
+        low, high = sorted((root_l, root_r))
+        parent[high] = low
+
+    by_id = {f.finding_id: f for f in ordered}
+    keys: dict[str, set[str]] = {}
+
+    for finding in ordered:
+        keys[finding.finding_id] = _keys(finding)
+        for prior_id in list(parent):
+            if prior_id == finding.finding_id:
                 continue
-            if _keys(left) & _keys(right):
-                groups.append([left, right])
-    return groups
+            if keys[finding.finding_id] & keys.get(prior_id, set()):
+                union(finding.finding_id, prior_id)
+
+    groups: dict[str, list[Finding]] = {}
+    for fid in unique_ids:
+        groups.setdefault(find(fid), []).append(by_id[fid])
+    return [groups[root] for root in sorted(groups)]
 
 
 def _severity(findings: Iterable[Finding]) -> Severity:

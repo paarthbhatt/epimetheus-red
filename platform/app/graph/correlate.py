@@ -185,7 +185,10 @@ def anchor_findings(
 
     surface_tokens = {nid: _surface_token(node) for nid, node in surfaces.items()}
 
-    for finding in findings:
+    # Deterministic pass order: anchor in finding_id order (not caller order) so
+    # each bucket's finding list — which the chain hops render — never depends on
+    # the order the engines happened to return results in.
+    for finding in sorted(findings, key=lambda f: f.finding_id):
         engine = _engine_of(finding)
         matched = False
 
@@ -318,7 +321,10 @@ def find_attack_paths(
         _dfs(entry, [entry], [], {entry})
 
     # Rank: more engines first, then shorter (tighter) paths, then stable by ids.
-    chains.sort(key=lambda c: (-len(c["engines"]), len(c["path"]), c["entry"], c["sink"]))
+    # The full path tuple is the final tie-break so the ranking is a total order
+    # and chain indices/ids never depend on DFS discovery order.
+    chains.sort(key=lambda c: (-len(c["engines"]), len(c["path"]), c["entry"], c["sink"],
+                               tuple(h["node_id"] for h in c["path"])))
     return chains
 
 
