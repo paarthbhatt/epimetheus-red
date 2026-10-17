@@ -139,6 +139,28 @@ def test_run_campaign_only_entropy(monkeypatch, tmp_path):
     asyncio.run(_test())
 
 
+def test_missing_demo_target_is_not_fabricated(monkeypatch, tmp_path):
+    """A missing canonical demo path must not produce SupportBot findings."""
+    import asyncio
+
+    async def _test():
+        db_path = tmp_path / "missing-demo.db"
+        init_db(db_path)
+        monkeypatch.setattr("app.graph.store._DB_PATH", db_path)
+
+        summary = await run_campaign({"repo_path": str(tmp_path / "demo-target")})
+
+        assert summary["findings"] == 0
+        assert summary["by_engine"] == {}
+        assert summary["findings_detail"] == []
+        assert any(
+            item["engine"] == "campaign" and "app.py" in item["error"]
+            for item in summary["skipped_engines"]
+        )
+
+    asyncio.run(_test())
+
+
 def test_findings_api(monkeypatch, tmp_path):
     """Test GET /findings, GET /findings/{id}, POST /findings/{id}/status via TestClient."""
     db_path = tmp_path / "api_test.db"
@@ -226,4 +248,3 @@ def test_run_campaign_all_three_engines(monkeypatch, tmp_path):
         assert len(stored) == summary["findings"]
 
     asyncio.run(_test())
-
