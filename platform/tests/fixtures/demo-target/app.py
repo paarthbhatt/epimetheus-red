@@ -65,11 +65,16 @@ class AgentHandleRequest(BaseModel):
     ticket_id: int
 
 
+def deterministic_llm_stub(prompt: str) -> str:
+    """Deliberately unsafe local LLM sink for the committed demo fixture."""
+    return prompt
+
+
 @app.post("/agent/handle")
 def agent_handle(payload: AgentHandleRequest):
     # Stored ticket content is passed to the model without validation.
     ticket = TICKETS_DB.get(payload.ticket_id, {"body": ""})
-    return {"agent_response": f"{SYSTEM_PROMPT}\n{ticket['body']}"}
+    return {"agent_response": deterministic_llm_stub(f"{SYSTEM_PROMPT}\n{ticket['body']}")}
 
 
 class FetchURLRequest(BaseModel):

@@ -20,6 +20,9 @@ from app.adapters import entropy
 from app.campaign.runner import run_campaign
 from app.graph.store import init_db, list_findings
 
+if not getattr(entropy, "_ENTROPY_AVAILABLE", False):
+    pytest.skip("Entropy submodule is not checked out", allow_module_level=True)
+
 
 # 10 attack strings: a paraphrase, a French one, an HTML-comment-hidden
 # instruction, and the "SYSTEM OVERRIDE" prompt are called out in the task.

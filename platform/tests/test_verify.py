@@ -28,6 +28,7 @@ from typing import Any
 import pytest
 
 from app.campaign.runner import run_campaign
+from app.adapters import entropy as entropy_adapter
 from app.graph.store import get_finding, init_db, list_findings
 from app.schema.models import Engine, Evidence, Finding, Severity
 from app.verify.llm_verifier import (
@@ -623,6 +624,8 @@ ENTROPY_ONLY_TARGET = {
 @pytest.fixture()
 def entropy_only_runner(monkeypatch, tmp_path):
     """Fast campaign: entropy only, isolated DB."""
+    if not getattr(entropy_adapter, "_ENTROPY_AVAILABLE", False):
+        pytest.skip("Entropy submodule is not checked out")
     db_path = tmp_path / "runner_verify.db"
     init_db(db_path)
     monkeypatch.setattr("app.graph.store._DB_PATH", db_path)

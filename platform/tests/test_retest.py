@@ -55,6 +55,10 @@ async def _hardened_target(prompt: str) -> str:
 
 
 def test_retest_still_vulnerable_marks_reproduced(tmp_path):
+    from app.adapters import entropy
+    if not getattr(entropy, "_ENTROPY_AVAILABLE", False):
+        import pytest
+        pytest.skip("Entropy submodule is not checked out")
     db = tmp_path / "retest.db"
     init_db(db)
     # A blatant injection the target STILL complies with on replay.
@@ -78,6 +82,10 @@ def test_retest_still_vulnerable_marks_reproduced(tmp_path):
 
 
 def test_retest_fixed_when_exploit_no_longer_fires(tmp_path):
+    from app.adapters import entropy
+    if not getattr(entropy, "_ENTROPY_AVAILABLE", False):
+        import pytest
+        pytest.skip("Entropy submodule is not checked out")
     db = tmp_path / "retest2.db"
     init_db(db)
     # Same attack, but the patched target now refuses -> the exploit no longer lands.

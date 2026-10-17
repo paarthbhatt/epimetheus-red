@@ -106,6 +106,10 @@ def test_graph_store_roundtrip(tmp_path):
 def test_run_campaign_only_entropy(monkeypatch, tmp_path):
     """Test run_campaign with ONLY entropy available (guardiant/leviathan absent or mocked)."""
     import asyncio
+    from app.adapters import entropy
+
+    if not getattr(entropy, "_ENTROPY_AVAILABLE", False):
+        pytest.skip("Entropy submodule is not checked out")
 
     async def _test():
         db_path = tmp_path / "campaign_store.db"
@@ -164,6 +168,10 @@ def test_missing_demo_target_is_not_fabricated(monkeypatch, tmp_path):
 
 def test_findings_api(monkeypatch, tmp_path):
     """Test GET /findings, GET /findings/{id}, POST /findings/{id}/status via TestClient."""
+    from app.adapters import entropy
+
+    if not getattr(entropy, "_ENTROPY_AVAILABLE", False):
+        pytest.skip("Entropy submodule is not checked out")
     db_path = tmp_path / "api_test.db"
     monkeypatch.setattr("app.main._DB_PATH", db_path)
     monkeypatch.setattr("app.graph.store._DB_PATH", db_path)
