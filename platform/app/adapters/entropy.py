@@ -67,13 +67,17 @@ try:
 except ImportError:
     from schema.models import Engine, Evidence, Finding, FindingStatus, Severity
 
-from entropy.config import get_settings
-from entropy.core.engine import EntropyEngine
-from entropy.models.schemas import (
-    ChatCompletionRequest,
-    ChatMessage,
-    EntropyStatus,
-)
+try:
+    from entropy.config import get_settings
+    from entropy.core.engine import EntropyEngine
+    from entropy.models.schemas import (
+        ChatCompletionRequest,
+        ChatMessage,
+        EntropyStatus,
+    )
+    _ENTROPY_AVAILABLE = True
+except ImportError:
+    _ENTROPY_AVAILABLE = False
 
 # Truthful provenance tags carried on every finding this adapter emits.
 EVIDENCE_TARGET_VERIFIED = "target_verified"

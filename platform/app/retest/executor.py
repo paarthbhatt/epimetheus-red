@@ -142,19 +142,29 @@ async def _rerun(finding: Finding, target: dict[str, Any]) -> list[Finding]:
                 f"guardiant retest target contains no inspectable source files: {repo}"
             )
         scan_target = {"repo_path": repo}
+        # Replay through BOTH backends and merge results. A finding is only
+        # "fixed" if the backend that originally discovered it no longer finds
+        # it. CLI and fallback use different ID schemes, so replaying only
+        # through one backend can miss a still-present vulnerability.
+        all_findings: list = []
+        errors: list[str] = []
         if guardiant_adapter is not None and hasattr(guardiant_adapter, "scan"):
             try:
-                return await guardiant_adapter.scan(scan_target)
-            except Exception:
-                pass
+                cli_results = await guardiant_adapter.scan(scan_target)
+                all_findings.extend(cli_results)
+            except Exception as err:
+                errors.append(f"cli: {err}")
         if guardiant_fallback_adapter is not None and hasattr(guardiant_fallback_adapter, "scan"):
             try:
-                return await guardiant_fallback_adapter.scan(scan_target)
+                fb_results = await guardiant_fallback_adapter.scan(scan_target)
+                all_findings.extend(fb_results)
             except Exception as err:
-                raise RetestUnavailable(
-                    f"guardiant retest could not inspect target {repo}: {err}"
-                ) from err
-        raise RetestUnavailable("no guardiant adapter available to replay")
+                errors.append(f"fallback: {err}")
+        if not all_findings and errors:
+            raise RetestUnavailable(
+                f"guardiant retest could not inspect target {repo}: {'; '.join(errors)}"
+            )
+        return all_findings
 
     if engine is Engine.ATREIDES:
         if atreides_adapter is None or not hasattr(atreides_adapter, "campaign"):
