@@ -636,6 +636,11 @@ def _cover_verification_rows(ctx: dict[str, Any]) -> str:
     verify = summary.get("verify") if isinstance(summary, dict) else None
     if isinstance(verify, dict) and verify.get("backend"):
         rows.append(f"<dt>AI verification</dt><dd>backend <code>{_t(verify['backend'])}</code></dd>")
+    elif isinstance(verify, dict) and verify.get("skipped"):
+        rows.append(
+            "<dt>AI verification</dt><dd>verify stage skipped — "
+            f"{_t(verify.get('reason', 'no backend configured'))}</dd>"
+        )
     rows.append(
         "<dt>Accuracy</dt><dd>measured, not asserted — see the Trust Center "
         "published alongside this report.</dd>"

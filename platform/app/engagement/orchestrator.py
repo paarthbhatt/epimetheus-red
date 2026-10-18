@@ -13,6 +13,7 @@ import asyncio
 import concurrent.futures
 from datetime import datetime, timezone
 import json
+import os
 from pathlib import Path
 import re
 from typing import Any
@@ -20,6 +21,7 @@ import uuid
 
 try:
     from app.engagement.preflight import PreflightNotSatisfied, assert_ready as _preflight_assert_ready
+    from app.engagement.verify_hook import resolve_verify_backend
     from app.discovery.scanner import discover_surface
     from app.campaign.runner import run_campaign
     from app.retest.executor import retest_campaign
@@ -39,6 +41,7 @@ try:
     from app.schema.models import SecurityNode
 except ImportError:  # pragma: no cover
     from engagement.preflight import PreflightNotSatisfied, assert_ready as _preflight_assert_ready
+    from engagement.verify_hook import resolve_verify_backend
     from discovery.scanner import discover_surface
     from campaign.runner import run_campaign
     from retest.executor import retest_campaign
@@ -132,9 +135,44 @@ async def _async_run_engagement(
         "manifest": manifest,
         "client": client_name,
     }
-    campaign_summary = await run_campaign(campaign_target)
+    # LLM verification rides the SAME code path as run_lifecycle: the campaign
+    # runner's inline verify stage (app/verify/verifier.verify_findings with
+    # HcnsecBackend built strictly from HCNSEC_* env). Engagement-side
+    # opt-in is VERIFY_BACKEND: unset -> pass verify=False and stamp an
+    # honest verify={'skipped': True, 'reason': ...} — never fake statuses,
+    # and never an implicit live-LLM call that would surprise offline runs.
+    verify_backend = resolve_verify_backend()
+    if verify_backend is None:
+        campaign_summary = await run_campaign(campaign_target)
+        _backend_requested = os.environ.get("VERIFY_BACKEND", "").strip()
+        if _backend_requested:
+            _skip_reason = (
+                f"VERIFY_BACKEND={_backend_requested} requested but backend "
+                "unavailable (set HCNSEC_BASE_URL/HCNSEC_API_KEY)"
+            )
+        else:
+            _skip_reason = (
+                "no verify backend configured "
+                "(set VERIFY_BACKEND=hcnsec with HCNSEC_BASE_URL/HCNSEC_API_KEY)"
+            )
+        verify_summary = {"skipped": True, "reason": _skip_reason}
+    else:
+        campaign_summary = await run_campaign(
+            campaign_target, verify=True, verify_backend=verify_backend
+        )
+        verify_summary = campaign_summary.get("verify") or {}
     campaign_id = campaign_summary["campaign_id"]
     findings_count = campaign_summary.get("findings", 0)
+    if verify_summary.get("skipped"):
+        _log(f"[Stage 2/4] LLM verification skipped: {verify_summary.get('reason', 'no backend configured')}")
+    else:
+        _log(
+            "[Stage 2/4] LLM verification complete: "
+            f"{verify_summary.get('confirmed', 0)} confirmed / "
+            f"{verify_summary.get('needs_review', 0)} needs review / "
+            f"{verify_summary.get('suspected_fp', 0)} suspected FP "
+            f"(backend: {verify_summary.get('backend', 'unknown')})"
+        )
 
     # Posture score calculation matching dashboard & trust center
     try:
@@ -162,6 +200,15 @@ async def _async_run_engagement(
         client=client_name,
         target=str(repo),
         path=path,
+        # Flow the verify outcome (verdicts + honest skip) into the report the
+        # same way the report generator consumes lifecycle's campaign summary.
+        # Deliberately excludes a raw 'findings' count: the campaign total
+        # includes posture findings, which the report renders separately, and
+        # publication gate 1 compares that number against rendered findings.
+        campaign_summary={
+            "guardiant_mode": campaign_summary.get("guardiant_mode"),
+            "verify": verify_summary,
+        },
     )
     trust_html = build_trust_center(campaign_id, path=path)
 
@@ -183,6 +230,7 @@ async def _async_run_engagement(
         "trust_path": str(trust_file),
         "findings": findings_count,
         "posture": posture_score,
+        "verify": verify_summary,
     }
     save_engagement(record, path=path)
 
@@ -196,6 +244,7 @@ async def _async_run_engagement(
         "report_path": str(report_file),
         "trust_path": str(trust_file),
         "client": client_name,
+        "verify": verify_summary,
     })
 
 

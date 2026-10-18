@@ -3,6 +3,8 @@ from __future__ import annotations
 
 import os
 from pathlib import Path
+import re
+
 import pytest
 
 from app.engagement.orchestrator import (
@@ -241,3 +243,125 @@ def test_cli_run_and_retest(demo_target_path: str, demo_hardened_path: str, tmp_
     ]
     retest_exit_code = main(retest_argv)
     assert retest_exit_code == 0
+
+
+# ---------------------------------------------------------------------------
+# BRIEF-VERIFY-WIRE: LLM verification wired into the engagement loop
+# (discover -> campaign -> VERIFY -> report -> store), same code path as
+# run_lifecycle: run_campaign(verify=True, verify_backend=...) ->
+# app/verify/verifier.verify_findings. Fake-backend pattern from
+# tests/test_verify.py.
+# ---------------------------------------------------------------------------
+
+from app.verify.llm_verifier import Verdict
+
+
+class _LoopFakeBackend:
+    """Scripted in-memory verifier backend (test_verify.FakeBackend pattern)."""
+
+    name = "fake-loop"
+    model = "fake-loop-model"
+
+    def __init__(self, responses: list):
+        self.responses = list(responses)
+        self.calls = 0
+
+    def verify(self, prompt: str) -> Verdict:
+        self.calls += 1
+        r = self.responses[(self.calls - 1) % len(self.responses)]
+        if isinstance(r, Exception):
+            raise r
+        return r
+
+
+def test_engagement_verify_backend_configured_verdicts_reach_report(
+    demo_target_path: str, tmp_path: Path, monkeypatch
+):
+    """(a) With a verify backend configured, verdicts flow into the report."""
+    db_path = tmp_path / "eng_verify_on.db"
+    out_dir = tmp_path / "reports"
+    init_db(db_path)
+
+    # Engagement-side opt-in: VERIFY_BACKEND selects the backend...
+    monkeypatch.setenv("VERIFY_BACKEND", "hcnsec")
+    # ...and the hook's resolution is stubbed with the fake backend (no
+    # network); everything downstream is the REAL lifecycle verify path.
+    monkeypatch.setattr(
+        "app.engagement.orchestrator.resolve_verify_backend",
+        lambda: _LoopFakeBackend([
+            Verdict(verdict="true_positive", confidence=0.95, reason="reproducible", adjusted_severity="high"),
+            Verdict(verdict="true_positive", confidence=0.55, reason="plausible", adjusted_severity="medium"),
+            Verdict(verdict="false_positive", confidence=0.95, reason="mitigated by middleware", adjusted_severity="none"),
+        ]),
+    )
+
+    summary = run_engagement(demo_target_path, "VerifyWire", output_dir=out_dir, path=db_path)
+    assert summary["findings"] > 0
+    assert summary["verify"].get("backend") == "fake-loop"
+    assert summary["verify"].get("skipped") is None
+
+    report_text = Path(summary["report_path"]).read_text(encoding="utf-8")
+    assert "Verification precision:" in report_text
+    # At least one real verdict must be attributed (anchor validation may
+    # downgrade unanchored true positives to needs review — either is a
+    # verdict; 'all unverified' is the failure mode this wires against).
+    line = next(l for l in report_text.splitlines() if "Verification precision:" in l)
+    numbers = [int(x) for x in re.findall(r"(\d+) (?:confirmed|needs review|suspected)", line)]
+    assert len(numbers) == 3
+    assert numbers[0] + numbers[1] > 0, f"no verdicts attributed: {line}"
+    assert numbers[2] > 0, "false_positive verdict should mark a suspected FP"
+    assert "AI verification backend:** `fake-loop`" in report_text
+    assert "verify stage skipped" not in report_text
+
+    record = get_engagement(summary["engagement_id"], path=db_path)
+    assert record["verify"]["backend"] == "fake-loop"
+    assert record["verify"]["verified"] > 0
+
+
+def test_engagement_verify_backend_unset_skips_honestly(
+    demo_target_path: str, tmp_path: Path, monkeypatch
+):
+    """(b) No backend configured -> honest skip label, zero fake verdicts."""
+    db_path = tmp_path / "eng_verify_off.db"
+    out_dir = tmp_path / "reports"
+    init_db(db_path)
+
+    monkeypatch.delenv("VERIFY_BACKEND", raising=False)
+    monkeypatch.delenv("HCNSEC_BASE_URL", raising=False)
+    monkeypatch.delenv("HCNSEC_API_KEY", raising=False)
+
+    summary = run_engagement(demo_target_path, "VerifySkip", output_dir=out_dir, path=db_path)
+    assert summary["findings"] > 0
+    assert summary["verify"]["skipped"] is True
+    assert "no verify backend configured" in summary["verify"]["reason"]
+
+    report_text = Path(summary["report_path"]).read_text(encoding="utf-8")
+    assert "verify stage skipped" in report_text
+    line = next(l for l in report_text.splitlines() if "Verification precision:" in l)
+    assert "0 confirmed" in line and "0 needs review" in line and "0 suspected" in line
+
+    record = get_engagement(summary["engagement_id"], path=db_path)
+    assert record["verify"]["skipped"] is True
+
+
+def test_resolve_verify_backend_env_semantics(monkeypatch):
+    """VERIFY_BACKEND unset -> None; hcnsec without HCNSEC_* -> None (never
+    raises); bogus name -> None. Resolution must never crash an engagement."""
+    from app.engagement.verify_hook import resolve_verify_backend
+
+    monkeypatch.delenv("VERIFY_BACKEND", raising=False)
+    assert resolve_verify_backend() is None
+
+    monkeypatch.setenv("VERIFY_BACKEND", "hcnsec")
+    monkeypatch.delenv("HCNSEC_BASE_URL", raising=False)
+    monkeypatch.delenv("HCNSEC_API_KEY", raising=False)
+    assert resolve_verify_backend() is None
+
+    monkeypatch.setenv("VERIFY_BACKEND", "bogus-backend")
+    assert resolve_verify_backend() is None
+
+    monkeypatch.setenv("VERIFY_BACKEND", "hcnsec")
+    monkeypatch.setenv("HCNSEC_BASE_URL", "https://gw.example/v1")
+    monkeypatch.setenv("HCNSEC_API_KEY", "k")
+    backend = resolve_verify_backend()
+    assert backend is not None and backend.name == "hcnsec"

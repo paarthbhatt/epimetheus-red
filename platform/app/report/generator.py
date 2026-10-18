@@ -496,6 +496,13 @@ def _attestation_lines(
         verify = campaign_summary.get("verify")
         if isinstance(verify, dict) and verify.get("backend"):
             lines.append(f"- **AI verification backend:** `{verify['backend']}`.")
+        elif isinstance(verify, dict) and verify.get("skipped"):
+            # Honest skip: the verify stage never ran, so no verdicts exist.
+            # Stamped loudly instead of letting '0 confirmed' read silently.
+            lines.append(
+                "- **AI verification:** verify stage skipped "
+                f"({verify.get('reason', 'no backend configured')})."
+            )
         posture_score = campaign_summary.get("posture_score")
         if posture_score is not None:
             posture.append(f"- **Posture score:** {posture_score}")
