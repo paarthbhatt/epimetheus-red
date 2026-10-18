@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import json
+import os
 import sqlite3
 from contextlib import contextmanager
 from pathlib import Path
@@ -13,7 +14,9 @@ except ImportError:
     from schema.models import Edge, Finding, FindingStatus, SecurityNode
 
 _DEFAULT_DB_PATH = Path(__file__).resolve().parent.parent.parent / "data" / "epimetheus.db"
-_DB_PATH: Path = _DEFAULT_DB_PATH
+_DB_PATH: Path = (
+    Path(os.environ["ER_DB_PATH"]) if os.environ.get("ER_DB_PATH") else _DEFAULT_DB_PATH
+)
 
 
 def _resolve_path(path: str | Path | None = None) -> Path:

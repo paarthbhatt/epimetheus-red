@@ -64,3 +64,5 @@ external-validation/eval-suite/targets/
 
 # omnirush in-project wave orders (local only)
 .waves/
+reports/
+platform/data/*.db
