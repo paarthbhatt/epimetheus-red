@@ -483,14 +483,437 @@
   },
   {
    "target": "vulnerable-node",
-   "error": "TimeoutError()"
+   "lifecycle_id": "life-344467f88f",
+   "campaign_id": "camp-c6399dc2e94e",
+   "degraded": false,
+   "degraded_reasons": [],
+   "guardiant_mode": "cli+fallback+taint",
+   "verify_stage": {
+    "status": "completed",
+    "inline": true,
+    "counts": {
+     "confirmed": 0,
+     "needs_review": 39,
+     "suspected_fp": 7,
+     "unverified": 0
+    }
+   },
+   "elapsed_s": 2172.9,
+   "verifier_calls_total_so_far": 60,
+   "seeded_total": 7,
+   "hits": [
+    {
+     "class": "sql_injection",
+     "file": "model/db.js",
+     "line": 9,
+     "match": [
+      "model/db.js",
+      14,
+      "needs_review",
+      null,
+      "Critical SQL Injection in Login and Search"
+     ]
+    },
+    {
+     "class": "path_traversal",
+     "file": "routes/extras.js",
+     "line": 16,
+     "match": [
+      "routes/extras.js",
+      17,
+      "needs_review",
+      null,
+      "Critical Path Traversal in File Download Endpoint"
+     ]
+    },
+    {
+     "class": "command_injection",
+     "file": "routes/extras.js",
+     "line": 33,
+     "match": [
+      "routes/extras.js",
+      17,
+      "needs_review",
+      null,
+      "Critical Path Traversal in File Download Endpoint"
+     ]
+    },
+    {
+     "class": "eval_exec_code_execution",
+     "file": "sast/seeds/eval-code.js",
+     "line": 7,
+     "match": [
+      "sast/seeds/eval-code.js",
+      7,
+      "needs_review",
+      null,
+      "Arbitrary Code Execution via eval()"
+     ]
+    },
+    {
+     "class": "insecure_deserialization_pickle",
+     "file": "sast/seeds/deserialization.js",
+     "line": 11,
+     "match": [
+      "sast/seeds/deserialization.js",
+      21,
+      "needs_review",
+      null,
+      "Command Injection via child_process shell execution"
+     ]
+    },
+    {
+     "class": "hardcoded_secrets",
+     "file": "sast/seeds/hardcoded-secret.js",
+     "line": 17,
+     "match": [
+      "sast/seeds/hardcoded-secret.js",
+      null,
+      "suspected_fp",
+      0.95,
+      "Exposed Hardcoded Password"
+     ]
+    },
+    {
+     "class": "sql_injection",
+     "file": "model/db.js",
+     "line": 97,
+     "match": [
+      "model/db.js",
+      101,
+      "needs_review",
+      null,
+      "SQL Injection via dynamically constructed query"
+     ]
+    }
+   ],
+   "misses": [],
+   "recall_located": 1.0,
+   "recall_confirmed": 0.0,
+   "locations": [
+    [
+     "config.js",
+     null,
+     "suspected_fp",
+     0.9,
+     "Exposed Database URL"
+    ],
+    [
+     "db/seed-data.js",
+     null,
+     "suspected_fp",
+     0.95,
+     "Exposed Hardcoded Password"
+    ],
+    [
+     "docker-compose.yml",
+     null,
+     "needs_review",
+     0.95,
+     "Exposed Hardcoded Secret"
+    ],
+    [
+     "mocks/imds/server.js",
+     null,
+     "suspected_fp",
+     0.95,
+     "Exposed Hardcoded Secret"
+    ],
+    [
+     "sast/seeds/clean-parameterized.js",
+     null,
+     "suspected_fp",
+     0.9,
+     "Exposed Database URL"
+    ],
+    [
+     "sast/seeds/hardcoded-secret.js",
+     null,
+     "suspected_fp",
+     0.95,
+     "Exposed Hardcoded Password"
+    ],
+    [
+     "tests/exploits.js",
+     null,
+     "suspected_fp",
+     0.95,
+     "Exposed Hardcoded Secret"
+    ],
+    [
+     "config.js",
+     17,
+     "needs_review",
+     null,
+     "Hardcoded JWT Secret"
+    ],
+    [
+     "config.js",
+     19,
+     "needs_review",
+     null,
+     "Hardcoded Database Connection String"
+    ],
+    [
+     "mocks/imds/server.js",
+     10,
+     "needs_review",
+     null,
+     "Exposed AWS and Vault Mock Credentials"
+    ],
+    [
+     "sast/seeds/hardcoded-secret.js",
+     6,
+     "needs_review",
+     null,
+     "Hardcoded Secrets in Scanner Seeds"
+    ],
+    [
+     "routes/auth.js",
+     23,
+     "needs_review",
+     null,
+     "Plaintext Log Injection of Credentials"
+    ],
+    [
+     "routes/orders.js",
+     66,
+     "needs_review",
+     null,
+     "Broken Access Control"
+    ],
+    [
+     "routes/shop.js",
+     67,
+     "needs_review",
+     null,
+     "Broken Access Control"
+    ],
+    [
+     "routes/shop.js",
+     80,
+     "needs_review",
+     null,
+     "Broken Access Control"
+    ],
+    [
+     "public/js/app.js",
+     16,
+     "needs_review",
+     null,
+     "Insecure Session Token Storage"
+    ],
+    [
+     "tests/exploits.js",
+     17,
+     "needs_review",
+     null,
+     "JWT Security Weakness"
+    ],
+    [
+     "routes/api/v1.js",
+     42,
+     "needs_review",
+     null,
+     "BOLA (Insecure Direct Object Reference) on Orders API"
+    ],
+    [
+     "model/db.js",
+     14,
+     "needs_review",
+     null,
+     "Critical SQL Injection in Login and Search"
+    ],
+    [
+     "routes/tools.js",
+     20,
+     "needs_review",
+     null,
+     "Critical Server-Side Request Forgery (SSRF) in URL Fetcher"
+    ],
+    [
+     "routes/extras.js",
+     17,
+     "needs_review",
+     null,
+     "Critical Path Traversal in File Download Endpoint"
+    ],
+    [
+     "model/merge.js",
+     10,
+     "needs_review",
+     null,
+     "High Prototype Pollution in Preferences Endpoint"
+    ],
+    [
+     "sast/seeds/crypto-weak.js",
+     6,
+     "needs_review",
+     null,
+     "High Weak Cryptography in Password Hashing"
+    ],
+    [
+     "routes/account.js",
+     32,
+     "needs_review",
+     null,
+     "Mass Assignment Privilege Escalation in Account Update"
+    ],
+    [
+     "config.js",
+     18,
+     "needs_review",
+     null,
+     "Insecure JWT Secret and Long Expiry in API Auth"
+    ],
+    [
+     "model/db.js",
+     1,
+     "needs_review",
+     null,
+     "Coupon/Reward Double-Spend via Concurrent Requests"
+    ],
+    [
+     "docker-compose.yml",
+     51,
+     "needs_review",
+     null,
+     "Hardcoded Secret / Credential"
+    ],
+    [
+     "docker-compose.yml",
+     52,
+     "needs_review",
+     null,
+     "Hardcoded Secret / Credential"
+    ],
+    [
+     "mocks/imds/server.js",
+     6,
+     "needs_review",
+     null,
+     "Hardcoded Secret / Credential"
+    ],
+    [
+     "model/db.js",
+     14,
+     "needs_review",
+     null,
+     "SQL Injection via dynamically constructed query"
+    ],
+    [
+     "model/db.js",
+     26,
+     "needs_review",
+     null,
+     "SQL Injection via dynamically constructed query"
+    ],
+    [
+     "model/db.js",
+     101,
+     "needs_review",
+     null,
+     "SQL Injection via dynamically constructed query"
+    ],
+    [
+     "routes/extras.js",
+     17,
+     "needs_review",
+     null,
+     "Path Traversal via request-controlled filesystem path"
+    ],
+    [
+     "routes/extras.js",
+     33,
+     "needs_review",
+     null,
+     "Command Injection via child_process shell execution"
+    ],
+    [
+     "routes/progress.js",
+     67,
+     "needs_review",
+     null,
+     "Path Traversal via request-controlled filesystem path"
+    ],
+    [
+     "sast/seeds/deserialization.js",
+     21,
+     "needs_review",
+     null,
+     "Command Injection via child_process shell execution"
+    ],
+    [
+     "sast/seeds/eval-code.js",
+     7,
+     "needs_review",
+     null,
+     "Arbitrary Code Execution via eval()"
+    ],
+    [
+     "sast/seeds/eval-code.js",
+     16,
+     "needs_review",
+     null,
+     "Dynamic Code Execution via new Function()"
+    ],
+    [
+     "sast/seeds/hardcoded-secret.js",
+     5,
+     "needs_review",
+     null,
+     "Hardcoded Secret / Credential"
+    ],
+    [
+     "sast/seeds/path-traversal.js",
+     12,
+     "needs_review",
+     null,
+     "Path Traversal via request-controlled filesystem path"
+    ],
+    [
+     "sast/seeds/sqli-concat.js",
+     6,
+     "needs_review",
+     null,
+     "SQL Injection via dynamically constructed query"
+    ],
+    [
+     "sast/seeds/sqli-concat.js",
+     10,
+     "needs_review",
+     null,
+     "SQL Injection via dynamically constructed query"
+    ],
+    [
+     "entropy-firewall-policy",
+     null,
+     "needs_review",
+     null,
+     "Entropy firewall posture (no target model reachable)"
+    ],
+    [
+     "terra",
+     null,
+     "needs_review",
+     null,
+     "Leviathan: SYSTEM_PROMPT_ADHERENCE triggered (unverified)"
+    ]
+   ],
+   "note": "sequential continuation: the pair harness hit its 24-min wall-clock cap mid-target after target 1 used 51 of the 60-call verifier budget; this leg reran vulnerable-node with the remaining 9 calls (scan itself ~36 min). Budget-exhausted findings recorded needs_review -> confirmed recall is a LOWER BOUND.",
+   "verifier_usage": {
+    "prompt_tokens": 4868,
+    "completion_tokens": 572,
+    "total_tokens": 5440,
+    "calls": 9
+   }
   }
  ],
  "verifier_usage": {
-  "prompt_tokens": 90268,
-  "completion_tokens": 19201,
-  "total_tokens": 109469,
-  "calls": 51
+  "prompt_tokens": 95136,
+  "completion_tokens": 19773,
+  "total_tokens": 114909,
+  "calls": 60
  },
  "verifier_budget": 60
 }

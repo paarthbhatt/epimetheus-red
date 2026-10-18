@@ -1,0 +1,26 @@
+{
+ "damn-vulnerable-MCP-server": {
+  "seeded": 8,
+  "raw": 51,
+  "confirmed_locs": 25,
+  "needs_review_locs": 13,
+  "suspected_fp_locs": 13,
+  "fp_outside_seeds": 7,
+  "recall_located": 1.0,
+  "recall_confirmed": 0.875,
+  "elapsed_s": 1038.5,
+  "mode": "cli+fallback+taint"
+ },
+ "vulnerable-node": {
+  "seeded": 7,
+  "raw": 46,
+  "confirmed_locs": 0,
+  "needs_review_locs": 38,
+  "suspected_fp_locs": 6,
+  "fp_outside_seeds": 0,
+  "recall_located": 1.0,
+  "recall_confirmed": 0.0,
+  "elapsed_s": 2172.9,
+  "mode": "cli+fallback+taint"
+ }
+}

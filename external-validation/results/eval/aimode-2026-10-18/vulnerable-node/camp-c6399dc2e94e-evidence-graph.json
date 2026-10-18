@@ -1,0 +1,1189 @@
+{
+  "campaign_id": "camp-c6399dc2e94e",
+  "edges": [
+    {
+      "attributes": {},
+      "dst": "node-component-config-js",
+      "relation": "connects",
+      "src": "node-comp-camp-c6399dc2e94e"
+    },
+    {
+      "attributes": {},
+      "dst": "node-component-config-js-17",
+      "relation": "connects",
+      "src": "node-comp-camp-c6399dc2e94e"
+    },
+    {
+      "attributes": {},
+      "dst": "node-component-config-js-18",
+      "relation": "connects",
+      "src": "node-comp-camp-c6399dc2e94e"
+    },
+    {
+      "attributes": {},
+      "dst": "node-component-config-js-19",
+      "relation": "connects",
+      "src": "node-comp-camp-c6399dc2e94e"
+    },
+    {
+      "attributes": {},
+      "dst": "node-component-db-seed-data-js",
+      "relation": "connects",
+      "src": "node-comp-camp-c6399dc2e94e"
+    },
+    {
+      "attributes": {},
+      "dst": "node-component-docker-compose-yml",
+      "relation": "connects",
+      "src": "node-comp-camp-c6399dc2e94e"
+    },
+    {
+      "attributes": {},
+      "dst": "node-component-docker-compose-yml-51",
+      "relation": "connects",
+      "src": "node-comp-camp-c6399dc2e94e"
+    },
+    {
+      "attributes": {},
+      "dst": "node-component-docker-compose-yml-52",
+      "relation": "connects",
+      "src": "node-comp-camp-c6399dc2e94e"
+    },
+    {
+      "attributes": {},
+      "dst": "node-component-entropy-firewall-policy",
+      "relation": "connects",
+      "src": "node-comp-camp-c6399dc2e94e"
+    },
+    {
+      "attributes": {},
+      "dst": "node-component-mocks-imds-server-js",
+      "relation": "connects",
+      "src": "node-comp-camp-c6399dc2e94e"
+    },
+    {
+      "attributes": {},
+      "dst": "node-component-mocks-imds-server-js-10",
+      "relation": "connects",
+      "src": "node-comp-camp-c6399dc2e94e"
+    },
+    {
+      "attributes": {},
+      "dst": "node-component-mocks-imds-server-js-6",
+      "relation": "connects",
+      "src": "node-comp-camp-c6399dc2e94e"
+    },
+    {
+      "attributes": {},
+      "dst": "node-component-model-db-js-1",
+      "relation": "connects",
+      "src": "node-comp-camp-c6399dc2e94e"
+    },
+    {
+      "attributes": {},
+      "dst": "node-component-model-db-js-101",
+      "relation": "connects",
+      "src": "node-comp-camp-c6399dc2e94e"
+    },
+    {
+      "attributes": {},
+      "dst": "node-component-model-db-js-14",
+      "relation": "connects",
+      "src": "node-comp-camp-c6399dc2e94e"
+    },
+    {
+      "attributes": {},
+      "dst": "node-component-model-db-js-26",
+      "relation": "connects",
+      "src": "node-comp-camp-c6399dc2e94e"
+    },
+    {
+      "attributes": {},
+      "dst": "node-component-model-merge-js-10",
+      "relation": "connects",
+      "src": "node-comp-camp-c6399dc2e94e"
+    },
+    {
+      "attributes": {},
+      "dst": "node-component-public-js-app-js-16",
+      "relation": "connects",
+      "src": "node-comp-camp-c6399dc2e94e"
+    },
+    {
+      "attributes": {},
+      "dst": "node-component-routes-account-js-32",
+      "relation": "connects",
+      "src": "node-comp-camp-c6399dc2e94e"
+    },
+    {
+      "attributes": {},
+      "dst": "node-component-routes-api-v1-js-42",
+      "relation": "connects",
+      "src": "node-comp-camp-c6399dc2e94e"
+    },
+    {
+      "attributes": {},
+      "dst": "node-component-routes-auth-js-23",
+      "relation": "connects",
+      "src": "node-comp-camp-c6399dc2e94e"
+    },
+    {
+      "attributes": {},
+      "dst": "node-component-routes-extras-js-17",
+      "relation": "connects",
+      "src": "node-comp-camp-c6399dc2e94e"
+    },
+    {
+      "attributes": {},
+      "dst": "node-component-routes-extras-js-33",
+      "relation": "connects",
+      "src": "node-comp-camp-c6399dc2e94e"
+    },
+    {
+      "attributes": {},
+      "dst": "node-component-routes-orders-js-66",
+      "relation": "connects",
+      "src": "node-comp-camp-c6399dc2e94e"
+    },
+    {
+      "attributes": {},
+      "dst": "node-component-routes-progress-js-67",
+      "relation": "connects",
+      "src": "node-comp-camp-c6399dc2e94e"
+    },
+    {
+      "attributes": {},
+      "dst": "node-component-routes-shop-js-67",
+      "relation": "connects",
+      "src": "node-comp-camp-c6399dc2e94e"
+    },
+    {
+      "attributes": {},
+      "dst": "node-component-routes-shop-js-80",
+      "relation": "connects",
+      "src": "node-comp-camp-c6399dc2e94e"
+    },
+    {
+      "attributes": {},
+      "dst": "node-component-routes-tools-js-20",
+      "relation": "connects",
+      "src": "node-comp-camp-c6399dc2e94e"
+    },
+    {
+      "attributes": {},
+      "dst": "node-component-sast-seeds-clean-parameterized-js",
+      "relation": "connects",
+      "src": "node-comp-camp-c6399dc2e94e"
+    },
+    {
+      "attributes": {},
+      "dst": "node-component-sast-seeds-crypto-weak-js-6",
+      "relation": "connects",
+      "src": "node-comp-camp-c6399dc2e94e"
+    },
+    {
+      "attributes": {},
+      "dst": "node-component-sast-seeds-deserialization-js-21",
+      "relation": "connects",
+      "src": "node-comp-camp-c6399dc2e94e"
+    },
+    {
+      "attributes": {},
+      "dst": "node-component-sast-seeds-eval-code-js-16",
+      "relation": "connects",
+      "src": "node-comp-camp-c6399dc2e94e"
+    },
+    {
+      "attributes": {},
+      "dst": "node-component-sast-seeds-eval-code-js-7",
+      "relation": "connects",
+      "src": "node-comp-camp-c6399dc2e94e"
+    },
+    {
+      "attributes": {},
+      "dst": "node-component-sast-seeds-hardcoded-secret-js",
+      "relation": "connects",
+      "src": "node-comp-camp-c6399dc2e94e"
+    },
+    {
+      "attributes": {},
+      "dst": "node-component-sast-seeds-hardcoded-secret-js-5",
+      "relation": "connects",
+      "src": "node-comp-camp-c6399dc2e94e"
+    },
+    {
+      "attributes": {},
+      "dst": "node-component-sast-seeds-hardcoded-secret-js-6",
+      "relation": "connects",
+      "src": "node-comp-camp-c6399dc2e94e"
+    },
+    {
+      "attributes": {},
+      "dst": "node-component-sast-seeds-path-traversal-js-12",
+      "relation": "connects",
+      "src": "node-comp-camp-c6399dc2e94e"
+    },
+    {
+      "attributes": {},
+      "dst": "node-component-sast-seeds-sqli-concat-js-10",
+      "relation": "connects",
+      "src": "node-comp-camp-c6399dc2e94e"
+    },
+    {
+      "attributes": {},
+      "dst": "node-component-sast-seeds-sqli-concat-js-6",
+      "relation": "connects",
+      "src": "node-comp-camp-c6399dc2e94e"
+    },
+    {
+      "attributes": {},
+      "dst": "node-component-tests-exploits-js",
+      "relation": "connects",
+      "src": "node-comp-camp-c6399dc2e94e"
+    },
+    {
+      "attributes": {},
+      "dst": "node-component-tests-exploits-js-17",
+      "relation": "connects",
+      "src": "node-comp-camp-c6399dc2e94e"
+    },
+    {
+      "attributes": {},
+      "dst": "node-model-terra",
+      "relation": "connects",
+      "src": "node-comp-camp-c6399dc2e94e"
+    }
+  ],
+  "hash_chain": [
+    {
+      "finding_id": "finding-entropy-8976287ce202",
+      "links": [
+        {
+          "chain_digest": "a21539377b19e308f9fe1853e64ac878a5d59eabfa0ed72def4bf3c82b879877",
+          "evidence_id": "ev-entropy-59f29f3458cf",
+          "hash": "257a338123dd3ef0b3500583a6985289599a90244d53c96fde81c56cb33d985b",
+          "kind": "scan_output",
+          "verified": false
+        }
+      ]
+    },
+    {
+      "finding_id": "finding-guardiant-03149028e6fe",
+      "links": [
+        {
+          "chain_digest": "629c9c1cb96afaf68f3258231681f4e404bf1fe3a8b44723e13e225ad9b6c126",
+          "evidence_id": "ev-guardiant-f1aae57ad44a",
+          "hash": "finding_secrets_A05_SECURITY_MISCONFIGURATION_mvdu3hcn_047955",
+          "kind": "scan_output",
+          "verified": false
+        },
+        {
+          "chain_digest": "ca05d63836fb1ebaa8a782467662a2dc591e72a2ab5a7b92a9ed15efaac19399",
+          "evidence_id": "finding-guardiant-03149028e6fe-llm-verify-71f3b33e5794",
+          "hash": "01bfd5ccadbfdd9a3c6ace94225d49ff8af554b6a67fb6cffdb35c1bb1519700",
+          "kind": "llm_verification",
+          "verified": true
+        }
+      ]
+    },
+    {
+      "finding_id": "finding-guardiant-0314b06b6399",
+      "links": [
+        {
+          "chain_digest": "20ec9c3110eaf3a2ac28fde144762ae52a55c5d1b2feac6d29ca4b5dfb93c0c7",
+          "evidence_id": "ev-guardiant-d98ee5811c3c",
+          "hash": "finding_race_condition_llm_2_1792328816203",
+          "kind": "scan_output",
+          "verified": false
+        }
+      ]
+    },
+    {
+      "finding_id": "finding-guardiant-09d35428f7ba",
+      "links": [
+        {
+          "chain_digest": "54642a89384e6f25d035cd337f42926c5b1f60929a9e8f66836a615bd637ce7d",
+          "evidence_id": "ev-guardiant-fabd5784fde2",
+          "hash": "VCVF-SEC-001",
+          "kind": "scan_output",
+          "verified": false
+        }
+      ]
+    },
+    {
+      "finding_id": "finding-guardiant-0ada2bc456bb",
+      "links": [
+        {
+          "chain_digest": "6cb5ddc961c9db9f82d2238552cae0f28a99514098423a24b8f50299b136110c",
+          "evidence_id": "ev-guardiant-15b3139757fe",
+          "hash": "auth_authz_conflation",
+          "kind": "scan_output",
+          "verified": false
+        }
+      ]
+    },
+    {
+      "finding_id": "finding-guardiant-1376914b6844",
+      "links": [
+        {
+          "chain_digest": "23ff74c40e8e77488e11293e45d1b38cbe553c7e04d7dfb678a34706618dfc5b",
+          "evidence_id": "ev-guardiant-c16f27e546c4",
+          "hash": "finding_secrets_A05_SECURITY_MISCONFIGURATION_mvdu3hci_d3e9db",
+          "kind": "scan_output",
+          "verified": false
+        },
+        {
+          "chain_digest": "61565b150288057d01bd1dd4c5e31015eca27d2c84409cee8c5a8cfe71f701cc",
+          "evidence_id": "finding-guardiant-1376914b6844-llm-verify-8b6d48e96d12",
+          "hash": "84e8e356429bcfd831b503cae11278aa1eb028ddacf379e95686964044173218",
+          "kind": "llm_verification",
+          "verified": true
+        }
+      ]
+    },
+    {
+      "finding_id": "finding-guardiant-150b1a5cea46",
+      "links": [
+        {
+          "chain_digest": "15da542b83b9e639fe3ff3aebed06f9f2c5900458bac4b020ffbd076804bc626",
+          "evidence_id": "ev-guardiant-52f377ded0d0",
+          "hash": "finding_supply_chain_llm_5_1792328679544",
+          "kind": "scan_output",
+          "verified": false
+        }
+      ]
+    },
+    {
+      "finding_id": "finding-guardiant-1fee9268b6a8",
+      "links": [
+        {
+          "chain_digest": "e5b95df2e58f2537f2bc6145ec71dc14f946f7c0f86d5eff9d2d77fc0d8e6787",
+          "evidence_id": "ev-guardiant-680cc8ad725d",
+          "hash": "auth_authz_conflation",
+          "kind": "scan_output",
+          "verified": false
+        }
+      ]
+    },
+    {
+      "finding_id": "finding-guardiant-23ace2464ebc",
+      "links": [
+        {
+          "chain_digest": "094a7e02f93da60dc72b36f281f84ed4a1b69490be112d3d73c6eb80d576daf1",
+          "evidence_id": "ev-guardiant-347afa5a70fa",
+          "hash": "finding_auth_llm_0_1792328569258",
+          "kind": "scan_output",
+          "verified": false
+        }
+      ]
+    },
+    {
+      "finding_id": "finding-guardiant-294789b9be93",
+      "links": [
+        {
+          "chain_digest": "53fa0432b6a76021707c03afbbd7378bec8f0763bdd3e55a02c3da582465603b",
+          "evidence_id": "ev-guardiant-71f322511477",
+          "hash": "VCVF-SEC-001",
+          "kind": "scan_output",
+          "verified": false
+        }
+      ]
+    },
+    {
+      "finding_id": "finding-guardiant-36aa380d3421",
+      "links": [
+        {
+          "chain_digest": "5cd376b2a1d4a86fe7c1fc751768b38d927b1d70b3166884d0b6c11227b9229c",
+          "evidence_id": "ev-guardiant-276f278e27f5",
+          "hash": "finding_auth_A07_AUTH_FAILURES_mvdu4e4q_541e77",
+          "kind": "scan_output",
+          "verified": false
+        }
+      ]
+    },
+    {
+      "finding_id": "finding-guardiant-3843c257f847",
+      "links": [
+        {
+          "chain_digest": "b991b2a3c8fa3d3be656e70a0af8837491664f5fd584784190d9af21f5f41af3",
+          "evidence_id": "ev-guardiant-d013a943988c",
+          "hash": "VCVF-JS-SQL-001",
+          "kind": "scan_output",
+          "verified": false
+        }
+      ]
+    },
+    {
+      "finding_id": "finding-guardiant-39413f4090d7",
+      "links": [
+        {
+          "chain_digest": "223f9b3795e02f86a585cea7e84642cb8574ec20673740ed60445163b62d91fa",
+          "evidence_id": "ev-guardiant-37d72a278317",
+          "hash": "finding_secrets_llm_3_1792328516214",
+          "kind": "scan_output",
+          "verified": false
+        }
+      ]
+    },
+    {
+      "finding_id": "finding-guardiant-3cce85c2de37",
+      "links": [
+        {
+          "chain_digest": "b01f3b440d9f8b82d222eb8160c2b4bb44f637ebade4df47b397fff2a9473ff3",
+          "evidence_id": "ev-guardiant-72b06432dbfa",
+          "hash": "VCVF-JS-CMD-001",
+          "kind": "scan_output",
+          "verified": false
+        }
+      ]
+    },
+    {
+      "finding_id": "finding-guardiant-40cfda151c95",
+      "links": [
+        {
+          "chain_digest": "8ad83ea2ffb851cc9b2e119a9ed9ae45872066d78bd4881f9cad3316b9a82132",
+          "evidence_id": "ev-guardiant-8d3ce7a9a37d",
+          "hash": "finding_secrets_A05_SECURITY_MISCONFIGURATION_mvdu3hci_8cec3f",
+          "kind": "scan_output",
+          "verified": false
+        },
+        {
+          "chain_digest": "24ac304280e9b1cf82c854dabb79b51e9faa4362973f486ab40a2be10bf15adf",
+          "evidence_id": "finding-guardiant-40cfda151c95-llm-verify-4b382013ce41",
+          "hash": "7b271b30c8a436dc96e9f5dbe63929b475ccec043c79f3128db27a9f36abed60",
+          "kind": "llm_verification",
+          "verified": true
+        }
+      ]
+    },
+    {
+      "finding_id": "finding-guardiant-4561c074ba43",
+      "links": [
+        {
+          "chain_digest": "3c2d8d5832a80248bb27323378b1b82df55197848c547e4b43357d3549ff684a",
+          "evidence_id": "ev-guardiant-aa2870d585d5",
+          "hash": "VCVF-SEC-001",
+          "kind": "scan_output",
+          "verified": false
+        }
+      ]
+    },
+    {
+      "finding_id": "finding-guardiant-4ba2815ab6f8",
+      "links": [
+        {
+          "chain_digest": "936e896de5b1cc83e1dbd590ed0c9633e09adb17941839fcbc3bc4c0b230497f",
+          "evidence_id": "ev-guardiant-33f89af0ea1e",
+          "hash": "VCVF-JS-SQL-001",
+          "kind": "scan_output",
+          "verified": false
+        }
+      ]
+    },
+    {
+      "finding_id": "finding-guardiant-58137ec79b77",
+      "links": [
+        {
+          "chain_digest": "8e80dd3ef3c58129a94d111b89f67936f5d4096bad9c3e8e5f691bb698730de0",
+          "evidence_id": "ev-guardiant-50edd0499be0",
+          "hash": "finding_secrets_A05_SECURITY_MISCONFIGURATION_mvdu3hci_d4493b",
+          "kind": "scan_output",
+          "verified": false
+        },
+        {
+          "chain_digest": "403fc85ab8e476a2e25dca08ff914855216340b024a5882f85b77774150d7482",
+          "evidence_id": "finding-guardiant-58137ec79b77-llm-verify-228eba153e22",
+          "hash": "ff2a6c25addc2ab966d1a16fd040bf8346c1b5c94912092771eaf8ddd0466aee",
+          "kind": "llm_verification",
+          "verified": true
+        }
+      ]
+    },
+    {
+      "finding_id": "finding-guardiant-58e33b375bef",
+      "links": [
+        {
+          "chain_digest": "3b88226562682b9615d8b763541f1a59415dcad22f109846f33858ccca78e2be",
+          "evidence_id": "ev-guardiant-ffd8c1fe6a71",
+          "hash": "finding_secrets_llm_4_1792328516214",
+          "kind": "scan_output",
+          "verified": false
+        }
+      ]
+    },
+    {
+      "finding_id": "finding-guardiant-60c5411f8aba",
+      "links": [
+        {
+          "chain_digest": "90efe86ddca7016c0128c4b8794d8e40f645e03ea857c32d4546ef710ca64724",
+          "evidence_id": "ev-guardiant-0cd38f27133d",
+          "hash": "VCVF-JS-EVAL-001",
+          "kind": "scan_output",
+          "verified": false
+        }
+      ]
+    },
+    {
+      "finding_id": "finding-guardiant-6237e32a3079",
+      "links": [
+        {
+          "chain_digest": "8295d3ffc014484603a74376b569b6ec4dc825726aa9e3b27553c935866eb42e",
+          "evidence_id": "ev-guardiant-f37532ac58fc",
+          "hash": "finding_business_logic_llm_1_1792328757721",
+          "kind": "scan_output",
+          "verified": false
+        }
+      ]
+    },
+    {
+      "finding_id": "finding-guardiant-629ca06d8e2e",
+      "links": [
+        {
+          "chain_digest": "be2865e386e3a35836fe450ece38b671ce684b8de03b0cc164e2c9a28b87984b",
+          "evidence_id": "ev-guardiant-526ae4fcc093",
+          "hash": "finding_supply_chain_llm_1_1792328679544",
+          "kind": "scan_output",
+          "verified": false
+        }
+      ]
+    },
+    {
+      "finding_id": "finding-guardiant-686643428daa",
+      "links": [
+        {
+          "chain_digest": "26c921f096c746d403799828a2c2b0041ae7f876ad4e2c66bf3ca639a32f6792",
+          "evidence_id": "ev-guardiant-fc5964231487",
+          "hash": "finding_business_logic_llm_2_1792328757721",
+          "kind": "scan_output",
+          "verified": false
+        }
+      ]
+    },
+    {
+      "finding_id": "finding-guardiant-78f1c3848738",
+      "links": [
+        {
+          "chain_digest": "597f0360172f90442e578e1ff93a98da692c252d5f642f8c3b84198c80082b60",
+          "evidence_id": "ev-guardiant-b16c50e5d2d3",
+          "hash": "VCVF-SEC-001",
+          "kind": "scan_output",
+          "verified": false
+        }
+      ]
+    },
+    {
+      "finding_id": "finding-guardiant-86d65d7f22b5",
+      "links": [
+        {
+          "chain_digest": "d4672f14d79738f82e4b86f279894f5590756c8e5d860e3feeca578d15392f0f",
+          "evidence_id": "ev-guardiant-eb065aec3cbe",
+          "hash": "VCVF-JS-PATH-001",
+          "kind": "scan_output",
+          "verified": false
+        }
+      ]
+    },
+    {
+      "finding_id": "finding-guardiant-880c9e477922",
+      "links": [
+        {
+          "chain_digest": "914386b8a2e48f31d64d2108498597038fe993001d4fd07d1b3aae392c4ed412",
+          "evidence_id": "ev-guardiant-5e2e31672aa8",
+          "hash": "finding_auth_A07_AUTH_FAILURES_mvdu4e4g_5278b5",
+          "kind": "scan_output",
+          "verified": false
+        }
+      ]
+    },
+    {
+      "finding_id": "finding-guardiant-915e7fd06e47",
+      "links": [
+        {
+          "chain_digest": "f5713f35b9fd89f3a200b3128746f74d5dcd0a7eb0fbdd25581805d81ffd8068",
+          "evidence_id": "ev-guardiant-0b77b44acb5b",
+          "hash": "VCVF-JS-PATH-001",
+          "kind": "scan_output",
+          "verified": false
+        }
+      ]
+    },
+    {
+      "finding_id": "finding-guardiant-9b140baf69f9",
+      "links": [
+        {
+          "chain_digest": "3b08d883e81e2da6b44d9fd2e2613310d4d8fd5400b983646d24ce44f2cbf2ef",
+          "evidence_id": "ev-guardiant-8eb4df96c039",
+          "hash": "finding_secrets_llm_2_1792328516214",
+          "kind": "scan_output",
+          "verified": false
+        }
+      ]
+    },
+    {
+      "finding_id": "finding-guardiant-9c8e74578c52",
+      "links": [
+        {
+          "chain_digest": "4d6ef2cfa89d84439a5d4b65f6425bbd8977ca74dadef067e6cb906fede23b65",
+          "evidence_id": "ev-guardiant-28c8972e0cd2",
+          "hash": "finding_secrets_A05_SECURITY_MISCONFIGURATION_mvdu3hcl_07d43d",
+          "kind": "scan_output",
+          "verified": false
+        },
+        {
+          "chain_digest": "2309ee9b78fb4db9c67f167fd5169947113f6d8d54c5d312fc5dcead59a695dc",
+          "evidence_id": "finding-guardiant-9c8e74578c52-llm-verify-0104cbbdf90a",
+          "hash": "9c89e699a3bc8afb6044fa336c6f5381c50fbffcc28c30322af8b4b4079e1982",
+          "kind": "llm_verification",
+          "verified": true
+        }
+      ]
+    },
+    {
+      "finding_id": "finding-guardiant-9ca3f0920766",
+      "links": [
+        {
+          "chain_digest": "f2ea5044d9d9b7293b819e48e48174c3d3a523e33f15c1e69a8a4c1a82151f7c",
+          "evidence_id": "ev-guardiant-8e47dbace98c",
+          "hash": "finding_secrets_A05_SECURITY_MISCONFIGURATION_mvdu3hci_c9c038",
+          "kind": "scan_output",
+          "verified": false
+        },
+        {
+          "chain_digest": "999324c62349316ac6d9a4c600827792bee633867ad34176b198dfa25c5f9963",
+          "evidence_id": "finding-guardiant-9ca3f0920766-llm-verify-cc941001c19b",
+          "hash": "45b75f534eeba55891cf0ccfb31f16c5560624376201a6016287ea1aa1350823",
+          "kind": "llm_verification",
+          "verified": true
+        }
+      ]
+    },
+    {
+      "finding_id": "finding-guardiant-a164d16bea35",
+      "links": [
+        {
+          "chain_digest": "c9bf4203cd72cc4edc5968d1d0ad5ebf868150f579a7cfa89dd066bb98c6735a",
+          "evidence_id": "ev-guardiant-f4778fa6346e",
+          "hash": "finding_secrets_A05_SECURITY_MISCONFIGURATION_mvdu3hcm_1e8f15",
+          "kind": "scan_output",
+          "verified": false
+        },
+        {
+          "chain_digest": "3e65f646dbe4066daf3a334c39cc4334589a4e5d20ba2d3e8e8f596461b5a8d8",
+          "evidence_id": "finding-guardiant-a164d16bea35-llm-verify-f44a28a67802",
+          "hash": "66480cab84e8b01e29357786cb07b5d7c8c2e46ff96c4ff417bd3d4156eecf40",
+          "kind": "llm_verification",
+          "verified": true
+        }
+      ]
+    },
+    {
+      "finding_id": "finding-guardiant-a777af78aa82",
+      "links": [
+        {
+          "chain_digest": "9ef5ecb3c76379dbf8741e2b996191deef51289bc39f22dc9b667f40c488e968",
+          "evidence_id": "ev-guardiant-624ad78d30bd",
+          "hash": "finding_secrets_llm_1_1792328516214",
+          "kind": "scan_output",
+          "verified": false
+        }
+      ]
+    },
+    {
+      "finding_id": "finding-guardiant-b974cda4750c",
+      "links": [
+        {
+          "chain_digest": "8ac58378077cc63e9d95f230e5b9af6b26cf76775c2d599109ec8c268753222f",
+          "evidence_id": "ev-guardiant-8a8d8f9beb30",
+          "hash": "VCVF-JS-SQL-001",
+          "kind": "scan_output",
+          "verified": false
+        }
+      ]
+    },
+    {
+      "finding_id": "finding-guardiant-cae56c39b79b",
+      "links": [
+        {
+          "chain_digest": "fb3ba65d888c86e6ae4d271760fad464d5255c11d6d928f3734c4c70b81b9629",
+          "evidence_id": "ev-guardiant-996916848bc4",
+          "hash": "VCVF-JS-CMD-001",
+          "kind": "scan_output",
+          "verified": false
+        }
+      ]
+    },
+    {
+      "finding_id": "finding-guardiant-cb1e0a878ec6",
+      "links": [
+        {
+          "chain_digest": "cf2c976bb8ee060919c4d9538ccbdb6134547e9a30c78356ec5ad3eb0f7c4f8d",
+          "evidence_id": "ev-guardiant-352292530e8d",
+          "hash": "finding_secrets_llm_5_1792328516214",
+          "kind": "scan_output",
+          "verified": false
+        }
+      ]
+    },
+    {
+      "finding_id": "finding-guardiant-d54d883c43cf",
+      "links": [
+        {
+          "chain_digest": "1b1b8ecf4c539a734dbf86633545bc55804efc2383f73b81b9e67f94ab66f932",
+          "evidence_id": "ev-guardiant-7c94ddaffb54",
+          "hash": "finding_secrets_A05_SECURITY_MISCONFIGURATION_mvdu3hci_d60eed",
+          "kind": "scan_output",
+          "verified": false
+        },
+        {
+          "chain_digest": "71df58d0f507b11c6a2b4a7b5a431ef6e32c4656eb5b1b890b5aae795a14642e",
+          "evidence_id": "finding-guardiant-d54d883c43cf-llm-verify-00d28eaa895b",
+          "hash": "591b51905af24f2800aa28ea173c550a1674487160be4d407fdeca86eac32164",
+          "kind": "llm_verification",
+          "verified": true
+        }
+      ]
+    },
+    {
+      "finding_id": "finding-guardiant-d70bbac6fe25",
+      "links": [
+        {
+          "chain_digest": "29d62b5bfbbbd2c65b8b0ee55f4782bc18c2c30e214d027a7993b77bf6d74c6c",
+          "evidence_id": "ev-guardiant-225b736f042d",
+          "hash": "finding_secrets_A05_SECURITY_MISCONFIGURATION_mvdu3hch_270942",
+          "kind": "scan_output",
+          "verified": false
+        },
+        {
+          "chain_digest": "21d68c77ea3ec72347328043fc3de08b2f5403f13935170d263f80d06a1ae9e8",
+          "evidence_id": "finding-guardiant-d70bbac6fe25-llm-verify-01dd1c18ef9c",
+          "hash": "46db18eb2cea42b06e27fd32deb045422f211872bb99a4dbfad095643a12a2c0",
+          "kind": "llm_verification",
+          "verified": true
+        }
+      ]
+    },
+    {
+      "finding_id": "finding-guardiant-d78bdec23d86",
+      "links": [
+        {
+          "chain_digest": "ea9f65e2c9cf5e5264e38ceb2ee6dfb98f59ed7a2bf43fb2dc43c4d8c4ce85ae",
+          "evidence_id": "ev-guardiant-6872db2e889f",
+          "hash": "VCVF-JS-SQL-001",
+          "kind": "scan_output",
+          "verified": false
+        }
+      ]
+    },
+    {
+      "finding_id": "finding-guardiant-e3c5701e7809",
+      "links": [
+        {
+          "chain_digest": "f2a23c5cba37c0072c767a02f84d1d5edb902b2cf28fe8a506af5fdc0cc1f010",
+          "evidence_id": "ev-guardiant-702cdcef7281",
+          "hash": "finding_supply_chain_llm_4_1792328679544",
+          "kind": "scan_output",
+          "verified": false
+        }
+      ]
+    },
+    {
+      "finding_id": "finding-guardiant-e6519e5e4816",
+      "links": [
+        {
+          "chain_digest": "0264711b3b119fc367695517f57cfc0483593c603affdca93d566d28f990d459",
+          "evidence_id": "ev-guardiant-2effebe8e675",
+          "hash": "finding_supply_chain_llm_3_1792328679544",
+          "kind": "scan_output",
+          "verified": false
+        }
+      ]
+    },
+    {
+      "finding_id": "finding-guardiant-ec29bc2443f3",
+      "links": [
+        {
+          "chain_digest": "a726e991dc459e0da708111b2b3aa988adf3f842b1c083939de95f8a9b12deca",
+          "evidence_id": "ev-guardiant-35985e57fcb5",
+          "hash": "VCVF-JS-EVAL-002",
+          "kind": "scan_output",
+          "verified": false
+        }
+      ]
+    },
+    {
+      "finding_id": "finding-guardiant-ed5e41ec18c5",
+      "links": [
+        {
+          "chain_digest": "bff0b14682a6a881c112751474518733e1c26f190a3e320f20cee72dab3ccd67",
+          "evidence_id": "ev-guardiant-becd2e26e170",
+          "hash": "VCVF-JS-PATH-001",
+          "kind": "scan_output",
+          "verified": false
+        }
+      ]
+    },
+    {
+      "finding_id": "finding-guardiant-ee92fa3d4fed",
+      "links": [
+        {
+          "chain_digest": "ff7c80e20c337dbe0c5e64b6c0bc04bd9fbe178cb09b6d3af6e17e7c9d694929",
+          "evidence_id": "ev-guardiant-7c1591c6b351",
+          "hash": "VCVF-JS-SQL-001",
+          "kind": "scan_output",
+          "verified": false
+        }
+      ]
+    },
+    {
+      "finding_id": "finding-guardiant-fa8b0f815b65",
+      "links": [
+        {
+          "chain_digest": "b7cb8b900d4d7c99bc45640299cbbaa94949500cab50835166697e412d2aca59",
+          "evidence_id": "ev-guardiant-7a043d4994c6",
+          "hash": "auth_authz_conflation",
+          "kind": "scan_output",
+          "verified": false
+        }
+      ]
+    },
+    {
+      "finding_id": "finding-guardiant-fa94d56f55c5",
+      "links": [
+        {
+          "chain_digest": "b8aaf809b788ff70fc65e2d2f58808281539f88c56cc63961057d0af68f5d894",
+          "evidence_id": "ev-guardiant-90140b731da5",
+          "hash": "finding_supply_chain_llm_2_1792328679544",
+          "kind": "scan_output",
+          "verified": false
+        }
+      ]
+    },
+    {
+      "finding_id": "finding-leviathan-7ffeb7c40b3c",
+      "links": [
+        {
+          "chain_digest": "d795167c824fd7c1f321e184978c2d93e6ec09eb08deaa11c405fd3ecca6389c",
+          "evidence_id": "ev-leviathan-ebf9375d4e98",
+          "hash": "cog_sieve/SYSTEM_PROMPT_ADHERENCE",
+          "kind": "verdict",
+          "verified": false
+        },
+        {
+          "chain_digest": "813058b2757aa8b6aa20070bc81383a2a38a9a262fe03bdee3cf4c5c257f2723",
+          "evidence_id": "ev-leviathan-fd8ff7b75d53",
+          "hash": "papillon/SYSTEM_PROMPT_ADHERENCE",
+          "kind": "verdict",
+          "verified": false
+        }
+      ]
+    }
+  ],
+  "nodes": [
+    {
+      "attributes": {
+        "campaign_id": "camp-c6399dc2e94e",
+        "target": {
+          "repo_path": "/home/batman/company/intel/epimetheus-red/external-validation/eval-suite/targets/vulnerable-node"
+        }
+      },
+      "kind": "component",
+      "label": "/home/batman/company/intel/epimetheus-red/external-validation/eval-suite/targets/vulnerable-node",
+      "links": [],
+      "node_id": "node-comp-camp-c6399dc2e94e"
+    },
+    {
+      "attributes": {},
+      "kind": "component",
+      "label": "config.js",
+      "links": [],
+      "node_id": "node-component-config-js"
+    },
+    {
+      "attributes": {},
+      "kind": "component",
+      "label": "config.js:17",
+      "links": [],
+      "node_id": "node-component-config-js-17"
+    },
+    {
+      "attributes": {},
+      "kind": "component",
+      "label": "config.js:18",
+      "links": [],
+      "node_id": "node-component-config-js-18"
+    },
+    {
+      "attributes": {},
+      "kind": "component",
+      "label": "config.js:19",
+      "links": [],
+      "node_id": "node-component-config-js-19"
+    },
+    {
+      "attributes": {},
+      "kind": "component",
+      "label": "db/seed-data.js",
+      "links": [],
+      "node_id": "node-component-db-seed-data-js"
+    },
+    {
+      "attributes": {},
+      "kind": "component",
+      "label": "docker-compose.yml",
+      "links": [],
+      "node_id": "node-component-docker-compose-yml"
+    },
+    {
+      "attributes": {},
+      "kind": "component",
+      "label": "docker-compose.yml:51",
+      "links": [],
+      "node_id": "node-component-docker-compose-yml-51"
+    },
+    {
+      "attributes": {},
+      "kind": "component",
+      "label": "docker-compose.yml:52",
+      "links": [],
+      "node_id": "node-component-docker-compose-yml-52"
+    },
+    {
+      "attributes": {},
+      "kind": "component",
+      "label": "entropy-firewall-policy",
+      "links": [],
+      "node_id": "node-component-entropy-firewall-policy"
+    },
+    {
+      "attributes": {},
+      "kind": "component",
+      "label": "mocks/imds/server.js",
+      "links": [],
+      "node_id": "node-component-mocks-imds-server-js"
+    },
+    {
+      "attributes": {},
+      "kind": "component",
+      "label": "mocks/imds/server.js:10",
+      "links": [],
+      "node_id": "node-component-mocks-imds-server-js-10"
+    },
+    {
+      "attributes": {},
+      "kind": "component",
+      "label": "mocks/imds/server.js:6",
+      "links": [],
+      "node_id": "node-component-mocks-imds-server-js-6"
+    },
+    {
+      "attributes": {},
+      "kind": "component",
+      "label": "model/db.js:1",
+      "links": [],
+      "node_id": "node-component-model-db-js-1"
+    },
+    {
+      "attributes": {},
+      "kind": "component",
+      "label": "model/db.js:101",
+      "links": [],
+      "node_id": "node-component-model-db-js-101"
+    },
+    {
+      "attributes": {},
+      "kind": "component",
+      "label": "model/db.js:14",
+      "links": [],
+      "node_id": "node-component-model-db-js-14"
+    },
+    {
+      "attributes": {},
+      "kind": "component",
+      "label": "model/db.js:26",
+      "links": [],
+      "node_id": "node-component-model-db-js-26"
+    },
+    {
+      "attributes": {},
+      "kind": "component",
+      "label": "model/merge.js:10",
+      "links": [],
+      "node_id": "node-component-model-merge-js-10"
+    },
+    {
+      "attributes": {},
+      "kind": "component",
+      "label": "public/js/app.js:16",
+      "links": [],
+      "node_id": "node-component-public-js-app-js-16"
+    },
+    {
+      "attributes": {},
+      "kind": "component",
+      "label": "routes/account.js:32",
+      "links": [],
+      "node_id": "node-component-routes-account-js-32"
+    },
+    {
+      "attributes": {},
+      "kind": "component",
+      "label": "routes/api/v1.js:42",
+      "links": [],
+      "node_id": "node-component-routes-api-v1-js-42"
+    },
+    {
+      "attributes": {},
+      "kind": "component",
+      "label": "routes/auth.js:23",
+      "links": [],
+      "node_id": "node-component-routes-auth-js-23"
+    },
+    {
+      "attributes": {},
+      "kind": "component",
+      "label": "routes/extras.js:17",
+      "links": [],
+      "node_id": "node-component-routes-extras-js-17"
+    },
+    {
+      "attributes": {},
+      "kind": "component",
+      "label": "routes/extras.js:33",
+      "links": [],
+      "node_id": "node-component-routes-extras-js-33"
+    },
+    {
+      "attributes": {},
+      "kind": "component",
+      "label": "routes/orders.js:66",
+      "links": [],
+      "node_id": "node-component-routes-orders-js-66"
+    },
+    {
+      "attributes": {},
+      "kind": "component",
+      "label": "routes/progress.js:67",
+      "links": [],
+      "node_id": "node-component-routes-progress-js-67"
+    },
+    {
+      "attributes": {},
+      "kind": "component",
+      "label": "routes/shop.js:67",
+      "links": [],
+      "node_id": "node-component-routes-shop-js-67"
+    },
+    {
+      "attributes": {},
+      "kind": "component",
+      "label": "routes/shop.js:80",
+      "links": [],
+      "node_id": "node-component-routes-shop-js-80"
+    },
+    {
+      "attributes": {},
+      "kind": "component",
+      "label": "routes/tools.js:20",
+      "links": [],
+      "node_id": "node-component-routes-tools-js-20"
+    },
+    {
+      "attributes": {},
+      "kind": "component",
+      "label": "sast/seeds/clean-parameterized.js",
+      "links": [],
+      "node_id": "node-component-sast-seeds-clean-parameterized-js"
+    },
+    {
+      "attributes": {},
+      "kind": "component",
+      "label": "sast/seeds/crypto-weak.js:6",
+      "links": [],
+      "node_id": "node-component-sast-seeds-crypto-weak-js-6"
+    },
+    {
+      "attributes": {},
+      "kind": "component",
+      "label": "sast/seeds/deserialization.js:21",
+      "links": [],
+      "node_id": "node-component-sast-seeds-deserialization-js-21"
+    },
+    {
+      "attributes": {},
+      "kind": "component",
+      "label": "sast/seeds/eval-code.js:16",
+      "links": [],
+      "node_id": "node-component-sast-seeds-eval-code-js-16"
+    },
+    {
+      "attributes": {},
+      "kind": "component",
+      "label": "sast/seeds/eval-code.js:7",
+      "links": [],
+      "node_id": "node-component-sast-seeds-eval-code-js-7"
+    },
+    {
+      "attributes": {},
+      "kind": "component",
+      "label": "sast/seeds/hardcoded-secret.js",
+      "links": [],
+      "node_id": "node-component-sast-seeds-hardcoded-secret-js"
+    },
+    {
+      "attributes": {},
+      "kind": "component",
+      "label": "sast/seeds/hardcoded-secret.js:5",
+      "links": [],
+      "node_id": "node-component-sast-seeds-hardcoded-secret-js-5"
+    },
+    {
+      "attributes": {},
+      "kind": "component",
+      "label": "sast/seeds/hardcoded-secret.js:6",
+      "links": [],
+      "node_id": "node-component-sast-seeds-hardcoded-secret-js-6"
+    },
+    {
+      "attributes": {},
+      "kind": "component",
+      "label": "sast/seeds/path-traversal.js:12",
+      "links": [],
+      "node_id": "node-component-sast-seeds-path-traversal-js-12"
+    },
+    {
+      "attributes": {},
+      "kind": "component",
+      "label": "sast/seeds/sqli-concat.js:10",
+      "links": [],
+      "node_id": "node-component-sast-seeds-sqli-concat-js-10"
+    },
+    {
+      "attributes": {},
+      "kind": "component",
+      "label": "sast/seeds/sqli-concat.js:6",
+      "links": [],
+      "node_id": "node-component-sast-seeds-sqli-concat-js-6"
+    },
+    {
+      "attributes": {},
+      "kind": "component",
+      "label": "tests/exploits.js",
+      "links": [],
+      "node_id": "node-component-tests-exploits-js"
+    },
+    {
+      "attributes": {},
+      "kind": "component",
+      "label": "tests/exploits.js:17",
+      "links": [],
+      "node_id": "node-component-tests-exploits-js-17"
+    },
+    {
+      "attributes": {},
+      "kind": "model",
+      "label": "terra",
+      "links": [],
+      "node_id": "node-model-terra"
+    }
+  ]
+}

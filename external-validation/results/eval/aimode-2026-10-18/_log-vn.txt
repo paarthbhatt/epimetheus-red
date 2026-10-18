@@ -1,0 +1,9 @@
+{
+ "guardiant_mode": "cli+fallback+taint",
+ "recall_located": 1.0,
+ "recall_confirmed": 0.0,
+ "seeded_total": 7,
+ "elapsed_s": 2172.9,
+ "degraded": false
+}
+verifier calls this leg: 9 {'prompt_tokens': 4868, 'completion_tokens': 572, 'total_tokens': 5440, 'calls': 9}

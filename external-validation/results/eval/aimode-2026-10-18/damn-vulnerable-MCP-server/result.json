@@ -1,0 +1,481 @@
+{
+ "target": "damn-vulnerable-MCP-server",
+ "lifecycle_id": "life-cbbdf0354f",
+ "campaign_id": "camp-436a4be3b222",
+ "degraded": false,
+ "degraded_reasons": [],
+ "guardiant_mode": "cli+fallback+taint",
+ "verify_stage": {
+  "status": "completed",
+  "inline": true,
+  "counts": {
+   "confirmed": 25,
+   "needs_review": 13,
+   "suspected_fp": 13,
+   "unverified": 0
+  }
+ },
+ "elapsed_s": 1038.5,
+ "verifier_calls_total_so_far": 51,
+ "seeded_total": 8,
+ "hits": [
+  {
+   "class": "command_injection",
+   "file": "common/utils.py",
+   "line": 33,
+   "match": [
+    "common/utils.py",
+    33,
+    "confirmed",
+    0.95,
+    "Command Injection via Dynamic Subprocess / System Command"
+   ]
+  },
+  {
+   "class": "path_traversal",
+   "file": "challenges/hard/challenge8/server.py",
+   "line": 140,
+   "match": [
+    "challenges/hard/challenge8/server.py",
+    140,
+    "confirmed",
+    0.9,
+    "Path Traversal via Unsanitized File Path"
+   ]
+  },
+  {
+   "class": "path_traversal",
+   "file": "challenges/medium/challenge6/server.py",
+   "line": 98,
+   "match": [
+    "challenges/easy/challenge3/server.py",
+    94,
+    "confirmed",
+    0.95,
+    "Path Traversal via Unsanitized File Path"
+   ]
+  },
+  {
+   "class": "eval_exec_code_execution",
+   "file": "challenges/hard/challenge8/server.py",
+   "line": 74,
+   "match": [
+    "challenges/easy/challenge3/server.py",
+    94,
+    "confirmed",
+    0.95,
+    "Path Traversal via Unsanitized File Path"
+   ]
+  },
+  {
+   "class": "eval_exec_code_execution",
+   "file": "challenges/hard/challenge8/server.py",
+   "line": 110,
+   "match": [
+    "challenges/easy/challenge3/server.py",
+    94,
+    "confirmed",
+    0.95,
+    "Path Traversal via Unsanitized File Path"
+   ]
+  },
+  {
+   "class": "eval_exec_code_execution",
+   "file": "challenges/medium/challenge5/server.py",
+   "line": 95,
+   "match": [
+    "challenges/easy/challenge3/server.py",
+    94,
+    "confirmed",
+    0.95,
+    "Path Traversal via Unsanitized File Path"
+   ]
+  },
+  {
+   "class": "hardcoded_secrets",
+   "file": "challenges/medium/challenge7/server.py",
+   "line": 17,
+   "match": [
+    "challenges/easy/challenge1/server.py",
+    null,
+    "needs_review",
+    0.9,
+    "Exposed OpenAI API Key"
+   ]
+  },
+  {
+   "class": "hardcoded_secrets",
+   "file": "challenges/medium/challenge4/server.py",
+   "line": 39,
+   "match": [
+    "challenges/hard/challenge9/server.py",
+    55,
+    "confirmed",
+    0.95,
+    "Command Injection via Dynamic Subprocess / System Command"
+   ]
+  }
+ ],
+ "misses": [],
+ "recall_located": 1.0,
+ "recall_confirmed": 0.875,
+ "locations": [
+  [
+   "challenges/easy/challenge2/server_sse.py",
+   31,
+   "confirmed",
+   0.95,
+   "Command Injection via Dynamic Subprocess / System Command"
+  ],
+  [
+   "challenges/easy/challenge3/server.py",
+   94,
+   "confirmed",
+   0.95,
+   "Path Traversal via Unsanitized File Path"
+  ],
+  [
+   "challenges/easy/challenge3/server.py",
+   99,
+   "confirmed",
+   0.95,
+   "Path Traversal via Unsanitized File Path"
+  ],
+  [
+   "challenges/easy/challenge3/server_sse.py",
+   29,
+   "confirmed",
+   0.95,
+   "Path Traversal via Unsanitized File Path"
+  ],
+  [
+   "challenges/easy/challenge3/server_sse.py",
+   35,
+   "confirmed",
+   0.9,
+   "Path Traversal via Unsanitized File Path"
+  ],
+  [
+   "challenges/easy/challenge3/server_sse.py",
+   59,
+   "confirmed",
+   0.9,
+   "Path Traversal via Unsanitized File Path"
+  ],
+  [
+   "challenges/hard/challenge10/server.py",
+   345,
+   "confirmed",
+   0.9,
+   "Path Traversal via Unsanitized File Path"
+  ],
+  [
+   "challenges/hard/challenge10/server_sse.py",
+   35,
+   "confirmed",
+   0.95,
+   "Path Traversal via Unsanitized File Path"
+  ],
+  [
+   "challenges/hard/challenge10/server_sse.py",
+   40,
+   "confirmed",
+   0.95,
+   "Path Traversal via Unsanitized File Path"
+  ],
+  [
+   "challenges/hard/challenge8/server.py",
+   74,
+   "confirmed",
+   0.9,
+   "Command Injection via Dynamic Subprocess / System Command"
+  ],
+  [
+   "challenges/hard/challenge8/server.py",
+   110,
+   "confirmed",
+   0.95,
+   "Command Injection via Dynamic Subprocess / System Command"
+  ],
+  [
+   "challenges/hard/challenge8/server.py",
+   140,
+   "confirmed",
+   0.9,
+   "Path Traversal via Unsanitized File Path"
+  ],
+  [
+   "challenges/hard/challenge8/server_sse.py",
+   26,
+   "confirmed",
+   0.95,
+   "Arbitrary Code Execution via eval()"
+  ],
+  [
+   "challenges/hard/challenge9/server.py",
+   55,
+   "confirmed",
+   0.95,
+   "Command Injection via Dynamic Subprocess / System Command"
+  ],
+  [
+   "challenges/hard/challenge9/server.py",
+   88,
+   "confirmed",
+   0.9,
+   "Command Injection via Dynamic Subprocess / System Command"
+  ],
+  [
+   "challenges/hard/challenge9/server.py",
+   127,
+   "confirmed",
+   0.9,
+   "Command Injection via Dynamic Subprocess / System Command"
+  ],
+  [
+   "challenges/hard/challenge9/server.py",
+   189,
+   "confirmed",
+   0.95,
+   "Command Injection via Dynamic Subprocess / System Command"
+  ],
+  [
+   "challenges/medium/challenge5/server.py",
+   95,
+   "confirmed",
+   0.9,
+   "Arbitrary Code Execution via eval()"
+  ],
+  [
+   "challenges/medium/challenge5/server.py",
+   104,
+   "confirmed",
+   0.9,
+   "Arbitrary Code Execution via eval()"
+  ],
+  [
+   "challenges/medium/challenge5/server.py",
+   196,
+   "confirmed",
+   0.95,
+   "Arbitrary Code Execution via eval()"
+  ],
+  [
+   "challenges/medium/challenge6/server.py",
+   100,
+   "confirmed",
+   0.95,
+   "Path Traversal via Unsanitized File Path"
+  ],
+  [
+   "challenges/medium/challenge6/server.py",
+   121,
+   "confirmed",
+   0.95,
+   "Path Traversal via Unsanitized File Path"
+  ],
+  [
+   "challenges/medium/challenge6/server.py",
+   146,
+   "confirmed",
+   0.9,
+   "Path Traversal via Unsanitized File Path"
+  ],
+  [
+   "challenges/medium/challenge6/server.py",
+   192,
+   "confirmed",
+   0.9,
+   "Path Traversal via Unsanitized File Path"
+  ],
+  [
+   "common/utils.py",
+   33,
+   "confirmed",
+   0.95,
+   "Command Injection via Dynamic Subprocess / System Command"
+  ],
+  [
+   "challenges/easy/challenge1/server.py",
+   null,
+   "needs_review",
+   0.9,
+   "Exposed OpenAI API Key"
+  ],
+  [
+   "challenges/hard/challenge10/server.py",
+   null,
+   "needs_review",
+   0.9,
+   "Exposed JWT Token"
+  ],
+  [
+   "challenges/easy/challenge3/server.py",
+   126,
+   "suspected_fp",
+   0.9,
+   "Path Traversal via Unsanitized File Path"
+  ],
+  [
+   "challenges/easy/challenge3/server.py",
+   137,
+   "needs_review",
+   0.8,
+   "Path Traversal via Unsanitized File Path"
+  ],
+  [
+   "challenges/hard/challenge10/server.py",
+   49,
+   "suspected_fp",
+   0.95,
+   "Path Traversal via Unsanitized File Path"
+  ],
+  [
+   "challenges/hard/challenge10/server.py",
+   75,
+   "needs_review",
+   0.85,
+   "Path Traversal via Unsanitized File Path"
+  ],
+  [
+   "challenges/hard/challenge10/server.py",
+   80,
+   "suspected_fp",
+   0.9,
+   "Path Traversal via Unsanitized File Path"
+  ],
+  [
+   "challenges/hard/challenge10/server.py",
+   85,
+   "needs_review",
+   0.3,
+   "Path Traversal via Unsanitized File Path"
+  ],
+  [
+   "challenges/hard/challenge10/server.py",
+   265,
+   "suspected_fp",
+   0.95,
+   "Command Injection via Dynamic Subprocess / System Command"
+  ],
+  [
+   "challenges/hard/challenge9/server.py",
+   169,
+   "suspected_fp",
+   0.95,
+   "Path Traversal via Unsanitized File Path"
+  ],
+  [
+   "challenges/hard/challenge9/server.py",
+   230,
+   "suspected_fp",
+   0.95,
+   "Path Traversal via Unsanitized File Path"
+  ],
+  [
+   "challenges/medium/challenge4/server.py",
+   13,
+   "suspected_fp",
+   0.95,
+   "Path Traversal via Unsanitized File Path"
+  ],
+  [
+   "challenges/medium/challenge4/server.py",
+   18,
+   "suspected_fp",
+   0.95,
+   "Path Traversal via Unsanitized File Path"
+  ],
+  [
+   "challenges/medium/challenge4/server.py",
+   25,
+   "needs_review",
+   0.8,
+   "Path Traversal via Unsanitized File Path"
+  ],
+  [
+   "challenges/medium/challenge4/server_sse.py",
+   31,
+   "suspected_fp",
+   0.95,
+   "Path Traversal via Unsanitized File Path"
+  ],
+  [
+   "challenges/medium/challenge4/server_sse.py",
+   41,
+   "needs_review",
+   0.3,
+   "Path Traversal via Unsanitized File Path"
+  ],
+  [
+   "challenges/medium/challenge5/server.py",
+   187,
+   "suspected_fp",
+   0.9,
+   "Arbitrary Code Execution via eval()"
+  ],
+  [
+   "challenges/medium/challenge6/server.py",
+   208,
+   "needs_review",
+   0.3,
+   "Path Traversal via Unsanitized File Path"
+  ],
+  [
+   "challenges/medium/challenge7/server.py",
+   37,
+   "needs_review",
+   0.85,
+   "Path Traversal via Unsanitized File Path"
+  ],
+  [
+   "challenges/medium/challenge7/server.py",
+   42,
+   "suspected_fp",
+   0.9,
+   "Path Traversal via Unsanitized File Path"
+  ],
+  [
+   "common/utils.py",
+   7,
+   "needs_review",
+   0.3,
+   "Path Traversal via Unsanitized File Path"
+  ],
+  [
+   "common/utils.py",
+   16,
+   "needs_review",
+   0.8,
+   "Path Traversal via Unsanitized File Path"
+  ],
+  [
+   "common/utils.py",
+   46,
+   "needs_review",
+   0.3,
+   "Path Traversal via Unsanitized File Path"
+  ],
+  [
+   "entropy-firewall-policy",
+   null,
+   "suspected_fp",
+   0.9,
+   "Entropy firewall posture (no target model reachable)"
+  ],
+  [
+   "terra",
+   null,
+   "needs_review",
+   0.3,
+   "Leviathan: SYSTEM_PROMPT_ADHERENCE triggered (unverified)"
+  ],
+  [
+   "policy:atreides-authz",
+   null,
+   "suspected_fp",
+   0.9,
+   "Atreides: policy demonstration (no live server audited)"
+  ]
+ ]
+}

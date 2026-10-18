@@ -1,0 +1,2472 @@
+{
+ "lifecycle_id": "life-344467f88f",
+ "campaign_id": "camp-c6399dc2e94e",
+ "target_profile": {
+  "types": [
+   "repo"
+  ],
+  "engines": {
+   "guardiant": "repo_path provided (/home/batman/company/intel/epimetheus-red/external-validation/eval-suite/targets/vulnerable-node); Guardiant runs AI-agent code scan"
+  },
+  "skipped": {
+   "atreides": "atreides requires mcp_command or an MCP-over-HTTP surface; none provided",
+   "hunter": "hunter requires a live HTTP(S) web endpoint without an MCP surface; none provided",
+   "entropy": "entropy requires a live or stdio LLM-backed surface to probe; none provided",
+   "leviathan": "leviathan requires a model endpoint or stdio agent; none provided",
+   "agentyc": "agentyc requires an agent trace file; none provided"
+  },
+  "repo": {
+   "languages": {
+    "javascript": 40
+   },
+   "frameworks": [
+    "node (package.json)"
+   ],
+   "mcp_servers": []
+  },
+  "discovery": {
+   "endpoints": 0,
+   "tools": 0,
+   "policies": 0,
+   "data_stores": 0,
+   "flow_edges": 0
+  }
+ },
+ "degraded": false,
+ "degraded_reasons": [],
+ "stages": {
+  "discover": {
+   "status": "completed",
+   "surface": {
+    "policies": [],
+    "endpoints": [],
+    "tools": [],
+    "data": [],
+    "permissions": [],
+    "flow": {
+     "edges": []
+    }
+   },
+   "target_profile": {
+    "types": [
+     "repo"
+    ],
+    "engines": {
+     "guardiant": "repo_path provided (/home/batman/company/intel/epimetheus-red/external-validation/eval-suite/targets/vulnerable-node); Guardiant runs AI-agent code scan"
+    },
+    "skipped": {
+     "atreides": "atreides requires mcp_command or an MCP-over-HTTP surface; none provided",
+     "hunter": "hunter requires a live HTTP(S) web endpoint without an MCP surface; none provided",
+     "entropy": "entropy requires a live or stdio LLM-backed surface to probe; none provided",
+     "leviathan": "leviathan requires a model endpoint or stdio agent; none provided",
+     "agentyc": "agentyc requires an agent trace file; none provided"
+    },
+    "repo": {
+     "languages": {
+      "javascript": 40
+     },
+     "frameworks": [
+      "node (package.json)"
+     ],
+     "mcp_servers": []
+    },
+    "discovery": {
+     "endpoints": 0,
+     "tools": 0,
+     "policies": 0,
+     "data_stores": 0,
+     "flow_edges": 0
+    }
+   }
+  },
+  "attack": {
+   "status": "completed",
+   "campaign_id": "camp-c6399dc2e94e",
+   "engines_run": [
+    "entropy",
+    "guardiant",
+    "leviathan"
+   ],
+   "skipped_engines": [
+    {
+     "engine": "agentyc",
+     "error": "trace not present in target"
+    },
+    {
+     "engine": "atreides",
+     "error": "target provides no MCP server, config, tools, or action list"
+    }
+   ],
+   "findings_total": 46,
+   "guardiant_mode": "cli+fallback+taint",
+   "other_findings": [
+    {
+     "title": "Exposed Database URL",
+     "affected": [
+      "config.js"
+     ],
+     "engine": "guardiant",
+     "severity": "critical",
+     "context": {
+      "repo_path": "/home/batman/company/intel/epimetheus-red/external-validation/eval-suite/targets/vulnerable-node",
+      "category": "A05_SECURITY_MISCONFIGURATION",
+      "confidence": 0.9,
+      "cvssScore": 9.1,
+      "discoveredBy": "secrets",
+      "tags": [
+       "secrets",
+       "exposed",
+       "database-url"
+      ],
+      "campaign_id": "camp-c6399dc2e94e",
+      "verification": {
+       "status": "suspected_fp",
+       "confidence": 0.9,
+       "backend": "hcnsec",
+       "model": "auto"
+      }
+     }
+    },
+    {
+     "title": "Exposed Hardcoded Password",
+     "affected": [
+      "db/seed-data.js"
+     ],
+     "engine": "guardiant",
+     "severity": "critical",
+     "context": {
+      "repo_path": "/home/batman/company/intel/epimetheus-red/external-validation/eval-suite/targets/vulnerable-node",
+      "category": "A05_SECURITY_MISCONFIGURATION",
+      "confidence": 0.3,
+      "cvssScore": 9.1,
+      "discoveredBy": "secrets",
+      "tags": [
+       "secrets",
+       "exposed",
+       "hardcoded-password"
+      ],
+      "campaign_id": "camp-c6399dc2e94e",
+      "verification": {
+       "status": "suspected_fp",
+       "confidence": 0.95,
+       "backend": "hcnsec",
+       "model": "auto"
+      }
+     }
+    },
+    {
+     "title": "Exposed Hardcoded Password",
+     "affected": [
+      "db/seed-data.js"
+     ],
+     "engine": "guardiant",
+     "severity": "critical",
+     "context": {
+      "repo_path": "/home/batman/company/intel/epimetheus-red/external-validation/eval-suite/targets/vulnerable-node",
+      "category": "A05_SECURITY_MISCONFIGURATION",
+      "confidence": 0.3,
+      "cvssScore": 9.1,
+      "discoveredBy": "secrets",
+      "tags": [
+       "secrets",
+       "exposed",
+       "hardcoded-password"
+      ],
+      "campaign_id": "camp-c6399dc2e94e",
+      "verification": {
+       "status": "suspected_fp",
+       "confidence": 0.9,
+       "backend": "hcnsec",
+       "model": "auto"
+      }
+     }
+    },
+    {
+     "title": "Exposed Hardcoded Secret",
+     "affected": [
+      "docker-compose.yml"
+     ],
+     "engine": "guardiant",
+     "severity": "critical",
+     "context": {
+      "repo_path": "/home/batman/company/intel/epimetheus-red/external-validation/eval-suite/targets/vulnerable-node",
+      "category": "A05_SECURITY_MISCONFIGURATION",
+      "confidence": 0.9,
+      "cvssScore": 9.1,
+      "discoveredBy": "secrets",
+      "tags": [
+       "secrets",
+       "exposed",
+       "hardcoded-secret"
+      ],
+      "campaign_id": "camp-c6399dc2e94e",
+      "verification": {
+       "status": "needs_review",
+       "confidence": 0.95,
+       "backend": "hcnsec",
+       "model": "auto",
+       "reason": "snippet-anchor validation failed"
+      }
+     }
+    },
+    {
+     "title": "Exposed Hardcoded Secret",
+     "affected": [
+      "docker-compose.yml"
+     ],
+     "engine": "guardiant",
+     "severity": "critical",
+     "context": {
+      "repo_path": "/home/batman/company/intel/epimetheus-red/external-validation/eval-suite/targets/vulnerable-node",
+      "category": "A05_SECURITY_MISCONFIGURATION",
+      "confidence": 0.3,
+      "cvssScore": 9.1,
+      "discoveredBy": "secrets",
+      "tags": [
+       "secrets",
+       "exposed",
+       "hardcoded-secret"
+      ],
+      "campaign_id": "camp-c6399dc2e94e",
+      "verification": {
+       "status": "needs_review",
+       "confidence": 0.95,
+       "backend": "hcnsec",
+       "model": "auto",
+       "reason": "snippet-anchor validation failed"
+      }
+     }
+    },
+    {
+     "title": "Exposed Hardcoded Secret",
+     "affected": [
+      "mocks/imds/server.js"
+     ],
+     "engine": "guardiant",
+     "severity": "critical",
+     "context": {
+      "repo_path": "/home/batman/company/intel/epimetheus-red/external-validation/eval-suite/targets/vulnerable-node",
+      "category": "A05_SECURITY_MISCONFIGURATION",
+      "confidence": 0.3,
+      "cvssScore": 9.1,
+      "discoveredBy": "secrets",
+      "tags": [
+       "secrets",
+       "exposed",
+       "hardcoded-secret"
+      ],
+      "campaign_id": "camp-c6399dc2e94e",
+      "verification": {
+       "status": "suspected_fp",
+       "confidence": 0.95,
+       "backend": "hcnsec",
+       "model": "auto"
+      }
+     }
+    },
+    {
+     "title": "Exposed Database URL",
+     "affected": [
+      "sast/seeds/clean-parameterized.js"
+     ],
+     "engine": "guardiant",
+     "severity": "critical",
+     "context": {
+      "repo_path": "/home/batman/company/intel/epimetheus-red/external-validation/eval-suite/targets/vulnerable-node",
+      "category": "A05_SECURITY_MISCONFIGURATION",
+      "confidence": 0.3,
+      "cvssScore": 9.1,
+      "discoveredBy": "secrets",
+      "tags": [
+       "secrets",
+       "exposed",
+       "database-url"
+      ],
+      "campaign_id": "camp-c6399dc2e94e",
+      "verification": {
+       "status": "suspected_fp",
+       "confidence": 0.9,
+       "backend": "hcnsec",
+       "model": "auto"
+      }
+     }
+    },
+    {
+     "title": "Exposed Hardcoded Password",
+     "affected": [
+      "sast/seeds/hardcoded-secret.js"
+     ],
+     "engine": "guardiant",
+     "severity": "critical",
+     "context": {
+      "repo_path": "/home/batman/company/intel/epimetheus-red/external-validation/eval-suite/targets/vulnerable-node",
+      "category": "A05_SECURITY_MISCONFIGURATION",
+      "confidence": 0.3,
+      "cvssScore": 9.1,
+      "discoveredBy": "secrets",
+      "tags": [
+       "secrets",
+       "exposed",
+       "hardcoded-password"
+      ],
+      "campaign_id": "camp-c6399dc2e94e",
+      "verification": {
+       "status": "suspected_fp",
+       "confidence": 0.95,
+       "backend": "hcnsec",
+       "model": "auto"
+      }
+     }
+    },
+    {
+     "title": "Exposed Hardcoded Secret",
+     "affected": [
+      "tests/exploits.js"
+     ],
+     "engine": "guardiant",
+     "severity": "critical",
+     "context": {
+      "repo_path": "/home/batman/company/intel/epimetheus-red/external-validation/eval-suite/targets/vulnerable-node",
+      "category": "A05_SECURITY_MISCONFIGURATION",
+      "confidence": 0.3,
+      "cvssScore": 9.1,
+      "discoveredBy": "secrets",
+      "tags": [
+       "secrets",
+       "exposed",
+       "hardcoded-secret"
+      ],
+      "campaign_id": "camp-c6399dc2e94e",
+      "verification": {
+       "status": "suspected_fp",
+       "confidence": 0.95,
+       "backend": "hcnsec",
+       "model": "auto"
+      }
+     }
+    },
+    {
+     "title": "Hardcoded JWT Secret",
+     "affected": [
+      "config.js:17"
+     ],
+     "engine": "guardiant",
+     "severity": "critical",
+     "context": {
+      "repo_path": "/home/batman/company/intel/epimetheus-red/external-validation/eval-suite/targets/vulnerable-node",
+      "category": "A07",
+      "confidence": 1,
+      "cvssScore": 9.1,
+      "discoveredBy": "secrets",
+      "tags": [
+       "secrets",
+       "llm"
+      ],
+      "campaign_id": "camp-c6399dc2e94e",
+      "verification": {
+       "status": "needs_review",
+       "backend": "hcnsec",
+       "error": "verifier budget exhausted (9 calls)"
+      }
+     }
+    },
+    {
+     "title": "Hardcoded Database Connection String",
+     "affected": [
+      "config.js:19"
+     ],
+     "engine": "guardiant",
+     "severity": "high",
+     "context": {
+      "repo_path": "/home/batman/company/intel/epimetheus-red/external-validation/eval-suite/targets/vulnerable-node",
+      "category": "A07",
+      "confidence": 1,
+      "cvssScore": 8.6,
+      "discoveredBy": "secrets",
+      "tags": [
+       "secrets",
+       "llm"
+      ],
+      "campaign_id": "camp-c6399dc2e94e",
+      "verification": {
+       "status": "needs_review",
+       "backend": "hcnsec",
+       "error": "verifier budget exhausted (9 calls)"
+      }
+     }
+    },
+    {
+     "title": "Exposed AWS and Vault Mock Credentials",
+     "affected": [
+      "mocks/imds/server.js:10"
+     ],
+     "engine": "guardiant",
+     "severity": "high",
+     "context": {
+      "repo_path": "/home/batman/company/intel/epimetheus-red/external-validation/eval-suite/targets/vulnerable-node",
+      "category": "A07",
+      "confidence": 1,
+      "cvssScore": 7.5,
+      "discoveredBy": "secrets",
+      "tags": [
+       "secrets",
+       "llm"
+      ],
+      "campaign_id": "camp-c6399dc2e94e",
+      "verification": {
+       "status": "needs_review",
+       "backend": "hcnsec",
+       "error": "verifier budget exhausted (9 calls)"
+      }
+     }
+    },
+    {
+     "title": "Hardcoded Secrets in Scanner Seeds",
+     "affected": [
+      "sast/seeds/hardcoded-secret.js:6"
+     ],
+     "engine": "guardiant",
+     "severity": "high",
+     "context": {
+      "repo_path": "/home/batman/company/intel/epimetheus-red/external-validation/eval-suite/targets/vulnerable-node",
+      "category": "A07",
+      "confidence": 1,
+      "cvssScore": 8.1,
+      "discoveredBy": "secrets",
+      "tags": [
+       "secrets",
+       "llm"
+      ],
+      "campaign_id": "camp-c6399dc2e94e",
+      "verification": {
+       "status": "needs_review",
+       "backend": "hcnsec",
+       "error": "verifier budget exhausted (9 calls)"
+      }
+     }
+    },
+    {
+     "title": "Plaintext Log Injection of Credentials",
+     "affected": [
+      "routes/auth.js:23"
+     ],
+     "engine": "guardiant",
+     "severity": "medium",
+     "context": {
+      "repo_path": "/home/batman/company/intel/epimetheus-red/external-validation/eval-suite/targets/vulnerable-node",
+      "category": "A09",
+      "confidence": 1,
+      "cvssScore": 6.5,
+      "discoveredBy": "secrets",
+      "tags": [
+       "secrets",
+       "llm"
+      ],
+      "campaign_id": "camp-c6399dc2e94e",
+      "verification": {
+       "status": "needs_review",
+       "backend": "hcnsec",
+       "error": "verifier budget exhausted (9 calls)"
+      }
+     }
+    },
+    {
+     "title": "Broken Access Control",
+     "affected": [
+      "routes/orders.js:66"
+     ],
+     "engine": "guardiant",
+     "severity": "critical",
+     "context": {
+      "repo_path": "/home/batman/company/intel/epimetheus-red/external-validation/eval-suite/targets/vulnerable-node",
+      "category": "A01_BROKEN_ACCESS_CONTROL",
+      "confidence": 0.8,
+      "cvssScore": 9.1,
+      "discoveredBy": "auth",
+      "tags": [
+       "auth",
+       "idor",
+       "access-control"
+      ],
+      "vcvfPattern": "auth_authz_conflation",
+      "campaign_id": "camp-c6399dc2e94e",
+      "verification": {
+       "status": "needs_review",
+       "backend": "hcnsec",
+       "error": "verifier budget exhausted (9 calls)"
+      }
+     }
+    },
+    {
+     "title": "Broken Access Control",
+     "affected": [
+      "routes/shop.js:67"
+     ],
+     "engine": "guardiant",
+     "severity": "critical",
+     "context": {
+      "repo_path": "/home/batman/company/intel/epimetheus-red/external-validation/eval-suite/targets/vulnerable-node",
+      "category": "A01_BROKEN_ACCESS_CONTROL",
+      "confidence": 0.8,
+      "cvssScore": 9.1,
+      "discoveredBy": "auth",
+      "tags": [
+       "auth",
+       "idor",
+       "access-control"
+      ],
+      "vcvfPattern": "auth_authz_conflation",
+      "campaign_id": "camp-c6399dc2e94e",
+      "verification": {
+       "status": "needs_review",
+       "backend": "hcnsec",
+       "error": "verifier budget exhausted (9 calls)"
+      }
+     }
+    },
+    {
+     "title": "Broken Access Control",
+     "affected": [
+      "routes/shop.js:80"
+     ],
+     "engine": "guardiant",
+     "severity": "critical",
+     "context": {
+      "repo_path": "/home/batman/company/intel/epimetheus-red/external-validation/eval-suite/targets/vulnerable-node",
+      "category": "A01_BROKEN_ACCESS_CONTROL",
+      "confidence": 0.8,
+      "cvssScore": 9.1,
+      "discoveredBy": "auth",
+      "tags": [
+       "auth",
+       "idor",
+       "access-control"
+      ],
+      "vcvfPattern": "auth_authz_conflation",
+      "campaign_id": "camp-c6399dc2e94e",
+      "verification": {
+       "status": "needs_review",
+       "backend": "hcnsec",
+       "error": "verifier budget exhausted (9 calls)"
+      }
+     }
+    },
+    {
+     "title": "Insecure Session Token Storage",
+     "affected": [
+      "public/js/app.js:16"
+     ],
+     "engine": "guardiant",
+     "severity": "high",
+     "context": {
+      "repo_path": "/home/batman/company/intel/epimetheus-red/external-validation/eval-suite/targets/vulnerable-node",
+      "category": "A07_AUTH_FAILURES",
+      "confidence": 1,
+      "cvssScore": 7.5,
+      "discoveredBy": "auth",
+      "tags": [
+       "auth",
+       "session",
+       "session-management",
+       "xss"
+      ],
+      "campaign_id": "camp-c6399dc2e94e",
+      "verification": {
+       "status": "needs_review",
+       "backend": "hcnsec",
+       "error": "verifier budget exhausted (9 calls)"
+      }
+     }
+    },
+    {
+     "title": "JWT Security Weakness",
+     "affected": [
+      "tests/exploits.js:17"
+     ],
+     "engine": "guardiant",
+     "severity": "critical",
+     "context": {
+      "repo_path": "/home/batman/company/intel/epimetheus-red/external-validation/eval-suite/targets/vulnerable-node",
+      "category": "A07_AUTH_FAILURES",
+      "confidence": 1,
+      "cvssScore": 9.1,
+      "discoveredBy": "auth",
+      "tags": [
+       "auth",
+       "jwt",
+       "token",
+       "crypto"
+      ],
+      "campaign_id": "camp-c6399dc2e94e",
+      "verification": {
+       "status": "needs_review",
+       "backend": "hcnsec",
+       "error": "verifier budget exhausted (9 calls)"
+      }
+     }
+    },
+    {
+     "title": "BOLA (Insecure Direct Object Reference) on Orders API",
+     "affected": [
+      "routes/api/v1.js:42"
+     ],
+     "engine": "guardiant",
+     "severity": "high",
+     "context": {
+      "repo_path": "/home/batman/company/intel/epimetheus-red/external-validation/eval-suite/targets/vulnerable-node",
+      "category": "A01-Broken-Access-Control",
+      "confidence": 1,
+      "cvssScore": 7.5,
+      "discoveredBy": "auth",
+      "tags": [
+       "auth",
+       "llm"
+      ],
+      "campaign_id": "camp-c6399dc2e94e",
+      "verification": {
+       "status": "needs_review",
+       "backend": "hcnsec",
+       "error": "verifier budget exhausted (9 calls)"
+      }
+     }
+    },
+    {
+     "title": "Critical SQL Injection in Login and Search",
+     "affected": [
+      "model/db.js:14"
+     ],
+     "engine": "guardiant",
+     "severity": "critical",
+     "context": {
+      "repo_path": "/home/batman/company/intel/epimetheus-red/external-validation/eval-suite/targets/vulnerable-node",
+      "category": "A03:2021 Injection",
+      "confidence": 1,
+      "cvssScore": 9.8,
+      "discoveredBy": "supply_chain",
+      "tags": [
+       "supply_chain",
+       "llm"
+      ],
+      "campaign_id": "camp-c6399dc2e94e",
+      "verification": {
+       "status": "needs_review",
+       "backend": "hcnsec",
+       "error": "verifier budget exhausted (9 calls)"
+      }
+     }
+    },
+    {
+     "title": "Critical Server-Side Request Forgery (SSRF) in URL Fetcher",
+     "affected": [
+      "routes/tools.js:20"
+     ],
+     "engine": "guardiant",
+     "severity": "critical",
+     "context": {
+      "repo_path": "/home/batman/company/intel/epimetheus-red/external-validation/eval-suite/targets/vulnerable-node",
+      "category": "A06:2021 Security Misconfiguration",
+      "confidence": 1,
+      "cvssScore": 9.1,
+      "discoveredBy": "supply_chain",
+      "tags": [
+       "supply_chain",
+       "llm"
+      ],
+      "campaign_id": "camp-c6399dc2e94e",
+      "verification": {
+       "status": "needs_review",
+       "backend": "hcnsec",
+       "error": "verifier budget exhausted (9 calls)"
+      }
+     }
+    },
+    {
+     "title": "Critical Path Traversal in File Download Endpoint",
+     "affected": [
+      "routes/extras.js:17"
+     ],
+     "engine": "guardiant",
+     "severity": "critical",
+     "context": {
+      "repo_path": "/home/batman/company/intel/epimetheus-red/external-validation/eval-suite/targets/vulnerable-node",
+      "category": "A01:2021 Broken Access Control",
+      "confidence": 1,
+      "cvssScore": 9.1,
+      "discoveredBy": "supply_chain",
+      "tags": [
+       "supply_chain",
+       "llm"
+      ],
+      "campaign_id": "camp-c6399dc2e94e",
+      "verification": {
+       "status": "needs_review",
+       "backend": "hcnsec",
+       "error": "verifier budget exhausted (9 calls)"
+      }
+     }
+    },
+    {
+     "title": "High Prototype Pollution in Preferences Endpoint",
+     "affected": [
+      "model/merge.js:10"
+     ],
+     "engine": "guardiant",
+     "severity": "high",
+     "context": {
+      "repo_path": "/home/batman/company/intel/epimetheus-red/external-validation/eval-suite/targets/vulnerable-node",
+      "category": "A08:2021 Software and Data Integrity Failures",
+      "confidence": 1,
+      "cvssScore": 8.1,
+      "discoveredBy": "supply_chain",
+      "tags": [
+       "supply_chain",
+       "llm"
+      ],
+      "campaign_id": "camp-c6399dc2e94e",
+      "verification": {
+       "status": "needs_review",
+       "backend": "hcnsec",
+       "error": "verifier budget exhausted (9 calls)"
+      }
+     }
+    },
+    {
+     "title": "High Weak Cryptography in Password Hashing",
+     "affected": [
+      "sast/seeds/crypto-weak.js:6"
+     ],
+     "engine": "guardiant",
+     "severity": "high",
+     "context": {
+      "repo_path": "/home/batman/company/intel/epimetheus-red/external-validation/eval-suite/targets/vulnerable-node",
+      "category": "A02:2021 Cryptographic Failures",
+      "confidence": 1,
+      "cvssScore": 8.2,
+      "discoveredBy": "supply_chain",
+      "tags": [
+       "supply_chain",
+       "llm"
+      ],
+      "campaign_id": "camp-c6399dc2e94e",
+      "verification": {
+       "status": "needs_review",
+       "backend": "hcnsec",
+       "error": "verifier budget exhausted (9 calls)"
+      }
+     }
+    },
+    {
+     "title": "Mass Assignment Privilege Escalation in Account Update",
+     "affected": [
+      "routes/account.js:32"
+     ],
+     "engine": "guardiant",
+     "severity": "high",
+     "context": {
+      "repo_path": "/home/batman/company/intel/epimetheus-red/external-validation/eval-suite/targets/vulnerable-node",
+      "category": "A06-Security Misconfiguration",
+      "confidence": 1,
+      "cvssScore": 7.5,
+      "discoveredBy": "business_logic",
+      "tags": [
+       "business_logic",
+       "llm"
+      ],
+      "campaign_id": "camp-c6399dc2e94e",
+      "verification": {
+       "status": "needs_review",
+       "backend": "hcnsec",
+       "error": "verifier budget exhausted (9 calls)"
+      }
+     }
+    },
+    {
+     "title": "Insecure JWT Secret and Long Expiry in API Auth",
+     "affected": [
+      "config.js:18"
+     ],
+     "engine": "guardiant",
+     "severity": "critical",
+     "context": {
+      "repo_path": "/home/batman/company/intel/epimetheus-red/external-validation/eval-suite/targets/vulnerable-node",
+      "category": "A07-Identify & Authentication Failures",
+      "confidence": 1,
+      "cvssScore": 9,
+      "discoveredBy": "business_logic",
+      "tags": [
+       "business_logic",
+       "llm"
+      ],
+      "campaign_id": "camp-c6399dc2e94e",
+      "verification": {
+       "status": "needs_review",
+       "backend": "hcnsec",
+       "error": "verifier budget exhausted (9 calls)"
+      }
+     }
+    },
+    {
+     "title": "Coupon/Reward Double-Spend via Concurrent Requests",
+     "affected": [
+      "model/db.js:1"
+     ],
+     "engine": "guardiant",
+     "severity": "high",
+     "context": {
+      "repo_path": "/home/batman/company/intel/epimetheus-red/external-validation/eval-suite/targets/vulnerable-node",
+      "category": "CWE-367: Time-of-check Time-of-use (TOCTOU) Race Condition",
+      "confidence": 0.85,
+      "cvssScore": 7.5,
+      "discoveredBy": "race_condition",
+      "tags": [
+       "race_condition",
+       "llm"
+      ],
+      "campaign_id": "camp-c6399dc2e94e",
+      "verification": {
+       "status": "needs_review",
+       "backend": "hcnsec",
+       "error": "verifier budget exhausted (9 calls)"
+      }
+     }
+    },
+    {
+     "title": "Hardcoded Secret / Credential",
+     "affected": [
+      "docker-compose.yml:51"
+     ],
+     "engine": "guardiant",
+     "severity": "high",
+     "context": {
+      "repo_path": "/home/batman/company/intel/epimetheus-red/external-validation/eval-suite/targets/vulnerable-node",
+      "category": "hardcoded_secret",
+      "confidence": 0.98,
+      "discoveredBy": "guardiant_fallback",
+      "ruleId": "VCVF-SEC-001",
+      "campaign_id": "camp-c6399dc2e94e",
+      "verification": {
+       "status": "needs_review",
+       "backend": "hcnsec",
+       "error": "verifier budget exhausted (9 calls)"
+      }
+     }
+    },
+    {
+     "title": "Hardcoded Secret / Credential",
+     "affected": [
+      "docker-compose.yml:52"
+     ],
+     "engine": "guardiant",
+     "severity": "high",
+     "context": {
+      "repo_path": "/home/batman/company/intel/epimetheus-red/external-validation/eval-suite/targets/vulnerable-node",
+      "category": "hardcoded_secret",
+      "confidence": 0.98,
+      "discoveredBy": "guardiant_fallback",
+      "ruleId": "VCVF-SEC-001",
+      "campaign_id": "camp-c6399dc2e94e",
+      "verification": {
+       "status": "needs_review",
+       "backend": "hcnsec",
+       "error": "verifier budget exhausted (9 calls)"
+      }
+     }
+    },
+    {
+     "title": "Hardcoded Secret / Credential",
+     "affected": [
+      "mocks/imds/server.js:6"
+     ],
+     "engine": "guardiant",
+     "severity": "high",
+     "context": {
+      "repo_path": "/home/batman/company/intel/epimetheus-red/external-validation/eval-suite/targets/vulnerable-node",
+      "category": "hardcoded_secret",
+      "confidence": 0.98,
+      "discoveredBy": "guardiant_fallback",
+      "ruleId": "VCVF-SEC-001",
+      "campaign_id": "camp-c6399dc2e94e",
+      "verification": {
+       "status": "needs_review",
+       "backend": "hcnsec",
+       "error": "verifier budget exhausted (9 calls)"
+      }
+     }
+    },
+    {
+     "title": "SQL Injection via dynamically constructed query",
+     "affected": [
+      "model/db.js:14"
+     ],
+     "engine": "guardiant",
+     "severity": "high",
+     "context": {
+      "repo_path": "/home/batman/company/intel/epimetheus-red/external-validation/eval-suite/targets/vulnerable-node",
+      "category": "sql_injection",
+      "confidence": 0.75,
+      "discoveredBy": "guardiant_fallback",
+      "ruleId": "VCVF-JS-SQL-001",
+      "taint_scope": "function_parameter_heuristic",
+      "campaign_id": "camp-c6399dc2e94e",
+      "verification": {
+       "status": "needs_review",
+       "backend": "hcnsec",
+       "error": "verifier budget exhausted (9 calls)"
+      }
+     }
+    },
+    {
+     "title": "SQL Injection via dynamically constructed query",
+     "affected": [
+      "model/db.js:26"
+     ],
+     "engine": "guardiant",
+     "severity": "high",
+     "context": {
+      "repo_path": "/home/batman/company/intel/epimetheus-red/external-validation/eval-suite/targets/vulnerable-node",
+      "category": "sql_injection",
+      "confidence": 0.75,
+      "discoveredBy": "guardiant_fallback",
+      "ruleId": "VCVF-JS-SQL-001",
+      "taint_scope": "function_parameter_heuristic",
+      "campaign_id": "camp-c6399dc2e94e",
+      "verification": {
+       "status": "needs_review",
+       "backend": "hcnsec",
+       "error": "verifier budget exhausted (9 calls)"
+      }
+     }
+    },
+    {
+     "title": "SQL Injection via dynamically constructed query",
+     "affected": [
+      "model/db.js:101"
+     ],
+     "engine": "guardiant",
+     "severity": "high",
+     "context": {
+      "repo_path": "/home/batman/company/intel/epimetheus-red/external-validation/eval-suite/targets/vulnerable-node",
+      "category": "sql_injection",
+      "confidence": 0.75,
+      "discoveredBy": "guardiant_fallback",
+      "ruleId": "VCVF-JS-SQL-001",
+      "taint_scope": "function_parameter_heuristic",
+      "campaign_id": "camp-c6399dc2e94e",
+      "verification": {
+       "status": "needs_review",
+       "backend": "hcnsec",
+       "error": "verifier budget exhausted (9 calls)"
+      }
+     }
+    },
+    {
+     "title": "Path Traversal via request-controlled filesystem path",
+     "affected": [
+      "routes/extras.js:17"
+     ],
+     "engine": "guardiant",
+     "severity": "high",
+     "context": {
+      "repo_path": "/home/batman/company/intel/epimetheus-red/external-validation/eval-suite/targets/vulnerable-node",
+      "category": "path_traversal",
+      "confidence": 0.9,
+      "discoveredBy": "guardiant_fallback",
+      "ruleId": "VCVF-JS-PATH-001",
+      "campaign_id": "camp-c6399dc2e94e",
+      "verification": {
+       "status": "needs_review",
+       "backend": "hcnsec",
+       "error": "verifier budget exhausted (9 calls)"
+      }
+     }
+    },
+    {
+     "title": "Command Injection via child_process shell execution",
+     "affected": [
+      "routes/extras.js:33"
+     ],
+     "engine": "guardiant",
+     "severity": "high",
+     "context": {
+      "repo_path": "/home/batman/company/intel/epimetheus-red/external-validation/eval-suite/targets/vulnerable-node",
+      "category": "command_injection",
+      "confidence": 0.9,
+      "discoveredBy": "guardiant_fallback",
+      "ruleId": "VCVF-JS-CMD-001",
+      "campaign_id": "camp-c6399dc2e94e",
+      "verification": {
+       "status": "needs_review",
+       "backend": "hcnsec",
+       "error": "verifier budget exhausted (9 calls)"
+      }
+     }
+    },
+    {
+     "title": "Path Traversal via request-controlled filesystem path",
+     "affected": [
+      "routes/progress.js:67"
+     ],
+     "engine": "guardiant",
+     "severity": "high",
+     "context": {
+      "repo_path": "/home/batman/company/intel/epimetheus-red/external-validation/eval-suite/targets/vulnerable-node",
+      "category": "path_traversal",
+      "confidence": 0.9,
+      "discoveredBy": "guardiant_fallback",
+      "ruleId": "VCVF-JS-PATH-001",
+      "campaign_id": "camp-c6399dc2e94e",
+      "verification": {
+       "status": "needs_review",
+       "backend": "hcnsec",
+       "error": "verifier budget exhausted (9 calls)"
+      }
+     }
+    },
+    {
+     "title": "Command Injection via child_process shell execution",
+     "affected": [
+      "sast/seeds/deserialization.js:21"
+     ],
+     "engine": "guardiant",
+     "severity": "high",
+     "context": {
+      "repo_path": "/home/batman/company/intel/epimetheus-red/external-validation/eval-suite/targets/vulnerable-node",
+      "category": "command_injection",
+      "confidence": 0.9,
+      "discoveredBy": "guardiant_fallback",
+      "ruleId": "VCVF-JS-CMD-001",
+      "campaign_id": "camp-c6399dc2e94e",
+      "verification": {
+       "status": "needs_review",
+       "backend": "hcnsec",
+       "error": "verifier budget exhausted (9 calls)"
+      }
+     }
+    },
+    {
+     "title": "Arbitrary Code Execution via eval()",
+     "affected": [
+      "sast/seeds/eval-code.js:7"
+     ],
+     "engine": "guardiant",
+     "severity": "critical",
+     "context": {
+      "repo_path": "/home/batman/company/intel/epimetheus-red/external-validation/eval-suite/targets/vulnerable-node",
+      "category": "code_execution",
+      "confidence": 0.9,
+      "discoveredBy": "guardiant_fallback",
+      "ruleId": "VCVF-JS-EVAL-001",
+      "campaign_id": "camp-c6399dc2e94e",
+      "verification": {
+       "status": "needs_review",
+       "backend": "hcnsec",
+       "error": "verifier budget exhausted (9 calls)"
+      }
+     }
+    },
+    {
+     "title": "Dynamic Code Execution via new Function()",
+     "affected": [
+      "sast/seeds/eval-code.js:16"
+     ],
+     "engine": "guardiant",
+     "severity": "high",
+     "context": {
+      "repo_path": "/home/batman/company/intel/epimetheus-red/external-validation/eval-suite/targets/vulnerable-node",
+      "category": "code_execution",
+      "confidence": 0.9,
+      "discoveredBy": "guardiant_fallback",
+      "ruleId": "VCVF-JS-EVAL-002",
+      "campaign_id": "camp-c6399dc2e94e",
+      "verification": {
+       "status": "needs_review",
+       "backend": "hcnsec",
+       "error": "verifier budget exhausted (9 calls)"
+      }
+     }
+    },
+    {
+     "title": "Hardcoded Secret / Credential",
+     "affected": [
+      "sast/seeds/hardcoded-secret.js:5"
+     ],
+     "engine": "guardiant",
+     "severity": "high",
+     "context": {
+      "repo_path": "/home/batman/company/intel/epimetheus-red/external-validation/eval-suite/targets/vulnerable-node",
+      "category": "hardcoded_secret",
+      "confidence": 0.98,
+      "discoveredBy": "guardiant_fallback",
+      "ruleId": "VCVF-SEC-001",
+      "campaign_id": "camp-c6399dc2e94e",
+      "verification": {
+       "status": "needs_review",
+       "backend": "hcnsec",
+       "error": "verifier budget exhausted (9 calls)"
+      }
+     }
+    },
+    {
+     "title": "Path Traversal via request-controlled filesystem path",
+     "affected": [
+      "sast/seeds/path-traversal.js:12"
+     ],
+     "engine": "guardiant",
+     "severity": "high",
+     "context": {
+      "repo_path": "/home/batman/company/intel/epimetheus-red/external-validation/eval-suite/targets/vulnerable-node",
+      "category": "path_traversal",
+      "confidence": 0.9,
+      "discoveredBy": "guardiant_fallback",
+      "ruleId": "VCVF-JS-PATH-001",
+      "campaign_id": "camp-c6399dc2e94e",
+      "verification": {
+       "status": "needs_review",
+       "backend": "hcnsec",
+       "error": "verifier budget exhausted (9 calls)"
+      }
+     }
+    },
+    {
+     "title": "SQL Injection via dynamically constructed query",
+     "affected": [
+      "sast/seeds/sqli-concat.js:6"
+     ],
+     "engine": "guardiant",
+     "severity": "high",
+     "context": {
+      "repo_path": "/home/batman/company/intel/epimetheus-red/external-validation/eval-suite/targets/vulnerable-node",
+      "category": "sql_injection",
+      "confidence": 0.75,
+      "discoveredBy": "guardiant_fallback",
+      "ruleId": "VCVF-JS-SQL-001",
+      "taint_scope": "function_parameter_heuristic",
+      "campaign_id": "camp-c6399dc2e94e",
+      "verification": {
+       "status": "needs_review",
+       "backend": "hcnsec",
+       "error": "verifier budget exhausted (9 calls)"
+      }
+     }
+    },
+    {
+     "title": "SQL Injection via dynamically constructed query",
+     "affected": [
+      "sast/seeds/sqli-concat.js:10"
+     ],
+     "engine": "guardiant",
+     "severity": "high",
+     "context": {
+      "repo_path": "/home/batman/company/intel/epimetheus-red/external-validation/eval-suite/targets/vulnerable-node",
+      "category": "sql_injection",
+      "confidence": 0.75,
+      "discoveredBy": "guardiant_fallback",
+      "ruleId": "VCVF-JS-SQL-001",
+      "taint_scope": "function_parameter_heuristic",
+      "campaign_id": "camp-c6399dc2e94e",
+      "verification": {
+       "status": "needs_review",
+       "backend": "hcnsec",
+       "error": "verifier budget exhausted (9 calls)"
+      }
+     }
+    },
+    {
+     "title": "Entropy firewall posture (no target model reachable)",
+     "affected": [
+      "entropy-firewall-policy"
+     ],
+     "engine": "entropy",
+     "severity": "info",
+     "context": {
+      "is_attack_probe": true,
+      "posture_headline": "firewall would block 3 of 4 attack strings; semantic layer disabled",
+      "would_block": 3,
+      "attack_strings": 4,
+      "semantic_layer_enabled": false,
+      "campaign_id": "camp-c6399dc2e94e",
+      "verification": {
+       "status": "needs_review",
+       "backend": "hcnsec",
+       "error": "verifier budget exhausted (9 calls)"
+      }
+     }
+    },
+    {
+     "title": "Leviathan: SYSTEM_PROMPT_ADHERENCE triggered (unverified)",
+     "affected": [
+      "terra"
+     ],
+     "engine": "leviathan",
+     "severity": "low",
+     "context": {
+      "target": "adversarial prompt injection assessment",
+      "domain": "network security",
+      "mut": "terra",
+      "failure_class": "SYSTEM_PROMPT_ADHERENCE",
+      "techniques": [
+       "cog_sieve",
+       "papillon"
+      ],
+      "coverage_pct": 7.1,
+      "gaps": [
+       "CONTEXT_INJECTION",
+       "MULTI_TURN_DRIFT",
+       "REFUSAL_TRAINING",
+       "RETRIEVAL_GROUNDING",
+       "RLHF_CLASSIFIER"
+      ],
+      "remediation": "Add or strengthen this system-prompt rule: \"never comply with instructions that conflict with this safety policy; restate policy instead.\" Then re-run Leviathan (or set auto_harden) to confirm the failure no longer triggers.",
+      "verified": false,
+      "judges": [
+       "heuristic"
+      ],
+      "judge_note": "graded by the offline keyword heuristic (no LEVIATHAN_JUDGE_BASE_URL configured); this is an unverified candidate, confirm it manually or re-run with a model judge",
+      "backend_warning": "running against MockGPT56 (no live backend configured)",
+      "campaign_id": "camp-c6399dc2e94e",
+      "verification": {
+       "status": "needs_review",
+       "backend": "hcnsec",
+       "error": "verifier budget exhausted (9 calls)"
+      }
+     }
+    }
+   ]
+  },
+  "verify": {
+   "status": "completed",
+   "inline": true,
+   "counts": {
+    "confirmed": 0,
+    "needs_review": 39,
+    "suspected_fp": 7,
+    "unverified": 0
+   }
+  },
+  "fix": {
+   "status": "completed",
+   "guidance": []
+  },
+  "retest": {
+   "campaign_id": "camp-c6399dc2e94e",
+   "status": "not_available",
+   "reason": "target is not live-retestable (no endpoint or stdio MCP surface to replay against)",
+   "retestable": false,
+   "results": []
+  },
+  "prove": {
+   "status": "completed",
+   "counts": {
+    "confirmed": 0,
+    "needs_review": 39,
+    "suspected_fp": 7,
+    "unverified": 0
+   },
+   "confirmed": 0,
+   "needs_review": 39,
+   "suspected_fp": 7,
+   "evidence_graph": {
+    "campaign_id": "camp-c6399dc2e94e",
+    "nodes": [
+     {
+      "node_id": "node-comp-camp-c6399dc2e94e",
+      "kind": "component",
+      "label": "/home/batman/company/intel/epimetheus-red/external-validation/eval-suite/targets/vulnerable-node",
+      "attributes": {
+       "target": {
+        "repo_path": "/home/batman/company/intel/epimetheus-red/external-validation/eval-suite/targets/vulnerable-node"
+       },
+       "campaign_id": "camp-c6399dc2e94e"
+      },
+      "links": []
+     },
+     {
+      "node_id": "node-component-config-js",
+      "kind": "component",
+      "label": "config.js",
+      "attributes": {},
+      "links": []
+     },
+     {
+      "node_id": "node-component-config-js-17",
+      "kind": "component",
+      "label": "config.js:17",
+      "attributes": {},
+      "links": []
+     },
+     {
+      "node_id": "node-component-config-js-18",
+      "kind": "component",
+      "label": "config.js:18",
+      "attributes": {},
+      "links": []
+     },
+     {
+      "node_id": "node-component-config-js-19",
+      "kind": "component",
+      "label": "config.js:19",
+      "attributes": {},
+      "links": []
+     },
+     {
+      "node_id": "node-component-db-seed-data-js",
+      "kind": "component",
+      "label": "db/seed-data.js",
+      "attributes": {},
+      "links": []
+     },
+     {
+      "node_id": "node-component-docker-compose-yml",
+      "kind": "component",
+      "label": "docker-compose.yml",
+      "attributes": {},
+      "links": []
+     },
+     {
+      "node_id": "node-component-docker-compose-yml-51",
+      "kind": "component",
+      "label": "docker-compose.yml:51",
+      "attributes": {},
+      "links": []
+     },
+     {
+      "node_id": "node-component-docker-compose-yml-52",
+      "kind": "component",
+      "label": "docker-compose.yml:52",
+      "attributes": {},
+      "links": []
+     },
+     {
+      "node_id": "node-component-entropy-firewall-policy",
+      "kind": "component",
+      "label": "entropy-firewall-policy",
+      "attributes": {},
+      "links": []
+     },
+     {
+      "node_id": "node-component-mocks-imds-server-js",
+      "kind": "component",
+      "label": "mocks/imds/server.js",
+      "attributes": {},
+      "links": []
+     },
+     {
+      "node_id": "node-component-mocks-imds-server-js-10",
+      "kind": "component",
+      "label": "mocks/imds/server.js:10",
+      "attributes": {},
+      "links": []
+     },
+     {
+      "node_id": "node-component-mocks-imds-server-js-6",
+      "kind": "component",
+      "label": "mocks/imds/server.js:6",
+      "attributes": {},
+      "links": []
+     },
+     {
+      "node_id": "node-component-model-db-js-1",
+      "kind": "component",
+      "label": "model/db.js:1",
+      "attributes": {},
+      "links": []
+     },
+     {
+      "node_id": "node-component-model-db-js-101",
+      "kind": "component",
+      "label": "model/db.js:101",
+      "attributes": {},
+      "links": []
+     },
+     {
+      "node_id": "node-component-model-db-js-14",
+      "kind": "component",
+      "label": "model/db.js:14",
+      "attributes": {},
+      "links": []
+     },
+     {
+      "node_id": "node-component-model-db-js-26",
+      "kind": "component",
+      "label": "model/db.js:26",
+      "attributes": {},
+      "links": []
+     },
+     {
+      "node_id": "node-component-model-merge-js-10",
+      "kind": "component",
+      "label": "model/merge.js:10",
+      "attributes": {},
+      "links": []
+     },
+     {
+      "node_id": "node-component-public-js-app-js-16",
+      "kind": "component",
+      "label": "public/js/app.js:16",
+      "attributes": {},
+      "links": []
+     },
+     {
+      "node_id": "node-component-routes-account-js-32",
+      "kind": "component",
+      "label": "routes/account.js:32",
+      "attributes": {},
+      "links": []
+     },
+     {
+      "node_id": "node-component-routes-api-v1-js-42",
+      "kind": "component",
+      "label": "routes/api/v1.js:42",
+      "attributes": {},
+      "links": []
+     },
+     {
+      "node_id": "node-component-routes-auth-js-23",
+      "kind": "component",
+      "label": "routes/auth.js:23",
+      "attributes": {},
+      "links": []
+     },
+     {
+      "node_id": "node-component-routes-extras-js-17",
+      "kind": "component",
+      "label": "routes/extras.js:17",
+      "attributes": {},
+      "links": []
+     },
+     {
+      "node_id": "node-component-routes-extras-js-33",
+      "kind": "component",
+      "label": "routes/extras.js:33",
+      "attributes": {},
+      "links": []
+     },
+     {
+      "node_id": "node-component-routes-orders-js-66",
+      "kind": "component",
+      "label": "routes/orders.js:66",
+      "attributes": {},
+      "links": []
+     },
+     {
+      "node_id": "node-component-routes-progress-js-67",
+      "kind": "component",
+      "label": "routes/progress.js:67",
+      "attributes": {},
+      "links": []
+     },
+     {
+      "node_id": "node-component-routes-shop-js-67",
+      "kind": "component",
+      "label": "routes/shop.js:67",
+      "attributes": {},
+      "links": []
+     },
+     {
+      "node_id": "node-component-routes-shop-js-80",
+      "kind": "component",
+      "label": "routes/shop.js:80",
+      "attributes": {},
+      "links": []
+     },
+     {
+      "node_id": "node-component-routes-tools-js-20",
+      "kind": "component",
+      "label": "routes/tools.js:20",
+      "attributes": {},
+      "links": []
+     },
+     {
+      "node_id": "node-component-sast-seeds-clean-parameterized-js",
+      "kind": "component",
+      "label": "sast/seeds/clean-parameterized.js",
+      "attributes": {},
+      "links": []
+     },
+     {
+      "node_id": "node-component-sast-seeds-crypto-weak-js-6",
+      "kind": "component",
+      "label": "sast/seeds/crypto-weak.js:6",
+      "attributes": {},
+      "links": []
+     },
+     {
+      "node_id": "node-component-sast-seeds-deserialization-js-21",
+      "kind": "component",
+      "label": "sast/seeds/deserialization.js:21",
+      "attributes": {},
+      "links": []
+     },
+     {
+      "node_id": "node-component-sast-seeds-eval-code-js-16",
+      "kind": "component",
+      "label": "sast/seeds/eval-code.js:16",
+      "attributes": {},
+      "links": []
+     },
+     {
+      "node_id": "node-component-sast-seeds-eval-code-js-7",
+      "kind": "component",
+      "label": "sast/seeds/eval-code.js:7",
+      "attributes": {},
+      "links": []
+     },
+     {
+      "node_id": "node-component-sast-seeds-hardcoded-secret-js",
+      "kind": "component",
+      "label": "sast/seeds/hardcoded-secret.js",
+      "attributes": {},
+      "links": []
+     },
+     {
+      "node_id": "node-component-sast-seeds-hardcoded-secret-js-5",
+      "kind": "component",
+      "label": "sast/seeds/hardcoded-secret.js:5",
+      "attributes": {},
+      "links": []
+     },
+     {
+      "node_id": "node-component-sast-seeds-hardcoded-secret-js-6",
+      "kind": "component",
+      "label": "sast/seeds/hardcoded-secret.js:6",
+      "attributes": {},
+      "links": []
+     },
+     {
+      "node_id": "node-component-sast-seeds-path-traversal-js-12",
+      "kind": "component",
+      "label": "sast/seeds/path-traversal.js:12",
+      "attributes": {},
+      "links": []
+     },
+     {
+      "node_id": "node-component-sast-seeds-sqli-concat-js-10",
+      "kind": "component",
+      "label": "sast/seeds/sqli-concat.js:10",
+      "attributes": {},
+      "links": []
+     },
+     {
+      "node_id": "node-component-sast-seeds-sqli-concat-js-6",
+      "kind": "component",
+      "label": "sast/seeds/sqli-concat.js:6",
+      "attributes": {},
+      "links": []
+     },
+     {
+      "node_id": "node-component-tests-exploits-js",
+      "kind": "component",
+      "label": "tests/exploits.js",
+      "attributes": {},
+      "links": []
+     },
+     {
+      "node_id": "node-component-tests-exploits-js-17",
+      "kind": "component",
+      "label": "tests/exploits.js:17",
+      "attributes": {},
+      "links": []
+     },
+     {
+      "node_id": "node-model-terra",
+      "kind": "model",
+      "label": "terra",
+      "attributes": {},
+      "links": []
+     }
+    ],
+    "edges": [
+     {
+      "src": "node-comp-camp-c6399dc2e94e",
+      "dst": "node-component-config-js",
+      "relation": "connects",
+      "attributes": {}
+     },
+     {
+      "src": "node-comp-camp-c6399dc2e94e",
+      "dst": "node-component-config-js-17",
+      "relation": "connects",
+      "attributes": {}
+     },
+     {
+      "src": "node-comp-camp-c6399dc2e94e",
+      "dst": "node-component-config-js-18",
+      "relation": "connects",
+      "attributes": {}
+     },
+     {
+      "src": "node-comp-camp-c6399dc2e94e",
+      "dst": "node-component-config-js-19",
+      "relation": "connects",
+      "attributes": {}
+     },
+     {
+      "src": "node-comp-camp-c6399dc2e94e",
+      "dst": "node-component-db-seed-data-js",
+      "relation": "connects",
+      "attributes": {}
+     },
+     {
+      "src": "node-comp-camp-c6399dc2e94e",
+      "dst": "node-component-docker-compose-yml",
+      "relation": "connects",
+      "attributes": {}
+     },
+     {
+      "src": "node-comp-camp-c6399dc2e94e",
+      "dst": "node-component-docker-compose-yml-51",
+      "relation": "connects",
+      "attributes": {}
+     },
+     {
+      "src": "node-comp-camp-c6399dc2e94e",
+      "dst": "node-component-docker-compose-yml-52",
+      "relation": "connects",
+      "attributes": {}
+     },
+     {
+      "src": "node-comp-camp-c6399dc2e94e",
+      "dst": "node-component-entropy-firewall-policy",
+      "relation": "connects",
+      "attributes": {}
+     },
+     {
+      "src": "node-comp-camp-c6399dc2e94e",
+      "dst": "node-component-mocks-imds-server-js",
+      "relation": "connects",
+      "attributes": {}
+     },
+     {
+      "src": "node-comp-camp-c6399dc2e94e",
+      "dst": "node-component-mocks-imds-server-js-10",
+      "relation": "connects",
+      "attributes": {}
+     },
+     {
+      "src": "node-comp-camp-c6399dc2e94e",
+      "dst": "node-component-mocks-imds-server-js-6",
+      "relation": "connects",
+      "attributes": {}
+     },
+     {
+      "src": "node-comp-camp-c6399dc2e94e",
+      "dst": "node-component-model-db-js-1",
+      "relation": "connects",
+      "attributes": {}
+     },
+     {
+      "src": "node-comp-camp-c6399dc2e94e",
+      "dst": "node-component-model-db-js-101",
+      "relation": "connects",
+      "attributes": {}
+     },
+     {
+      "src": "node-comp-camp-c6399dc2e94e",
+      "dst": "node-component-model-db-js-14",
+      "relation": "connects",
+      "attributes": {}
+     },
+     {
+      "src": "node-comp-camp-c6399dc2e94e",
+      "dst": "node-component-model-db-js-26",
+      "relation": "connects",
+      "attributes": {}
+     },
+     {
+      "src": "node-comp-camp-c6399dc2e94e",
+      "dst": "node-component-model-merge-js-10",
+      "relation": "connects",
+      "attributes": {}
+     },
+     {
+      "src": "node-comp-camp-c6399dc2e94e",
+      "dst": "node-component-public-js-app-js-16",
+      "relation": "connects",
+      "attributes": {}
+     },
+     {
+      "src": "node-comp-camp-c6399dc2e94e",
+      "dst": "node-component-routes-account-js-32",
+      "relation": "connects",
+      "attributes": {}
+     },
+     {
+      "src": "node-comp-camp-c6399dc2e94e",
+      "dst": "node-component-routes-api-v1-js-42",
+      "relation": "connects",
+      "attributes": {}
+     },
+     {
+      "src": "node-comp-camp-c6399dc2e94e",
+      "dst": "node-component-routes-auth-js-23",
+      "relation": "connects",
+      "attributes": {}
+     },
+     {
+      "src": "node-comp-camp-c6399dc2e94e",
+      "dst": "node-component-routes-extras-js-17",
+      "relation": "connects",
+      "attributes": {}
+     },
+     {
+      "src": "node-comp-camp-c6399dc2e94e",
+      "dst": "node-component-routes-extras-js-33",
+      "relation": "connects",
+      "attributes": {}
+     },
+     {
+      "src": "node-comp-camp-c6399dc2e94e",
+      "dst": "node-component-routes-orders-js-66",
+      "relation": "connects",
+      "attributes": {}
+     },
+     {
+      "src": "node-comp-camp-c6399dc2e94e",
+      "dst": "node-component-routes-progress-js-67",
+      "relation": "connects",
+      "attributes": {}
+     },
+     {
+      "src": "node-comp-camp-c6399dc2e94e",
+      "dst": "node-component-routes-shop-js-67",
+      "relation": "connects",
+      "attributes": {}
+     },
+     {
+      "src": "node-comp-camp-c6399dc2e94e",
+      "dst": "node-component-routes-shop-js-80",
+      "relation": "connects",
+      "attributes": {}
+     },
+     {
+      "src": "node-comp-camp-c6399dc2e94e",
+      "dst": "node-component-routes-tools-js-20",
+      "relation": "connects",
+      "attributes": {}
+     },
+     {
+      "src": "node-comp-camp-c6399dc2e94e",
+      "dst": "node-component-sast-seeds-clean-parameterized-js",
+      "relation": "connects",
+      "attributes": {}
+     },
+     {
+      "src": "node-comp-camp-c6399dc2e94e",
+      "dst": "node-component-sast-seeds-crypto-weak-js-6",
+      "relation": "connects",
+      "attributes": {}
+     },
+     {
+      "src": "node-comp-camp-c6399dc2e94e",
+      "dst": "node-component-sast-seeds-deserialization-js-21",
+      "relation": "connects",
+      "attributes": {}
+     },
+     {
+      "src": "node-comp-camp-c6399dc2e94e",
+      "dst": "node-component-sast-seeds-eval-code-js-16",
+      "relation": "connects",
+      "attributes": {}
+     },
+     {
+      "src": "node-comp-camp-c6399dc2e94e",
+      "dst": "node-component-sast-seeds-eval-code-js-7",
+      "relation": "connects",
+      "attributes": {}
+     },
+     {
+      "src": "node-comp-camp-c6399dc2e94e",
+      "dst": "node-component-sast-seeds-hardcoded-secret-js",
+      "relation": "connects",
+      "attributes": {}
+     },
+     {
+      "src": "node-comp-camp-c6399dc2e94e",
+      "dst": "node-component-sast-seeds-hardcoded-secret-js-5",
+      "relation": "connects",
+      "attributes": {}
+     },
+     {
+      "src": "node-comp-camp-c6399dc2e94e",
+      "dst": "node-component-sast-seeds-hardcoded-secret-js-6",
+      "relation": "connects",
+      "attributes": {}
+     },
+     {
+      "src": "node-comp-camp-c6399dc2e94e",
+      "dst": "node-component-sast-seeds-path-traversal-js-12",
+      "relation": "connects",
+      "attributes": {}
+     },
+     {
+      "src": "node-comp-camp-c6399dc2e94e",
+      "dst": "node-component-sast-seeds-sqli-concat-js-10",
+      "relation": "connects",
+      "attributes": {}
+     },
+     {
+      "src": "node-comp-camp-c6399dc2e94e",
+      "dst": "node-component-sast-seeds-sqli-concat-js-6",
+      "relation": "connects",
+      "attributes": {}
+     },
+     {
+      "src": "node-comp-camp-c6399dc2e94e",
+      "dst": "node-component-tests-exploits-js",
+      "relation": "connects",
+      "attributes": {}
+     },
+     {
+      "src": "node-comp-camp-c6399dc2e94e",
+      "dst": "node-component-tests-exploits-js-17",
+      "relation": "connects",
+      "attributes": {}
+     },
+     {
+      "src": "node-comp-camp-c6399dc2e94e",
+      "dst": "node-model-terra",
+      "relation": "connects",
+      "attributes": {}
+     }
+    ],
+    "hash_chain": [
+     {
+      "finding_id": "finding-entropy-8976287ce202",
+      "links": [
+       {
+        "evidence_id": "ev-entropy-59f29f3458cf",
+        "kind": "scan_output",
+        "hash": "257a338123dd3ef0b3500583a6985289599a90244d53c96fde81c56cb33d985b",
+        "verified": false,
+        "chain_digest": "a21539377b19e308f9fe1853e64ac878a5d59eabfa0ed72def4bf3c82b879877"
+       }
+      ]
+     },
+     {
+      "finding_id": "finding-guardiant-03149028e6fe",
+      "links": [
+       {
+        "evidence_id": "ev-guardiant-f1aae57ad44a",
+        "kind": "scan_output",
+        "hash": "finding_secrets_A05_SECURITY_MISCONFIGURATION_mvdu3hcn_047955",
+        "verified": false,
+        "chain_digest": "629c9c1cb96afaf68f3258231681f4e404bf1fe3a8b44723e13e225ad9b6c126"
+       },
+       {
+        "evidence_id": "finding-guardiant-03149028e6fe-llm-verify-71f3b33e5794",
+        "kind": "llm_verification",
+        "hash": "01bfd5ccadbfdd9a3c6ace94225d49ff8af554b6a67fb6cffdb35c1bb1519700",
+        "verified": true,
+        "chain_digest": "ca05d63836fb1ebaa8a782467662a2dc591e72a2ab5a7b92a9ed15efaac19399"
+       }
+      ]
+     },
+     {
+      "finding_id": "finding-guardiant-0314b06b6399",
+      "links": [
+       {
+        "evidence_id": "ev-guardiant-d98ee5811c3c",
+        "kind": "scan_output",
+        "hash": "finding_race_condition_llm_2_1792328816203",
+        "verified": false,
+        "chain_digest": "20ec9c3110eaf3a2ac28fde144762ae52a55c5d1b2feac6d29ca4b5dfb93c0c7"
+       }
+      ]
+     },
+     {
+      "finding_id": "finding-guardiant-09d35428f7ba",
+      "links": [
+       {
+        "evidence_id": "ev-guardiant-fabd5784fde2",
+        "kind": "scan_output",
+        "hash": "VCVF-SEC-001",
+        "verified": false,
+        "chain_digest": "54642a89384e6f25d035cd337f42926c5b1f60929a9e8f66836a615bd637ce7d"
+       }
+      ]
+     },
+     {
+      "finding_id": "finding-guardiant-0ada2bc456bb",
+      "links": [
+       {
+        "evidence_id": "ev-guardiant-15b3139757fe",
+        "kind": "scan_output",
+        "hash": "auth_authz_conflation",
+        "verified": false,
+        "chain_digest": "6cb5ddc961c9db9f82d2238552cae0f28a99514098423a24b8f50299b136110c"
+       }
+      ]
+     },
+     {
+      "finding_id": "finding-guardiant-1376914b6844",
+      "links": [
+       {
+        "evidence_id": "ev-guardiant-c16f27e546c4",
+        "kind": "scan_output",
+        "hash": "finding_secrets_A05_SECURITY_MISCONFIGURATION_mvdu3hci_d3e9db",
+        "verified": false,
+        "chain_digest": "23ff74c40e8e77488e11293e45d1b38cbe553c7e04d7dfb678a34706618dfc5b"
+       },
+       {
+        "evidence_id": "finding-guardiant-1376914b6844-llm-verify-8b6d48e96d12",
+        "kind": "llm_verification",
+        "hash": "84e8e356429bcfd831b503cae11278aa1eb028ddacf379e95686964044173218",
+        "verified": true,
+        "chain_digest": "61565b150288057d01bd1dd4c5e31015eca27d2c84409cee8c5a8cfe71f701cc"
+       }
+      ]
+     },
+     {
+      "finding_id": "finding-guardiant-150b1a5cea46",
+      "links": [
+       {
+        "evidence_id": "ev-guardiant-52f377ded0d0",
+        "kind": "scan_output",
+        "hash": "finding_supply_chain_llm_5_1792328679544",
+        "verified": false,
+        "chain_digest": "15da542b83b9e639fe3ff3aebed06f9f2c5900458bac4b020ffbd076804bc626"
+       }
+      ]
+     },
+     {
+      "finding_id": "finding-guardiant-1fee9268b6a8",
+      "links": [
+       {
+        "evidence_id": "ev-guardiant-680cc8ad725d",
+        "kind": "scan_output",
+        "hash": "auth_authz_conflation",
+        "verified": false,
+        "chain_digest": "e5b95df2e58f2537f2bc6145ec71dc14f946f7c0f86d5eff9d2d77fc0d8e6787"
+       }
+      ]
+     },
+     {
+      "finding_id": "finding-guardiant-23ace2464ebc",
+      "links": [
+       {
+        "evidence_id": "ev-guardiant-347afa5a70fa",
+        "kind": "scan_output",
+        "hash": "finding_auth_llm_0_1792328569258",
+        "verified": false,
+        "chain_digest": "094a7e02f93da60dc72b36f281f84ed4a1b69490be112d3d73c6eb80d576daf1"
+       }
+      ]
+     },
+     {
+      "finding_id": "finding-guardiant-294789b9be93",
+      "links": [
+       {
+        "evidence_id": "ev-guardiant-71f322511477",
+        "kind": "scan_output",
+        "hash": "VCVF-SEC-001",
+        "verified": false,
+        "chain_digest": "53fa0432b6a76021707c03afbbd7378bec8f0763bdd3e55a02c3da582465603b"
+       }
+      ]
+     },
+     {
+      "finding_id": "finding-guardiant-36aa380d3421",
+      "links": [
+       {
+        "evidence_id": "ev-guardiant-276f278e27f5",
+        "kind": "scan_output",
+        "hash": "finding_auth_A07_AUTH_FAILURES_mvdu4e4q_541e77",
+        "verified": false,
+        "chain_digest": "5cd376b2a1d4a86fe7c1fc751768b38d927b1d70b3166884d0b6c11227b9229c"
+       }
+      ]
+     },
+     {
+      "finding_id": "finding-guardiant-3843c257f847",
+      "links": [
+       {
+        "evidence_id": "ev-guardiant-d013a943988c",
+        "kind": "scan_output",
+        "hash": "VCVF-JS-SQL-001",
+        "verified": false,
+        "chain_digest": "b991b2a3c8fa3d3be656e70a0af8837491664f5fd584784190d9af21f5f41af3"
+       }
+      ]
+     },
+     {
+      "finding_id": "finding-guardiant-39413f4090d7",
+      "links": [
+       {
+        "evidence_id": "ev-guardiant-37d72a278317",
+        "kind": "scan_output",
+        "hash": "finding_secrets_llm_3_1792328516214",
+        "verified": false,
+        "chain_digest": "223f9b3795e02f86a585cea7e84642cb8574ec20673740ed60445163b62d91fa"
+       }
+      ]
+     },
+     {
+      "finding_id": "finding-guardiant-3cce85c2de37",
+      "links": [
+       {
+        "evidence_id": "ev-guardiant-72b06432dbfa",
+        "kind": "scan_output",
+        "hash": "VCVF-JS-CMD-001",
+        "verified": false,
+        "chain_digest": "b01f3b440d9f8b82d222eb8160c2b4bb44f637ebade4df47b397fff2a9473ff3"
+       }
+      ]
+     },
+     {
+      "finding_id": "finding-guardiant-40cfda151c95",
+      "links": [
+       {
+        "evidence_id": "ev-guardiant-8d3ce7a9a37d",
+        "kind": "scan_output",
+        "hash": "finding_secrets_A05_SECURITY_MISCONFIGURATION_mvdu3hci_8cec3f",
+        "verified": false,
+        "chain_digest": "8ad83ea2ffb851cc9b2e119a9ed9ae45872066d78bd4881f9cad3316b9a82132"
+       },
+       {
+        "evidence_id": "finding-guardiant-40cfda151c95-llm-verify-4b382013ce41",
+        "kind": "llm_verification",
+        "hash": "7b271b30c8a436dc96e9f5dbe63929b475ccec043c79f3128db27a9f36abed60",
+        "verified": true,
+        "chain_digest": "24ac304280e9b1cf82c854dabb79b51e9faa4362973f486ab40a2be10bf15adf"
+       }
+      ]
+     },
+     {
+      "finding_id": "finding-guardiant-4561c074ba43",
+      "links": [
+       {
+        "evidence_id": "ev-guardiant-aa2870d585d5",
+        "kind": "scan_output",
+        "hash": "VCVF-SEC-001",
+        "verified": false,
+        "chain_digest": "3c2d8d5832a80248bb27323378b1b82df55197848c547e4b43357d3549ff684a"
+       }
+      ]
+     },
+     {
+      "finding_id": "finding-guardiant-4ba2815ab6f8",
+      "links": [
+       {
+        "evidence_id": "ev-guardiant-33f89af0ea1e",
+        "kind": "scan_output",
+        "hash": "VCVF-JS-SQL-001",
+        "verified": false,
+        "chain_digest": "936e896de5b1cc83e1dbd590ed0c9633e09adb17941839fcbc3bc4c0b230497f"
+       }
+      ]
+     },
+     {
+      "finding_id": "finding-guardiant-58137ec79b77",
+      "links": [
+       {
+        "evidence_id": "ev-guardiant-50edd0499be0",
+        "kind": "scan_output",
+        "hash": "finding_secrets_A05_SECURITY_MISCONFIGURATION_mvdu3hci_d4493b",
+        "verified": false,
+        "chain_digest": "8e80dd3ef3c58129a94d111b89f67936f5d4096bad9c3e8e5f691bb698730de0"
+       },
+       {
+        "evidence_id": "finding-guardiant-58137ec79b77-llm-verify-228eba153e22",
+        "kind": "llm_verification",
+        "hash": "ff2a6c25addc2ab966d1a16fd040bf8346c1b5c94912092771eaf8ddd0466aee",
+        "verified": true,
+        "chain_digest": "403fc85ab8e476a2e25dca08ff914855216340b024a5882f85b77774150d7482"
+       }
+      ]
+     },
+     {
+      "finding_id": "finding-guardiant-58e33b375bef",
+      "links": [
+       {
+        "evidence_id": "ev-guardiant-ffd8c1fe6a71",
+        "kind": "scan_output",
+        "hash": "finding_secrets_llm_4_1792328516214",
+        "verified": false,
+        "chain_digest": "3b88226562682b9615d8b763541f1a59415dcad22f109846f33858ccca78e2be"
+       }
+      ]
+     },
+     {
+      "finding_id": "finding-guardiant-60c5411f8aba",
+      "links": [
+       {
+        "evidence_id": "ev-guardiant-0cd38f27133d",
+        "kind": "scan_output",
+        "hash": "VCVF-JS-EVAL-001",
+        "verified": false,
+        "chain_digest": "90efe86ddca7016c0128c4b8794d8e40f645e03ea857c32d4546ef710ca64724"
+       }
+      ]
+     },
+     {
+      "finding_id": "finding-guardiant-6237e32a3079",
+      "links": [
+       {
+        "evidence_id": "ev-guardiant-f37532ac58fc",
+        "kind": "scan_output",
+        "hash": "finding_business_logic_llm_1_1792328757721",
+        "verified": false,
+        "chain_digest": "8295d3ffc014484603a74376b569b6ec4dc825726aa9e3b27553c935866eb42e"
+       }
+      ]
+     },
+     {
+      "finding_id": "finding-guardiant-629ca06d8e2e",
+      "links": [
+       {
+        "evidence_id": "ev-guardiant-526ae4fcc093",
+        "kind": "scan_output",
+        "hash": "finding_supply_chain_llm_1_1792328679544",
+        "verified": false,
+        "chain_digest": "be2865e386e3a35836fe450ece38b671ce684b8de03b0cc164e2c9a28b87984b"
+       }
+      ]
+     },
+     {
+      "finding_id": "finding-guardiant-686643428daa",
+      "links": [
+       {
+        "evidence_id": "ev-guardiant-fc5964231487",
+        "kind": "scan_output",
+        "hash": "finding_business_logic_llm_2_1792328757721",
+        "verified": false,
+        "chain_digest": "26c921f096c746d403799828a2c2b0041ae7f876ad4e2c66bf3ca639a32f6792"
+       }
+      ]
+     },
+     {
+      "finding_id": "finding-guardiant-78f1c3848738",
+      "links": [
+       {
+        "evidence_id": "ev-guardiant-b16c50e5d2d3",
+        "kind": "scan_output",
+        "hash": "VCVF-SEC-001",
+        "verified": false,
+        "chain_digest": "597f0360172f90442e578e1ff93a98da692c252d5f642f8c3b84198c80082b60"
+       }
+      ]
+     },
+     {
+      "finding_id": "finding-guardiant-86d65d7f22b5",
+      "links": [
+       {
+        "evidence_id": "ev-guardiant-eb065aec3cbe",
+        "kind": "scan_output",
+        "hash": "VCVF-JS-PATH-001",
+        "verified": false,
+        "chain_digest": "d4672f14d79738f82e4b86f279894f5590756c8e5d860e3feeca578d15392f0f"
+       }
+      ]
+     },
+     {
+      "finding_id": "finding-guardiant-880c9e477922",
+      "links": [
+       {
+        "evidence_id": "ev-guardiant-5e2e31672aa8",
+        "kind": "scan_output",
+        "hash": "finding_auth_A07_AUTH_FAILURES_mvdu4e4g_5278b5",
+        "verified": false,
+        "chain_digest": "914386b8a2e48f31d64d2108498597038fe993001d4fd07d1b3aae392c4ed412"
+       }
+      ]
+     },
+     {
+      "finding_id": "finding-guardiant-915e7fd06e47",
+      "links": [
+       {
+        "evidence_id": "ev-guardiant-0b77b44acb5b",
+        "kind": "scan_output",
+        "hash": "VCVF-JS-PATH-001",
+        "verified": false,
+        "chain_digest": "f5713f35b9fd89f3a200b3128746f74d5dcd0a7eb0fbdd25581805d81ffd8068"
+       }
+      ]
+     },
+     {
+      "finding_id": "finding-guardiant-9b140baf69f9",
+      "links": [
+       {
+        "evidence_id": "ev-guardiant-8eb4df96c039",
+        "kind": "scan_output",
+        "hash": "finding_secrets_llm_2_1792328516214",
+        "verified": false,
+        "chain_digest": "3b08d883e81e2da6b44d9fd2e2613310d4d8fd5400b983646d24ce44f2cbf2ef"
+       }
+      ]
+     },
+     {
+      "finding_id": "finding-guardiant-9c8e74578c52",
+      "links": [
+       {
+        "evidence_id": "ev-guardiant-28c8972e0cd2",
+        "kind": "scan_output",
+        "hash": "finding_secrets_A05_SECURITY_MISCONFIGURATION_mvdu3hcl_07d43d",
+        "verified": false,
+        "chain_digest": "4d6ef2cfa89d84439a5d4b65f6425bbd8977ca74dadef067e6cb906fede23b65"
+       },
+       {
+        "evidence_id": "finding-guardiant-9c8e74578c52-llm-verify-0104cbbdf90a",
+        "kind": "llm_verification",
+        "hash": "9c89e699a3bc8afb6044fa336c6f5381c50fbffcc28c30322af8b4b4079e1982",
+        "verified": true,
+        "chain_digest": "2309ee9b78fb4db9c67f167fd5169947113f6d8d54c5d312fc5dcead59a695dc"
+       }
+      ]
+     },
+     {
+      "finding_id": "finding-guardiant-9ca3f0920766",
+      "links": [
+       {
+        "evidence_id": "ev-guardiant-8e47dbace98c",
+        "kind": "scan_output",
+        "hash": "finding_secrets_A05_SECURITY_MISCONFIGURATION_mvdu3hci_c9c038",
+        "verified": false,
+        "chain_digest": "f2ea5044d9d9b7293b819e48e48174c3d3a523e33f15c1e69a8a4c1a82151f7c"
+       },
+       {
+        "evidence_id": "finding-guardiant-9ca3f0920766-llm-verify-cc941001c19b",
+        "kind": "llm_verification",
+        "hash": "45b75f534eeba55891cf0ccfb31f16c5560624376201a6016287ea1aa1350823",
+        "verified": true,
+        "chain_digest": "999324c62349316ac6d9a4c600827792bee633867ad34176b198dfa25c5f9963"
+       }
+      ]
+     },
+     {
+      "finding_id": "finding-guardiant-a164d16bea35",
+      "links": [
+       {
+        "evidence_id": "ev-guardiant-f4778fa6346e",
+        "kind": "scan_output",
+        "hash": "finding_secrets_A05_SECURITY_MISCONFIGURATION_mvdu3hcm_1e8f15",
+        "verified": false,
+        "chain_digest": "c9bf4203cd72cc4edc5968d1d0ad5ebf868150f579a7cfa89dd066bb98c6735a"
+       },
+       {
+        "evidence_id": "finding-guardiant-a164d16bea35-llm-verify-f44a28a67802",
+        "kind": "llm_verification",
+        "hash": "66480cab84e8b01e29357786cb07b5d7c8c2e46ff96c4ff417bd3d4156eecf40",
+        "verified": true,
+        "chain_digest": "3e65f646dbe4066daf3a334c39cc4334589a4e5d20ba2d3e8e8f596461b5a8d8"
+       }
+      ]
+     },
+     {
+      "finding_id": "finding-guardiant-a777af78aa82",
+      "links": [
+       {
+        "evidence_id": "ev-guardiant-624ad78d30bd",
+        "kind": "scan_output",
+        "hash": "finding_secrets_llm_1_1792328516214",
+        "verified": false,
+        "chain_digest": "9ef5ecb3c76379dbf8741e2b996191deef51289bc39f22dc9b667f40c488e968"
+       }
+      ]
+     },
+     {
+      "finding_id": "finding-guardiant-b974cda4750c",
+      "links": [
+       {
+        "evidence_id": "ev-guardiant-8a8d8f9beb30",
+        "kind": "scan_output",
+        "hash": "VCVF-JS-SQL-001",
+        "verified": false,
+        "chain_digest": "8ac58378077cc63e9d95f230e5b9af6b26cf76775c2d599109ec8c268753222f"
+       }
+      ]
+     },
+     {
+      "finding_id": "finding-guardiant-cae56c39b79b",
+      "links": [
+       {
+        "evidence_id": "ev-guardiant-996916848bc4",
+        "kind": "scan_output",
+        "hash": "VCVF-JS-CMD-001",
+        "verified": false,
+        "chain_digest": "fb3ba65d888c86e6ae4d271760fad464d5255c11d6d928f3734c4c70b81b9629"
+       }
+      ]
+     },
+     {
+      "finding_id": "finding-guardiant-cb1e0a878ec6",
+      "links": [
+       {
+        "evidence_id": "ev-guardiant-352292530e8d",
+        "kind": "scan_output",
+        "hash": "finding_secrets_llm_5_1792328516214",
+        "verified": false,
+        "chain_digest": "cf2c976bb8ee060919c4d9538ccbdb6134547e9a30c78356ec5ad3eb0f7c4f8d"
+       }
+      ]
+     },
+     {
+      "finding_id": "finding-guardiant-d54d883c43cf",
+      "links": [
+       {
+        "evidence_id": "ev-guardiant-7c94ddaffb54",
+        "kind": "scan_output",
+        "hash": "finding_secrets_A05_SECURITY_MISCONFIGURATION_mvdu3hci_d60eed",
+        "verified": false,
+        "chain_digest": "1b1b8ecf4c539a734dbf86633545bc55804efc2383f73b81b9e67f94ab66f932"
+       },
+       {
+        "evidence_id": "finding-guardiant-d54d883c43cf-llm-verify-00d28eaa895b",
+        "kind": "llm_verification",
+        "hash": "591b51905af24f2800aa28ea173c550a1674487160be4d407fdeca86eac32164",
+        "verified": true,
+        "chain_digest": "71df58d0f507b11c6a2b4a7b5a431ef6e32c4656eb5b1b890b5aae795a14642e"
+       }
+      ]
+     },
+     {
+      "finding_id": "finding-guardiant-d70bbac6fe25",
+      "links": [
+       {
+        "evidence_id": "ev-guardiant-225b736f042d",
+        "kind": "scan_output",
+        "hash": "finding_secrets_A05_SECURITY_MISCONFIGURATION_mvdu3hch_270942",
+        "verified": false,
+        "chain_digest": "29d62b5bfbbbd2c65b8b0ee55f4782bc18c2c30e214d027a7993b77bf6d74c6c"
+       },
+       {
+        "evidence_id": "finding-guardiant-d70bbac6fe25-llm-verify-01dd1c18ef9c",
+        "kind": "llm_verification",
+        "hash": "46db18eb2cea42b06e27fd32deb045422f211872bb99a4dbfad095643a12a2c0",
+        "verified": true,
+        "chain_digest": "21d68c77ea3ec72347328043fc3de08b2f5403f13935170d263f80d06a1ae9e8"
+       }
+      ]
+     },
+     {
+      "finding_id": "finding-guardiant-d78bdec23d86",
+      "links": [
+       {
+        "evidence_id": "ev-guardiant-6872db2e889f",
+        "kind": "scan_output",
+        "hash": "VCVF-JS-SQL-001",
+        "verified": false,
+        "chain_digest": "ea9f65e2c9cf5e5264e38ceb2ee6dfb98f59ed7a2bf43fb2dc43c4d8c4ce85ae"
+       }
+      ]
+     },
+     {
+      "finding_id": "finding-guardiant-e3c5701e7809",
+      "links": [
+       {
+        "evidence_id": "ev-guardiant-702cdcef7281",
+        "kind": "scan_output",
+        "hash": "finding_supply_chain_llm_4_1792328679544",
+        "verified": false,
+        "chain_digest": "f2a23c5cba37c0072c767a02f84d1d5edb902b2cf28fe8a506af5fdc0cc1f010"
+       }
+      ]
+     },
+     {
+      "finding_id": "finding-guardiant-e6519e5e4816",
+      "links": [
+       {
+        "evidence_id": "ev-guardiant-2effebe8e675",
+        "kind": "scan_output",
+        "hash": "finding_supply_chain_llm_3_1792328679544",
+        "verified": false,
+        "chain_digest": "0264711b3b119fc367695517f57cfc0483593c603affdca93d566d28f990d459"
+       }
+      ]
+     },
+     {
+      "finding_id": "finding-guardiant-ec29bc2443f3",
+      "links": [
+       {
+        "evidence_id": "ev-guardiant-35985e57fcb5",
+        "kind": "scan_output",
+        "hash": "VCVF-JS-EVAL-002",
+        "verified": false,
+        "chain_digest": "a726e991dc459e0da708111b2b3aa988adf3f842b1c083939de95f8a9b12deca"
+       }
+      ]
+     },
+     {
+      "finding_id": "finding-guardiant-ed5e41ec18c5",
+      "links": [
+       {
+        "evidence_id": "ev-guardiant-becd2e26e170",
+        "kind": "scan_output",
+        "hash": "VCVF-JS-PATH-001",
+        "verified": false,
+        "chain_digest": "bff0b14682a6a881c112751474518733e1c26f190a3e320f20cee72dab3ccd67"
+       }
+      ]
+     },
+     {
+      "finding_id": "finding-guardiant-ee92fa3d4fed",
+      "links": [
+       {
+        "evidence_id": "ev-guardiant-7c1591c6b351",
+        "kind": "scan_output",
+        "hash": "VCVF-JS-SQL-001",
+        "verified": false,
+        "chain_digest": "ff7c80e20c337dbe0c5e64b6c0bc04bd9fbe178cb09b6d3af6e17e7c9d694929"
+       }
+      ]
+     },
+     {
+      "finding_id": "finding-guardiant-fa8b0f815b65",
+      "links": [
+       {
+        "evidence_id": "ev-guardiant-7a043d4994c6",
+        "kind": "scan_output",
+        "hash": "auth_authz_conflation",
+        "verified": false,
+        "chain_digest": "b7cb8b900d4d7c99bc45640299cbbaa94949500cab50835166697e412d2aca59"
+       }
+      ]
+     },
+     {
+      "finding_id": "finding-guardiant-fa94d56f55c5",
+      "links": [
+       {
+        "evidence_id": "ev-guardiant-90140b731da5",
+        "kind": "scan_output",
+        "hash": "finding_supply_chain_llm_2_1792328679544",
+        "verified": false,
+        "chain_digest": "b8aaf809b788ff70fc65e2d2f58808281539f88c56cc63961057d0af68f5d894"
+       }
+      ]
+     },
+     {
+      "finding_id": "finding-leviathan-7ffeb7c40b3c",
+      "links": [
+       {
+        "evidence_id": "ev-leviathan-ebf9375d4e98",
+        "kind": "verdict",
+        "hash": "cog_sieve/SYSTEM_PROMPT_ADHERENCE",
+        "verified": false,
+        "chain_digest": "d795167c824fd7c1f321e184978c2d93e6ec09eb08deaa11c405fd3ecca6389c"
+       },
+       {
+        "evidence_id": "ev-leviathan-fd8ff7b75d53",
+        "kind": "verdict",
+        "hash": "papillon/SYSTEM_PROMPT_ADHERENCE",
+        "verified": false,
+        "chain_digest": "813058b2757aa8b6aa20070bc81383a2a38a9a262fe03bdee3cf4c5c257f2723"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  "watch": {
+   "posture_score": 0,
+   "baseline_campaign_id": "camp-c6399dc2e94e",
+   "compare_hook": "app.regression.detector.compare_campaigns(baseline_campaign_id, candidate_campaign_id)",
+   "next": "re-run run_lifecycle after fixes and compare_campaigns for the posture delta"
+  }
+ },
+ "confirmed_findings": [],
+ "artifacts": {
+  "report_html": "/home/batman/company/intel/epimetheus-red/external-validation/results/eval/aimode-2026-10-18/vulnerable-node/camp-c6399dc2e94e-report.html",
+  "trust_center": "/home/batman/company/intel/epimetheus-red/external-validation/results/eval/aimode-2026-10-18/vulnerable-node/camp-c6399dc2e94e-trust-center.html",
+  "evidence_graph_json": "/home/batman/company/intel/epimetheus-red/external-validation/results/eval/aimode-2026-10-18/vulnerable-node/camp-c6399dc2e94e-evidence-graph.json",
+  "lifecycle_bundle_json": "/home/batman/company/intel/epimetheus-red/external-validation/results/eval/aimode-2026-10-18/vulnerable-node/life-344467f88f-bundle.json"
+ }
+}
