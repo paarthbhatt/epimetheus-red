@@ -1,0 +1,11 @@
+{
+  "name": "epimetheus-red-v3-film",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "capture:smoke": "node capture.mjs stills 0,4.4,11.4,20.4,27,34,40.6"
+  },
+  "dependencies": {
+    "playwright": "^1.56.1"
+  }
+}

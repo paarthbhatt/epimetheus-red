@@ -1,0 +1,7 @@
+*.mp4
+*.wav
+silent.mp4
+node_modules/
+stills/
+qc/
+chk*.png
