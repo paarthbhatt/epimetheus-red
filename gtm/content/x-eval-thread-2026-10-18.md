@@ -4,7 +4,8 @@ We ran our AI security agent against 2 public vulnerable apps and published the 
 
 15/15 seeded vulnerabilities located. Zero hallucinated confirmations — every one of ~45 real-world false positives was labelled as such instead of "confirmed".
 
-full writeup: THE-LIVE-URL-TBC — currently NO site page (incl. the existing teardown) resolves on parthbhatt.tech; verify Vercel deploy before posting the thread
+full writeup: https://epimetheus-red.vercel.app/research/guardiant-ai-mode-eval/
+# (URL verified live 2026-10-18, HTTP 200 + content served)
 
 # post 2/6
 The verifier is the product.
