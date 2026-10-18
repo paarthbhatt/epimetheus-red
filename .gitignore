@@ -67,3 +67,4 @@ external-validation/eval-suite/targets/
 reports/
 platform/data/*.db
 platform/bin/
+gtm/brag/
