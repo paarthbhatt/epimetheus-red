@@ -4,7 +4,7 @@
 
 > **Give Epimetheus a target. It discovers the attack surface, attacks it in an isolated sandbox, correlates evidence, and produces an actionable security assessment.**
 
-Epimetheus Red is one self-contained product repository. It vendors five specialized security engines behind one orchestration layer, one unified finding contract, one dashboard, and one client-ready reporting workflow.
+Epimetheus Red is one product repository (engines are public git submodules). It pulls five specialized security engines as public submodules behind one orchestration layer, one unified finding contract, one dashboard, and one client-ready reporting workflow.
 
 ## Launch film
 

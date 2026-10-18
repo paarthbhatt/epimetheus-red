@@ -1,0 +1,243 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark light">
+  <title>Security Assessment Report — www.parthbhatt.tech</title>
+  <style>
+    :root {
+      --bg: #0b0d10;
+      --surface: #13171c;
+      --surface-2: #1a2027;
+      --line: #2b343e;
+      --text: #edf2f5;
+      --muted: #a8b2bb;
+      --faint: #71808d;
+      --red: #ed4b55;
+      --amber: #f1c75b;
+      --green: #62d39a;
+      --blue: #75b7ff;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      --sans: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font: 15px/1.65 var(--sans);
+    }
+    a { color: var(--blue); }
+    code, pre, .mono { font-family: var(--mono); }
+    code { color: #d9e8f2; }
+    .cover { border-bottom: 1px solid var(--line); background: linear-gradient(135deg, #171b21, #0f1216); }
+    .wrap { max-width: 1060px; margin: 0 auto; padding: 0 28px; }
+    .cover-inner { padding: 34px 0 38px; }
+    .eyebrow { color: var(--muted); font: 11px/1.2 var(--mono); letter-spacing: .18em; text-transform: uppercase; }
+    h1, h2, h3 { margin: 0; letter-spacing: .03em; }
+    h1 { margin-top: 13px; font-size: clamp(28px, 5vw, 46px); line-height: 1.1; }
+    h2 { border-bottom: 1px solid var(--line); margin: 42px 0 20px; padding-bottom: 10px; font-size: 20px; text-transform: uppercase; }
+    h3 { margin: 25px 0 10px; font-size: 16px; color: #dce5eb; }
+    .sub { max-width: 760px; margin: 14px 0 0; color: var(--muted); font-size: 17px; }
+    .meta { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 10px; margin-top: 27px; }
+    .meta div { border-left: 2px solid var(--line); padding: 7px 12px; }
+    .meta b { display: block; color: var(--faint); font: 10px var(--mono); letter-spacing: .14em; text-transform: uppercase; }
+    .meta span { display: block; margin-top: 3px; word-break: break-word; }
+    .banner { margin: 28px 0 0; border: 1px solid #765d2d; border-left: 4px solid var(--amber); background: #211c12; padding: 17px 18px; }
+    .banner strong { color: var(--amber); letter-spacing: .08em; text-transform: uppercase; }
+    main { padding: 10px 0 72px; }
+    p { margin: 9px 0; }
+    .muted { color: var(--muted); }
+    .faint { color: var(--faint); }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
+    .card { border: 1px solid var(--line); background: var(--surface); padding: 16px; }
+    .card .label { color: var(--faint); font: 10px var(--mono); letter-spacing: .13em; text-transform: uppercase; }
+    .card .value { margin-top: 3px; font-size: 26px; font-weight: 700; }
+    .good { color: var(--green); }
+    .warn { color: var(--amber); }
+    .bad { color: var(--red); }
+    .table-wrap { overflow-x: auto; border: 1px solid var(--line); background: var(--surface); }
+    table { width: 100%; border-collapse: collapse; min-width: 680px; }
+    th, td { padding: 11px 13px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+    th { color: var(--muted); background: var(--surface-2); font: 10px var(--mono); letter-spacing: .12em; text-transform: uppercase; }
+    tr:last-child td { border-bottom: 0; }
+    .badge { display: inline-block; padding: 2px 8px; border: 1px solid currentColor; font: 11px var(--mono); letter-spacing: .08em; text-transform: uppercase; }
+    .badge-low { color: var(--amber); }
+    .badge-confirmed { color: var(--green); }
+    .evidence { border-left: 3px solid var(--line); background: #101419; padding: 13px 15px; }
+    pre { overflow-x: auto; margin: 10px 0; border: 1px solid var(--line); background: #080a0d; padding: 13px; color: #d4e0e8; font-size: 12px; line-height: 1.55; white-space: pre-wrap; word-break: break-word; }
+    ul, ol { padding-left: 23px; }
+    li { margin: 5px 0; }
+    .two { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 16px; }
+    .pill-row { display: flex; flex-wrap: wrap; gap: 8px; }
+    .pill { border: 1px solid var(--line); background: var(--surface); padding: 5px 9px; color: var(--muted); font: 12px var(--mono); }
+    footer { border-top: 1px solid var(--line); padding: 22px 0 38px; color: var(--faint); font-size: 12px; }
+    @media (max-width: 600px) { .wrap { padding: 0 17px; } .sub { font-size: 15px; } }
+    @media print {
+      body { color: #111; background: white; }
+      .cover, .card, .table-wrap, .evidence, pre { background: white; color: #111; }
+      .banner { background: #fff8df; }
+      a { color: #0645ad; }
+    }
+  </style>
+</head>
+<body>
+  <header class="cover">
+    <div class="wrap cover-inner">
+      <div class="eyebrow">Epimetheus Red · authorized external assessment</div>
+      <h1>Security Assessment Report</h1>
+      <p class="sub">Parth Bhatt portfolio site — a bounded, read-only review of the public web surface, served HTML/JavaScript/CSS, TLS, headers, cookies, and common exposed paths.</p>
+      <div class="meta">
+        <div><b>Target</b><span class="mono">https://www.parthbhatt.tech</span></div>
+        <div><b>Assessment date</b><span>2026-10-15</span></div>
+        <div><b>Scope</b><span>URL-only; public surface</span></div>
+        <div><b>Classification</b><span>Authorized / polite probing</span></div>
+      </div>
+      <div class="banner">
+        <strong>Honesty banner</strong>
+        <p><b>0 confirmed exploitable vulnerabilities.</b> One low-severity CSP hardening gap was confirmed from the live response. It is not evidence of an exploitable XSS. Findings from the platform's offline/mock-model candidates were not promoted into this report.</p>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <h2>Executive result</h2>
+    <div class="grid">
+      <div class="card"><div class="label">Confirmed exploitable vulnerabilities</div><div class="value good">0</div></div>
+      <div class="card"><div class="label">Confirmed hardening findings</div><div class="value warn">1 low</div></div>
+      <div class="card"><div class="label">Selected header score</div><div class="value good">8 / 8</div></div>
+      <div class="card"><div class="label">Recorded web probes</div><div class="value">50</div></div>
+    </div>
+    <p class="muted">The 50 direct site requests consisted of 46 recorded GET probes, three redirect-only HEAD checks, and one initial baseline GET. The probes were read-only, stayed well below the 200-request limit, and were separated by approximately one second in the controlled probe set. No POST, brute force, destructive payload, or denial-of-service activity was used.</p>
+
+    <h2>Findings table</h2>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>ID</th><th>Title</th><th>Severity</th><th>Status</th><th>Verification</th></tr></thead>
+        <tbody>
+          <tr>
+            <td class="mono">PB-CSP-001</td>
+            <td>CSP permits inline script execution (hardening gap)</td>
+            <td><span class="badge badge-low">Low</span></td>
+            <td><span class="badge badge-confirmed">Confirmed config</span></td>
+            <td>Mechanical response check + analyst reasoning; not exploit-confirmed</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2>Finding detail</h2>
+    <h3>PB-CSP-001 — CSP permits inline script execution</h3>
+    <p><span class="badge badge-low">Low</span> <span class="badge badge-confirmed">Confirmed configuration weakness</span></p>
+    <p>The live homepage sends <code>script-src 'self' 'unsafe-inline' https://va.vercel-scripts.com</code>. The response also contains inline Next.js bootstrap and JSON-LD scripts. This weakens CSP's ability to contain a future HTML/script injection: an attacker who found a separate injection point could use inline script execution rather than being blocked by the policy. No injection point was identified or tested as exploitable in this assessment.</p>
+
+    <div class="evidence">
+      <b>Evidence — request and response proof</b>
+      <pre>GET https://www.parthbhatt.tech/
+HTTP/2 200
+content-security-policy: default-src 'self'; script-src 'self' 'unsafe-inline' https://va.vercel-scripts.com; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; font-src 'self'; connect-src 'self' https://*.vercel-insights.com https://*.vercel-analytics.com; frame-ancestors 'none'; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'; upgrade-insecure-requests
+x-content-type-options: nosniff
+x-frame-options: DENY
+strict-transport-security: max-age=63072000; includeSubDomains; preload</pre>
+      <pre>Served HTML evidence: 21 script tags total; 10 external same-origin scripts and 11 inline scripts. Example inline bootstrap: (self.__next_f=self.__next_f||[]).push([0])</pre>
+    </div>
+
+    <h3>Dual verification</h3>
+    <ol>
+      <li><b>Mechanical evidence check:</b> the captured 200 response contains the exact <code>unsafe-inline</code> token in <code>script-src</code>, and an independent parse of the served HTML counted 11 script tags without a <code>src</code> attribute.</li>
+      <li><b>Analyst/LLM reasoning check:</b> <code>unsafe-inline</code> is a direct CSP relaxation. It is a defensible low-severity hardening finding, but the evidence does not establish attacker-controlled input, an XSS sink, or exploitability.</li>
+    </ol>
+    <h3>Recommendation</h3>
+    <p>Remove <code>unsafe-inline</code> from <code>script-src</code> by using nonces or stable hashes for required framework/bootstrap scripts, with the framework's CSP nonce support if needed. Remove <code>unsafe-inline</code> from <code>style-src</code> where practical. Re-test hydration, analytics, and the intro animation after tightening the policy. Keep <code>frame-ancestors 'none'</code>, <code>object-src 'none'</code>, <code>base-uri 'self'</code>, and <code>form-action 'self'</code>.</p>
+
+    <h2>Security posture and positive checks</h2>
+    <div class="two">
+      <section class="card">
+        <h3>Headers — 8/8 selected controls</h3>
+        <ul>
+          <li><span class="good">Present:</span> HSTS with <code>max-age=63072000; includeSubDomains; preload</code>.</li>
+          <li><span class="good">Present:</span> CSP, <code>X-Content-Type-Options: nosniff</code>, and <code>X-Frame-Options: DENY</code>.</li>
+          <li><span class="good">Present:</span> <code>frame-ancestors 'none'</code>, Referrer-Policy, Permissions-Policy, COOP, and CORP.</li>
+          <li><span class="muted">Modern behavior:</span> <code>X-XSS-Protection: 0</code>; this is appropriate for modern browsers and is not counted as a weakness.</li>
+        </ul>
+      </section>
+      <section class="card">
+        <h3>TLS and transport</h3>
+        <ul>
+          <li>OpenSSL chain verification returned <code>Verify return code: 0 (ok)</code>.</li>
+          <li>Certificate subject: <code>CN=www.parthbhatt.tech</code>; issuer: Let's Encrypt <code>YR1</code>.</li>
+          <li>Validity observed: 2026-10-09 through 2027-01-07; SAN includes the target host.</li>
+          <li>HTTP and apex variants redirect with 308 to HTTPS/canonical <code>www</code>; no external redirect was observed.</li>
+        </ul>
+      </section>
+    </div>
+
+    <div class="two" style="margin-top:16px">
+      <section class="card">
+        <h3>Exposure checks</h3>
+        <ul>
+          <li>Common probes for <code>/.env</code>, <code>/.git/HEAD</code>, <code>/.git/config</code>, <code>/.DS_Store</code>, <code>/server-status</code>, <code>/backup.zip</code>, and <code>/config.json</code> returned 404.</li>
+          <li><code>/api</code>, <code>/api/health</code>, <code>/api/contact</code>, and <code>/api/redirect</code> returned 404; no read-only API surface was found.</li>
+          <li>No <code>Set-Cookie</code> header appeared in the sampled responses.</li>
+          <li>There are no HTML forms or contact form actions in the served homepage.</li>
+        </ul>
+      </section>
+      <section class="card">
+        <h3>Client-side review</h3>
+        <ul>
+          <li>10 same-origin JavaScript bundles and one same-origin stylesheet were fetched successfully.</li>
+          <li>No private-key, AWS, GitHub, OpenAI, JWT, or generic secret-assignment pattern was found in the homepage or fetched JS.</li>
+          <li>No application API calls, authorization headers, browser storage use, or attacker-controlled HTML sink were found in the app page bundle.</li>
+          <li>No SRI attributes were present on the 10 same-origin script tags or stylesheet; this is recorded as a defense-in-depth note, not a confirmed vulnerability for this same-origin hashed Next.js asset set.</li>
+        </ul>
+      </section>
+    </div>
+
+    <h2>Public metadata and privacy notes</h2>
+    <p>The site intentionally publishes a contact email, a telephone link, a resume PDF, social/profile links, project links, and structured-person metadata. This is public portfolio content, not an accidental credential disclosure. The review found one public email address and no credential-like secret. If minimizing scraping or personal-data exposure is desired, remove the phone/email from rendered HTML or use a mediated contact channel; no security severity is assigned here.</p>
+    <div class="pill-row">
+      <span class="pill">robots.txt present</span>
+      <span class="pill">sitemap.xml present</span>
+      <span class="pill">security.txt present</span>
+      <span class="pill">no forms</span>
+      <span class="pill">no cookies observed</span>
+      <span class="pill">no secrets observed</span>
+      <span class="pill">no open redirect observed</span>
+    </div>
+    <p class="muted">The security contact file identifies <code>paarthbhatt37@gmail.com</code> and expires 2027-08-15. Its introductory comment references an older Vercel hostname; this is a documentation consistency note, not a confirmed vulnerability.</p>
+
+    <h2>Platform lifecycle coverage</h2>
+    <p>The URL-only lifecycle was invoked and completed. Its own bundle recorded no engines in the attack stage and no confirmed client findings. This result is not treated as evidence that the site is vulnerable or invulnerable; the manual live-web evidence above is the basis of this report.</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Stage / engine</th><th>Result</th><th>Honest interpretation</th></tr></thead>
+        <tbody>
+          <tr><td>Discover</td><td><span class="good">Completed</span></td><td>URL classified as a web endpoint; manual web recon supplied the useful surface.</td></tr>
+          <tr><td>Guardiant</td><td>Skipped</td><td>Requires repository/code access; no repository was provided.</td></tr>
+          <tr><td>Agentyc</td><td>Skipped</td><td>Requires an agent trace; none was provided.</td></tr>
+          <tr><td>Atreides</td><td>Skipped</td><td>No MCP command, MCP-over-HTTP surface, tools, or action list was provided.</td></tr>
+          <tr><td>Entropy / Leviathan</td><td>Not used for shipped findings</td><td>The run recorded <code>engines_run: []</code>; the Leviathan candidate was graded by an offline mock/heuristic with a needs-review status. It was not promoted.</td></tr>
+          <tr><td>Verify / Fix / Retest / Prove</td><td>Completed by CLI, with limits</td><td>Operator artifacts were quarantined after review; unavailable replay and mock-model warnings mean they do not replace target-verified HTTP evidence.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2>Limitations</h2>
+    <ul>
+      <li>URL-only scope excludes source review, authenticated areas, deployment settings, origin infrastructure, and business logic not exposed by the public page.</li>
+      <li>No repository was supplied, so Guardiant static analysis was honestly skipped; no code findings are fabricated.</li>
+      <li>No agent trace or MCP surface was supplied, so Agentyc and Atreides were honestly skipped.</li>
+      <li>The platform's URL-only attack result used no actual attack engines for this target; its offline/mock candidate is explicitly unverified and excluded.</li>
+      <li>DNS/CAA enumeration was attempted but the environment did not provide <code>dig</code>, <code>host</code>, <code>nslookup</code>, or a Python DNS resolver. The observed TLS peer IP and certificate checks are reported; CAA posture is not claimed.</li>
+      <li>Only read-only requests were made. No form submission, authenticated test, fuzzing, high-volume probing, or destructive payload was attempted.</li>
+    </ul>
+
+    <h2>Assessment conclusion</h2>
+    <p>For the observed public, largely static Vercel-served surface, the site presents a strong transport and header posture. The one confirmed item is a low-severity CSP hardening gap caused by <code>unsafe-inline</code>; there is no evidence in this assessment of an exploitable vulnerability, leaked credential, exposed dotfile, usable API, cookie issue, or open redirect.</p>
+  </main>
+  <footer>
+    <div class="wrap">Epimetheus Red · evidence-led assessment · claims are limited to the observed target surface and the stated scope.</div>
+  </footer>
+</body>
+</html>

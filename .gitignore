@@ -66,3 +66,4 @@ external-validation/eval-suite/targets/
 .waves/
 reports/
 platform/data/*.db
+platform/bin/

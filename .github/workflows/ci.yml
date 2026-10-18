@@ -9,21 +9,15 @@ on:
 permissions:
   contents: read
 
-# NOTE: three engine submodules (Atreides, leviathan, entropy-firewall) are
-# private repositories, so a recursive checkout fails with the default
-# GITHUB_TOKEN. This job runs the clean-clone, NO-engine-submodule suite —
-# the exact configuration verified green locally (480 passed, 21 skipped,
-# 0 collection errors). For the full 538-test suite in CI, add a fine-grained
-# PAT with read access to the engine repos as ENGINES_PAT and restore
-# `submodules: recursive` on the checkout step.
 jobs:
   clean-clone:
-    name: Clean clone (no engine submodules), lint, test, site build
+    name: Clean clone, setup, test, and site build
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout
+      - name: Checkout recursively
         uses: actions/checkout@v4
         with:
+          submodules: recursive
           fetch-depth: 1
 
       - name: Set up Python 3.11
@@ -50,17 +44,14 @@ jobs:
           python -m pip install --quiet ruff
           python -m ruff check .
 
-      - name: Install platform dependencies
-        working-directory: platform
-        run: |
-          python -m pip install --upgrade pip
-          python -m pip install -e '.[dev]'
+      - name: Install and build platform dependencies
+        run: bash scripts/setup.sh
 
-      - name: Run platform tests (engine-dependent cases skip)
+      - name: Run platform tests
         working-directory: platform
         run: |
           mkdir -p test-results
-          python -m pytest -q --junitxml=test-results/pytest.xml
+          .venv/bin/python -m pytest -q --junitxml=test-results/pytest.xml
 
       - name: Build marketing site
         working-directory: gtm/site-app

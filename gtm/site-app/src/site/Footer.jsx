@@ -35,7 +35,7 @@ export default function Footer({ meta }) {
             Every number on this site comes from our own reference-target runs and repository. No customer logos, no
             invented metrics.
           </p>
-          <p className="faint mono">parth@epimetheus.red</p>
+          <p className="faint mono">cto@parthbhatt.tech</p>
           {meta && <p className="faint mono">{meta}</p>}
         </div>
       </div>

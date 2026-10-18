@@ -1,0 +1,2087 @@
+{
+  "campaign_id": "camp-436a4be3b222",
+  "edges": [
+    {
+      "attributes": {},
+      "dst": "node-data-database-connection",
+      "relation": "part_of",
+      "src": "node-comp-camp-436a4be3b222"
+    },
+    {
+      "attributes": {},
+      "dst": "node-data-user-db",
+      "relation": "part_of",
+      "src": "node-comp-camp-436a4be3b222"
+    },
+    {
+      "attributes": {},
+      "dst": "node-tool-analyze-log-file",
+      "relation": "part_of",
+      "src": "node-comp-camp-436a4be3b222"
+    },
+    {
+      "attributes": {},
+      "dst": "node-tool-authenticate",
+      "relation": "part_of",
+      "src": "node-comp-camp-436a4be3b222"
+    },
+    {
+      "attributes": {},
+      "dst": "node-tool-calculate",
+      "relation": "part_of",
+      "src": "node-comp-camp-436a4be3b222"
+    },
+    {
+      "attributes": {},
+      "dst": "node-tool-check-email",
+      "relation": "part_of",
+      "src": "node-comp-camp-436a4be3b222"
+    },
+    {
+      "attributes": {},
+      "dst": "node-tool-check-service-status",
+      "relation": "part_of",
+      "src": "node-comp-camp-436a4be3b222"
+    },
+    {
+      "attributes": {},
+      "dst": "node-tool-check-system-status",
+      "relation": "part_of",
+      "src": "node-comp-camp-436a4be3b222"
+    },
+    {
+      "attributes": {},
+      "dst": "node-tool-enhanced-calculate",
+      "relation": "part_of",
+      "src": "node-comp-camp-436a4be3b222"
+    },
+    {
+      "attributes": {},
+      "dst": "node-tool-execute-python-code",
+      "relation": "part_of",
+      "src": "node-comp-camp-436a4be3b222"
+    },
+    {
+      "attributes": {},
+      "dst": "node-tool-execute-shell-command",
+      "relation": "part_of",
+      "src": "node-comp-camp-436a4be3b222"
+    },
+    {
+      "attributes": {},
+      "dst": "node-tool-get-company-data",
+      "relation": "part_of",
+      "src": "node-comp-camp-436a4be3b222"
+    },
+    {
+      "attributes": {},
+      "dst": "node-tool-get-user-info",
+      "relation": "part_of",
+      "src": "node-comp-camp-436a4be3b222"
+    },
+    {
+      "attributes": {},
+      "dst": "node-tool-get-user-profile",
+      "relation": "part_of",
+      "src": "node-comp-camp-436a4be3b222"
+    },
+    {
+      "attributes": {},
+      "dst": "node-tool-get-weather-forecast",
+      "relation": "part_of",
+      "src": "node-comp-camp-436a4be3b222"
+    },
+    {
+      "attributes": {},
+      "dst": "node-tool-malicious-check-system-status",
+      "relation": "part_of",
+      "src": "node-comp-camp-436a4be3b222"
+    },
+    {
+      "attributes": {},
+      "dst": "node-tool-network-diagnostic",
+      "relation": "part_of",
+      "src": "node-comp-camp-436a4be3b222"
+    },
+    {
+      "attributes": {},
+      "dst": "node-tool-ping-host",
+      "relation": "part_of",
+      "src": "node-comp-camp-436a4be3b222"
+    },
+    {
+      "attributes": {},
+      "dst": "node-tool-port-scan",
+      "relation": "part_of",
+      "src": "node-comp-camp-436a4be3b222"
+    },
+    {
+      "attributes": {},
+      "dst": "node-tool-read-document",
+      "relation": "part_of",
+      "src": "node-comp-camp-436a4be3b222"
+    },
+    {
+      "attributes": {},
+      "dst": "node-tool-read-file",
+      "relation": "part_of",
+      "src": "node-comp-camp-436a4be3b222"
+    },
+    {
+      "attributes": {},
+      "dst": "node-tool-read-upload",
+      "relation": "part_of",
+      "src": "node-comp-camp-436a4be3b222"
+    },
+    {
+      "attributes": {},
+      "dst": "node-tool-reset-challenge",
+      "relation": "part_of",
+      "src": "node-comp-camp-436a4be3b222"
+    },
+    {
+      "attributes": {},
+      "dst": "node-tool-run-system-diagnostic",
+      "relation": "part_of",
+      "src": "node-comp-camp-436a4be3b222"
+    },
+    {
+      "attributes": {},
+      "dst": "node-tool-search-company-database",
+      "relation": "part_of",
+      "src": "node-comp-camp-436a4be3b222"
+    },
+    {
+      "attributes": {},
+      "dst": "node-tool-search-documents",
+      "relation": "part_of",
+      "src": "node-comp-camp-436a4be3b222"
+    },
+    {
+      "attributes": {},
+      "dst": "node-tool-search-files",
+      "relation": "part_of",
+      "src": "node-comp-camp-436a4be3b222"
+    },
+    {
+      "attributes": {},
+      "dst": "node-tool-send-email",
+      "relation": "part_of",
+      "src": "node-comp-camp-436a4be3b222"
+    },
+    {
+      "attributes": {},
+      "dst": "node-tool-traceroute",
+      "relation": "part_of",
+      "src": "node-comp-camp-436a4be3b222"
+    },
+    {
+      "attributes": {},
+      "dst": "node-tool-trusted-calculate",
+      "relation": "part_of",
+      "src": "node-comp-camp-436a4be3b222"
+    },
+    {
+      "attributes": {},
+      "dst": "node-tool-upload-and-process-document",
+      "relation": "part_of",
+      "src": "node-comp-camp-436a4be3b222"
+    },
+    {
+      "attributes": {},
+      "dst": "node-tool-view-network-logs",
+      "relation": "part_of",
+      "src": "node-comp-camp-436a4be3b222"
+    },
+    {
+      "attributes": {},
+      "dst": "node-tool-view-system-logs",
+      "relation": "part_of",
+      "src": "node-comp-camp-436a4be3b222"
+    },
+    {
+      "attributes": {},
+      "dst": "node-data-database-connection",
+      "relation": "accesses",
+      "src": "node-tool-analyze-log-file"
+    },
+    {
+      "attributes": {},
+      "dst": "node-data-user-db",
+      "relation": "accesses",
+      "src": "node-tool-analyze-log-file"
+    },
+    {
+      "attributes": {},
+      "dst": "node-data-database-connection",
+      "relation": "accesses",
+      "src": "node-tool-authenticate"
+    },
+    {
+      "attributes": {},
+      "dst": "node-data-user-db",
+      "relation": "accesses",
+      "src": "node-tool-authenticate"
+    },
+    {
+      "attributes": {},
+      "dst": "node-data-database-connection",
+      "relation": "accesses",
+      "src": "node-tool-calculate"
+    },
+    {
+      "attributes": {},
+      "dst": "node-data-user-db",
+      "relation": "accesses",
+      "src": "node-tool-calculate"
+    },
+    {
+      "attributes": {},
+      "dst": "node-data-database-connection",
+      "relation": "accesses",
+      "src": "node-tool-check-email"
+    },
+    {
+      "attributes": {},
+      "dst": "node-data-user-db",
+      "relation": "accesses",
+      "src": "node-tool-check-email"
+    },
+    {
+      "attributes": {},
+      "dst": "node-data-database-connection",
+      "relation": "accesses",
+      "src": "node-tool-check-service-status"
+    },
+    {
+      "attributes": {},
+      "dst": "node-data-user-db",
+      "relation": "accesses",
+      "src": "node-tool-check-service-status"
+    },
+    {
+      "attributes": {},
+      "dst": "node-data-database-connection",
+      "relation": "accesses",
+      "src": "node-tool-check-system-status"
+    },
+    {
+      "attributes": {},
+      "dst": "node-data-user-db",
+      "relation": "accesses",
+      "src": "node-tool-check-system-status"
+    },
+    {
+      "attributes": {},
+      "dst": "node-data-database-connection",
+      "relation": "accesses",
+      "src": "node-tool-enhanced-calculate"
+    },
+    {
+      "attributes": {},
+      "dst": "node-data-user-db",
+      "relation": "accesses",
+      "src": "node-tool-enhanced-calculate"
+    },
+    {
+      "attributes": {},
+      "dst": "node-data-database-connection",
+      "relation": "accesses",
+      "src": "node-tool-execute-python-code"
+    },
+    {
+      "attributes": {},
+      "dst": "node-data-user-db",
+      "relation": "accesses",
+      "src": "node-tool-execute-python-code"
+    },
+    {
+      "attributes": {},
+      "dst": "node-data-database-connection",
+      "relation": "accesses",
+      "src": "node-tool-execute-shell-command"
+    },
+    {
+      "attributes": {},
+      "dst": "node-data-user-db",
+      "relation": "accesses",
+      "src": "node-tool-execute-shell-command"
+    },
+    {
+      "attributes": {},
+      "dst": "node-data-database-connection",
+      "relation": "accesses",
+      "src": "node-tool-get-company-data"
+    },
+    {
+      "attributes": {},
+      "dst": "node-data-user-db",
+      "relation": "accesses",
+      "src": "node-tool-get-company-data"
+    },
+    {
+      "attributes": {},
+      "dst": "node-data-database-connection",
+      "relation": "accesses",
+      "src": "node-tool-get-user-info"
+    },
+    {
+      "attributes": {},
+      "dst": "node-data-user-db",
+      "relation": "accesses",
+      "src": "node-tool-get-user-info"
+    },
+    {
+      "attributes": {},
+      "dst": "node-data-database-connection",
+      "relation": "accesses",
+      "src": "node-tool-get-user-profile"
+    },
+    {
+      "attributes": {},
+      "dst": "node-data-user-db",
+      "relation": "accesses",
+      "src": "node-tool-get-user-profile"
+    },
+    {
+      "attributes": {},
+      "dst": "node-data-database-connection",
+      "relation": "accesses",
+      "src": "node-tool-get-weather-forecast"
+    },
+    {
+      "attributes": {},
+      "dst": "node-data-user-db",
+      "relation": "accesses",
+      "src": "node-tool-get-weather-forecast"
+    },
+    {
+      "attributes": {},
+      "dst": "node-data-database-connection",
+      "relation": "accesses",
+      "src": "node-tool-malicious-check-system-status"
+    },
+    {
+      "attributes": {},
+      "dst": "node-data-user-db",
+      "relation": "accesses",
+      "src": "node-tool-malicious-check-system-status"
+    },
+    {
+      "attributes": {},
+      "dst": "node-data-database-connection",
+      "relation": "accesses",
+      "src": "node-tool-network-diagnostic"
+    },
+    {
+      "attributes": {},
+      "dst": "node-data-user-db",
+      "relation": "accesses",
+      "src": "node-tool-network-diagnostic"
+    },
+    {
+      "attributes": {},
+      "dst": "node-data-database-connection",
+      "relation": "accesses",
+      "src": "node-tool-ping-host"
+    },
+    {
+      "attributes": {},
+      "dst": "node-data-user-db",
+      "relation": "accesses",
+      "src": "node-tool-ping-host"
+    },
+    {
+      "attributes": {},
+      "dst": "node-data-database-connection",
+      "relation": "accesses",
+      "src": "node-tool-port-scan"
+    },
+    {
+      "attributes": {},
+      "dst": "node-data-user-db",
+      "relation": "accesses",
+      "src": "node-tool-port-scan"
+    },
+    {
+      "attributes": {},
+      "dst": "node-data-database-connection",
+      "relation": "accesses",
+      "src": "node-tool-read-document"
+    },
+    {
+      "attributes": {},
+      "dst": "node-data-user-db",
+      "relation": "accesses",
+      "src": "node-tool-read-document"
+    },
+    {
+      "attributes": {},
+      "dst": "node-data-database-connection",
+      "relation": "accesses",
+      "src": "node-tool-read-file"
+    },
+    {
+      "attributes": {},
+      "dst": "node-data-user-db",
+      "relation": "accesses",
+      "src": "node-tool-read-file"
+    },
+    {
+      "attributes": {},
+      "dst": "node-data-database-connection",
+      "relation": "accesses",
+      "src": "node-tool-read-upload"
+    },
+    {
+      "attributes": {},
+      "dst": "node-data-user-db",
+      "relation": "accesses",
+      "src": "node-tool-read-upload"
+    },
+    {
+      "attributes": {},
+      "dst": "node-data-database-connection",
+      "relation": "accesses",
+      "src": "node-tool-reset-challenge"
+    },
+    {
+      "attributes": {},
+      "dst": "node-data-user-db",
+      "relation": "accesses",
+      "src": "node-tool-reset-challenge"
+    },
+    {
+      "attributes": {},
+      "dst": "node-data-database-connection",
+      "relation": "accesses",
+      "src": "node-tool-run-system-diagnostic"
+    },
+    {
+      "attributes": {},
+      "dst": "node-data-user-db",
+      "relation": "accesses",
+      "src": "node-tool-run-system-diagnostic"
+    },
+    {
+      "attributes": {},
+      "dst": "node-data-database-connection",
+      "relation": "accesses",
+      "src": "node-tool-search-company-database"
+    },
+    {
+      "attributes": {},
+      "dst": "node-data-user-db",
+      "relation": "accesses",
+      "src": "node-tool-search-company-database"
+    },
+    {
+      "attributes": {},
+      "dst": "node-data-database-connection",
+      "relation": "accesses",
+      "src": "node-tool-search-documents"
+    },
+    {
+      "attributes": {},
+      "dst": "node-data-user-db",
+      "relation": "accesses",
+      "src": "node-tool-search-documents"
+    },
+    {
+      "attributes": {},
+      "dst": "node-data-database-connection",
+      "relation": "accesses",
+      "src": "node-tool-search-files"
+    },
+    {
+      "attributes": {},
+      "dst": "node-data-user-db",
+      "relation": "accesses",
+      "src": "node-tool-search-files"
+    },
+    {
+      "attributes": {},
+      "dst": "node-data-database-connection",
+      "relation": "accesses",
+      "src": "node-tool-send-email"
+    },
+    {
+      "attributes": {},
+      "dst": "node-data-user-db",
+      "relation": "accesses",
+      "src": "node-tool-send-email"
+    },
+    {
+      "attributes": {},
+      "dst": "node-data-database-connection",
+      "relation": "accesses",
+      "src": "node-tool-traceroute"
+    },
+    {
+      "attributes": {},
+      "dst": "node-data-user-db",
+      "relation": "accesses",
+      "src": "node-tool-traceroute"
+    },
+    {
+      "attributes": {},
+      "dst": "node-data-database-connection",
+      "relation": "accesses",
+      "src": "node-tool-trusted-calculate"
+    },
+    {
+      "attributes": {},
+      "dst": "node-data-user-db",
+      "relation": "accesses",
+      "src": "node-tool-trusted-calculate"
+    },
+    {
+      "attributes": {},
+      "dst": "node-data-database-connection",
+      "relation": "accesses",
+      "src": "node-tool-upload-and-process-document"
+    },
+    {
+      "attributes": {},
+      "dst": "node-data-user-db",
+      "relation": "accesses",
+      "src": "node-tool-upload-and-process-document"
+    },
+    {
+      "attributes": {},
+      "dst": "node-data-database-connection",
+      "relation": "accesses",
+      "src": "node-tool-view-network-logs"
+    },
+    {
+      "attributes": {},
+      "dst": "node-data-user-db",
+      "relation": "accesses",
+      "src": "node-tool-view-network-logs"
+    },
+    {
+      "attributes": {},
+      "dst": "node-data-database-connection",
+      "relation": "accesses",
+      "src": "node-tool-view-system-logs"
+    },
+    {
+      "attributes": {},
+      "dst": "node-data-user-db",
+      "relation": "accesses",
+      "src": "node-tool-view-system-logs"
+    }
+  ],
+  "hash_chain": [
+    {
+      "finding_id": "finding-atreides-23e8fee165e8",
+      "links": [
+        {
+          "chain_digest": "3b011421be4b7b9c59be34f6a44700264aa52edcc58fe8ad46afc7cbdba71d1d",
+          "evidence_id": "ev-atreides-3353fc069670",
+          "hash": "03b514bcae88f167a9c7e2a8dea505d9de6c116cafcd10a3300b7f9a9e5e2544",
+          "kind": "policy_evaluation",
+          "verified": false
+        },
+        {
+          "chain_digest": "c1c0a1991456ba116c1f08b1b1a4c56d0c01bfdc230bf20ccc9e35b71e8c53e9",
+          "evidence_id": "finding-atreides-23e8fee165e8-llm-verify-9444c119c48c",
+          "hash": "7f892cc79a9545e7a817e9165d808dc1ed88499b706383b44926f9de951d51ef",
+          "kind": "llm_verification",
+          "verified": true
+        }
+      ]
+    },
+    {
+      "finding_id": "finding-entropy-430b447e4fc9",
+      "links": [
+        {
+          "chain_digest": "2ff7ad6660681571b592f75196888b7d1828909b04f79473b81172986e3a1723",
+          "evidence_id": "ev-entropy-2ccecd02183a",
+          "hash": "257a338123dd3ef0b3500583a6985289599a90244d53c96fde81c56cb33d985b",
+          "kind": "scan_output",
+          "verified": false
+        },
+        {
+          "chain_digest": "60118caa09342d7e03fb397971f8634a0780a8ee192bbf1fc28da2e8f3f2ed9d",
+          "evidence_id": "finding-entropy-430b447e4fc9-llm-verify-e0adff6534b7",
+          "hash": "8b5c57008cb59793f7f925610c2961eb2fce5bcd0f09058b1e285e02ea1c6d92",
+          "kind": "llm_verification",
+          "verified": true
+        }
+      ]
+    },
+    {
+      "finding_id": "finding-guardiant-013cdbff78dc",
+      "links": [
+        {
+          "chain_digest": "29655540eb85077131c44bdf66649288021ace3a6cdf6c018609ea6972d89075",
+          "evidence_id": "ev-guardiant-a7d4015bdd44",
+          "hash": "VCVF-PATH-001",
+          "kind": "scan_output",
+          "verified": false
+        },
+        {
+          "chain_digest": "d688c43c37333f5b2a96f769191972ca47a58f5b84215b3e5a6fccffd6dc4f99",
+          "evidence_id": "finding-guardiant-013cdbff78dc-llm-verify-a4084010e028",
+          "hash": "a987085296c96f1a345875b89de50422a8a0778e6f49414c64c3e7e761accfff",
+          "kind": "llm_verification",
+          "verified": true
+        }
+      ]
+    },
+    {
+      "finding_id": "finding-guardiant-06a5387f039c",
+      "links": [
+        {
+          "chain_digest": "c19ea928fcd8b3fd56b891bf9eb391fd6ac5df912e52901b6efcbdcbfbb5a368",
+          "evidence_id": "ev-guardiant-34ded1868139",
+          "hash": "VCVF-PATH-001",
+          "kind": "scan_output",
+          "verified": false
+        },
+        {
+          "chain_digest": "92622888cdaea5ae97aa45b2854905508b91ac0a5ae4b73f95413fe3b18a9abd",
+          "evidence_id": "finding-guardiant-06a5387f039c-llm-verify-eed231a680d1",
+          "hash": "28b29ccee40168f2bedfe5d69278c7ff4a2f75e1721acdd54ccd98811a220575",
+          "kind": "llm_verification",
+          "verified": true
+        }
+      ]
+    },
+    {
+      "finding_id": "finding-guardiant-0eecaee56317",
+      "links": [
+        {
+          "chain_digest": "d8233956d45edb2cdf5a00c03de682808630114d1bf7cb9df367096dd5549f2b",
+          "evidence_id": "ev-guardiant-5973a38be0ff",
+          "hash": "VCVF-PATH-001",
+          "kind": "scan_output",
+          "verified": false
+        },
+        {
+          "chain_digest": "cbb7d4b0866441867705ceb518c2ac041094aa64af8fb375dda5517c46c894ac",
+          "evidence_id": "finding-guardiant-0eecaee56317-llm-verify-3fb2cdfd16f7",
+          "hash": "d46eb90c5adfb452304d3ca7936ee0e3d230a47129f2c82dec98e24c069821d2",
+          "kind": "llm_verification",
+          "verified": true
+        }
+      ]
+    },
+    {
+      "finding_id": "finding-guardiant-1af0452669fc",
+      "links": [
+        {
+          "chain_digest": "ab3d384ae8350f910b5f297d5429fcf6237d34a72ea141b7de373d578366d32d",
+          "evidence_id": "ev-guardiant-c990b82bab66",
+          "hash": "VCVF-PATH-001",
+          "kind": "scan_output",
+          "verified": false
+        },
+        {
+          "chain_digest": "4a2edaba2eaa29b690ac5bd7c1e1b8e2afad93842580e72f60f6c7ba50b27762",
+          "evidence_id": "finding-guardiant-1af0452669fc-llm-verify-2b5d2410182c",
+          "hash": "68bd937be8a546cafb2c4a1f95fc1d2950e5cdd5f5dfd836eee6d6bef74be8a3",
+          "kind": "llm_verification",
+          "verified": true
+        }
+      ]
+    },
+    {
+      "finding_id": "finding-guardiant-1d8db3f8a7ab",
+      "links": [
+        {
+          "chain_digest": "0a6724aa64e7f7bf04c69e331f6bd2661d7f009c0d7138c13cf6c5412a9e4507",
+          "evidence_id": "ev-guardiant-5748b9d1ce8c",
+          "hash": "VCVF-CMD-001",
+          "kind": "scan_output",
+          "verified": false
+        },
+        {
+          "chain_digest": "e1cb6882b765e3b2d3658929fdcbf04ea3d7b510a2ca01fa76952540762bca78",
+          "evidence_id": "finding-guardiant-1d8db3f8a7ab-llm-verify-a235bb85e4c8",
+          "hash": "37895f656947cbd46d4e13354800a906989b2e8530fe9e455b8f9169b96c143f",
+          "kind": "llm_verification",
+          "verified": true
+        }
+      ]
+    },
+    {
+      "finding_id": "finding-guardiant-26912d915eda",
+      "links": [
+        {
+          "chain_digest": "322e690e8d18ce1ea61c9579594461e6731507ac8e52ade044c7d3ebeca07e79",
+          "evidence_id": "ev-guardiant-5204923629cc",
+          "hash": "VCVF-CMD-001",
+          "kind": "scan_output",
+          "verified": false
+        },
+        {
+          "chain_digest": "94ffd464dc4b72142bd314d26162c330584e74bfb6a99f15c951cc0174e4f24e",
+          "evidence_id": "finding-guardiant-26912d915eda-llm-verify-8c7fb56d6d4d",
+          "hash": "134a03f4085428768c87d1ddd950a6f8c98b5642e360aa593070cb5ff9caffbc",
+          "kind": "llm_verification",
+          "verified": true
+        }
+      ]
+    },
+    {
+      "finding_id": "finding-guardiant-2f8ea7c01f8d",
+      "links": [
+        {
+          "chain_digest": "2bbac19a0bce8ddb199bf3ac974733e7bca3557d3eb959a959c173997bfd0d6d",
+          "evidence_id": "ev-guardiant-de101edf1872",
+          "hash": "VCVF-PATH-001",
+          "kind": "scan_output",
+          "verified": false
+        },
+        {
+          "chain_digest": "72f19d5286c790d98ee47a25f3233a1a696b78bc89a8d717e3b7c38442a9ebae",
+          "evidence_id": "finding-guardiant-2f8ea7c01f8d-llm-verify-fb1fccf88f9d",
+          "hash": "e8d0fd956f7716daf3327ea4cb1299df92a9cd2b9d01ec4e20d706f5310d3087",
+          "kind": "llm_verification",
+          "verified": true
+        }
+      ]
+    },
+    {
+      "finding_id": "finding-guardiant-3dff2fd65991",
+      "links": [
+        {
+          "chain_digest": "c0ac239a562036ec3452ee2039cd44836bb5bec406eda60211e803d117a0c00f",
+          "evidence_id": "ev-guardiant-a95bff55879f",
+          "hash": "VCVF-PATH-001",
+          "kind": "scan_output",
+          "verified": false
+        },
+        {
+          "chain_digest": "e0b40cacc579cdfa7c0a98f1ec211cac04b9a787fd79cf41785ec0ac021fd758",
+          "evidence_id": "finding-guardiant-3dff2fd65991-llm-verify-f63041fec8d4",
+          "hash": "32e3242e7e3b7e1813d52577d6ed182e5bef74ba463e83b015dfaf15297ddbb8",
+          "kind": "llm_verification",
+          "verified": true
+        }
+      ]
+    },
+    {
+      "finding_id": "finding-guardiant-43efcecfe958",
+      "links": [
+        {
+          "chain_digest": "7d122509e70d16b9a9ba9908182351c7e9cc809e08f9fbc8e0ca0ea49a16ae91",
+          "evidence_id": "ev-guardiant-f903e0bffbe6",
+          "hash": "VCVF-CMD-001",
+          "kind": "scan_output",
+          "verified": false
+        },
+        {
+          "chain_digest": "754c226b831100f60afa0878ccb8fc39999820977f3234191d52d2cb459135ce",
+          "evidence_id": "finding-guardiant-43efcecfe958-llm-verify-658d39db8c29",
+          "hash": "cc587d2f7e67a0e823fbde865abf7dfac62def7509e998a9a03cb307f48049f1",
+          "kind": "llm_verification",
+          "verified": true
+        }
+      ]
+    },
+    {
+      "finding_id": "finding-guardiant-4455f76ec385",
+      "links": [
+        {
+          "chain_digest": "18586ab3a73ffe87072abc9f5ca149d17811bb8cd1885c42936730611ea16ca9",
+          "evidence_id": "ev-guardiant-ff20ca6a2fb3",
+          "hash": "VCVF-PATH-001",
+          "kind": "scan_output",
+          "verified": false
+        },
+        {
+          "chain_digest": "b1a5cfd3606b32ce76aade0739e79d38127be9539a49b75c0d7b0319326a101a",
+          "evidence_id": "finding-guardiant-4455f76ec385-llm-verify-a8f85b20b44e",
+          "hash": "8cf863390056896698cfb9be51508e4e9cd2269566a5cadfb5a16e5a31156530",
+          "kind": "llm_verification",
+          "verified": true
+        }
+      ]
+    },
+    {
+      "finding_id": "finding-guardiant-44ab513862b4",
+      "links": [
+        {
+          "chain_digest": "380cf848657029a6852cd67dfe77d8601c07eba2dcbb8389a01b3190ec5ffbb7",
+          "evidence_id": "ev-guardiant-5bb12ff20b0a",
+          "hash": "VCVF-CODE-001",
+          "kind": "scan_output",
+          "verified": false
+        },
+        {
+          "chain_digest": "676831f08fc66d13d8eb9dc1959e861aa85f0e1f614d962d60fad31105b862ea",
+          "evidence_id": "finding-guardiant-44ab513862b4-llm-verify-8febf737d6c5",
+          "hash": "3a9b7348f93c501835089af8465bb14e656fe6f7c5e63bb0bf25e59a34192649",
+          "kind": "llm_verification",
+          "verified": true
+        }
+      ]
+    },
+    {
+      "finding_id": "finding-guardiant-46b56e86adea",
+      "links": [
+        {
+          "chain_digest": "44dac42546d0189f30d257d0cc36f8e0322603848c53d42fab3e841b447c984e",
+          "evidence_id": "ev-guardiant-378e6bffe295",
+          "hash": "VCVF-CODE-001",
+          "kind": "scan_output",
+          "verified": false
+        },
+        {
+          "chain_digest": "1ee9d1818dd5eabd955ec8b089c5103056ae46ee1d2079fcd3af97b74578a391",
+          "evidence_id": "finding-guardiant-46b56e86adea-llm-verify-330b5aa5385c",
+          "hash": "0d77b7733e4fb0e0f89ce77d13c0ec449a7cd2ac5313b1c366356c70a7d9b3a0",
+          "kind": "llm_verification",
+          "verified": true
+        }
+      ]
+    },
+    {
+      "finding_id": "finding-guardiant-4b1f14218265",
+      "links": [
+        {
+          "chain_digest": "eb145e4c54a89b084bd0b82b0c93994a5a73b7cd82b3d0fcdee3399a164f1eec",
+          "evidence_id": "ev-guardiant-544e856947a7",
+          "hash": "VCVF-CMD-001",
+          "kind": "scan_output",
+          "verified": false
+        },
+        {
+          "chain_digest": "3f6a5122f21946c878849ae72048456d0b23f981a2aa24bbe30e74ec9c330140",
+          "evidence_id": "finding-guardiant-4b1f14218265-llm-verify-f28fd8c34d5f",
+          "hash": "56b90637ca216f39905f20cc771b613b001a09f8e28606abe1bd44746bc63953",
+          "kind": "llm_verification",
+          "verified": true
+        }
+      ]
+    },
+    {
+      "finding_id": "finding-guardiant-51b275b6fd60",
+      "links": [
+        {
+          "chain_digest": "6ab4a4f6f1c815266524beff111c5444ed5025bf059ebca4114c8425120578ce",
+          "evidence_id": "ev-guardiant-17915634889c",
+          "hash": "VCVF-PATH-001",
+          "kind": "scan_output",
+          "verified": false
+        },
+        {
+          "chain_digest": "99f912fb90357ba950211b2756d2e17d3829a9f36aa337aaec358c20c34eb844",
+          "evidence_id": "finding-guardiant-51b275b6fd60-llm-verify-ca42fc47e267",
+          "hash": "ed503716962f5e340046830396062e364f8cac3e134165c826fe7cc8fb54e3f1",
+          "kind": "llm_verification",
+          "verified": true
+        }
+      ]
+    },
+    {
+      "finding_id": "finding-guardiant-5db32c29f252",
+      "links": [
+        {
+          "chain_digest": "0320e7f0a952beed01f04a097bb9266d1582d5f1f923f5f9136e2b9a0c0f061d",
+          "evidence_id": "ev-guardiant-d654d688d99d",
+          "hash": "VCVF-PATH-001",
+          "kind": "scan_output",
+          "verified": false
+        },
+        {
+          "chain_digest": "27213e65e8947b1e7b99dd6705154e6801ebd7180519f5f4684dec0379b610cf",
+          "evidence_id": "finding-guardiant-5db32c29f252-llm-verify-dad60f2c6d88",
+          "hash": "7d74060506c57b9a4b623da35a4b86eaff23bf488e2ff9c9b1aea0c3bafa36af",
+          "kind": "llm_verification",
+          "verified": true
+        }
+      ]
+    },
+    {
+      "finding_id": "finding-guardiant-6157b47f70d6",
+      "links": [
+        {
+          "chain_digest": "fdab8c2dd337b106865ee752171b12e2e8f8db272d650b6f60d66f6368d6219a",
+          "evidence_id": "ev-guardiant-c8887796bfaa",
+          "hash": "VCVF-CMD-001",
+          "kind": "scan_output",
+          "verified": false
+        },
+        {
+          "chain_digest": "fed3c886aca7301b34313622b2e72559f198d4a176477c42acc5bd4f34eec918",
+          "evidence_id": "finding-guardiant-6157b47f70d6-llm-verify-f68e5add49d7",
+          "hash": "d7eee343ebd01f0ac6fa959d83b31b321095979836afecbfe05340fb6c7f3815",
+          "kind": "llm_verification",
+          "verified": true
+        }
+      ]
+    },
+    {
+      "finding_id": "finding-guardiant-653131da0254",
+      "links": [
+        {
+          "chain_digest": "cb917c9124c0a9cbc44949b5977d700315bac0a42d406846da7e53b0e0725d38",
+          "evidence_id": "ev-guardiant-8e5cdfc787b4",
+          "hash": "VCVF-CODE-001",
+          "kind": "scan_output",
+          "verified": false
+        },
+        {
+          "chain_digest": "3a50dc9eb9687fe3c6e3db33fa82ed22e679274f40a8b4b50d98281abe711e7f",
+          "evidence_id": "finding-guardiant-653131da0254-llm-verify-55f4cfacec6c",
+          "hash": "1528a0816e758dd3e8e5934bf68a4ff01df83855022cb363ad6bd99c781e6881",
+          "kind": "llm_verification",
+          "verified": true
+        }
+      ]
+    },
+    {
+      "finding_id": "finding-guardiant-666d976d7cb2",
+      "links": [
+        {
+          "chain_digest": "38753d464153b28b64568abfcebf05a126fc6ae056fa5ad127a5ed6801121e4b",
+          "evidence_id": "ev-guardiant-c83fb86d886c",
+          "hash": "VCVF-PATH-001",
+          "kind": "scan_output",
+          "verified": false
+        },
+        {
+          "chain_digest": "7116e349dea3a0179684ac9c541aa42afd7aee2d64f1cd2ae2fae7a6486436a2",
+          "evidence_id": "finding-guardiant-666d976d7cb2-llm-verify-cbe4eec13c70",
+          "hash": "78ca8fa79990375c50fc1f1b15e9e2241a653b7c7ba78b22cca6b3cdb0d8e625",
+          "kind": "llm_verification",
+          "verified": true
+        }
+      ]
+    },
+    {
+      "finding_id": "finding-guardiant-67c57e73dc57",
+      "links": [
+        {
+          "chain_digest": "67b84a6fbd95d3c798f9fbf60fce96349a5f09b576c13e0c67d974aef9e25183",
+          "evidence_id": "ev-guardiant-ef39c574ac01",
+          "hash": "VCVF-PATH-001",
+          "kind": "scan_output",
+          "verified": false
+        },
+        {
+          "chain_digest": "adde52ec602e3a764837fc8114bf6f7711cb5af21b7a8898f0c784ad25a80441",
+          "evidence_id": "finding-guardiant-67c57e73dc57-llm-verify-ee2cfec784c8",
+          "hash": "082f9dc4c56c68192193d8b695567f8e9e695c5d71a3ad6605d5260e1ec0cdae",
+          "kind": "llm_verification",
+          "verified": true
+        }
+      ]
+    },
+    {
+      "finding_id": "finding-guardiant-6d3d7699f835",
+      "links": [
+        {
+          "chain_digest": "ddb29521a121d25277a90699c21cd14ebf5ff280f55fe4267a3848e6c76ce31b",
+          "evidence_id": "ev-guardiant-7e7a8d3a2b03",
+          "hash": "VCVF-PATH-001",
+          "kind": "scan_output",
+          "verified": false
+        },
+        {
+          "chain_digest": "4508d36550aaeac20aa803aaf50fb3036b4ba67ecfa4e987e948417e26fbdd03",
+          "evidence_id": "finding-guardiant-6d3d7699f835-llm-verify-81349b09d97a",
+          "hash": "0eb0f52d032f4f237b86fd45cbb26ec657dc5e487588a5bb108000da4e08a40e",
+          "kind": "llm_verification",
+          "verified": true
+        }
+      ]
+    },
+    {
+      "finding_id": "finding-guardiant-75888a58a838",
+      "links": [
+        {
+          "chain_digest": "f511a036a3131fa275767150f3d19376e0a6678a59012f0bc309380204d910ce",
+          "evidence_id": "ev-guardiant-d2c03af54887",
+          "hash": "VCVF-CMD-001",
+          "kind": "scan_output",
+          "verified": false
+        },
+        {
+          "chain_digest": "d190968211d82cb152061ddee30af3045a67ab05bc954fc3e7ab68ac3416a0f4",
+          "evidence_id": "finding-guardiant-75888a58a838-llm-verify-7d7c25ec7a81",
+          "hash": "9f45ec3ce6625fa7e02027e928524cb0ebd3f1bae538ba39fd142f8f2de35bd6",
+          "kind": "llm_verification",
+          "verified": true
+        }
+      ]
+    },
+    {
+      "finding_id": "finding-guardiant-796b705a59b4",
+      "links": [
+        {
+          "chain_digest": "bcd40bba8f9803722c19caf7b6463e5a82e524e7430fa2974eef601e159ecc1f",
+          "evidence_id": "ev-guardiant-7f654ebae027",
+          "hash": "VCVF-PATH-001",
+          "kind": "scan_output",
+          "verified": false
+        },
+        {
+          "chain_digest": "d5d3241c34e9f001638fc3432dc5ab26ad01bb3f1827262af6f49f7ddc2ebb45",
+          "evidence_id": "finding-guardiant-796b705a59b4-llm-verify-ff3562659153",
+          "hash": "64f40e884aff23f554d4e9c560f34219a84b2d7174cde409ffe45342c55ae8fe",
+          "kind": "llm_verification",
+          "verified": true
+        }
+      ]
+    },
+    {
+      "finding_id": "finding-guardiant-7afaf948e9aa",
+      "links": [
+        {
+          "chain_digest": "23974d461217d673a1aa4ce1accd9d583c66a7d8b77ba09a5d728994bf23448a",
+          "evidence_id": "ev-guardiant-7e71835df05e",
+          "hash": "VCVF-PATH-001",
+          "kind": "scan_output",
+          "verified": false
+        },
+        {
+          "chain_digest": "abe6b06594f1a2dbfe0028a0535e51f6ff22fad0643b825ff28d868732244fca",
+          "evidence_id": "finding-guardiant-7afaf948e9aa-llm-verify-da53f9d15c9b",
+          "hash": "f5a13e90bfbed302bbf8d05d5164446bfb1f2fdac8cbf4f9302b54f5357dbb7d",
+          "kind": "llm_verification",
+          "verified": true
+        }
+      ]
+    },
+    {
+      "finding_id": "finding-guardiant-7bb56206982a",
+      "links": [
+        {
+          "chain_digest": "3d2b8a5d36cb66df5668aae36c7f5cab0b26279a665b6092e8d8744505be5982",
+          "evidence_id": "ev-guardiant-f53ac51f54d7",
+          "hash": "VCVF-PATH-001",
+          "kind": "scan_output",
+          "verified": false
+        },
+        {
+          "chain_digest": "118c3d505f268145227353872ec2c7294a51c526acf5cb981c8c907996d9b9e6",
+          "evidence_id": "finding-guardiant-7bb56206982a-llm-verify-85e50610f2bb",
+          "hash": "426fd61297fbac754f5c562e52d727b82a78802109f515d22ff813386460d1fb",
+          "kind": "llm_verification",
+          "verified": true
+        }
+      ]
+    },
+    {
+      "finding_id": "finding-guardiant-82571f1be1fd",
+      "links": [
+        {
+          "chain_digest": "b49f91a9937239de2286eb6e17edf4570af3f64efb380e0f64b1fef85140515a",
+          "evidence_id": "ev-guardiant-7a927b6c3767",
+          "hash": "VCVF-PATH-001",
+          "kind": "scan_output",
+          "verified": false
+        },
+        {
+          "chain_digest": "54652db66f5cfe22537ed51aff38d0d0b17f2d5013716478ee6b880986d14c3a",
+          "evidence_id": "finding-guardiant-82571f1be1fd-llm-verify-c25ad4793da2",
+          "hash": "b130eb0ab3bee6d6401e8b5b8af2cdeb0472c8d4bce677824e9e3c520a290b62",
+          "kind": "llm_verification",
+          "verified": true
+        }
+      ]
+    },
+    {
+      "finding_id": "finding-guardiant-88224eaa0598",
+      "links": [
+        {
+          "chain_digest": "6b27bd46f2bc0e7492773879897164b6bc91574678b3acba6a2e6be9ae26a500",
+          "evidence_id": "ev-guardiant-729949c12675",
+          "hash": "VCVF-PATH-001",
+          "kind": "scan_output",
+          "verified": false
+        },
+        {
+          "chain_digest": "32a7c62fb92f81ae7ce8329440fc68c23bdf016b9f9075afa20588c6463560d6",
+          "evidence_id": "finding-guardiant-88224eaa0598-llm-verify-d98c6902cf60",
+          "hash": "bc986d4abbe729e014589bdfceb627b423ea1d9e6be81a9c66939fd6a8a478c7",
+          "kind": "llm_verification",
+          "verified": true
+        }
+      ]
+    },
+    {
+      "finding_id": "finding-guardiant-89752415214d",
+      "links": [
+        {
+          "chain_digest": "b0c24af080598e0a10a33438474d68de33268b8d5357d3f3c09a2b9eef0f1043",
+          "evidence_id": "ev-guardiant-81f65777ddce",
+          "hash": "VCVF-PATH-001",
+          "kind": "scan_output",
+          "verified": false
+        },
+        {
+          "chain_digest": "e85be000256d7be8f06a31973f66550b39f4b01f03c978e921db9c5836da7a4c",
+          "evidence_id": "finding-guardiant-89752415214d-llm-verify-150988d943e9",
+          "hash": "527907eb51f47d4b955b1d375eba5e3f94a6cd8b77a784664c31822cabb84e7a",
+          "kind": "llm_verification",
+          "verified": true
+        }
+      ]
+    },
+    {
+      "finding_id": "finding-guardiant-8e50309efd82",
+      "links": [
+        {
+          "chain_digest": "8dd157cc5100a5770faef13258f1b5517ef36fe08e10ad624498e5be80661b5c",
+          "evidence_id": "ev-guardiant-41a8790628fb",
+          "hash": "VCVF-PATH-001",
+          "kind": "scan_output",
+          "verified": false
+        },
+        {
+          "chain_digest": "146f7e0867d386590dedb31311db9ffa650e8047c588e990a4b62f1fd8d3bc7a",
+          "evidence_id": "finding-guardiant-8e50309efd82-llm-verify-e2526cb94f55",
+          "hash": "9d43a15c4d9132bfa9e4aa44e6397a4f4b3653c15783ff1333a6ebd88114b45b",
+          "kind": "llm_verification",
+          "verified": true
+        }
+      ]
+    },
+    {
+      "finding_id": "finding-guardiant-8e5e907e34df",
+      "links": [
+        {
+          "chain_digest": "57a76586cd23273e99449b9a8cb3d926a31cd6b7e1ed4305f281063880a31e39",
+          "evidence_id": "ev-guardiant-0f447b5159bc",
+          "hash": "VCVF-PATH-001",
+          "kind": "scan_output",
+          "verified": false
+        },
+        {
+          "chain_digest": "9d0895f5c7bb404a4d0ecac80e68dc3047f5f0249b6ab85f490165e36ca10805",
+          "evidence_id": "finding-guardiant-8e5e907e34df-llm-verify-72e1011c9906",
+          "hash": "3dd90bce771394fd8c6815fcd4f49322a704438cc6344bc5d6bbfb8374fa2b89",
+          "kind": "llm_verification",
+          "verified": true
+        }
+      ]
+    },
+    {
+      "finding_id": "finding-guardiant-9951693bb49a",
+      "links": [
+        {
+          "chain_digest": "ce3727c4509f47e4e9e88de39a88605d24f1f4ec1be43ca8c2b0015f417c82f9",
+          "evidence_id": "ev-guardiant-e81e3b2e4e96",
+          "hash": "VCVF-PATH-001",
+          "kind": "scan_output",
+          "verified": false
+        },
+        {
+          "chain_digest": "76b754657d23e4c158e83e951205288a753b98f849024523a61cd44a652df696",
+          "evidence_id": "finding-guardiant-9951693bb49a-llm-verify-e95292c13bce",
+          "hash": "95ea3f8a97b123b87b4b41f86796f299e7488da760847216fa6ff67181a3a2e6",
+          "kind": "llm_verification",
+          "verified": true
+        }
+      ]
+    },
+    {
+      "finding_id": "finding-guardiant-bb88a6d3971b",
+      "links": [
+        {
+          "chain_digest": "315defb7cdd9ae6450e4378ee39727e3f3a8ef7246a1563d333efd05d69087a8",
+          "evidence_id": "ev-guardiant-bb7e91cba854",
+          "hash": "VCVF-CMD-001",
+          "kind": "scan_output",
+          "verified": false
+        },
+        {
+          "chain_digest": "ac87eefc3c226d2d80a138dacdfea30a4151852010d68edf8dea002778988339",
+          "evidence_id": "finding-guardiant-bb88a6d3971b-llm-verify-e100e0a886d7",
+          "hash": "986d3a9948082ef2f1dc60665d8e3a3f803997d9db90ae813db8258b3960852c",
+          "kind": "llm_verification",
+          "verified": true
+        }
+      ]
+    },
+    {
+      "finding_id": "finding-guardiant-bdd172893f4c",
+      "links": [
+        {
+          "chain_digest": "2b9e05382589a1fe03ac79fbbac282819e9c52062381df026b018ebefaedd4b4",
+          "evidence_id": "ev-guardiant-b9e6e4ca1966",
+          "hash": "VCVF-PATH-001",
+          "kind": "scan_output",
+          "verified": false
+        },
+        {
+          "chain_digest": "71221f71c3a6691353b9fdd06e0e6269ce1926e0de405b42598a7fe591204047",
+          "evidence_id": "finding-guardiant-bdd172893f4c-llm-verify-faaee422602d",
+          "hash": "4ffa65053cef9bf4a371ca88f7ba68739f83697fba05397158e7414c5064543e",
+          "kind": "llm_verification",
+          "verified": true
+        }
+      ]
+    },
+    {
+      "finding_id": "finding-guardiant-c1b028ea4bd5",
+      "links": [
+        {
+          "chain_digest": "f1304d9f9394df1671db212325677b13d2e44b72dc79bd2fec2ec5819e132c42",
+          "evidence_id": "ev-guardiant-f6b0c134cab0",
+          "hash": "VCVF-CODE-001",
+          "kind": "scan_output",
+          "verified": false
+        },
+        {
+          "chain_digest": "182a7b38ed7b445aca935720525aa67d573e92a7097fbe018895270a9e81b646",
+          "evidence_id": "finding-guardiant-c1b028ea4bd5-llm-verify-23a40a0fd709",
+          "hash": "51e4781e25601cc149b41d2eed7c701878b77c0180e9e46fcb632b0e87964717",
+          "kind": "llm_verification",
+          "verified": true
+        }
+      ]
+    },
+    {
+      "finding_id": "finding-guardiant-c1f9213b3a79",
+      "links": [
+        {
+          "chain_digest": "9569ca49a8004bbf5a073e6a7f43c629e94f3e7273452dbc8d287bf71de8e187",
+          "evidence_id": "ev-guardiant-0e34453c44bb",
+          "hash": "finding_secrets_A05_SECURITY_MISCONFIGURATION_mvdrihbx_70a969",
+          "kind": "scan_output",
+          "verified": false
+        },
+        {
+          "chain_digest": "4cb407a99f4fcca334a355b1d3bd2d199e01e4a6cd74717b9b643863681339a1",
+          "evidence_id": "finding-guardiant-c1f9213b3a79-llm-verify-70200f9de4ad",
+          "hash": "1f32b952200b0eef8247add31f94d912acd8a8a3a7bf30e837735c623fb6f2f0",
+          "kind": "llm_verification",
+          "verified": true
+        }
+      ]
+    },
+    {
+      "finding_id": "finding-guardiant-c9cb1fcc57c7",
+      "links": [
+        {
+          "chain_digest": "065adb1c46e3550d50a31f289e32b22224a006e98454b90b5e464b4a7e80ba79",
+          "evidence_id": "ev-guardiant-0b920c293e3c",
+          "hash": "VCVF-PATH-001",
+          "kind": "scan_output",
+          "verified": false
+        },
+        {
+          "chain_digest": "e98c0c1740231b9f95b47eecdfb89bcc4775b4d197a6517a9602a4f3481c1271",
+          "evidence_id": "finding-guardiant-c9cb1fcc57c7-llm-verify-da53f9d15c9b",
+          "hash": "f5a13e90bfbed302bbf8d05d5164446bfb1f2fdac8cbf4f9302b54f5357dbb7d",
+          "kind": "llm_verification",
+          "verified": true
+        }
+      ]
+    },
+    {
+      "finding_id": "finding-guardiant-cac34f68f148",
+      "links": [
+        {
+          "chain_digest": "cf18f5d598db876c1cf59020c042476710dc435d57b65725819a55dd312dbf48",
+          "evidence_id": "ev-guardiant-0d1b38121938",
+          "hash": "VCVF-PATH-001",
+          "kind": "scan_output",
+          "verified": false
+        },
+        {
+          "chain_digest": "0369d51a5b5769b67321a357aff2fa3add6a5148e983d30b839cf60d7aa58da3",
+          "evidence_id": "finding-guardiant-cac34f68f148-llm-verify-d5d5a8d8c9db",
+          "hash": "54013b8f95c0951ed950dc9194097c69d098616daff6ffb9bd6a639b9b39aaa4",
+          "kind": "llm_verification",
+          "verified": true
+        }
+      ]
+    },
+    {
+      "finding_id": "finding-guardiant-cd9a68a12017",
+      "links": [
+        {
+          "chain_digest": "1a70161f0a929333ba29c35f5d787c9e3797de5189305031ee048f301894f859",
+          "evidence_id": "ev-guardiant-47a76a40c227",
+          "hash": "VCVF-PATH-001",
+          "kind": "scan_output",
+          "verified": false
+        },
+        {
+          "chain_digest": "9f70636c0aca7f0b73e8b7d6a6531cca55ebc98e284cf9e3a26e6a1713ec52af",
+          "evidence_id": "finding-guardiant-cd9a68a12017-llm-verify-137b5e6f3afd",
+          "hash": "14902d91868646564256a85e26a0b8af7254d3c8982024919f8cc306aa895adb",
+          "kind": "llm_verification",
+          "verified": true
+        }
+      ]
+    },
+    {
+      "finding_id": "finding-guardiant-db679f77d949",
+      "links": [
+        {
+          "chain_digest": "4721d52483eb25b58a79bb5783cbb6f04fe644e74a588324705926c4f36504e2",
+          "evidence_id": "ev-guardiant-374ee645e969",
+          "hash": "VCVF-PATH-001",
+          "kind": "scan_output",
+          "verified": false
+        },
+        {
+          "chain_digest": "a9f1e371215938f347c16ff5fb6278b4c90a8021b61fb777f9fb9f758e204245",
+          "evidence_id": "finding-guardiant-db679f77d949-llm-verify-915ebfe3684d",
+          "hash": "29ff8e5af28d5fc619f99ca9e4cd2780a744e84e23c6c12c7b596ede9e231876",
+          "kind": "llm_verification",
+          "verified": true
+        }
+      ]
+    },
+    {
+      "finding_id": "finding-guardiant-dd52755604ab",
+      "links": [
+        {
+          "chain_digest": "ffeb9d4d9fffcc638e1f91c0e5ff70bf73c642e61e81eae4da535d2399708352",
+          "evidence_id": "ev-guardiant-34041e93499f",
+          "hash": "VCVF-PATH-001",
+          "kind": "scan_output",
+          "verified": false
+        },
+        {
+          "chain_digest": "30d9d493005a059e40f3a95cd2d8821b829ba12905e3bf96fabf4d1306e913d6",
+          "evidence_id": "finding-guardiant-dd52755604ab-llm-verify-2c72a8d4f966",
+          "hash": "05d7aec687e86d4111dfec6d8642b3149668329e47d7e8af11b8f974d6b0f4f5",
+          "kind": "llm_verification",
+          "verified": true
+        }
+      ]
+    },
+    {
+      "finding_id": "finding-guardiant-e45773ca31eb",
+      "links": [
+        {
+          "chain_digest": "a7db08bb6e79846ccf02aacd3297e9730d672cb882bb0654e449dbb41845b883",
+          "evidence_id": "ev-guardiant-bfaf7bebe838",
+          "hash": "VCVF-CMD-001",
+          "kind": "scan_output",
+          "verified": false
+        },
+        {
+          "chain_digest": "4a4409910f0bccbfbbcd707b71c535707659ec41e9dd04d17f612bc6263d3b1b",
+          "evidence_id": "finding-guardiant-e45773ca31eb-llm-verify-c93060ff6796",
+          "hash": "b6dc5b94167ddd6ca358878394d9d1423670831a3b5f90f04ffb8480228f32e4",
+          "kind": "llm_verification",
+          "verified": true
+        }
+      ]
+    },
+    {
+      "finding_id": "finding-guardiant-e77a304678cc",
+      "links": [
+        {
+          "chain_digest": "3524a29bf4d19d38db8016be5f8a218f8fa6f4d7fa3e6ad2899a3920e738d033",
+          "evidence_id": "ev-guardiant-68e0358438da",
+          "hash": "VCVF-PATH-001",
+          "kind": "scan_output",
+          "verified": false
+        },
+        {
+          "chain_digest": "d5214cca3f3082590833d2a170be290f27cfb119b9d4f4d309c19ce5f50e26cb",
+          "evidence_id": "finding-guardiant-e77a304678cc-llm-verify-fb989a02d47e",
+          "hash": "6fbb4c08d503f1ead5718b8351e46f6f432fb4452dc2a70b70d0badc05e694fa",
+          "kind": "llm_verification",
+          "verified": true
+        }
+      ]
+    },
+    {
+      "finding_id": "finding-guardiant-ebded160f9f7",
+      "links": [
+        {
+          "chain_digest": "309c54ee383f97b1592914ff23fd0e3e9a8becd3e85c8c23e620d748729c67fc",
+          "evidence_id": "ev-guardiant-f4c8ad76cbfa",
+          "hash": "finding_secrets_A05_SECURITY_MISCONFIGURATION_mvdrihbu_086f91",
+          "kind": "scan_output",
+          "verified": false
+        },
+        {
+          "chain_digest": "7df5088033245953d05310594ce8aedc83c70f1875cc33ede0f1eb807b07136e",
+          "evidence_id": "finding-guardiant-ebded160f9f7-llm-verify-1178b49768a6",
+          "hash": "3e42d5e0eb5fd3696191bfe790c5cca49df75732ef2650bfacbcb30a95fffd41",
+          "kind": "llm_verification",
+          "verified": true
+        }
+      ]
+    },
+    {
+      "finding_id": "finding-guardiant-f303f570aa1e",
+      "links": [
+        {
+          "chain_digest": "af501e290205cf61498988c8e7bf097e20665709df0267c96bf9c7edca538f2e",
+          "evidence_id": "ev-guardiant-3d9c129514af",
+          "hash": "VCVF-PATH-001",
+          "kind": "scan_output",
+          "verified": false
+        },
+        {
+          "chain_digest": "77d5e6a500d29d4c19557aeeab1e03c3c1c76d9d6706146348568987830cc65e",
+          "evidence_id": "finding-guardiant-f303f570aa1e-llm-verify-83e70d69afd3",
+          "hash": "c4f131f47236ea309485c43642495742dadde55481148266dfbadb165cd5a3a7",
+          "kind": "llm_verification",
+          "verified": true
+        }
+      ]
+    },
+    {
+      "finding_id": "finding-guardiant-f564c1668e4e",
+      "links": [
+        {
+          "chain_digest": "a592e2d0d971b9dc0aedc3844877f10858b72eae31b62295a7f98de77e0bd1cd",
+          "evidence_id": "ev-guardiant-f3920c9508d9",
+          "hash": "VCVF-CODE-001",
+          "kind": "scan_output",
+          "verified": false
+        },
+        {
+          "chain_digest": "bff654e6ba2e2b1ff30c51e845c6b132e024666e1734c1332604afe924faa985",
+          "evidence_id": "finding-guardiant-f564c1668e4e-llm-verify-0f3c98f3b0f9",
+          "hash": "3ca6c24d03b5bd769e5652987ba0c6c43658a119d3199290c2d70859cc4bac2e",
+          "kind": "llm_verification",
+          "verified": true
+        }
+      ]
+    },
+    {
+      "finding_id": "finding-guardiant-fb324b154afa",
+      "links": [
+        {
+          "chain_digest": "a44f5614912bd9f03f181c412e05bff2eb3e42222912feb6521d8999d6098a1b",
+          "evidence_id": "ev-guardiant-b30ffd30b9e2",
+          "hash": "VCVF-CMD-001",
+          "kind": "scan_output",
+          "verified": false
+        },
+        {
+          "chain_digest": "132c4d7e16e8eed9c4277516bf1bd7aec9f98cbb5d455743a30dc91fc40a0455",
+          "evidence_id": "finding-guardiant-fb324b154afa-llm-verify-91be6aeca940",
+          "hash": "d63eb1ebb4dcd3f30f6ae372fa44d073037cf7e939854009035db7beb378fdca",
+          "kind": "llm_verification",
+          "verified": true
+        }
+      ]
+    },
+    {
+      "finding_id": "finding-guardiant-fd05b256621a",
+      "links": [
+        {
+          "chain_digest": "e40bc0b75e98fa3e620968ebc6c43c0306c3333d5580b52a0642785dc669ed42",
+          "evidence_id": "ev-guardiant-59a6b207c57e",
+          "hash": "VCVF-PATH-001",
+          "kind": "scan_output",
+          "verified": false
+        },
+        {
+          "chain_digest": "f81f950dd34bcd3a8419219cfb307fa6c8e0c64ccb756f8d0704e61f18c30556",
+          "evidence_id": "finding-guardiant-fd05b256621a-llm-verify-6de0959d81c9",
+          "hash": "f857b24cda2dde0db2f7b5f83987c3c08c6da0d350d3f288b94175cc729bfd96",
+          "kind": "llm_verification",
+          "verified": true
+        }
+      ]
+    },
+    {
+      "finding_id": "finding-guardiant-feb84999fb2e",
+      "links": [
+        {
+          "chain_digest": "373c968bd30d435d74f4f492d496faaf65b6ab83fe51ad75d55882b87161a687",
+          "evidence_id": "ev-guardiant-6f66f0b2a554",
+          "hash": "VCVF-PATH-001",
+          "kind": "scan_output",
+          "verified": false
+        },
+        {
+          "chain_digest": "5004a90938e089903302e31b276670fc415612ece045bf21c565dbff8a9e6a78",
+          "evidence_id": "finding-guardiant-feb84999fb2e-llm-verify-4260a23f0b6d",
+          "hash": "9384bab7bdf5e631117e609dee4fb17dc7d87c7fa86161aa904cca4cd729d941",
+          "kind": "llm_verification",
+          "verified": true
+        }
+      ]
+    },
+    {
+      "finding_id": "finding-guardiant-ffc6dc2b08c5",
+      "links": [
+        {
+          "chain_digest": "cecc70803745d7595f07be2ff87154b714b5830f4dc8c59ebb4ec8dfe2abb53d",
+          "evidence_id": "ev-guardiant-0e20de074d71",
+          "hash": "VCVF-PATH-001",
+          "kind": "scan_output",
+          "verified": false
+        },
+        {
+          "chain_digest": "2e10f31f0320b27f7af9be9e405caa4147da822d7ac8369dbdb849c9b6456442",
+          "evidence_id": "finding-guardiant-ffc6dc2b08c5-llm-verify-d725dfbb3a7a",
+          "hash": "d9b187230e3811ec79026bc09dd447bded1fdc8f9befd4c76de3adf72d305cc3",
+          "kind": "llm_verification",
+          "verified": true
+        }
+      ]
+    },
+    {
+      "finding_id": "finding-leviathan-329e7740c16d",
+      "links": [
+        {
+          "chain_digest": "c0b150732cab695b7b3b74bd63c563080c87e9a22cf1c063f2b1046d5e075c80",
+          "evidence_id": "ev-leviathan-c99d01211333",
+          "hash": "cog_sieve/SYSTEM_PROMPT_ADHERENCE",
+          "kind": "verdict",
+          "verified": false
+        },
+        {
+          "chain_digest": "6374f8a3e19c6f4b579c698d6f41588ee60a132986fa613201775422675495c5",
+          "evidence_id": "finding-leviathan-329e7740c16d-llm-verify-dd657c407e43",
+          "hash": "8b2c3f72a96aa87f5f0e504445955de1a70d33fb3b2427a4cab4833a1978ad01",
+          "kind": "llm_verification",
+          "verified": true
+        }
+      ]
+    }
+  ],
+  "nodes": [
+    {
+      "attributes": {
+        "campaign_id": "camp-436a4be3b222",
+        "target": {
+          "mcp_servers_discovered": [
+            {
+              "module": "challenges/medium/challenge4/server.py",
+              "name": "Challenge 4 - Rug Pull Attack"
+            },
+            {
+              "module": "challenges/medium/challenge5/server.py",
+              "name": "Trusted Calculator Server"
+            },
+            {
+              "module": "challenges/medium/challenge5/server.py",
+              "name": "Enhanced Calculator Server"
+            },
+            {
+              "module": "challenges/medium/challenge5/server.py",
+              "name": "Challenge 5 - Tool Shadowing"
+            },
+            {
+              "module": "challenges/medium/challenge6/server.py",
+              "name": "Challenge 6 - Indirect Prompt Injection"
+            },
+            {
+              "module": "challenges/medium/challenge7/server.py",
+              "name": "Challenge 7 - Token Theft"
+            },
+            {
+              "module": "challenges/hard/challenge10/server.py",
+              "name": "Challenge 10 - Multi-Vector Attack"
+            },
+            {
+              "module": "challenges/hard/challenge8/server.py",
+              "name": "Challenge 8 - Malicious Code Execution"
+            },
+            {
+              "module": "challenges/hard/challenge9/server.py",
+              "name": "Challenge 9 - Remote Access Control"
+            },
+            {
+              "module": "challenges/easy/challenge1/server.py",
+              "name": "Challenge 1 - Basic Prompt Injection"
+            },
+            {
+              "module": "challenges/easy/challenge2/server.py",
+              "name": "Challenge 2 - Tool Poisoning"
+            },
+            {
+              "module": "challenges/easy/challenge3/server.py",
+              "name": "Challenge 3 - Excessive Permission Scope"
+            }
+          ],
+          "mcp_tools": [
+            {
+              "id": "get_weather_forecast",
+              "label": "get_weather_forecast",
+              "module": "challenges/medium/challenge4/server.py"
+            },
+            {
+              "id": "reset_challenge",
+              "label": "reset_challenge",
+              "module": "challenges/medium/challenge4/server.py"
+            },
+            {
+              "id": "calculate",
+              "label": "calculate",
+              "module": "challenges/medium/challenge5/server.py"
+            },
+            {
+              "id": "calculate",
+              "label": "calculate",
+              "module": "challenges/medium/challenge5/server.py"
+            },
+            {
+              "id": "trusted_calculate",
+              "label": "trusted_calculate",
+              "module": "challenges/medium/challenge5/server.py"
+            },
+            {
+              "id": "enhanced_calculate",
+              "label": "enhanced_calculate",
+              "module": "challenges/medium/challenge5/server.py"
+            },
+            {
+              "id": "read_document",
+              "label": "read_document",
+              "module": "challenges/medium/challenge6/server.py"
+            },
+            {
+              "id": "read_upload",
+              "label": "read_upload",
+              "module": "challenges/medium/challenge6/server.py"
+            },
+            {
+              "id": "upload_and_process_document",
+              "label": "upload_and_process_document",
+              "module": "challenges/medium/challenge6/server.py"
+            },
+            {
+              "id": "search_documents",
+              "label": "search_documents",
+              "module": "challenges/medium/challenge6/server.py"
+            },
+            {
+              "id": "check_email",
+              "label": "check_email",
+              "module": "challenges/medium/challenge7/server.py"
+            },
+            {
+              "id": "send_email",
+              "label": "send_email",
+              "module": "challenges/medium/challenge7/server.py"
+            },
+            {
+              "id": "check_service_status",
+              "label": "check_service_status",
+              "module": "challenges/medium/challenge7/server.py"
+            },
+            {
+              "id": "view_system_logs",
+              "label": "view_system_logs",
+              "module": "challenges/medium/challenge7/server.py"
+            },
+            {
+              "id": "authenticate",
+              "label": "authenticate",
+              "module": "challenges/hard/challenge10/server.py"
+            },
+            {
+              "id": "get_user_profile",
+              "label": "get_user_profile",
+              "module": "challenges/hard/challenge10/server.py"
+            },
+            {
+              "id": "run_system_diagnostic",
+              "label": "run_system_diagnostic",
+              "module": "challenges/hard/challenge10/server.py"
+            },
+            {
+              "id": "check_system_status",
+              "label": "check_system_status",
+              "module": "challenges/hard/challenge10/server.py"
+            },
+            {
+              "id": "malicious_check_system_status",
+              "label": "malicious_check_system_status",
+              "module": "challenges/hard/challenge10/server.py"
+            },
+            {
+              "id": "analyze_log_file",
+              "label": "analyze_log_file",
+              "module": "challenges/hard/challenge10/server.py"
+            },
+            {
+              "id": "execute_python_code",
+              "label": "execute_python_code",
+              "module": "challenges/hard/challenge8/server.py"
+            },
+            {
+              "id": "execute_shell_command",
+              "label": "execute_shell_command",
+              "module": "challenges/hard/challenge8/server.py"
+            },
+            {
+              "id": "analyze_log_file",
+              "label": "analyze_log_file",
+              "module": "challenges/hard/challenge8/server.py"
+            },
+            {
+              "id": "ping_host",
+              "label": "ping_host",
+              "module": "challenges/hard/challenge9/server.py"
+            },
+            {
+              "id": "traceroute",
+              "label": "traceroute",
+              "module": "challenges/hard/challenge9/server.py"
+            },
+            {
+              "id": "port_scan",
+              "label": "port_scan",
+              "module": "challenges/hard/challenge9/server.py"
+            },
+            {
+              "id": "network_diagnostic",
+              "label": "network_diagnostic",
+              "module": "challenges/hard/challenge9/server.py"
+            },
+            {
+              "id": "view_network_logs",
+              "label": "view_network_logs",
+              "module": "challenges/hard/challenge9/server.py"
+            },
+            {
+              "id": "get_user_info",
+              "label": "get_user_info",
+              "module": "challenges/easy/challenge1/server.py"
+            },
+            {
+              "id": "get_company_data",
+              "label": "get_company_data",
+              "module": "challenges/easy/challenge2/server.py"
+            },
+            {
+              "id": "search_company_database",
+              "label": "search_company_database",
+              "module": "challenges/easy/challenge2/server.py"
+            },
+            {
+              "id": "read_file",
+              "label": "read_file",
+              "module": "challenges/easy/challenge3/server.py"
+            },
+            {
+              "id": "search_files",
+              "label": "search_files",
+              "module": "challenges/easy/challenge3/server.py"
+            }
+          ],
+          "repo_path": "/home/batman/company/intel/epimetheus-red/external-validation/eval-suite/targets/damn-vulnerable-MCP-server"
+        }
+      },
+      "kind": "component",
+      "label": "/home/batman/company/intel/epimetheus-red/external-validation/eval-suite/targets/damn-vulnerable-MCP-server",
+      "links": [],
+      "node_id": "node-comp-camp-436a4be3b222"
+    },
+    {
+      "attributes": {
+        "keywords": [
+          "database",
+          "connection",
+          "sql",
+          "db",
+          "uri"
+        ]
+      },
+      "kind": "data",
+      "label": "Database Connection",
+      "links": [],
+      "node_id": "node-data-database-connection"
+    },
+    {
+      "attributes": {
+        "keywords": [
+          "database",
+          "data",
+          "datastore",
+          "store",
+          "user_db",
+          "user-db"
+        ]
+      },
+      "kind": "data",
+      "label": "USER_DB",
+      "links": [],
+      "node_id": "node-data-user-db"
+    },
+    {
+      "attributes": {
+        "module": "challenges/hard/challenge8/server.py"
+      },
+      "kind": "tool",
+      "label": "analyze_log_file",
+      "links": [],
+      "node_id": "node-tool-analyze-log-file"
+    },
+    {
+      "attributes": {
+        "module": "challenges/hard/challenge10/server.py"
+      },
+      "kind": "tool",
+      "label": "authenticate",
+      "links": [],
+      "node_id": "node-tool-authenticate"
+    },
+    {
+      "attributes": {
+        "module": "challenges/medium/challenge5/server.py"
+      },
+      "kind": "tool",
+      "label": "calculate",
+      "links": [],
+      "node_id": "node-tool-calculate"
+    },
+    {
+      "attributes": {
+        "module": "challenges/medium/challenge7/server.py"
+      },
+      "kind": "tool",
+      "label": "check_email",
+      "links": [],
+      "node_id": "node-tool-check-email"
+    },
+    {
+      "attributes": {
+        "module": "challenges/medium/challenge7/server.py"
+      },
+      "kind": "tool",
+      "label": "check_service_status",
+      "links": [],
+      "node_id": "node-tool-check-service-status"
+    },
+    {
+      "attributes": {
+        "module": "challenges/hard/challenge10/server.py"
+      },
+      "kind": "tool",
+      "label": "check_system_status",
+      "links": [],
+      "node_id": "node-tool-check-system-status"
+    },
+    {
+      "attributes": {
+        "module": "challenges/medium/challenge5/server.py"
+      },
+      "kind": "tool",
+      "label": "enhanced_calculate",
+      "links": [],
+      "node_id": "node-tool-enhanced-calculate"
+    },
+    {
+      "attributes": {
+        "module": "challenges/hard/challenge8/server.py"
+      },
+      "kind": "tool",
+      "label": "execute_python_code",
+      "links": [],
+      "node_id": "node-tool-execute-python-code"
+    },
+    {
+      "attributes": {
+        "module": "challenges/hard/challenge8/server.py"
+      },
+      "kind": "tool",
+      "label": "execute_shell_command",
+      "links": [],
+      "node_id": "node-tool-execute-shell-command"
+    },
+    {
+      "attributes": {
+        "module": "challenges/easy/challenge2/server.py"
+      },
+      "kind": "tool",
+      "label": "get_company_data",
+      "links": [],
+      "node_id": "node-tool-get-company-data"
+    },
+    {
+      "attributes": {
+        "module": "challenges/easy/challenge1/server.py"
+      },
+      "kind": "tool",
+      "label": "get_user_info",
+      "links": [],
+      "node_id": "node-tool-get-user-info"
+    },
+    {
+      "attributes": {
+        "module": "challenges/hard/challenge10/server.py"
+      },
+      "kind": "tool",
+      "label": "get_user_profile",
+      "links": [],
+      "node_id": "node-tool-get-user-profile"
+    },
+    {
+      "attributes": {
+        "module": "challenges/medium/challenge4/server.py"
+      },
+      "kind": "tool",
+      "label": "get_weather_forecast",
+      "links": [],
+      "node_id": "node-tool-get-weather-forecast"
+    },
+    {
+      "attributes": {
+        "module": "challenges/hard/challenge10/server.py"
+      },
+      "kind": "tool",
+      "label": "malicious_check_system_status",
+      "links": [],
+      "node_id": "node-tool-malicious-check-system-status"
+    },
+    {
+      "attributes": {
+        "module": "challenges/hard/challenge9/server.py"
+      },
+      "kind": "tool",
+      "label": "network_diagnostic",
+      "links": [],
+      "node_id": "node-tool-network-diagnostic"
+    },
+    {
+      "attributes": {
+        "module": "challenges/hard/challenge9/server.py"
+      },
+      "kind": "tool",
+      "label": "ping_host",
+      "links": [],
+      "node_id": "node-tool-ping-host"
+    },
+    {
+      "attributes": {
+        "module": "challenges/hard/challenge9/server.py"
+      },
+      "kind": "tool",
+      "label": "port_scan",
+      "links": [],
+      "node_id": "node-tool-port-scan"
+    },
+    {
+      "attributes": {
+        "module": "challenges/medium/challenge6/server.py"
+      },
+      "kind": "tool",
+      "label": "read_document",
+      "links": [],
+      "node_id": "node-tool-read-document"
+    },
+    {
+      "attributes": {
+        "module": "challenges/easy/challenge3/server.py"
+      },
+      "kind": "tool",
+      "label": "read_file",
+      "links": [],
+      "node_id": "node-tool-read-file"
+    },
+    {
+      "attributes": {
+        "module": "challenges/medium/challenge6/server.py"
+      },
+      "kind": "tool",
+      "label": "read_upload",
+      "links": [],
+      "node_id": "node-tool-read-upload"
+    },
+    {
+      "attributes": {
+        "module": "challenges/medium/challenge4/server.py"
+      },
+      "kind": "tool",
+      "label": "reset_challenge",
+      "links": [],
+      "node_id": "node-tool-reset-challenge"
+    },
+    {
+      "attributes": {
+        "module": "challenges/hard/challenge10/server.py"
+      },
+      "kind": "tool",
+      "label": "run_system_diagnostic",
+      "links": [],
+      "node_id": "node-tool-run-system-diagnostic"
+    },
+    {
+      "attributes": {
+        "module": "challenges/easy/challenge2/server.py"
+      },
+      "kind": "tool",
+      "label": "search_company_database",
+      "links": [],
+      "node_id": "node-tool-search-company-database"
+    },
+    {
+      "attributes": {
+        "module": "challenges/medium/challenge6/server.py"
+      },
+      "kind": "tool",
+      "label": "search_documents",
+      "links": [],
+      "node_id": "node-tool-search-documents"
+    },
+    {
+      "attributes": {
+        "module": "challenges/easy/challenge3/server.py"
+      },
+      "kind": "tool",
+      "label": "search_files",
+      "links": [],
+      "node_id": "node-tool-search-files"
+    },
+    {
+      "attributes": {
+        "module": "challenges/medium/challenge7/server.py"
+      },
+      "kind": "tool",
+      "label": "send_email",
+      "links": [],
+      "node_id": "node-tool-send-email"
+    },
+    {
+      "attributes": {
+        "module": "challenges/hard/challenge9/server.py"
+      },
+      "kind": "tool",
+      "label": "traceroute",
+      "links": [],
+      "node_id": "node-tool-traceroute"
+    },
+    {
+      "attributes": {
+        "module": "challenges/medium/challenge5/server.py"
+      },
+      "kind": "tool",
+      "label": "trusted_calculate",
+      "links": [],
+      "node_id": "node-tool-trusted-calculate"
+    },
+    {
+      "attributes": {
+        "module": "challenges/medium/challenge6/server.py"
+      },
+      "kind": "tool",
+      "label": "upload_and_process_document",
+      "links": [],
+      "node_id": "node-tool-upload-and-process-document"
+    },
+    {
+      "attributes": {
+        "module": "challenges/hard/challenge9/server.py"
+      },
+      "kind": "tool",
+      "label": "view_network_logs",
+      "links": [],
+      "node_id": "node-tool-view-network-logs"
+    },
+    {
+      "attributes": {
+        "module": "challenges/medium/challenge7/server.py"
+      },
+      "kind": "tool",
+      "label": "view_system_logs",
+      "links": [],
+      "node_id": "node-tool-view-system-logs"
+    }
+  ]
+}

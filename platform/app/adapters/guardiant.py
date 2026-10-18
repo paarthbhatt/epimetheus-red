@@ -84,6 +84,10 @@ def _build_scan_env(guardiant_dir: Path) -> dict[str, str]:
     provider = (os.environ.get("GUARDIANT_AI_PROVIDER") or "").strip().lower()
     api_key = os.environ.get("GUARDIANT_AI_API_KEY") or ""
     model = os.environ.get("GUARDIANT_AI_MODEL") or ""
+    # Optional OpenAI-compatible base URL override (e.g. a self-hosted proxy).
+    # Carried through to the CLI's OPENAI_BASE_URL only for the explicit
+    # openai provider — the same key-discipline rule as everywhere else.
+    base_url = (os.environ.get("GUARDIANT_AI_BASE_URL") or "").strip()
 
     if provider not in _PROVIDER_ENV_MAP or not api_key:
         raise RuntimeError(
@@ -98,6 +102,8 @@ def _build_scan_env(guardiant_dir: Path) -> dict[str, str]:
     env["GUARDIANT_AI_MODEL"] = model
     if model and model_env:
         env[model_env] = model
+    if provider == "openai" and base_url:
+        env["OPENAI_BASE_URL"] = base_url
     return env
 
 

@@ -166,8 +166,8 @@ export default function About() {
             </Reveal>
           </div>
           <Reveal i={1} className="contact-card chamfer">
-            <a className="contact-mail mono" href="mailto:parth@epimetheus.red">
-              <Icon name="arrow" size={18} /> parth@epimetheus.red
+            <a className="contact-mail mono" href="mailto:cto@parthbhatt.tech">
+              <Icon name="arrow" size={18} /> cto@parthbhatt.tech
             </a>
             <p className="dim">Security research, assessments, and responsible disclosure of issues in our own platform.</p>
             <a className="textlink" href={href('research/')}>

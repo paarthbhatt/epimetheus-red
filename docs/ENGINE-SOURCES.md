@@ -1,10 +1,10 @@
-# Vendored engine sources
+# Engine submodule sources
 
 This repository vendors the source code of five engines so a single clone contains the complete Epimetheus Red product. They are embedded source copies, **not Git submodules**; the platform must not require a user to clone any other repository to run the core assessment workflow.
 
 ## Source provenance
 
-| Vendored path | Upstream repository | Role | License / notes |
+| Local path | Upstream repository | Role | License / notes |
 |---|---|---|---|
 | `engines/Guardiant` | https://github.com/paarthbhatt/Guardiant | code-security AI agent swarm | Upstream project license applies |
 | `engines/entropy-firewall` | https://github.com/paarthbhatt/entropy-firewall | prompt-injection / jailbreak firewall | Upstream project license applies |
@@ -18,7 +18,7 @@ This repository vendors the source code of five engines so a single clone contai
 - Each engine's source must retain its license, README, and attribution notices.
 - Engine changes made for Epimetheus compatibility are committed in this repository with a clear prefix such as `vendor(guardiant): ...`; upstream fixes should additionally be contributed to their original repository when appropriate.
 - Update an engine only through a reviewable vendor-sync commit that records the upstream commit/tag/source date in its commit body.
-- The platform is the only component that may depend on vendored engine paths. Dashboard/API code must depend only on the platform's normalized `Finding` contract.
+- The platform is the only component that may depend on engine submodule paths. Dashboard/API code must depend only on the platform's normalized `Finding` contract.
 
 ## Why vendor instead of submodules
 

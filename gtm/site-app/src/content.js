@@ -6,7 +6,7 @@
 // output (platform/reports, campaign camp-90b03b932dd4 and its retest).
 // Do not add numbers, customers, logos or testimonials that are not in those sources.
 
-export const CONTACT = 'mailto:parth@epimetheus.red?subject=Assessment';
+export const CONTACT = 'mailto:cto@parthbhatt.tech?subject=Assessment';
 export const CTA_LABEL = 'Book an Assessment';
 
 export const ONE_LINER = 'Continuously attacks your AI application and verifies your fixes actually work.';

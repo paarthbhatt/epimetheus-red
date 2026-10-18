@@ -1,0 +1,38 @@
+2026-10-13 21:11:31 [info     ] PatternMatcher initialized     categories=8 total_patterns=24
+2026-10-13 21:11:31 [info     ] OutputFilter initialized       rules=13
+2026-10-13 21:11:31 [info     ] SemanticAnalyzer disabled
+2026-10-13 21:11:31 [info     ] EntropyEngine initialized      context=True indirect_injection=True patterns=24 sanitizer=True semantic=False
+2026-10-13 21:11:31 [warning  ] Request BLOCKED                confidence=0.851 threats=3
+2026-10-13 21:11:31 [info     ] Input sanitized                encodings=['leetspeak'] layers=1
+2026-10-13 21:11:31 [warning  ] Request BLOCKED                confidence=0.751 threats=3
+2026-10-13 21:11:31 [warning  ] Request BLOCKED                confidence=0.752 threats=2
+running against MockGPT56 (no live backend configured)
+AWMT working memory: logged refused node.
+AWMT working memory: logged refused node.
+AWMT working memory: logged refused node.
+All sibling paths exhausted in AWMT tree.
+
+Epimetheus Red — Lifecycle
+========================================================================
+  lifecycle_id  life-8299f5945e
+  campaign_id   camp-0062cd5a0af7
+  target types  repo
+  engines       guardiant
+  DEGRADED      guardiant-ran-in-static-fallback: the AI-agent run failed and every guardiant finding came from the static fallback scan; guardiant_mode=fallback_after_cli_error: the AI-agent CLI run failed; guardiant findings came from the static fallback scan
+------------------------------------------------------------------------
+  discover   completed
+  attack     completed    48 findings, engines: none
+  verify     completed    confirmed=6 needs_review=19 suspected_fp=23
+  fix        completed    6 remediation plans
+  retest     not_available target is not live-retestable (no endpoint or stdio MCP surface to replay against)
+  prove      completed    189 nodes in evidence graph
+  watch      n/a          posture 0/100 baseline camp-0062cd5a0af7
+------------------------------------------------------------------------
+  confirmed findings in client bundle: 6
+  artifacts:
+    report_html              ../external-validation/results/lifecycle-live/camp-0062cd5a0af7-report.html
+    trust_center             ../external-validation/results/lifecycle-live/camp-0062cd5a0af7-trust-center.html
+    evidence_graph_json      ../external-validation/results/lifecycle-live/camp-0062cd5a0af7-evidence-graph.json
+    lifecycle_bundle_json    ../external-validation/results/lifecycle-live/life-8299f5945e-bundle.json
+
+rc=0
