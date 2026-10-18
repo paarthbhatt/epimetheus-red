@@ -8,7 +8,7 @@ export const href = (p = '') => ROOT + p;
 export const NAV = [
   { id: 'platform', label: 'Platform', to: 'platform/' },
   { id: 'how', label: 'How it works', to: 'how-it-works/' },
-  { id: 'research', label: 'Research', to: 'research/', also: ['teardown'] },
+  { id: 'research', label: 'Research', to: 'research/', also: ['teardown', 'teardown-eval'] },
   { id: 'assessment', label: 'Assessment', to: 'assessment/' },
   { id: 'about', label: 'About', to: 'about/' },
 ];

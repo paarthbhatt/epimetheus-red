@@ -28,6 +28,23 @@ export default function Research() {
             <Reveal>
               <TeardownCard />
             </Reveal>
+            <Reveal>
+              <article className="disclosure chamfer">
+                <header className="disclosure-top mono">
+                  <span className="disclosure-id">EVAL-2026-10-18</span>
+                  <span className="sev sev-high mono">EVAL</span>
+                  <span className="disclosure-status">published</span>
+                </header>
+                <h3 className="disclosure-title">
+                  <a href={href('research/guardiant-ai-mode-eval/')}>
+                    AI agent vs two vulnerable apps: our first recall scoreboard
+                  </a>
+                </h3>
+                <p className="disclosure-short">
+                  15/15 seeded vulnerabilities located on public vulnerable targets, zero hallucinated confirms — plus the numbers we could not measure and why.
+                </p>
+              </article>
+            </Reveal>
             <Reveal i={1} className="next-card chamfer">
               <p className="mono faint">Next</p>
               <p>

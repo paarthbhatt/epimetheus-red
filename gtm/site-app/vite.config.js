@@ -19,6 +19,7 @@ export const PAGES = {
   how: 'how-it-works/index.html',
   research: 'research/index.html',
   teardown: 'research/supportbot-teardown/index.html',
+  teardownEval: 'research/guardiant-ai-mode-eval/index.html',
   assessment: 'assessment/index.html',
   about: 'about/index.html',
 };
