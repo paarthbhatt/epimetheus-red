@@ -308,8 +308,15 @@ async def scan(target: dict[str, Any]) -> list[Finding]:
             # Address space: node v26 (V8 heap + JIT + worker pool) aborts with
             # SIGABRT at 1.5GB under ASLR variance; 3GB keeps a real runaway
             # bound while leaving headroom for the CLI's virtual mappings.
+            # Open files: the CLI's pnpm dependency tree (ajv et al) opens
+            # hundreds of module fds during ESM load; 64 hit EMFILE in CI and
+            # silently degraded the CLI to fallback there.
             **sandbox_kwargs(
-                replace(DEFAULT_LIMITS, address_space=3072 * 1024 * 1024),
+                replace(
+                    DEFAULT_LIMITS,
+                    address_space=3072 * 1024 * 1024,
+                    open_files=4096,
+                ),
                 allow_threads=True,
             ),
         )
