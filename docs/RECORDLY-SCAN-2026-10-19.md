@@ -38,3 +38,10 @@ This is the expected behavior on a maintained OSS app with no seeded vulnerabili
 - Report: platform/reports/recordly-oss-scan_camp-3b3f3aac1dae_report.md
 - Trust center: platform/reports/recordly-oss-scan_camp-3b3f3aac1dae_trust.html
 - Target clone: targets/Recordly (gitignored)
+
+## Addendum - TOCTOU receipt closed (operator, same day)
+
+follow-up grep over electron/updater.ts: zero filesystem primitives (no existsSync/readFileSync/
+writeFileSync/stat/access anywhere in the file). A TOCTOU race is structurally impossible there; the
+cited line is UI-toast state plumbing. Finding downgraded needs-review -> confirmed FP with receipt.
+Net result now: **0 confirmed / 0 credible / 5 killed.**
