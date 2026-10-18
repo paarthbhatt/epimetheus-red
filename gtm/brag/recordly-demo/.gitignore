@@ -1,0 +1,7 @@
+*.mp4
+*.webm
+*.mov
+*.wav
+*.m4a
+*.recordly
+.tmp-*
