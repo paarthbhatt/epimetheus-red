@@ -13,12 +13,19 @@ verdicts from the proven omnirush configuration (0.93-0.95 mean confidence).
 from __future__ import annotations
 
 import hashlib
+import logging
+import time
+from concurrent.futures import FIRST_COMPLETED, ThreadPoolExecutor, wait
+from datetime import datetime, timezone
 from pathlib import Path
-from typing import Any, Iterable
+from typing import Any, Callable, Iterable
 
 try:
     from app.schema.models import Evidence, Finding
+    from app.runtime.targets import read_target_text
     from app.verify.llm_verifier import (
+        HcnsecBackend,
+        _bounded_number,
         Verdict,
         VerifierBackend,
         VerifierError,
@@ -27,7 +34,10 @@ try:
     )
 except ImportError:  # direct-script execution fallback (repo convention)
     from schema.models import Evidence, Finding
+    from runtime.targets import read_target_text
     from verify.llm_verifier import (
+        HcnsecBackend,
+        _bounded_number,
         Verdict,
         VerifierBackend,
         VerifierError,
@@ -143,8 +153,8 @@ def _has_snippet_anchor(finding: Finding, repo_path: str | None) -> bool:
         return False
     file_name, line = location
     try:
-        source_lines = (Path(repo_path) / file_name).read_text(encoding="utf-8").splitlines()
-    except (OSError, UnicodeError):
+        source_lines = read_target_text(repo_path, file_name, errors="strict").splitlines()
+    except (OSError, UnicodeError, ValueError):
         return False
 
     start = max(0, line - 1 - 3)
@@ -158,13 +168,25 @@ def _has_snippet_anchor(finding: Finding, repo_path: str | None) -> bool:
     return False
 
 
+class VerificationBatch(list[Finding]):
+    """List-compatible diagnostics with an explicit completion attestation."""
+
+    def __init__(self, findings: list[Finding], summary: dict[str, Any]) -> None:
+        super().__init__(findings)
+        self.summary = summary
+
+
 def verify_findings(
     findings: Iterable[Finding],
     backend: VerifierBackend,
     repo_path: str | None = None,
     store_path: str | Path | None = None,
     batch: bool = True,
-) -> list[Finding]:
+    *,
+    budget_s: float | None = None,
+    max_workers: int | None = None,
+    progress_callback: Callable[[dict[str, Any]], None] | None = None,
+) -> VerificationBatch:
     """Verify findings through `backend` and annotate them in place.
 
     Returns the same finding objects, each carrying:
@@ -187,49 +209,154 @@ def verify_findings(
     Findings are never dropped and severity/status are never rewritten:
     this layer annotates only (Finding schema backward-compatible).
     """
-    annotated: list[Finding] = []
-    for f in findings:
-        prompt = build_verification_prompt(f, repo_path=repo_path)
-        try:
-            verdict = backend.verify(prompt)
-            status = classify_verdict(verdict)
-            info: dict[str, Any] = {
-                "status": status,
-                "confidence": verdict.confidence,
-                "backend": backend.name,
-            }
-            if backend.model:
-                info["model"] = backend.model
-            if status == STATUS_CONFIRMED and not _has_snippet_anchor(f, repo_path):
-                status = STATUS_NEEDS_REVIEW
-                info["status"] = status
-                info["reason"] = SNIPPET_ANCHOR_FAILURE_REASON
-            blob = verdict_json_blob(verdict)
-            evidence = [
-                Evidence(
-                    evidence_id=f"{f.finding_id}-llm-verify-{hashlib.sha1(blob.encode()).hexdigest()[:12]}",
-                    kind=EVIDENCE_KIND,
-                    engine=f.engine,
-                    hash=hashlib.sha256(blob.encode()).hexdigest(),
-                    payload={
-                        **verdict.to_json_dict(),
-                        "backend": backend.name,
-                        "model": backend.model,
-                    },
-                    verified=True,
-                )
-            ]
-        except VerifierError as e:
-            if not batch:
-                raise
-            info = {"status": STATUS_NEEDS_REVIEW, "backend": backend.name, "error": str(e)}
-            evidence = []
-        f.context = {**(f.context or {}), "verification": info}
-        f.evidence = [*f.evidence, *evidence]
-        annotated.append(f)
+    # HCNSEC transport has a hard process timeout. Other backend hooks are
+    # diagnostic/test seams only; they must never qualify customer findings.
+    annotated = list(findings)
+    budget = _bounded_number("ER_VERIFY_BUDGET_S", budget_s, 240, 0.001, 600)
+    concurrency = int(_bounded_number(
+        "ER_VERIFY_CONCURRENCY", max_workers,
+        3 if isinstance(backend, HcnsecBackend) else 1, 1, 4, integer=True,
+    ))
+    if not batch:
+        concurrency = 1
+    started = time.monotonic()
+    deadline = started + budget
+    logger = logging.getLogger(__name__)
+    completed_indices: set[int] = set()
+    budget_exhausted = False
+
+    def emit(event: str, index: int | None = None, **details: Any) -> None:
+        record: dict[str, Any] = {
+            "event": event, "total": len(annotated),
+            "processed": len(completed_indices), "backend": backend.name,
+            "elapsed_s": round(time.monotonic() - started, 3), **details,
+        }
+        if index is not None:
+            record.update(finding_id=annotated[index].finding_id, index=index + 1)
+        logger.info("LLM verification %s finding=%s processed=%d/%d elapsed=%.2fs",
+                    event, record.get("finding_id", "-"), record["processed"],
+                    record["total"], record["elapsed_s"])
+        if progress_callback is not None:
+            try:
+                progress_callback(record)
+            except Exception:
+                logger.warning("LLM verification progress callback failed")
+
+    def request(index: int) -> tuple[str, Verdict]:
+        prompt = build_verification_prompt(annotated[index], repo_path=repo_path)
+        if time.monotonic() >= deadline:
+            raise VerifierError("verification budget exhausted before request")
+        verdict = (backend.verify(prompt, deadline=deadline)
+                   if isinstance(backend, HcnsecBackend) else backend.verify(prompt))
+        return prompt, verdict
+
+    def record_error(index: int, error: Exception) -> None:
+        finding = annotated[index]
+        detail = str(error)
+        secret = getattr(backend, "api_key", "")
+        if secret:
+            detail = detail.replace(secret, "[REDACTED]")
+        finding.context = {**(finding.context or {}), "verification": {
+            "status": STATUS_NEEDS_REVIEW, "completed": False,
+            "backend": backend.name, "model": backend.model, "error": detail,
+        }}
+        completed_indices.add(index)
         if store_path is not None:
-            upsert_finding(f, path=store_path)
-    return annotated
+            upsert_finding(finding, path=store_path)
+        emit("error", index)
+
+    def record_verdict(index: int, prompt: str, verdict: Verdict) -> None:
+        finding = annotated[index]
+        if not isinstance(verdict, Verdict):
+            raise VerifierError("backend returned a malformed verdict")
+        status = classify_verdict(verdict)
+        verified_at = datetime.now(timezone.utc).isoformat()
+        blob = verdict_json_blob(verdict)
+        prompt_hash = hashlib.sha256(prompt.encode()).hexdigest()
+        receipt_id = hashlib.sha256((blob + prompt_hash + verified_at).encode()).hexdigest()[:16]
+        evidence_id = f"{finding.finding_id}-llm-verify-{receipt_id}"
+        info: dict[str, Any] = {
+            "status": status, "completed": True, "confidence": verdict.confidence,
+            "verdict": verdict.verdict, "backend": backend.name, "model": backend.model,
+            "evidence_id": evidence_id, "verified_at": verified_at,
+            "prompt_hash": prompt_hash,
+        }
+        if status == STATUS_CONFIRMED and not _has_snippet_anchor(finding, repo_path):
+            info.update(status=STATUS_NEEDS_REVIEW, reason=SNIPPET_ANCHOR_FAILURE_REASON)
+        evidence = Evidence(
+            evidence_id=evidence_id, kind=EVIDENCE_KIND, engine=finding.engine,
+            hash=hashlib.sha256(blob.encode()).hexdigest(), verified=True,
+            payload={**verdict.to_json_dict(), "backend": backend.name, "model": backend.model,
+                     "completed": True, "finding_id": finding.finding_id,
+                     "campaign_id": (finding.context or {}).get("campaign_id"),
+                     "prompt_hash": prompt_hash, "verified_at": verified_at,
+                     "target_identity": (finding.context or {}).get("target_identity")},
+        )
+        finding.context = {**(finding.context or {}), "verification": info}
+        finding.evidence = [*finding.evidence, evidence]
+        completed_indices.add(index)
+        if store_path is not None:
+            upsert_finding(finding, path=store_path)
+        emit("completed", index, status=info["status"])
+
+    executor = ThreadPoolExecutor(max_workers=concurrency, thread_name_prefix="llm-verify")
+    pending: dict[Any, int] = {}
+    next_index = 0
+    try:
+        while next_index < len(annotated) or pending:
+            while (next_index < len(annotated) and len(pending) < concurrency
+                   and time.monotonic() < deadline):
+                index = next_index
+                next_index += 1
+                emit("start", index)
+                pending[executor.submit(request, index)] = index
+            remaining = deadline - time.monotonic()
+            if remaining <= 0:
+                budget_exhausted = True
+                break
+            if not pending:
+                break
+            done, _ = wait(pending, timeout=remaining, return_when=FIRST_COMPLETED)
+            if not done or time.monotonic() >= deadline:
+                budget_exhausted = True
+                break
+            for future in sorted(done, key=lambda item: pending[item]):
+                index = pending.pop(future)
+                try:
+                    prompt, verdict = future.result()
+                    record_verdict(index, prompt, verdict)
+                except Exception as exc:
+                    error = exc if isinstance(exc, VerifierError) else VerifierError(
+                        f"verification failed: {type(exc).__name__}: {exc}")
+                    if not batch:
+                        raise error from exc
+                    record_error(index, error)
+        if budget_exhausted:
+            emit("budget_exhausted")
+            for index in range(len(annotated)):
+                if index not in completed_indices:
+                    record_error(index, VerifierError("verification budget exhausted; no verdict"))
+            if not batch:
+                raise VerifierError("verification budget exhausted; assessment incomplete")
+    finally:
+        for future in pending:
+            future.cancel()
+        # Never wait for obsolete transports or let late results annotate data.
+        # Live HCNSEC subprocesses self-terminate by the same remaining deadline.
+        executor.shutdown(wait=False, cancel_futures=True)
+
+    errors = [{"finding_id": f.finding_id, "error": f.context["verification"]["error"]}
+              for f in annotated if f.context.get("verification", {}).get("error")]
+    verified = sum(f.context.get("verification", {}).get("completed") is True for f in annotated)
+    summary = {
+        "backend": backend.name, "model": backend.model, "total": len(annotated),
+        "verified": verified, "errors": errors, "budget_exhausted": budget_exhausted,
+        "complete": not errors and verified == len(annotated),
+        "budget_s": budget, "elapsed_s": round(time.monotonic() - started, 3),
+        "concurrency": concurrency,
+    }
+    emit("finished", verified=verified, errors=len(errors))
+    return VerificationBatch(annotated, summary)
 
 
 # store.py integration lives in app/graph/store.py (upsert_finding persists
