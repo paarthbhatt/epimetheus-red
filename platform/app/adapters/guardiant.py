@@ -8,6 +8,10 @@ Exact CLI command:
 """
 from __future__ import annotations
 
+from app.runtime.sandbox import minimal_env, terminate_process_group
+from app.runtime.targets import confine_target, read_source_text
+from app.runtime.executor import isolated
+
 import asyncio
 import json
 import os
@@ -71,7 +75,7 @@ def _build_scan_env(guardiant_dir: Path) -> dict[str, str]:
       GUARDIANT_AI_API_KEY. Exactly that one provider's key/model are injected.
     * With AI disabled (the default) the scan is a deterministic static scan.
     """
-    env = {k: v for k, v in os.environ.items() if k not in _PROVIDER_KEY_ENVS}
+    env = minimal_env()
 
     ai_enabled = os.environ.get("GUARDIANT_ENABLE_AI") == "1"
     env["GUARDIANT_ENABLE_AI"] = "1" if ai_enabled else "0"
@@ -222,6 +226,7 @@ def _map_finding(raw: dict[str, Any], repo_path: str) -> Finding:
     )
 
 
+@isolated("guardiant", "scan")
 async def scan(target: dict[str, Any]) -> list[Finding]:
     """Headlessly scan target with Guardiant and map results to unified findings.
 
@@ -232,6 +237,7 @@ async def scan(target: dict[str, Any]) -> list[Finding]:
     Returns:
         List of unified Finding models.
     """
+    target = confine_target(target)
     repo_path = target.get("repo_path")
     if not repo_path:
         raise ValueError("target dictionary must contain 'repo_path'")
@@ -250,8 +256,7 @@ async def scan(target: dict[str, Any]) -> list[Finding]:
     if "output_file" in target:
         out_path = Path(target["output_file"])
         if out_path.exists():
-            with open(out_path, "r", encoding="utf-8") as f:
-                data = json.load(f)
+            data = json.loads(read_source_text(out_path.parent, out_path))
             raw_findings = data.get("findings", []) if isinstance(data, dict) else data
             return _dedupe_findings([_map_finding(f, str(repo_path)) for f in raw_findings])
 
@@ -297,11 +302,19 @@ async def scan(target: dict[str, Any]) -> list[Finding]:
 
         scan_env = _build_scan_env(guardiant_dir)
 
+        process_options = sandbox_kwargs(
+            replace(
+                DEFAULT_LIMITS,
+                address_space=3072 * 1024 * 1024,
+                open_files=4096,
+            ),
+            allow_threads=True,
+        )
+        process_options["env"] = scan_env
         proc = await asyncio.create_subprocess_exec(
             *cmd,
             stdout=asyncio.subprocess.PIPE,
             stderr=asyncio.subprocess.PIPE,
-            env=scan_env,
             # Node counts worker threads against RLIMIT_NPROC; retain the
             # memory, CPU, file-size, and descriptor limits without preventing
             # the real CLI from starting its worker pool.
@@ -311,16 +324,23 @@ async def scan(target: dict[str, Any]) -> list[Finding]:
             # Open files: the CLI's pnpm dependency tree (ajv et al) opens
             # hundreds of module fds during ESM load; 64 hit EMFILE in CI and
             # silently degraded the CLI to fallback there.
-            **sandbox_kwargs(
-                replace(
-                    DEFAULT_LIMITS,
-                    address_space=3072 * 1024 * 1024,
-                    open_files=4096,
-                ),
-                allow_threads=True,
-            ),
+            **process_options,
         )
-        stdout, stderr = await proc.communicate()
+        try:
+            raw_timeout = os.environ.get("ER_GUARDIANT_SCAN_TIMEOUT_SECONDS", "120")
+            try:
+                scan_timeout = max(5.0, min(300.0, float(raw_timeout)))
+            except ValueError:
+                scan_timeout = 120.0
+            stdout, stderr = await asyncio.wait_for(proc.communicate(), timeout=scan_timeout)
+        except asyncio.TimeoutError as exc:
+            raise RuntimeError(
+                f"Guardiant scan timed out after {scan_timeout:.0f}s; LLM coverage is partial and non-publishable"
+            ) from exc
+        finally:
+            # communicate() can remain open while a descendant keeps a pipe
+            # inherited; always tear down the complete process group.
+            await terminate_process_group(proc)
 
         # Guardiant CLI returns:
         # 0: no critical/high findings
