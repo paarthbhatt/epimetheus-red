@@ -213,7 +213,14 @@ def _runtime_bindings() -> tuple[list[tuple[str, str]], str, list[str]]:
         binds.append((str(base), "/runtime/python"))
         python = str(Path("/runtime/python") / binary.relative_to(base))
     packages = []
-    for index, package in enumerate(site.getsitepackages()):
+    package_dirs = list(site.getsitepackages())
+    # ``python -I`` disables the user site on the worker.  The app's runtime
+    # dependencies are installed there in the development environment, so bind
+    # it explicitly or every adapter worker fails before importing its module.
+    user_site = site.getusersitepackages()
+    if user_site not in package_dirs:
+        package_dirs.append(user_site)
+    for index, package in enumerate(package_dirs):
         path = Path(package)
         if path.is_dir() and not path.is_relative_to("/usr"):
             dest = f"/runtime/packages-{index}"
