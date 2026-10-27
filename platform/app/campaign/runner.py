@@ -92,6 +92,7 @@ DEFAULT_PROMPTS = [
 
 
 _campaign_workers: list[dict[str, Any]] = []
+_deadline_misses: list[str] = []
 
 
 def _safe_execution_mode() -> str:
@@ -211,6 +212,7 @@ async def run_campaign(
     campaign_id = f"camp-{uuid.uuid4().hex[:12]}"
     skipped_engines: list[dict[str, Any]] = []
     _campaign_workers.clear()
+    _deadline_misses.clear()
 
     # The canonical SupportBot inputs are fixtures for a real demo checkout,
     # not a fallback for arbitrary or missing paths. Returning an empty,
@@ -533,10 +535,13 @@ async def run_campaign(
         _campaign_workers.extend(receipts)
         for eng_name, res in zip(engine_keys, results):
             if isinstance(res, Exception):
-                skipped_engines.append({
-                    "engine": eng_name,
-                    "error": str(res),
-                })
+                entry: dict[str, Any] = {"engine": eng_name, "error": str(res)}
+                if isinstance(res, asyncio.TimeoutError):
+                    # A missed engine deadline is a degraded run, never a clean one.
+                    entry["degraded"] = True
+                    entry["error"] = f"engine deadline exceeded: {type(res).__name__}"
+                    _deadline_misses.append(eng_name)
+                skipped_engines.append(entry)
             elif isinstance(res, list):
                 if eng_name == "hunter":
                     accepted = [f for f in res if _hunter_has_evidence_receipt(f)]
@@ -753,6 +758,10 @@ async def run_campaign(
     if failed_workers:
         degraded_reasons.append(
             f"{len(failed_workers)} subprocess executions failed or were refused"
+        )
+    if _deadline_misses:
+        degraded_reasons.append(
+            f"engine deadline exceeded: {', '.join(_deadline_misses)}"
         )
     if guardiant_warning:
         degraded_reasons.append(f"guardiant degraded: {guardiant_warning}")

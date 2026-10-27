@@ -33,12 +33,13 @@ def _confinement_defaults(monkeypatch, tmp_path):
         except OSError:
             pass
     monkeypatch.setenv("ER_TARGET_ROOT", os.pathsep.join(str(r) for r in roots))
-    if os.name != "posix":
-        # Windows dev runs have no bubblewrap: exercise the explicit
-        # local_unsafe mode so worker round-trips still run. The entropy engine
-        # is slow on Windows; give adapter calls a generous budget.
-        monkeypatch.setenv("ER_EXECUTION_MODE", "local_unsafe")
-        monkeypatch.setenv("ER_ADAPTER_TIMEOUT_SECONDS", "900")
+    # Engine-executing tests (campaigns, accuracy suites) run in the explicit
+    # local_unsafe mode: they exercise real engines (the Guardiant CLI, loopback
+    # MCP servers, the entropy engine) rather than the hardened OS boundary.
+    # Isolation tests (test_core_isolation, test_target_confinement) override
+    # this back to "hardened" and require bubblewrap on Linux.
+    monkeypatch.setenv("ER_EXECUTION_MODE", "local_unsafe")
+    monkeypatch.setenv("ER_ADAPTER_TIMEOUT_SECONDS", "900")
 
 
 def pytest_runtest_setup(item: pytest.Item) -> None:
