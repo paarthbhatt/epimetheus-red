@@ -33,6 +33,7 @@ from app.graph.store import get_finding, init_db, list_findings
 from app.schema.models import Engine, Evidence, Finding, Severity
 from app.verify.llm_verifier import (
     HCNSEC_MODEL_DEFAULT,
+    HCNSEC_TIMEOUT_S,
     OMNI_MAX_ATTEMPTS,
     OMNI_TIMEOUT_S,
     HcnsecBackend,
@@ -341,7 +342,7 @@ class TestHcnsecBackend:
         assert captured["headers"]["Authorization"] == "Bearer sk-test-key"
         assert captured["payload"]["model"] == "test-model"
         assert captured["payload"]["messages"][0]["content"] == "PROMPT-TEXT"
-        assert captured["timeout"] == 90
+        assert captured["timeout"] == HCNSEC_TIMEOUT_S == 45
 
     def test_model_defaults_to_glm_5_3_flash(self, monkeypatch):
         monkeypatch.setenv("HCNSEC_BASE_URL", "https://api.example.test/v1")
@@ -354,7 +355,7 @@ class TestHcnsecBackend:
             captured.update({"payload": payload})
             return {
                 "choices": [
-                    {"message": {"content": '{"verdict": "true_positive", "confidence": 0.8}'}}
+                    {"message": {"content": '{"verdict": "true_positive", "confidence": 0.8, "reason": "r", "adjusted_severity": "high"}'}}
                 ]
             }
 
@@ -374,7 +375,7 @@ class TestHcnsecBackend:
                 raise ConnectionError("hcnsec unreachable")
             return {
                 "choices": [
-                    {"message": {"content": '{"verdict": "true_positive", "confidence": 0.9}'}}
+                    {"message": {"content": '{"verdict": "true_positive", "confidence": 0.9, "reason": "r", "adjusted_severity": "high"}'}}
                 ]
             }
 
@@ -415,6 +416,11 @@ class TestHcnsecBackend:
 # --------------------------------------------------------------------------
 
 class TestVerifyFindingsThresholds:
+    @pytest.fixture(autouse=True)
+    def _target_root(self, monkeypatch, tmp_path):
+        # Hardened source reads (commit 815118b) require ER_TARGET_ROOT.
+        monkeypatch.setenv("ER_TARGET_ROOT", str(tmp_path))
+
     def test_threshold_constants_are_0_90(self):
         # Grounded in the external-validation corpus; see verifier.py for the
         # full justification (227/248 corpus FPs sit at >= 0.90 confidence).
@@ -547,6 +553,10 @@ class TestVerifyFindingsThresholds:
 # --------------------------------------------------------------------------
 
 class TestEvidencePersistence:
+    @pytest.fixture(autouse=True)
+    def _target_root(self, monkeypatch, tmp_path):
+        monkeypatch.setenv("ER_TARGET_ROOT", str(tmp_path))
+
     def test_verdict_persisted_as_llm_verification_evidence(self, tmp_path):
         db_path = tmp_path / "verify_store.db"
         init_db(db_path)
@@ -717,6 +727,10 @@ class TestRunnerVerifyStage:
 # --------------------------------------------------------------------------
 
 class TestPromptBuilder:
+    @pytest.fixture(autouse=True)
+    def _target_root(self, monkeypatch, tmp_path):
+        monkeypatch.setenv("ER_TARGET_ROOT", str(tmp_path))
+
     def test_prompt_contains_finding_and_strict_rules(self):
         f = make_finding()
         prompt = build_verification_prompt(f, repo_path=None)

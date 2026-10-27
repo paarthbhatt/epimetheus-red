@@ -22,3 +22,9 @@ build-backend = "hatchling.build"
 
 [tool.hatch.build.targets.wheel]
 packages = ["app"]
+
+[tool.pytest.ini_options]
+filterwarnings = [
+    # Raised inside fastapi's own testclient import; not actionable here.
+    "ignore:Using `httpx` with `starlette.testclient` is deprecated",
+]

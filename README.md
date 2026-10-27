@@ -75,6 +75,10 @@ The MVP backend is operational:
 
 Requirements: Python 3.11+, Node 20+, pnpm 9+.
 
+> **Windows note:** some files under `external-validation/results/` have paths longer than
+> the default Windows `MAX_PATH`. Before cloning on Windows, run
+> `git config --global core.longpaths true`.
+
 ```bash
 ./scripts/setup.sh
 export GUARDIANT_PATH="$PWD/engines/Guardiant"
@@ -110,6 +114,7 @@ Autonomous remediation is a later, approval-gated capability: Epimetheus may pro
 - [`docs/VISION.md`](docs/VISION.md) — product vision and positioning
 - [`docs/MERGE-PLAN.md`](docs/MERGE-PLAN.md) — integration architecture
 - [`docs/PHASE-1-PLAN.md`](docs/PHASE-1-PLAN.md) — initial build sequence
+- [`docs/planning/`](docs/planning/) — historical planning archive
 - [`docs/ENGINE-SOURCES.md`](docs/ENGINE-SOURCES.md) — upstream provenance and update policy
 - [`docs/engines/`](docs/engines/) — deep reviews of all five engines
 

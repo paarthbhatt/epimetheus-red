@@ -1271,7 +1271,7 @@ def _scan_sync(target: dict[str, Any]) -> list[Finding]:
     repo = Path(target.get("repo_path") or target.get("path") or ".").resolve()
     findings: list[Finding] = []
     for py in iter_py_files(repo):
-        rel = str(py.relative_to(repo))
+        rel = py.relative_to(repo).as_posix()
         ms = analyze_file(py, rel)
         if ms is None:
             continue
