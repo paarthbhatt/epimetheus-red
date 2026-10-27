@@ -184,6 +184,40 @@ def _read_regular(fd: int, name: str) -> bytes:
             os.close(child)
 
 
+def _windows_read_bytes(root: Path, rel_parts: tuple[str, ...]) -> bytes:
+    """Best-effort Windows fallback for the openat/O_NOFOLLOW read chain.
+
+    Windows lacks O_NOFOLLOW/dir_fd, so the pinned-descriptor chain cannot be
+    reproduced. This fails closed on any symlink/hardlink/non-regular file
+    observed at call time (lstat-based); the TOCTOU window that O_NOFOLLOW
+    closes on POSIX remains open on Windows, which is why hardened execution
+    is only ever claimed on Linux.
+    """
+    import stat
+
+    current = root
+    for part in rel_parts[:-1]:
+        current = current / part
+        info = os.lstat(current)
+        if stat.S_ISLNK(info.st_mode) or not stat.S_ISDIR(info.st_mode):
+            raise TargetRefused("source directory changed or contains a symlink")
+    leaf = root.joinpath(*rel_parts)
+    info = os.lstat(leaf)
+    if stat.S_ISLNK(info.st_mode) or not stat.S_ISREG(info.st_mode) or info.st_nlink != 1:
+        raise TargetRefused("source input is a link or non-regular file")
+    if info.st_size > MAX_FILE_BYTES:
+        raise TargetRefused("source file exceeds snapshot byte budget")
+    data = bytearray()
+    with open(leaf, "rb") as handle:
+        while True:
+            chunk = handle.read(65536)
+            if not chunk:
+                return bytes(data)
+            data.extend(chunk)
+            if len(data) > MAX_FILE_BYTES:
+                raise TargetRefused("source file exceeds snapshot byte budget")
+
+
 def read_source_bytes(root: Path, path: Path) -> bytes:
     """Read a source leaf through pinned directory descriptors, never following links."""
     root = Path(root).absolute()
@@ -196,6 +230,8 @@ def read_source_bytes(root: Path, path: Path) -> bytes:
         raise TargetRefused("invalid source leaf")
     if any(part in IGNORED_DIRS for part in rel.parts) or credential_file(rel.name):
         raise TargetRefused("credential/dependency inputs are excluded from source reads")
+    if not hasattr(os, "O_NOFOLLOW") or not hasattr(os, "O_DIRECTORY"):
+        return _windows_read_bytes(root, rel.parts)
     fd = _open_directory(root)
     try:
         for part in rel.parts[:-1]:

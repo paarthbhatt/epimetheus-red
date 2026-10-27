@@ -593,6 +593,12 @@ class TestEvidencePersistence:
             "adjusted_severity": "none",
             "backend": "fake",
             "model": "fake-model",
+            "completed": True,
+            "finding_id": "f-ev-1",
+            "campaign_id": None,
+            "prompt_hash": ev.payload["prompt_hash"],
+            "verified_at": ev.payload["verified_at"],
+            "target_identity": None,
         }
         assert ev.verified is True
         # Spec-required keys, exact values; extra provenance keys (model) allowed.

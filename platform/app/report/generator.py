@@ -58,6 +58,21 @@ REPO_ONLY_RETEST_NOTE = (
 )
 
 
+class CampaignNotPublishable(RuntimeError):
+    """A campaign is blocked from rendering/publishing a report.
+
+    Raised by engagement/report flows when a campaign failed its publication
+    gates (verification budget exhausted, unsafe execution mode, degraded
+    boundary, etc.). Carries a short ``reason`` and human-readable ``details``;
+    the CLI must print a "publication blocked" failure instead of COMPLETE.
+    """
+
+    def __init__(self, reason: str, details: list[str] | None = None) -> None:
+        super().__init__(reason)
+        self.reason = reason
+        self.details = details or []
+
+
 def posture_breakdown(severity_counts: dict[str, int]) -> str:
     """Explain the weighted posture penalty when findings reduce the score."""
     penalty = sum(

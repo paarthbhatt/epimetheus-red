@@ -120,7 +120,7 @@ async def _rerun(finding: Finding, target: dict[str, Any]) -> list[Finding]:
         # by sending the prompt to a reachable target model and grading the reply.
         # Without one there is nothing truthful to retest — never re-grade our own
         # probe string and call that a persisting target vulnerability.
-        if entropy_adapter._resolve_target(replay_ctx) is None:
+        if entropy_adapter._resolve_target_impl(replay_ctx) is None:
             raise RetestUnavailable(
                 "entropy finding needs a reachable target model to retest; none configured"
             )

@@ -8,8 +8,12 @@ from __future__ import annotations
 
 import ast
 import re
+import sys
 from pathlib import Path
 from typing import Any
+
+from app.runtime.executor import isolated
+from app.runtime.targets import TargetRefused, read_source_text
 
 
 def _slug(val: str) -> str:
@@ -55,9 +59,13 @@ class RepoSurfaceScanner:
         parsed_files: list[tuple[ast.AST, str, str]] = []
         for fpath in target_files:
             try:
-                source = fpath.read_text(encoding="utf-8", errors="replace")
+                # Hardened read: symlink swaps / non-regular files fail closed
+                # instead of following a link out of the repo root.
+                source = read_source_text(self.root_path, fpath, errors="replace")
                 tree = ast.parse(source, filename=str(fpath))
-            except Exception:
+            except TargetRefused:
+                raise
+            except (OSError, ValueError, SyntaxError):
                 continue
             if self.root_path.is_file():
                 module = fpath.name
@@ -498,6 +506,7 @@ class RepoSurfaceScanner:
                 self._add_edge("model", f"tool:{t['id']}", "controls")
 
 
+@isolated("discovery", "discover", kind="dict")
 def discover_surface(repo_path: str | Path) -> dict[str, Any]:
     """Discover attack surface manifest from a repository path.
 

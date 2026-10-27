@@ -58,6 +58,9 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
+from app.runtime.executor import isolated
+from app.runtime.targets import TargetRefused, read_source_text
+
 try:  # package-relative inside the platform app
     from app.schema.models import Engine, Evidence, Finding, FindingStatus, Severity
 except ImportError:  # standalone / script use
@@ -1242,13 +1245,17 @@ class _ModuleAnalyzer:
 def analyze_file(path: Path, rel_path: str | None = None) -> ModuleSummary | None:
     """Analyze one Python file; returns None when unparseable/empty."""
     try:
-        if path.stat().st_size > _MAX_FILE_BYTES:
+        # Hardened read: a symlinked/hardlinked file fails closed instead of
+        # letting the analyzer follow a link out of the repository.
+        src = read_source_text(path.parent, path, errors="replace")
+        if len(src.encode("utf-8", "replace")) > _MAX_FILE_BYTES:
             return None
-        src = path.read_text(encoding="utf-8", errors="replace")
         if not src.strip():
             return None
         tree = ast.parse(src)
-    except (SyntaxError, ValueError, OSError):
+    except TargetRefused:
+        raise
+    except (SyntaxError, ValueError, OSError, UnicodeError):
         return None
     rel = rel_path or path.name
     return _ModuleAnalyzer(tree, rel, path).run()
@@ -1280,11 +1287,13 @@ def _scan_sync(target: dict[str, Any]) -> list[Finding]:
     return findings
 
 
+@isolated("taint", "scan")
 def scan(target: dict[str, Any]) -> list[Finding]:
     """Sync engine entry point. target = {"repo_path": str}."""
     return _scan_sync(target)
 
 
+@isolated("taint", "scan_async")
 async def scan_async(target: dict[str, Any]) -> list[Finding]:
     """Awaitable wrapper matching the engine-adapter calling convention."""
     return _scan_sync(target)

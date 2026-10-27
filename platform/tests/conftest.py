@@ -1,7 +1,44 @@
 """Shared collection guards for optional engine/demo integration tests."""
 from __future__ import annotations
 
+import os
+from pathlib import Path
+import tempfile
+
 import pytest
+
+
+@pytest.fixture(autouse=True)
+def _confinement_defaults(monkeypatch, tmp_path):
+    """Give every test a scoped ER_TARGET_ROOT covering its tmp dir + demo checkouts.
+
+    Individual tests override or delete the variable when they exercise the
+    refusal paths. On Windows (no bubblewrap/openat) the suite exercises the
+    explicit local_unsafe mode so worker round-trips still run; hardened
+    boundary tests remain Linux-CI-only.
+    """
+    from tests.demo_paths import demo_hardened_path, demo_target_path
+
+    roots = [tmp_path, Path(tempfile.gettempdir())]
+    extra = [
+        demo_target_path(),
+        demo_hardened_path(),
+        Path(__file__).resolve().parent.parent.parent / "external-validation" / "targets",
+        Path(__file__).resolve().parent / "fixtures" / "taint_corpus",
+    ]
+    for candidate in extra:
+        try:
+            if candidate.is_dir():
+                roots.append(candidate)
+        except OSError:
+            pass
+    monkeypatch.setenv("ER_TARGET_ROOT", os.pathsep.join(str(r) for r in roots))
+    if os.name != "posix":
+        # Windows dev runs have no bubblewrap: exercise the explicit
+        # local_unsafe mode so worker round-trips still run. The entropy engine
+        # is slow on Windows; give adapter calls a generous budget.
+        monkeypatch.setenv("ER_EXECUTION_MODE", "local_unsafe")
+        monkeypatch.setenv("ER_ADAPTER_TIMEOUT_SECONDS", "900")
 
 
 def pytest_runtest_setup(item: pytest.Item) -> None:

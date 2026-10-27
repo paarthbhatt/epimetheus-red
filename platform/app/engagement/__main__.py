@@ -11,6 +11,7 @@ import sys
 from pathlib import Path
 
 from app.engagement.orchestrator import retest_engagement, run_engagement
+from app.report.generator import CampaignNotPublishable
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -88,13 +89,22 @@ def main(argv: list[str] | None = None) -> int:
                 evidence[k] = v
             engagement_config = {"preflight": evidence}
 
-        res = run_engagement(
-            repo_path=args.repo,
-            client_name=args.client,
-            output_dir=args.output_dir,
-            path=args.db_path,
-            engagement_config=engagement_config,
-        )
+        try:
+            res = run_engagement(
+                repo_path=args.repo,
+                client_name=args.client,
+                output_dir=args.output_dir,
+                path=args.db_path,
+                engagement_config=engagement_config,
+            )
+        except CampaignNotPublishable as blocked:
+            # A blocked campaign must never end in an ENGAGEMENT COMPLETE line:
+            # fail loudly with the blocking reason instead.
+            print("PUBLICATION BLOCKED", file=sys.stderr)
+            print(f"Reason: {blocked.reason}", file=sys.stderr)
+            for detail in blocked.details:
+                print(f"  - {detail}", file=sys.stderr)
+            return 1
 
         if res.get("status") == "blocked_preflight":
             print("\nPRE-FLIGHT AUTHORIZATION FAILED", file=sys.stderr)

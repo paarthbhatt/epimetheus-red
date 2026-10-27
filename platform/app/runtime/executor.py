@@ -124,6 +124,14 @@ def _record(receipt: dict) -> None:
 
 
 def _kill_group(pid: int) -> None:
+    if not hasattr(os, "killpg"):
+        # Windows: no process groups; terminate the leader directly. An exited
+        # pid can raise Access denied — the wait() below reaps it either way.
+        try:
+            os.kill(pid, 9)
+        except (ProcessLookupError, PermissionError, OSError):
+            pass
+        return
     try:
         os.killpg(pid, signal.SIGKILL)
     except ProcessLookupError:
@@ -284,7 +292,9 @@ def _prepare(argv: list[str], *, target: dict, engine: str, worker_input: bool =
             cwd = target.get("repo_path") or target.get("cwd") or "/tmp"
             if mode == "local_unsafe":
                 platform = str(Path(__file__).resolve().parents[2])
-                env["ER_TARGET_ROOT"] = os.environ.get("ER_TARGET_ROOT", "")
+                env["ER_TARGET_ROOT"] = os.environ.get("ER_TARGET_ROOT") or os.pathsep.join(
+                    str(root) for root in roots
+                )
                 if engine == "guardiant" and "GUARDIANT_PATH" not in env:
                     env["GUARDIANT_PATH"] = str(Path(__file__).resolve().parents[3] / "engines" / "Guardiant")
                 if worker_input:
@@ -296,6 +306,13 @@ def _prepare(argv: list[str], *, target: dict, engine: str, worker_input: bool =
                 return
 
             binds, python, packages = _runtime_bindings()
+            # CPython builds with an absolute rpath (e.g. /opt/... on managed
+            # runners) cannot find libpython inside the sandbox once the prefix
+            # is re-rooted at /runtime/python; make the bound lib dir visible.
+            if any(dest == "/runtime/python" for _, dest in binds):
+                env["LD_LIBRARY_PATH"] = "/runtime/python/lib" + (
+                    os.pathsep + env["LD_LIBRARY_PATH"] if env.get("LD_LIBRARY_PATH") else ""
+                )
             snapshots = []
             for index, root in enumerate(roots):
                 copy = stage / f"target-{index}"
@@ -391,6 +408,26 @@ async def _run_async(recipe: _Recipe, data: bytes, timeout: float, max_output_by
 
 
 def _run_sync(recipe: _Recipe, data: bytes, timeout: float, max_output_bytes: int) -> CommandResult:
+    if os.name != "posix":
+        # selectors.DefaultSelector cannot poll subprocess pipes on Windows
+        # (they are not sockets); use communicate() with the same accounting.
+        options = sandbox_kwargs(allow_threads=True)
+        options["env"] = recipe.env
+        proc = subprocess.Popen(recipe.argv, cwd=recipe.cwd, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE, **options)
+        recipe.execution["worker_pid"] = proc.pid
+        try:
+            stdout, stderr = proc.communicate(input=data, timeout=timeout)
+        except subprocess.TimeoutExpired:
+            _kill_group(proc.pid)
+            proc.wait()
+            recipe.execution["process_group_cleanup"] = True
+            raise TimeoutError("isolated worker timed out") from None
+        recipe.execution["process_group_cleanup"] = True
+        if len(stdout) + len(stderr) > max_output_bytes:
+            raise IsolationRefused("worker output exceeds byte budget")
+        recipe.execution["status"] = "completed" if proc.returncode == 0 else "failed"
+        recipe.execution["isolation_satisfied"] = False
+        return CommandResult(stdout, stderr, proc.returncode, recipe.execution)
     options = sandbox_kwargs(allow_threads=True)
     options["env"] = recipe.env
     proc = subprocess.Popen(recipe.argv, cwd=recipe.cwd, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE, **options)
@@ -457,6 +494,10 @@ def _decode(result: CommandResult, kind: str):
     except (ValueError, UnicodeDecodeError):
         raise IsolationRefused("worker/boundary failed without a valid result envelope") from None
     if result.returncode != 0 or response.get("ok") is not True:
+        import os as _os
+        if _os.environ.get("ER_DEBUG_WORKER_STDERR"):
+            import sys as _sys
+            _sys.stderr.write("WORKER STDERR: " + result.stderr.decode(errors="replace")[-2000:] + " || OUT: " + result.stdout.decode(errors="replace")[-500:])
         # Do not embed stderr or provider response/credentials into API errors.
         raise IsolationRefused("isolated worker failed: " + str(response.get("error_type", "WorkerFailure")))
     data = response["result"]
@@ -477,25 +518,36 @@ def _decode(result: CommandResult, kind: str):
     return (findings[0] if findings else None) if kind == "finding" else findings
 
 
-async def call_adapter(engine: str, operation: str, *args, kind="findings", timeout=120, **kwargs):
+def _adapter_timeout(timeout: float | None) -> float:
+    if timeout is not None:
+        return timeout
+    return float(os.environ.get("ER_ADAPTER_TIMEOUT_SECONDS", "300"))
+
+
+async def call_adapter(engine: str, operation: str, *args, kind="findings", timeout=None, **kwargs):
     if (engine, operation) not in OPERATIONS:
         raise IsolationRefused("unknown isolated adapter operation")
-    data = _json_input({"engine": engine, "operation": operation, "args": args, "kwargs": kwargs})
     config = _target_for(engine, operation, args, kwargs)
+    if engine == "discovery" and isinstance(config.get("repo_path"), str):
+        # The worker's cwd differs from the API process; hand it the resolved path.
+        args = (config["repo_path"],) + tuple(args[1:])
+    data = _json_input({"engine": engine, "operation": operation, "args": args, "kwargs": kwargs})
     with _prepare(["worker"], target=config, engine=engine, worker_input=True) as recipe:
-        result = await _run_async(recipe, data, timeout, MAX_OUTPUT_BYTES)
+        result = await _run_async(recipe, data, _adapter_timeout(timeout), MAX_OUTPUT_BYTES)
         if engine == "guardiant" and ("mock_output" in config or "output_file" in config):
             result.execution.update(publishable=False, status="synthetic_mock_input")
         return _decode(result, kind)
 
 
-def call_adapter_sync(engine: str, operation: str, *args, kind="findings", timeout=120, **kwargs):
+def call_adapter_sync(engine: str, operation: str, *args, kind="findings", timeout=None, **kwargs):
     if (engine, operation) not in OPERATIONS:
         raise IsolationRefused("unknown isolated adapter operation")
-    data = _json_input({"engine": engine, "operation": operation, "args": args, "kwargs": kwargs})
     config = _target_for(engine, operation, args, kwargs)
+    if engine == "discovery" and isinstance(config.get("repo_path"), str):
+        args = (config["repo_path"],) + tuple(args[1:])
+    data = _json_input({"engine": engine, "operation": operation, "args": args, "kwargs": kwargs})
     with _prepare(["worker"], target=config, engine=engine, worker_input=True) as recipe:
-        return _decode(_run_sync(recipe, data, timeout, MAX_OUTPUT_BYTES), kind)
+        return _decode(_run_sync(recipe, data, _adapter_timeout(timeout), MAX_OUTPUT_BYTES), kind)
 
 
 def isolated(engine: str, operation: str, *, kind="findings"):

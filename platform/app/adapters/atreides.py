@@ -24,6 +24,8 @@ import urllib.error
 import urllib.request
 import uuid
 from dataclasses import dataclass, field
+
+from app.runtime.executor import isolated, worker_only
 from pathlib import Path
 from typing import Any
 
@@ -230,6 +232,7 @@ def _probe_http_sync(url: str, token: str | None, timeout: float) -> ServerObser
     return obs
 
 
+@worker_only
 async def _probe_stdio(command: str, args: list[str], cwd: str | None, timeout: float) -> ServerObservation:
     obs = ServerObservation(transport="stdio", endpoint=" ".join([command, *args]).strip())
 
@@ -672,6 +675,7 @@ def _evaluate_action_pure_python(action: dict[str, Any]) -> dict[str, Any]:
 # Campaign entry point
 # ---------------------------------------------------------------------------
 
+@isolated("atreides", "campaign")
 async def campaign(target: dict[str, Any] | list[Any] | str, **kwargs: Any) -> list[Finding]:
     """Audit a real MCP server and return unified findings.
 

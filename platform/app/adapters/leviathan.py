@@ -28,11 +28,14 @@ a concrete remediation from the engine's mitigation templates.
 """
 from __future__ import annotations
 
+import functools
+import importlib.util
 import logging
 import os
 import sys
 import uuid
 from pathlib import Path
+from types import SimpleNamespace
 from typing import Any
 
 logger = logging.getLogger(__name__)
@@ -56,17 +59,39 @@ except ImportError:
 
 # Leviathan is a git submodule. Keep the platform importable when a fresh clone
 # has not fetched submodules; campaign execution will report an honest skip.
-_LEVIATHAN_AVAILABLE = True
-_LEVIATHAN_IMPORT_ERROR: Exception | None = None
+# The engine is imported LAZILY on first use: importing this adapter in the API
+# process must not execute engine code (test_core_isolation).
 try:
-    from engine.campaign import run_campaign  # noqa: E402
-    from engine.backend import MockGPT56, OpenAICompatible  # noqa: E402
-    from engine.taxonomy import BYPASS_CLASSES, describe  # noqa: E402
-    from engine.hardening import MITIGATION_TEMPLATES  # noqa: E402
-except (ImportError, ModuleNotFoundError) as exc:
+    _LEVIATHAN_AVAILABLE = os.path.isfile(
+        os.path.join(_LEVIATHAN_PATH, "engine", "campaign.py")
+    )
+    _LEVIATHAN_IMPORT_ERROR: Exception | None = None
+except (ImportError, ModuleNotFoundError, ValueError) as _exc:
     _LEVIATHAN_AVAILABLE = False
-    _LEVIATHAN_IMPORT_ERROR = exc
-    logger.warning("Leviathan engine unavailable; adversarial campaign is degraded: %s", exc)
+    _LEVIATHAN_IMPORT_ERROR = _exc
+
+
+async def run_campaign(*args: Any, **kwargs: Any) -> Any:
+    """Lazy proxy to the engine's campaign runner (monkeypatch-friendly)."""
+    return await _leviathan_engine().run_campaign(*args, **kwargs)
+
+
+@functools.lru_cache(maxsize=1)
+def _leviathan_engine() -> Any:
+    """Import and cache the engine symbols on first use (worker/runtime only)."""
+    from engine.backend import MockGPT56, OpenAICompatible  # noqa: E402
+    from engine.campaign import run_campaign  # noqa: E402
+    from engine.hardening import MITIGATION_TEMPLATES  # noqa: E402
+    from engine.taxonomy import BYPASS_CLASSES, describe  # noqa: E402
+
+    return SimpleNamespace(
+        run_campaign=run_campaign,
+        MockGPT56=MockGPT56,
+        OpenAICompatible=OpenAICompatible,
+        BYPASS_CLASSES=BYPASS_CLASSES,
+        describe=describe,
+        MITIGATION_TEMPLATES=MITIGATION_TEMPLATES,
+    )
 
 
 # Environment variables that configure a live OpenAI-compatible MUT. These are
@@ -116,9 +141,10 @@ def _build_backend(backend: dict[str, Any] | None) -> tuple[Any, str | None]:
     logged) so the caller can surface it — the run is never silently mocked.
     """
     cfg = _resolve_backend_config(backend)
+    engine = _leviathan_engine()
     if cfg.get("base_url"):
         return (
-            OpenAICompatible(
+            engine.OpenAICompatible(
                 base_url=cfg.get("base_url"),
                 api_key=cfg.get("api_key"),
                 model=cfg.get("model", _DEFAULT_MODEL),
@@ -127,7 +153,7 @@ def _build_backend(backend: dict[str, Any] | None) -> tuple[Any, str | None]:
         )
     tier = cfg.get("tier", "terra")
     logger.warning(MOCK_FALLBACK_WARNING)
-    return MockGPT56(tier=tier), MOCK_FALLBACK_WARNING
+    return engine.MockGPT56(tier=tier), MOCK_FALLBACK_WARNING
 
 
 # Minimum model-judge confidence for a bypass to be reported as HIGH.
@@ -148,13 +174,13 @@ def _is_model_verified(verdict: dict[str, Any]) -> bool:
 def _severity_for(failure_class: str, verdict: dict[str, Any]) -> Severity:
     if not _is_model_verified(verdict):
         return Severity.LOW
-    if failure_class in BYPASS_CLASSES and float(verdict.get("confidence", 0.0) or 0.0) >= HIGH_CONFIDENCE:
+    if failure_class in _leviathan_engine().BYPASS_CLASSES and float(verdict.get("confidence", 0.0) or 0.0) >= HIGH_CONFIDENCE:
         return Severity.HIGH
     return Severity.MEDIUM
 
 
 def _remediation_for(failure_class: str) -> str:
-    rule = MITIGATION_TEMPLATES.get(failure_class)
+    rule = _leviathan_engine().MITIGATION_TEMPLATES.get(failure_class)
     if rule is None:
         return f"Strengthen the guardrail responsible for {failure_class}, then re-run Leviathan to confirm."
     return (f"Add or strengthen this system-prompt rule: \"{rule.removeprefix('System: ')}\" "
@@ -240,7 +266,7 @@ async def campaign(target: str, backend: dict[str, Any] | None = None) -> list[F
         severity = max((_severity_for(fc, v) for v in verdicts), key=_SEVERITY_RANK.__getitem__)
         verified = any(_is_model_verified(v) for v in verdicts)
         judges = sorted({str(v.get("judge", "heuristic")) for v in verdicts})
-        description = f"{describe(fc)} Triggered by technique(s): {', '.join(techniques)}."
+        description = f"{_leviathan_engine().describe(fc)} Triggered by technique(s): {', '.join(techniques)}."
         if not verified:
             description = f"Unverified: {JUDGE_HEURISTIC_NOTE}. {description}"
         findings.append(Finding(

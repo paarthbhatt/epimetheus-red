@@ -221,4 +221,6 @@ def test_discover_surface_non_mcp_manifest_keys_unchanged(tmp_path: Path):
 
     manifest = discover_surface(tmp_path)
 
-    assert set(manifest) == {"policies", "endpoints", "tools", "data", "permissions", "flow"}
+    # discover_surface crosses the isolated worker, which stamps an
+    # "execution" receipt next to the manifest keys.
+    assert set(manifest) == {"policies", "endpoints", "tools", "data", "permissions", "flow", "execution"}

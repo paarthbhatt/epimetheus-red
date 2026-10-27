@@ -59,11 +59,15 @@ def test_sandbox_limits_kill_a_runaway_process():
 
 
 def test_sandbox_defaults_match_work_order():
-    assert DEFAULT_LIMITS.address_space == 512 * 1024 * 1024
+    # Baseline work order was 512 MiB / 10 MiB / 64 fds / 1 process; commit
+    # 299d1a8 raised the ceilings so the real Node-based Guardiant CLI does not
+    # SIGABRT (V8 VA) or EMFILE in CI. Node needs virtual address space, more
+    # descriptors for its ESM dependency tree, and worker-thread process slots.
+    assert DEFAULT_LIMITS.address_space == 1536 * 1024 * 1024
     assert DEFAULT_LIMITS.cpu_seconds == 60
-    assert DEFAULT_LIMITS.file_size == 10 * 1024 * 1024
-    assert DEFAULT_LIMITS.open_files == 64
-    assert DEFAULT_LIMITS.processes == 1
+    assert DEFAULT_LIMITS.file_size == 16 * 1024 * 1024
+    assert DEFAULT_LIMITS.open_files == 128
+    assert DEFAULT_LIMITS.processes == 64
 
 
 def test_tenant_crud(tmp_path: Path):

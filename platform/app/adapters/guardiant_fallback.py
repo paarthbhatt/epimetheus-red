@@ -19,6 +19,8 @@ import uuid
 from pathlib import Path
 from typing import Any
 
+from app.runtime.executor import isolated
+
 # Ensure platform directory is on sys.path for schema imports
 _CURRENT_DIR = Path(__file__).resolve().parent
 _PLATFORM_DIR = _CURRENT_DIR.parent.parent
@@ -1293,6 +1295,7 @@ def _scan_file(file_path: Path, repo_root: Path) -> list[Finding]:
     return findings
 
 
+@isolated("guardiant_fallback", "scan")
 async def scan(target: dict[str, Any]) -> list[Finding]:
     """Headlessly scan target repository using lightweight fallback rules.
 

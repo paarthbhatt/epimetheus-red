@@ -269,6 +269,16 @@ class TestCorpusNegatives(unittest.TestCase):
 
     @classmethod
     def setUpClass(cls) -> None:
+        # setUpClass runs before per-test fixtures, so grant the corpus target
+        # roots explicitly (merging with any configured roots).
+        os.environ["ER_EXECUTION_MODE"] = os.environ.get("ER_EXECUTION_MODE", "local_unsafe")
+        corpus_roots = [
+            str(p)
+            for p in (TARGETS_DIR, FALLBACK_CORPUS_DIR, REPO_ROOT / "demo-target", REPO_ROOT / "demo-target-hardened")
+            if p.is_dir()
+        ]
+        existing = [r for r in os.environ.get("ER_TARGET_ROOT", "").split(os.pathsep) if r]
+        os.environ["ER_TARGET_ROOT"] = os.pathsep.join(existing + [r for r in corpus_roots if r not in existing])
         cls.negs = _load_corpus_negatives()
         assert len(cls.negs) >= 60, (
             f"corpus pool shrank: only {len(cls.negs)} usable negatives"

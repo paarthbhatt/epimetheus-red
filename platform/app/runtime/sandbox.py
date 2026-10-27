@@ -9,6 +9,8 @@ from __future__ import annotations
 import os
 import signal
 import subprocess
+import tempfile
+from pathlib import Path
 from dataclasses import dataclass
 from typing import Any
 
@@ -34,13 +36,31 @@ DEFAULT_LIMITS = ResourceLimits()
 
 def minimal_env() -> dict[str, str]:
     """Never copy os.environ: target subprocesses receive no server credentials."""
-    return {
+    env = {
         # Node is installed under /usr/local/bin in the supported runtime; keep
         # the path explicit rather than inheriting the server's full PATH.
         "PATH": "/usr/local/bin:/usr/bin:/bin", "HOME": "/tmp/er-home", "TMPDIR": "/tmp",
         "LANG": "C.UTF-8", "LC_ALL": "C.UTF-8", "PYTHONDONTWRITEBYTECODE": "1",
         "PYTHONNOUSERSITE": "1", "GUARDIANT_ENABLE_AI": "0",
     }
+    if os.name == "nt":
+        # Windows child processes (including CPython itself) fail to start
+        # without the system roots. Only machine-level paths are passed; no
+        # user credentials or server configuration are inherited.
+        for key in ("SystemRoot", "SystemDrive", "windir", "ComSpec", "PATHEXT", "TEMP", "TMP"):
+            if key in os.environ:
+                env[key] = os.environ[key]
+        env["PATH"] = os.environ.get("PATH", env["PATH"])
+        # Engines call Path.home(); give them a dedicated scratch profile
+        # instead of failing with "Could not determine home directory".
+        scratch = Path(tempfile.gettempdir()) / "er-home"
+        try:
+            scratch.mkdir(exist_ok=True)
+        except OSError:
+            scratch = Path(tempfile.gettempdir())
+        env["USERPROFILE"] = str(scratch)
+        env["HOME"] = str(scratch)
+    return env
 
 
 def engine_env(engine: str) -> dict[str, str]:
