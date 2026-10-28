@@ -7,8 +7,15 @@ from pathlib import Path
 from typing import Any
 
 try:
-    from app.graph.store import get_connection
-    from app.report.generator import ALL_ENGINES, ENGINE_ROLES, SEVERITY_ORDER, load_campaign_findings
+    from app.claims import customer_finding, retest_receipt, split_findings, tier_counts, tier_of, verification_receipt
+    from app.graph.store import load_campaign_snapshot
+    from app.report.generator import (
+        ALL_ENGINES,
+        ENGINE_ROLES,
+        SEVERITY_ORDER,
+        CampaignNotPublishable,
+        load_campaign_findings,
+    )
     from app.report.brand import (
         BASE_CSS,
         SEV_WEIGHT,
@@ -23,8 +30,15 @@ try:
     from app.report.html import redact_secrets
     from app.schema.models import Finding, FindingStatus, Severity
 except ImportError:
-    from graph.store import get_connection
-    from report.generator import ALL_ENGINES, ENGINE_ROLES, SEVERITY_ORDER, load_campaign_findings
+    from claims import customer_finding, retest_receipt, split_findings, tier_counts, tier_of, verification_receipt
+    from graph.store import load_campaign_snapshot
+    from report.generator import (
+        ALL_ENGINES,
+        ENGINE_ROLES,
+        SEVERITY_ORDER,
+        CampaignNotPublishable,
+        load_campaign_findings,
+    )
     from report.brand import (
         BASE_CSS,
         SEV_WEIGHT,
@@ -90,69 +104,29 @@ def _load_eval_matrix() -> list[dict[str, Any]]:
 
 
 def _accuracy_framing(findings: list[Finding], matrix: list[dict[str, Any]]) -> str:
-    """Honest accuracy framing: measured ranges from the known-truth suites
-    (never a single asserted number), plus the verification backend + model
-    actually used on this campaign's findings."""
-    # Backend / model recorded on this campaign's verification evidence
-    backend = model = None
-    for f in findings:
-        for ev in f.evidence:
-            if ev.kind == "llm_verification" and isinstance(ev.payload, dict):
-                backend = backend or ev.payload.get("backend")
-                model = model or ev.payload.get("model")
-        ver = f.context.get("verification") if isinstance(f.context, dict) else None
-        if isinstance(ver, dict):
-            backend = backend or ver.get("backend")
-            model = model or ver.get("model")
-    lines: list[str] = []
-    if backend:
-        model_str = f" (model <code>{esc(str(model))}</code>)" if model else ""
-        lines.append(
-            f"<p><strong>AI verification backend:</strong> <code>{esc(str(backend))}</code>{model_str}. "
-            "It annotates every finding; it never deletes one.</p>"
-        )
-    recalls = [float(m["recall"]) for m in matrix if isinstance(m.get("recall"), (int, float))]
-    precisions: list[float] = []
-    for m in matrix:
-        v = m.get("verify")
-        if isinstance(v, dict):
-            confirmed = v.get("confirmed") or 0
-            denom = confirmed + (v.get("needs_review") or 0) + (v.get("suspected_fp") or 0)
-            if denom:
-                precisions.append(confirmed / denom)
-    if recalls:
-        lines.append(
-            f"<p><strong>Measured detection:</strong> on known-truth suites with seeded, "
-            f"hand-verified bugs, detection recall ranged "
-            f"<span class=\"num\">{min(recalls) * 100:.0f}%&ndash;{max(recalls) * 100:.0f}%</span> "
-            f"across {len(recalls)} evaluated targets."
-        )
-        if precisions:
-            lines.append(
-                f" Verification precision (confirmed share of verified findings) ranged "
-                f"<span class=\"num\">{min(precisions) * 100:.0f}%&ndash;{max(precisions) * 100:.0f}%</span>. "
-                "These are measurements on fixed ground-truth sets, not guarantees for your stack.</p>"
-            )
-        else:
-            lines.append("</p>")
-    else:
-        lines.append(
-            "<p><strong>Measured accuracy:</strong> our verification layer is scored against "
-            "known-truth suites; published ranges replace single-number claims.</p>"
-        )
-    lines.append(
-        "<p><strong>Policy: no finding ships unverified.</strong> Every finding on a client "
-        "report has passed through the AI verification layer and carries a recorded status "
-        "(confirmed / needs review / suspected false positive). Suspected false positives are "
-        "reported separately and never shipped as findings.</p>"
+    """Current receipt provenance is not a ground-truth precision measurement."""
+    models = sorted({str(receipt.payload["model"]) for finding in findings
+                     if (receipt := verification_receipt(finding)) is not None})
+    backend = ("<p><strong>AI verification backend:</strong> <code>hcnsec</code>; "
+               f"recorded model(s): {esc(', '.join(models))}.</p>") if models else ""
+    return backend + (
+        "<p><strong>Accuracy is not inferred from confirmation counts.</strong> "
+        "No validated known-truth accuracy numbers are available in this artifact. "
+        "A completed code review is not runtime proof or an accuracy guarantee.</p>"
+        "<p><strong>Policy: nothing unverified is counted.</strong> Customer figures "
+        "contain only target-bound completed HCNSEC verification plus cited source "
+        "or genuine runtime evidence. Static candidates, caller traces and simulated "
+        "or degraded execution are excluded. Only a completed hashed same-target "
+        "retest can establish a fix; scanner absence cannot.</p>"
     )
-    return "\n      ".join(lines)
 
 
 def build_trust_center(
     campaign_id: str,
     *,
     path: str | Path | None = None,
+    campaign_summary: dict[str, Any] | None = None,
+    require_attestation: bool = False,
 ) -> str:
     """Build a public-safe Trust Center HTML page for a campaign.
 
@@ -163,9 +137,27 @@ def build_trust_center(
     - Last-assessed date
     - No raw secrets/PII, no internal file paths
     """
-    metadata, raw_findings = load_campaign_findings(campaign_id, path=path)
+    snapshot = load_campaign_snapshot(campaign_id, path=path)
+    metadata, raw_findings = snapshot["metadata"], snapshot["findings"]
+    assessment = snapshot["assessment"]
+    if not assessment["publishable"]:
+        raise CampaignNotPublishable(
+            "campaign is not publishable (degraded or incomplete run)",
+            assessment["degraded_reasons"],
+            campaign_id=campaign_id,
+        )
+    summary = {**(snapshot["summary"] or {}), **assessment}
+
+    # Only verified findings count on a public proof page. Unverified static
+    # candidates and control-posture metrics are excluded from every figure.
+    buckets = split_findings(raw_findings)
+    candidates = sorted(
+        buckets["candidates"],
+        key=lambda f: (SEVERITY_ORDER.get(f.severity, 99), f.finding_id),
+    )
+    tiers = tier_counts(raw_findings)
     findings = sorted(
-        raw_findings,
+        [customer_finding(f) for f in buckets["shipped"]],
         key=lambda f: (SEVERITY_ORDER.get(f.severity, 99), f.finding_id),
     )
 
@@ -176,8 +168,9 @@ def build_trust_center(
         by_severity[sev] = by_severity.get(sev, 0) + 1
 
     # Posture score
-    posture_score = _compute_posture(by_severity)
-    band = _posture_band(posture_score)
+    posture_score = assessment["posture_score"]
+    score_label = str(posture_score) if posture_score is not None else "Unknown / not measured"
+    band = _posture_band(posture_score) if posture_score is not None else "Unknown / not measured"
 
     # Engines exercised
     engines_fired: set[str] = set()
@@ -185,27 +178,19 @@ def build_trust_center(
         eng = f.engine.value if hasattr(f.engine, "value") else str(f.engine).lower()
         engines_fired.add(eng)
 
-    # Fixes verified (status == fixed)
-    n_fixed = sum(1 for f in findings if f.status == FindingStatus.FIXED)
     n_total = len(findings)
-
-    # Attack -> Fix -> Verified count: findings that are fixed AND have a verified hardening_delta
-    verified_fix_count = 0
-    for f in findings:
-        if f.status != FindingStatus.FIXED:
-            continue
-        for ev in f.evidence:
-            if ev.kind == "hardening_delta" and ev.verified:
-                verified_fix_count += 1
-                break
+    verified_fix_count = sum(retest_receipt(f, "fixed") is not None for f in findings)
+    n_fixed = verified_fix_count
 
     # Last-assessed date
     last_assessed = metadata.get("date")
     if not last_assessed and findings:
         latest = max(f.last_seen for f in findings)
         last_assessed = latest.strftime("%Y-%m-%d")
+    if not last_assessed and raw_findings:
+        last_assessed = max(f.last_seen for f in raw_findings).strftime("%Y-%m-%d")
     if not last_assessed:
-        last_assessed = datetime.now(timezone.utc).strftime("%Y-%m-%d")
+        last_assessed = "Not recorded"
 
     client_name = metadata.get("client")
     n_exercised = sum(1 for e in ALL_ENGINES if e in engines_fired)
@@ -217,7 +202,7 @@ def build_trust_center(
         role = ENGINE_ROLES.get(eng_name, "")
         eng_count = sum(1 for f in findings if (f.engine.value if hasattr(f.engine, "value") else str(f.engine)) == eng_name)
         exercised = eng_name in engines_fired
-        status_str = f"{eng_count} finding{'s' if eng_count != 1 else ''}" if exercised else "not exercised"
+        status_str = f"{eng_count} finding{'s' if eng_count != 1 else ''}" if exercised else "no customer-eligible findings; execution not inferred"
         engine_tiles.append(
             f'<div class="engine{" on" if exercised else ""}">'
             f'<div class="engine-name">{esc(eng_name.title())}</div>'
@@ -241,7 +226,7 @@ def build_trust_center(
         )
     sev_table = "\n".join(sev_rows)
 
-    gauge = "".join(f'<span class="{"on" if i * 5 < posture_score else ""}"></span>' for i in range(20))
+    gauge = "".join(f'<span class="{"on" if i * 5 < posture_score else ""}"></span>' for i in range(20)) if posture_score is not None else ""
     subject = esc(client_name) if client_name else "AI Security Posture"
     title_subject = f"{client_name} - " if client_name else ""
     stamp = (
@@ -252,6 +237,9 @@ def build_trust_center(
     weights = ", ".join(f"{k} {v}" for k, v in SEV_WEIGHT.items() if v)
     eval_matrix = _load_eval_matrix()
     methodology_html = _accuracy_framing(findings, eval_matrix)
+    n_dynamic = int(tiers.get("dynamically_verified", 0))
+    n_code_review = int(tiers.get("code_review_confirmed", 0))
+    n_candidates = int(tiers.get("candidate", 0))
     engines_line = ", ".join(f"{e} ({ENGINE_ROLES.get(e, 'custom engine')})" for e in ALL_ENGINES)
     loop_steps = "".join(
         f'<li><span class="step-n">{i:02d}</span>{name}</li>'
@@ -266,7 +254,7 @@ def build_trust_center(
   <meta name="color-scheme" content="dark light">
   <meta name="robots" content="noindex">
   <meta property="og:title" content="Trust Center - {subject}">
-  <meta property="og:description" content="Posture score {posture_score}/100 ({esc(band)}). {verified_fix_count} fixes verified. Last assessed {esc(last_assessed)}.">
+  <meta property="og:description" content="Posture {score_label} ({esc(band)}). {verified_fix_count} fixes verified. Last assessed {esc(last_assessed)}.">
   <title>Trust Center - {esc(title_subject)}{esc(campaign_id)}</title>
   <style>{BASE_CSS}
     .trust-container {{ max-width: 1040px; margin: 0 auto; padding: 0 32px 64px; }}
@@ -374,7 +362,7 @@ def build_trust_center(
       </div>
       <div class="posture-score">
         <div class="eyebrow">Posture score</div>
-        <div class="score num">{posture_score}<small>/ 100</small></div>
+        <div class="score num">{score_label}<small>/ 100</small></div>
         <div class="band">{esc(band)}</div>
         <div class="gauge" aria-hidden="true">{gauge}</div>
         <div class="label">Posture Score (0&ndash;100)</div>
@@ -386,7 +374,7 @@ def build_trust_center(
       <div class="stat-card"><div class="stat-value num">{n_fixed}</div><div class="stat-label">Fixes Applied</div></div>
       <div class="stat-card"><div class="stat-value num">{verified_fix_count}</div><div class="stat-label">Fixes Verified</div></div>
       <div class="stat-card"><div class="stat-value num">{n_reproduced}</div><div class="stat-label">Still Reproducible</div></div>
-      <div class="stat-card"><div class="stat-value num">{n_exercised}</div><div class="stat-label">Engines Exercised (of {len(ALL_ENGINES)})</div></div>
+      <div class="stat-card"><div class="stat-value num">{n_exercised}</div><div class="stat-label">Engines With Eligible Findings (of {len(ALL_ENGINES)})</div></div>
     </div>
 
     <section class="section">
@@ -419,8 +407,9 @@ def build_trust_center(
 
     <section class="section method">
       <div class="section-head"><span class="section-index">04</span><h2>Method &amp; methodology</h2></div>
-      <p>Posture score is 100 minus a weighted count of findings recorded in this campaign ({esc(weights)}), floored at 0.</p>
-      <p><strong>Engines used:</strong> {esc(engines_line)}.</p>
+      <p>Posture score is 100 minus active customer-eligible findings; only completed same-target fixed receipts clear risk ({esc(weights)}), floored at 0.</p>
+      <p><strong>Platform engine catalog (not an execution claim):</strong> {esc(engines_line)}.</p>
+      <p><strong>Evidence tiers:</strong> {n_dynamic} dynamically verified / {n_code_review} confirmed by code review / {n_candidates} unverified candidates excluded from these figures.</p>
       {methodology_html}
       <p>Every figure on this page is computed from recorded campaign data. Finding details, internal paths and credentials are withheld from this public page; the full evidence lives in the private assessment report.</p>
     </section>

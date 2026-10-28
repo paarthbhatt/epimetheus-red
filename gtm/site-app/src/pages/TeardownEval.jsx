@@ -40,7 +40,7 @@ export default function TeardownEval() {
             <h1 id="page-title">{article.title}</h1>
             <dl className="article-meta">
               <div>
-                <dt className="mono">Date</dt>
+                <dt className="mono">Historical date</dt>
                 <dd className="mono">2026-10-18</dd>
               </div>
               <div>
@@ -52,10 +52,11 @@ export default function TeardownEval() {
                 <dd className="mono">damn-vulnerable-MCP-server · vulnerable-node</dd>
               </div>
               <div>
-                <dt className="mono">Locate recall</dt>
+                <dt className="mono">Historical seed locations — not runtime proof</dt>
                 <dd className="mono">15/15 seeded</dd>
               </div>
             </dl>
+            <p className="fine article-note">Historical diagnostic, not a publishable customer assessment. The verification budget was incomplete; no production precision, recall or zero-FP claim is established.</p>
           </div>
         </header>
         <div className="wrap article-grid">
@@ -74,7 +75,7 @@ export default function TeardownEval() {
           <div className="prose" dangerouslySetInnerHTML={{ __html: article.html }} />
         </div>
       </article>
-      <CtaBand title="Want this run against your stack, by us, first?" />
+      <CtaBand title="Agree a current, evidence-bound assessment scope." />
     </Layout>
   );
 }

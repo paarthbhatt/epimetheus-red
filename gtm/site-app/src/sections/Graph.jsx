@@ -26,11 +26,11 @@ export default function Graph({ motionOn, still }) {
             <p className="label">
               <span className="label-n">05</span> The moat
             </p>
-            <h2 id="graph-title">Not six alert lists. One evidence graph.</h2>
+            <h2 id="graph-title">A graph is context. Execution evidence is proof.</h2>
             <p className="lede">
-              Findings from every engine land on the same typed graph of your system. A prompt injection is linked to
-              the policy it overrides, the tool it reaches and the data behind it. Every edge is backed by execution
-              evidence.
+              The unified model can retain discovered, declared and observed relationships. This historical
+              SupportBot diagram is illustrative: graph connectivity does not establish that a real model
+              executed an exploit or called the refund tool.
             </p>
             <ol className="path-list mono" aria-label="Attack path on the SupportBot reference target">
               <li className={hop >= 0 ? 'on' : ''}>
@@ -55,9 +55,9 @@ export default function Graph({ motionOn, still }) {
               Walk the attack path
             </a>
           </div>
-          {still && <p className="graph-note fine">Graph from the SupportBot reference target manifest.</p>}
+          {still && <p className="graph-note fine">Historical stub-demo manifest, not an executed exploit-chain attestation.</p>}
         </div>
-        {!still && <p className="graph-source mono">SupportBot reference target / platform graph manifest</p>}
+        {!still && <p className="graph-source mono">Historical SupportBot stub demo / illustrative manifest</p>}
       </section>
     </div>
   );

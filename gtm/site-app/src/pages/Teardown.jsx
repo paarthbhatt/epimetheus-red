@@ -3,7 +3,7 @@ import Layout from '../site/Layout.jsx';
 import CtaBand from '../site/CtaBand.jsx';
 import { TEARDOWN } from '../content.js';
 import { href } from '../site/links.js';
-import Icon from '../site/Icon.jsx';
+
 // Rendered at build time from the repo doc itself (see markdownArticle in vite.config.js).
 import article from '../content/demo-teardown.md?article';
 
@@ -43,9 +43,9 @@ export default function Teardown() {
             <h1 id="page-title" dangerouslySetInnerHTML={{ __html: article.title }} />
             <dl className="article-meta">
               <div>
-                <dt className="mono">Severity</dt>
+                <dt className="mono">Material</dt>
                 <dd>
-                  <span className="sev sev-critical mono">{t.severity}</span>
+                  <span className="sev sev-info mono">{t.severity}</span>
                 </dd>
               </div>
               <div>
@@ -59,12 +59,13 @@ export default function Teardown() {
               <div>
                 <dt className="mono">Status</dt>
                 <dd className="mono">
-                  <Icon name="check" size={14} /> {t.status}
+                  {t.status}
                 </dd>
               </div>
             </dl>
             <p className="fine article-note">
-              Target: {t.target}. It was built to be vulnerable; the pattern it demonstrates is not.
+              Historical demonstration, not a customer assessment or current verified-fix proof. Target: {t.target}.
+              Direct HTTP notes do not prove a real model called a tool; legacy report and Trust Center metrics are withheld.
             </p>
           </div>
         </header>
@@ -84,7 +85,7 @@ export default function Teardown() {
           <div className="prose" dangerouslySetInnerHTML={{ __html: article.html }} />
         </div>
       </article>
-      <CtaBand title="Want this done to your app, by us, first?" />
+      <CtaBand title="Agree a current, evidence-bound assessment scope." />
     </Layout>
   );
 }

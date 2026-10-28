@@ -1,7 +1,7 @@
 import Reveal from './Reveal.jsx';
 import { TEARDOWN } from '../content.js';
 import { href } from '../site/links.js';
-import Icon from '../site/Icon.jsx';
+
 
 // Research card, styled like a disclosure record. The target is ours and says so.
 export function TeardownCard({ headingLevel: H = 'h3' }) {
@@ -10,9 +10,9 @@ export function TeardownCard({ headingLevel: H = 'h3' }) {
     <article className="disclosure chamfer">
       <header className="disclosure-top mono">
         <span className="disclosure-id">{t.id}</span>
-        <span className="sev sev-critical">{t.severity}</span>
+        <span className="sev sev-info">{t.severity}</span>
         <span className="disclosure-status">
-          <Icon name="check" size={14} /> {t.status}
+          {t.status}
         </span>
       </header>
       <H className="disclosure-title">
@@ -55,11 +55,11 @@ export default function ResearchTeaser() {
               <span className="label-n">06</span> Research
             </Reveal>
             <Reveal as="h2" i={1} id="research-title">
-              We publish the attack, the fix and the retest.
+              Historical research, with its evidence limits.
             </Reveal>
             <Reveal as="p" i={2} className="lede">
-              A teardown is only useful if you can check it. Each one ships the payload, the leaked output, the graph
-              path, the diff that closed it and the replay that proved it closed.
+              Preserve the historical record without turning a stub demo or incomplete benchmark into customer
+              assurance. These articles state what was measured, what was not proven and why current publication is blocked.
             </Reveal>
             <Reveal i={3} className="cta-row">
               <a className="textlink" href={href('research/')}>

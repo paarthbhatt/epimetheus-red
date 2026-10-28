@@ -3,11 +3,11 @@
 // duplicate h1, images without alt, or horizontal overflow. Screenshots go to .verify/.
 // 3D: pages in ACCENTED must end on a live stage (webgpu, or webgl2 under --webgl) with
 // a canvas mounted; under --reduced every page must render with no canvas at all.
-// Usage: npm run verify [-- --webgl] [-- --reduced] [-- --mobile] [-- --page=home]
+// Usage: npm run verify [-- --dist] [-- --webgl] [-- --reduced] [-- --mobile] [-- --page=home]
 // Needs a local Chromium; set CHROME_PATH if it is not /usr/bin/chromium.
 import { preview } from 'vite';
 import puppeteer from 'puppeteer-core';
-import { mkdirSync } from 'node:fs';
+import { mkdirSync, writeFileSync } from 'node:fs';
 
 const PAGES = {
   home: '',
@@ -15,6 +15,8 @@ const PAGES = {
   how: 'how-it-works/',
   research: 'research/',
   teardown: 'research/supportbot-teardown/',
+  teardownEval: 'research/guardiant-ai-mode-eval/',
+  sample: 'sample-report.html',
   assessment: 'assessment/',
   about: 'about/',
 };
@@ -27,7 +29,8 @@ const MOBILE_ACCENTED = new Set(['home', 'assessment']);
 const argv = process.argv.slice(2);
 const args = new Set(argv);
 const only = argv.find((a) => a.startsWith('--page='))?.slice(7);
-const tag = [args.has('--webgl') && 'webgl', args.has('--reduced') && 'reduced', args.has('--mobile') && 'mobile']
+if (only && !Object.hasOwn(PAGES, only)) throw new Error(`Unknown page: ${only}`);
+const tag = [args.has('--dist') && 'dist', args.has('--webgl') && 'webgl', args.has('--reduced') && 'reduced', args.has('--mobile') && 'mobile']
   .filter(Boolean)
   .join('-') || 'default';
 const out = `.verify/${tag}`;
@@ -35,7 +38,7 @@ mkdirSync(out, { recursive: true });
 
 const port = 4179;
 const origin = `http://localhost:${port}/`;
-const server = await preview({ preview: { port, strictPort: true }, build: { outDir: '../site' } });
+const server = await preview({ preview: { port, strictPort: true }, build: { outDir: args.has('--dist') ? 'dist' : '../site' } });
 
 const browser = await puppeteer.launch({
   executablePath: process.env.CHROME_PATH || '/usr/bin/chromium',
@@ -45,6 +48,7 @@ const browser = await puppeteer.launch({
 const mobile = args.has('--mobile');
 const failures = [];
 const links = new Set();
+const observed = [];
 
 for (const [name, path] of Object.entries(PAGES)) {
   if (only && only !== name) continue;
@@ -83,12 +87,30 @@ for (const [name, path] of Object.entries(PAGES)) {
     overflow: document.documentElement.scrollWidth - innerWidth,
     links: [...document.querySelectorAll('a[href]')].map((a) => a.href),
     title: document.title,
+    bodyText: document.body.innerText,
+    articleHeader: document.querySelector('.article-head')?.innerText || '',
+    trustScores: document.querySelectorAll('.frame-trust .trust-score').length,
   }));
   console.log(`[${tag}] ${name}: lcp=${Math.round(facts.lcp)}ms stage=${facts.stage} h1=${facts.h1}`);
   if (facts.h1 !== 1) errors.push(`expected exactly one h1, found ${facts.h1}`);
   if (facts.noAlt.length) errors.push(`images without alt: ${facts.noAlt.join(', ')}`);
   if (facts.overflow > 1) errors.push(`horizontal overflow of ${facts.overflow}px`);
   facts.links.filter((l) => l.startsWith(origin)).forEach((l) => links.add(l.split('#')[0]));
+
+  // claims-policy: check rendered content, not just unused constants or metadata.
+  const policy = {
+    realLLM: /real LLM adjudication/i.test(facts.bodyText),
+    sameTarget: /same.target reproduction/i.test(facts.bodyText),
+    codeReviewLabel: /code.review.*not runtime.proven/is.test(facts.bodyText),
+    failClosed: /degraded.*incomplete/is.test(facts.bodyText),
+    allSurfaces: ['reports', 'Trust Centers', 'exports', 'clean-posture', 'verified-fix badges'].every((s) => facts.bodyText.includes(s)),
+    noLegacySlogans: !/five engines working|six layers attacked at once|zero hallucinated confirms|reproduces every time|continuously attacks your AI application and verifies/i.test(facts.bodyText),
+    noPublicTrustScore: facts.trustScores === 0,
+    historicalArticle: !['teardown', 'teardownEval'].includes(name) || /historical/i.test(facts.articleHeader),
+    sampleRefused: name !== 'sample' || (/Legacy sample withheld/.test(facts.bodyText) && /PUBLICATION BLOCKED/.test(facts.bodyText) && !/POSTURE SCORE|dbce413db914|ev-retest-6f9dec85dbbc/i.test(facts.bodyText)),
+  };
+  for (const [rule, passed] of Object.entries(policy)) if (!passed) errors.push(`claims-policy failed: ${rule}`);
+  console.log(`[${tag}] ${name}: claims-policy=${Object.values(policy).every(Boolean) ? 'pass' : 'FAIL'}`);
 
   const total = await page.evaluate(() => document.documentElement.scrollHeight - innerHeight);
   const stops = name === 'home' ? Number(process.env.STOPS || 18) : Math.min(10, Math.max(3, Math.ceil(total / 900)));
@@ -124,6 +146,7 @@ for (const [name, path] of Object.entries(PAGES)) {
     if (!['poster', 'static', '-'].includes(end.stage)) errors.push(`reduced motion stage should be static, got ${end.stage}`);
   }
 
+  observed.push({ name, path, title: facts.title, h1: facts.h1, initialOverflow: facts.overflow, lateOverflow: late, stage: end.stage, canvases: end.canvases, policy, errors });
   if (errors.length) failures.push(`${name}:\n    ${errors.join('\n    ')}`);
   await page.close();
 }
@@ -134,6 +157,10 @@ for (const l of links) {
   if (!res.ok) failures.push(`broken link: ${l} -> ${res.status}`);
 }
 console.log(`[${tag}] checked ${links.size} internal links`);
+
+const expectedPages = only ? 1 : Object.keys(PAGES).length;
+if (observed.length !== expectedPages) failures.push(`expected ${expectedPages} pages, checked ${observed.length}`);
+writeFileSync(`${out}/claims-verification.json`, JSON.stringify({ tag, expectedPages, checkedPages: observed.length, linksChecked: links.size, passed: failures.length === 0, pages: observed, failures }, null, 2) + '\n');
 
 await browser.close();
 await server.close();

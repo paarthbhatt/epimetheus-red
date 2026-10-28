@@ -39,6 +39,19 @@ def _finding():
 def test_h4_calls_router_and_converts_playbook_output_to_candidate(monkeypatch, tmp_path: Path):
     calls: list[object] = []
 
+    # Keep this fixture-only Hunter test offline even when the operator has
+    # Omnirush configured locally. Verification behavior has its own tests.
+    from app.verify.llm_verifier import Verdict
+
+    class _OfflineBackend:
+        name = "offline-test"
+        model = "offline-test"
+
+        def verify(self, prompt: str) -> Verdict:
+            return Verdict("true_positive", 0.95, "fixture verdict", "high")
+
+    monkeypatch.setattr("app.hunter.verify_bridge.OmnirushBackend", _OfflineBackend)
+
     async def fake_probe(targets, policy):
         return [{"url": targets[0], "status": 200}]
 

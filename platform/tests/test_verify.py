@@ -562,9 +562,10 @@ class TestEvidencePersistence:
         init_db(db_path)
 
         f = make_finding("f-ev-1")
+        backend = FakeBackend([V("false_positive", 0.9, "test fixture", "none")])
         out = verify_findings(
             [f],
-            FakeBackend([V("false_positive", 0.9, "test fixture", "none")]),
+            backend,
             store_path=db_path,
         )
 
@@ -585,7 +586,7 @@ class TestEvidencePersistence:
             ).encode()
         ).hexdigest()
         assert ev.hash == expected_hash
-        # payload = verdict + backend + model
+        # The receipt binds adjudication to the candidate, prompt and target.
         assert ev.payload == {
             "verdict": "false_positive",
             "confidence": 0.9,
@@ -600,6 +601,7 @@ class TestEvidencePersistence:
             "verified_at": ev.payload["verified_at"],
             "target_identity": None,
         }
+        assert out[0].context["verification"]["evidence_id"] == ev.evidence_id
         assert ev.verified is True
         # Spec-required keys, exact values; extra provenance keys (model) allowed.
         assert out[0].context["verification"]["status"] == "suspected_fp"
@@ -651,22 +653,38 @@ def entropy_only_runner(monkeypatch, tmp_path):
 
 
 class TestRunnerVerifyStage:
-    def test_verify_flag_defaults_off(self):
+    def test_verification_is_on_by_default(self):
+        """Verification is part of a campaign, not an opt-in extra."""
         sig = inspect.signature(run_campaign)
         assert "verify" in sig.parameters
-        assert sig.parameters["verify"].default is False
+        assert sig.parameters["verify"].default is True
 
-    def test_default_campaign_has_no_verification(self, entropy_only_runner):
-        """Default behavior must be byte-for-byte unchanged: no verify stage,
-        no verification annotations on findings."""
+    def test_campaign_without_backend_is_degraded_and_unpublishable(
+        self, entropy_only_runner, monkeypatch
+    ):
+        """No backend => the run still completes, but it is loudly degraded and
+        may never be published as a client report."""
+        monkeypatch.delenv("HCNSEC_BASE_URL", raising=False)
+        monkeypatch.delenv("HCNSEC_API_KEY", raising=False)
         summary = asyncio.run(run_campaign(dict(ENTROPY_ONLY_TARGET)))
         assert summary["findings"] > 0
-        assert "verify" not in summary
+        assert summary["verify"].get("skipped")
+        assert summary["publishable"] is False
+        assert summary["degraded"] is True
+        assert any("verification" in reason for reason in summary["degraded_reasons"])
         stored = list_findings(path=entropy_only_runner)
         assert stored
         assert all("verification" not in (f.context or {}) for f in stored)
         assert all(
             ev.kind != "llm_verification" for f in stored for ev in f.evidence
+        )
+        # Unverified findings are candidates; they are never shipped as findings.
+        assert all(
+            (f.context or {}).get("claim_tier") in {"candidate", "posture"}
+            for f in stored
+        )
+        assert all(
+            (f.context or {}).get("claim_tier") != "code_review_confirmed" for f in stored
         )
 
     def test_verify_stage_annotates_and_persists(self, entropy_only_runner):

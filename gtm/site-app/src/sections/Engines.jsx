@@ -23,9 +23,9 @@ export default function Engines({ motionOn }) {
         <div className="wrap engines-grid">
           <div>
             <p className="label">
-              <span className="label-n">03</span> Six engines, one campaign
+              <span className="label-n">03</span> Six available integrations
             </p>
-            <h2 id="engines-title">Six layers attacked at once. One finding schema.</h2>
+            <h2 id="engines-title">Target-specific execution. One finding schema.</h2>
             <ol className="engine-list">
               {ENGINES.map((e, i) => (
                 <li key={e.name} className={`engine${active === i ? ' is-active' : ''}`} aria-current={active === i ? 'true' : undefined}>

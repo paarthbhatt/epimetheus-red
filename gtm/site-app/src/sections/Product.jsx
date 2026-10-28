@@ -13,12 +13,12 @@ export default function Product() {
                 <span className="label-n">07</span> The product
               </Reveal>
               <Reveal as="h2" i={1} id="product-title">
-                What your team actually gets.
+                Evidence before deliverables.
               </Reveal>
             </div>
             <Reveal as="p" i={2} className="lede">
-              An operator console, a client report with reproduction and fix guidance, and a public-safe Trust Center
-              page. Below is the console on our reference run, not a mock with made-up numbers.
+              A local operator console and publication-gated report/Trust Center paths. Degraded or incompletely
+              verified runs cannot expose customer output. The historical demo below is diagnostic context, not an eligible report.
             </Reveal>
           </div>
           <Reveal i={1}>
@@ -29,7 +29,7 @@ export default function Product() {
               Report and Trust Center
             </a>
             <a className="textlink" href={href('sample-report.html')}>
-              Read a sample report
+              Why the legacy sample is withheld
             </a>
           </Reveal>
         </div>

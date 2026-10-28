@@ -10,7 +10,7 @@ export default function Footer({ meta }) {
             <img src={href('brand/emblem.png')} alt="" width="18" height="24" />
             <span>EPIMETHEUS RED</span>
           </a>
-          <p className="faint">Continuously attacks your AI application and verifies your fixes actually work.</p>
+          <p className="faint">Scoped security testing. Evidence before confirmed findings and verified fixes.</p>
           <a className="btn btn-small" href={CONTACT}>
             {CTA_LABEL}
           </a>
@@ -26,14 +26,18 @@ export default function Footer({ meta }) {
               </li>
             ))}
             <li>
-              <a href={href('sample-report.html')}>Sample report</a>
+              <a href={href('sample-report.html')}>Legacy sample withheld</a>
             </li>
           </ul>
         </nav>
         <div className="footer-fine">
           <p className="faint">
-            Every number on this site comes from our own reference-target runs and repository. No customer logos, no
-            invented metrics.
+            A customer confirmed vulnerability requires real LLM adjudication and same-target reproduction.
+            Code-review confirmed evidence is separately not runtime-proven.
+          </p>
+          <p className="faint">
+            Historical research is labelled, not a production accuracy claim. Degraded or incompletely verified
+            runs cannot publish reports, Trust Centers, exports, clean-posture claims or verified-fix badges.
           </p>
           <p className="faint mono">cto@parthbhatt.tech</p>
           {meta && <p className="faint mono">{meta}</p>}

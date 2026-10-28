@@ -109,10 +109,10 @@ def test_graph_endpoints(monkeypatch, tmp_path):
     db_path = tmp_path / "graph_api_test.db"
     init_db(db_path)
 
-    for node in [
-        _node("node-comp", "component", "web-app"),
-        _node("node-ep", "endpoint", "/api/login"),
-    ]:
+    campaign_id = "camp-graph-api"
+    component = _node("node-comp", "component", "web-app")
+    component.attributes["campaign_id"] = campaign_id
+    for node in [component, _node("node-ep", "endpoint", "/api/login")]:
         upsert_node(node, path=db_path)
     upsert_edge("node-comp", "node-ep", "serves", path=db_path)
     finding = Finding(
@@ -121,10 +121,15 @@ def test_graph_endpoints(monkeypatch, tmp_path):
         severity=Severity.MEDIUM,
         title="Broken access control",
         description="Endpoint reachable without auth.",
+        context={"campaign_id": campaign_id},
     )
+    from tests.test_claims_fixtures import complete_fixture, seed_run
+
+    complete_fixture(finding, tmp_path / "verified-target")
     upsert_finding(finding, path=db_path)
     link_finding_to_node(finding.finding_id, "node-comp", path=db_path)
     link_finding_to_node(finding.finding_id, "node-ep", path=db_path)
+    seed_run(db_path, campaign_id, [finding])
 
     monkeypatch.setattr("app.main._DB_PATH", db_path)
     monkeypatch.setattr("app.graph.store._DB_PATH", db_path)

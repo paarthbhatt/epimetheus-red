@@ -16,6 +16,24 @@ from app.graph.store import init_db
 from tests.demo_paths import demo_target_path as resolve_demo_target
 
 
+@pytest.fixture(autouse=True)
+def _offline_verifier(monkeypatch):
+    """Verification is mandatory; give the engagement loop an offline backend."""
+    from app.verify.llm_verifier import Verdict
+
+    class _Confirmed:
+        name = "offline-test"
+        model = "offline-test"
+
+        def verify(self, prompt: str) -> Verdict:
+            return Verdict("true_positive", 0.95, "offline deterministic verdict", "high")
+
+    monkeypatch.setattr(
+        "app.engagement.orchestrator.resolve_verify_backend", lambda: _Confirmed()
+    )
+    yield
+
+
 # ── Unit: PreflightGate ──────────────────────────────────────────────────────
 
 def _all_met_config() -> dict:
@@ -88,35 +106,33 @@ def test_run_engagement_blocked_preflight(demo_target_path: str, tmp_path: Path)
 
 
 def test_run_engagement_all_gates_met_proceeds(demo_target_path: str, tmp_path: Path):
-    """When all preflight gates are met, scanning proceeds normally."""
+    """Preflight may pass, but degraded evidence still cannot be published."""
     db_path = tmp_path / "preflight_pass.db"
     init_db(db_path)
 
-    result = run_engagement(
-        demo_target_path,
-        "PassClient",
-        output_dir=tmp_path / "reports",
-        path=db_path,
-        engagement_config=_all_met_config(),
-    )
+    from app.report.generator import CampaignNotPublishable
 
-    assert "status" not in result or result.get("status") != "blocked_preflight"
-    assert result["findings"] > 0
-    assert "campaign_id" in result
+    with pytest.raises(CampaignNotPublishable, match="not publishable"):
+        run_engagement(
+            demo_target_path,
+            "PassClient",
+            output_dir=tmp_path / "reports",
+            path=db_path,
+            engagement_config=_all_met_config(),
+        )
 
 
 def test_run_engagement_no_preflight_preserves_behavior(demo_target_path: str, tmp_path: Path):
-    """No engagement_config at all → existing behavior preserved, preflight: skipped."""
+    """Without preflight, scanning still cannot publish degraded evidence."""
     db_path = tmp_path / "no_preflight.db"
     init_db(db_path)
 
-    result = run_engagement(
-        demo_target_path,
-        "LegacyClient",
-        output_dir=tmp_path / "reports",
-        path=db_path,
-    )
+    from app.report.generator import CampaignNotPublishable
 
-    assert result["findings"] > 0
-    assert result.get("preflight") == "skipped"
-    assert "campaign_id" in result
+    with pytest.raises(CampaignNotPublishable, match="not publishable"):
+        run_engagement(
+            demo_target_path,
+            "LegacyClient",
+            output_dir=tmp_path / "reports",
+            path=db_path,
+        )

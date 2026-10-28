@@ -48,6 +48,18 @@ FIXTURE_TOOLS = [
 ]
 
 
+@pytest.fixture(autouse=True)
+def localhost_fixture_network(monkeypatch):
+    """Let the isolated worker reach only this test's loopback MCP server.
+
+    The production hardened boundary denies all network egress, including
+    loopback. These adapter-contract tests exercise the live localhost server
+    directly; the worker receipt remains explicitly non-publishable in unsafe
+    mode, so this fixture cannot turn a degraded run into customer evidence.
+    """
+    monkeypatch.setenv("ER_EXECUTION_MODE", "local_unsafe")
+
+
 class _McpHandler(BaseHTTPRequestHandler):
     def log_message(self, *args):  # silence test server logs
         return

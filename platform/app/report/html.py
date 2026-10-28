@@ -550,7 +550,8 @@ _OUTCOME_TO_STATUS = {"fixed": "fixed", "still_vulnerable": "reproduced"}
 
 def retest_receipts(finding: Any) -> list[Any]:
     """Hardening-delta evidence records, in the order the retests appended them."""
-    return [ev for ev in finding.evidence if ev.kind == "hardening_delta"]
+    receipt = _gen().retest_receipt(finding)
+    return [receipt] if receipt is not None else []
 
 
 def verification_state(finding: Any) -> str:
@@ -628,7 +629,20 @@ def _cover_verification_rows(ctx: dict[str, Any]) -> str:
     summary = ctx.get("campaign_summary")
     if isinstance(summary, dict) and summary.get("posture_score") is not None:
         rows.append(f"<dt>Posture score</dt><dd class=\"num\">{_t(summary['posture_score'])}</dd>")
-    posture_detail = _gen().posture_breakdown(ctx.get("severity_counts", {}))
+    tiers = ctx.get("tier_counts")
+    if isinstance(tiers, dict):
+        rows.append(
+            "<dt>Evidence tiers</dt><dd>"
+            f"{int(tiers.get('dynamically_verified', 0))} dynamically verified / "
+            f"{int(tiers.get('code_review_confirmed', 0))} code-review confirmed / "
+            f"{int(tiers.get('candidate', 0))} unverified candidates (not shipped)</dd>"
+        )
+    if not ctx.get("campaign_summary"):
+        rows.append(
+            "<dt>Attestation</dt><dd class=\"warn\">missing run record — internal use "
+            "only; verification and coverage cannot be proven</dd>"
+        )
+    posture_detail = _gen().posture_breakdown(ctx.get("active_severity_counts", {})) if ctx.get("posture_score") is not None else ""
     if posture_detail:
         rows.append(f"<dt>Posture penalty</dt><dd>{_t(posture_detail)}</dd>")
     if isinstance(summary, dict) and summary.get("guardiant_mode"):
@@ -734,8 +748,9 @@ def render_report_html(ctx: dict[str, Any], title: str = "Security Assessment Re
     remediation: dict[str, str] = ctx.get("remediation", {})
 
     total = len(findings)
-    score = compute_posture(sev)
-    band = posture_band(score)
+    score = ctx.get("posture_score")
+    band = posture_band(score) if score is not None else "Unknown / not measured"
+    score_label = str(score) if score is not None else "&mdash;"
     engines = all_engines + sorted(e for e in engine_counts if e not in all_engines)
     exercised = sum(1 for e in engines if engine_counts.get(e, 0) > 0)
 
@@ -749,7 +764,7 @@ def render_report_html(ctx: dict[str, Any], title: str = "Security Assessment Re
     # ---- Cover -------------------------------------------------------------
     gauge = "".join(
         f'<span class="{"on" if i * 5 < score else ""}"></span>' for i in range(20)
-    )
+    ) if score is not None else ""
     sev_cells = "".join(
         f'<div class="sev-cell{" hot" if s == "critical" and sev.get(s, 0) else ""}">'
         f'<div class="v num">{sev.get(s, 0)}</div>'
@@ -774,10 +789,10 @@ def render_report_html(ctx: dict[str, Any], title: str = "Security Assessment Re
     </div>
     <div class="posture">
       <div class="eyebrow">Posture score</div>
-      <div class="score num">{score}<small>/ 100</small></div>
+      <div class="score num">{score_label}<small>/ 100</small></div>
       <div class="band">{esc(band)}</div>
       <div class="gauge" aria-hidden="true">{gauge}</div>
-      <div class="formula">100 minus weighted findings recorded in this campaign: critical 15, high 8, medium 3, low 1.</div>
+      <div class="formula">100 minus active customer-eligible findings; only completed same-target fixed receipts clear penalties. Unknown means no measured posture.</div>
     </div>
   </div>
   <div class="sev-strip">{sev_cells}</div>
@@ -790,7 +805,7 @@ def render_report_html(ctx: dict[str, Any], title: str = "Security Assessment Re
         )
         found = f"recorded <strong>{total}</strong> finding{'s' if total != 1 else ''} ({sev_phrase})"
     else:
-        found = "recorded no findings"
+        found = "recorded no customer-eligible findings; this does not establish a clean target"
     if retest_note:
         retest_phrase = f" {_t(retest_note)}"
     else:
@@ -803,8 +818,8 @@ def render_report_html(ctx: dict[str, Any], title: str = "Security Assessment Re
         f" Highest priority: <strong>{_t(crit[0].title)}</strong>." if crit else ""
     )
     summary = (
-        f'<p class="summary">Automated campaign <code>{_t(campaign_id)}</code> exercised '
-        f"{exercised} of {len(engines)} engines against <code>{_t(ctx['target'])}</code> and {found}."
+        f'<p class="summary">Automated campaign <code>{_t(campaign_id)}</code> has customer-eligible evidence from '
+        f"{exercised} engines against <code>{_t(ctx['target'])}</code> and {found}."
         f"{retest_phrase}{priority}</p>"
     )
     tiles = f"""
@@ -846,7 +861,7 @@ def render_report_html(ctx: dict[str, Any], title: str = "Security Assessment Re
         count = engine_counts.get(e, 0)
         e_findings = [f for f in findings if enum_value(f.engine) == e]
         top = severity_badge(enum_value(e_findings[0].severity)) if e_findings else '<span class="faint">&mdash;</span>'
-        count_cell = f'<span class="num">{count}</span>' if count else '<span class="faint">not run / 0 findings</span>'
+        count_cell = f'<span class="num">{count}</span>' if count else '<span class="faint">no shipped findings; execution not inferred</span>'
         eng_rows.append(
             "<tr>"
             f'<td><strong>{esc(e.capitalize())}</strong></td>'
@@ -926,16 +941,23 @@ def render_report_html(ctx: dict[str, Any], title: str = "Security Assessment Re
 </article>""")
         crit_inner = "".join(cards)
     else:
-        crit_inner = '<div class="empty">No critical severity findings were identified during this assessment.</div>'
+        crit_inner = '<div class="empty">No critical findings have customer-eligible evidence; this is not a claim that no vulnerabilities exist.</div>'
     crit_section = _section(5, "Critical Findings", crit_inner, "critical")
 
-    # ---- 05a Not shipped — suspected false positives -----------------------
-    suspected_findings: list[Any] = list(ctx.get("suspected_findings", []))
+    # ---- 05a Not shipped — unverified candidates / suspected false positives --
+    suspected_findings: list[Any] = list(
+        ctx.get("candidates") or ctx.get("suspected_findings") or []
+    )
     not_shipped_section = ""
-    if suspected_findings:
+    if ctx.get("include_diagnostics") and suspected_findings:
         def _ns_conf(f: Any) -> str:
             ver = _gen().verification_info(f) or {}
             return _t(ver.get("confidence") if ver.get("confidence") is not None else "n/a")
+
+        def _ns_basis(f: Any) -> str:
+            ver = _gen().verification_info(f) or {}
+            status = str(ver.get("status") or "unverified")
+            return _t(f"static/unverified; {status}")
 
         ns_rows = "".join(
             "<tr>"
@@ -943,19 +965,22 @@ def render_report_html(ctx: dict[str, Any], title: str = "Security Assessment Re
             f'<td class="finding-title">{_t(f.title)}</td>'
             f"<td>{severity_badge(enum_value(f.severity))}</td>"
             f"<td>{esc(enum_value(f.engine))}</td>"
+            f"<td>{_ns_basis(f)}</td>"
             f"<td>{esc(_ns_conf(f))}</td>"
             "</tr>"
             for f in suspected_findings
         )
         ns_inner = (
-            '<p class="muted">Flagged by the AI verification layer as likely false '
-            "positives. <strong>Not shipped</strong> as findings — listed for "
-            "transparency and excluded from remediation priorities.</p>"
+            f'<p class="muted">{len(suspected_findings)} detected candidate(s) rest on '
+            "static analysis alone, or were judged likely false positives by the "
+            "verification layer. <strong>Not shipped</strong> as findings — excluded "
+            "from the finding totals, posture score and remediation priorities; "
+            "listed for transparency only.</p>"
             '<div class="table-wrap"><table>'
-            "<thead><tr><th>ID</th><th>Title</th><th>Severity</th><th>Engine</th><th>Confidence</th></tr></thead>"
+            "<thead><tr><th>ID</th><th>Title</th><th>Severity</th><th>Engine</th><th>Basis</th><th>Confidence</th></tr></thead>"
             f"<tbody>{ns_rows}</tbody></table></div>"
         )
-        not_shipped_section = _section(5, "Not Shipped (Suspected False Positives)", ns_inner, "not-shipped")
+        not_shipped_section = _section(5, "Not Shipped (Unverified Candidates)", ns_inner, "not-shipped")
 
     # ---- 06 Remediation priorities ----------------------------------------
     if findings:
@@ -971,7 +996,7 @@ def render_report_html(ctx: dict[str, Any], title: str = "Security Assessment Re
             )
         pri_inner = f'<ol class="priorities">{"".join(items)}</ol>'
     else:
-        pri_inner = '<div class="empty">No remediation actions required.</div>'
+        pri_inner = '<div class="empty">No customer-verified remediation items are available; this does not establish a clean target.</div>'
     pri_section = _section(6, "Remediation Priorities", pri_inner, "remediation")
 
     # ---- 07 Fix verification ----------------------------------------------

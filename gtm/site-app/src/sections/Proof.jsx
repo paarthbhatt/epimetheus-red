@@ -8,7 +8,7 @@ export default function Proof() {
       <section className="proof" aria-labelledby="proof-title">
         <div className="wrap">
           <h2 id="proof-title" className="sr-only">
-            Proof from our own runs
+            Capability boundaries and required evidence
           </h2>
           <ul className="proof-grid">
             {PROOF.map((p, i) => (

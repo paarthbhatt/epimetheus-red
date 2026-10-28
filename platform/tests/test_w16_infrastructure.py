@@ -20,9 +20,13 @@ def test_post_api_key_gate_blocks_and_allows_campaign(monkeypatch):
     monkeypatch.setenv("ER_API_KEY", "w16-test-key")
 
     async def fake_campaign(target):
-        return {"findings": 0, "target": target}
+        return {"campaign_id": "camp-w16-fixture", "findings": 0, "target": target}
 
     monkeypatch.setattr("app.routes.findings.run_campaign", fake_campaign)
+    monkeypatch.setattr(
+        "app.routes.findings.customer_campaign_summary",
+        lambda campaign_id: {"campaign_id": campaign_id, "findings": 0},
+    )
 
     with TestClient(app) as client:
         blocked = client.post("/campaigns", json={"repo_path": "/tmp/target"})
@@ -37,8 +41,13 @@ def test_post_api_key_gate_blocks_and_allows_campaign(monkeypatch):
         assert allowed.status_code == 200
         assert allowed.json()["findings"] == 0
 
-        # Read-only endpoints remain public while the gate is enabled.
+        # Health stays public; security data is never readable unauthenticated.
         assert client.get("/health").status_code == 200
+        assert client.get("/findings").status_code == 401
+        allowed_read = client.get(
+            "/findings", headers={"Authorization": "Bearer w16-test-key"}
+        )
+        assert allowed_read.status_code == 200
 
 
 def test_sandbox_limits_kill_a_runaway_process():

@@ -9,9 +9,13 @@ from pydantic import BaseModel
 try:
     from app.campaign.runner import run_campaign
     from app.graph.store import (
+        get_campaign_run,
         get_engagement,
         get_finding,
         get_finding_chain,
+        customer_campaign_summary,
+        list_customer_findings,
+        load_campaign_snapshot,
         list_campaigns,
         list_engagements,
         list_edges,
@@ -19,17 +23,26 @@ try:
         list_nodes,
         update_finding_status,
     )
-    from app.report.generator import build_html_report, build_report
+    from app.report.generator import (
+        CampaignNotPublishable,
+        build_html_report,
+        build_report,
+    )
     from app.trust.center import build_trust_center
     from app.regression.detector import compare_campaigns
     from app.retest.executor import retest_campaign, retest_finding
+    from app.claims import assign_tier, customer_finding, is_shipped
     from app.schema.models import Edge, Finding, FindingStatus, SecurityNode
 except ImportError:
     from campaign.runner import run_campaign
     from graph.store import (
+        get_campaign_run,
         get_engagement,
         get_finding,
         get_finding_chain,
+        customer_campaign_summary,
+        list_customer_findings,
+        load_campaign_snapshot,
         list_campaigns,
         list_engagements,
         list_edges,
@@ -37,10 +50,15 @@ except ImportError:
         list_nodes,
         update_finding_status,
     )
-    from report.generator import build_html_report, build_report
+    from report.generator import (
+        CampaignNotPublishable,
+        build_html_report,
+        build_report,
+    )
     from trust.center import build_trust_center
     from regression.detector import compare_campaigns
     from retest.executor import retest_campaign, retest_finding
+    from claims import assign_tier, customer_finding, is_shipped
     from schema.models import Edge, Finding, FindingStatus, SecurityNode
 
 router = APIRouter()
@@ -79,7 +97,7 @@ async def post_campaign(body: dict[str, Any]) -> dict[str, Any]:
         else body
     )
     summary = await run_campaign(target)
-    return summary
+    return customer_campaign_summary(summary["campaign_id"])
 
 
 @router.post("/campaigns/compare")
@@ -114,54 +132,114 @@ def get_engagement_by_id(id: str) -> dict[str, Any]:
     return record
 
 
+def _customer_finding(id: str) -> Finding | None:
+    finding = get_finding(id)
+    if finding is None or not isinstance(finding.context.get("campaign_id"), str):
+        return None
+    try:
+        rows = list_customer_findings(campaign_id=finding.context["campaign_id"])
+    except ValueError:
+        return None
+    return next((row for row in rows if row.finding_id == id), None)
+
+
+@router.get("/diagnostics/findings")
+def get_diagnostic_findings(campaign_id: str | None = Query(None)) -> dict[str, Any]:
+    """Explicit private diagnostics; not customer counts, clean posture or proof."""
+    try:
+        rows = load_campaign_snapshot(campaign_id)["findings"] if campaign_id is not None else list_findings()
+    except ValueError as err:
+        raise HTTPException(status_code=404, detail=str(err))
+    for finding in rows:
+        assign_tier(finding)
+    return {"view": "private_diagnostic", "posture_score": None, "publishable": False,
+            "findings": [finding.model_dump(mode="json") for finding in rows]}
+
+
 @router.get("/findings", response_model=list[Finding])
 def get_findings(
     severity: str | None = Query(None, description="Filter by severity"),
     engine: str | None = Query(None, description="Filter by engine"),
-    status: str | None = Query(None, description="Filter by status"),
+    status: str | None = Query(None, description="Filter by customer status"),
+    campaign_id: str | None = Query(None, description="Exact campaign scope"),
 ) -> list[Finding]:
-    """List findings with optional filters."""
-    return list_findings(severity=severity, engine=engine, status=status)
+    """Only eligible customer findings in evidence-validated healthy runs."""
+    try:
+        return list_customer_findings(campaign_id=campaign_id, severity=severity, engine=engine, status=status)
+    except ValueError as err:
+        raise HTTPException(status_code=404, detail=str(err))
 
 
 @router.get("/findings/{id}", response_model=Finding)
 def get_finding_by_id(id: str) -> Finding:
-    """Retrieve a single finding with evidence."""
-    finding = get_finding(id)
+    """Retrieve a single eligible customer finding with matched provenance."""
+    finding = _customer_finding(id)
     if finding is None:
         raise HTTPException(status_code=404, detail=f"Finding '{id}' not found")
     return finding
 
 
 @router.get("/graph")
-def get_graph() -> dict[str, list]:
-    """Return the full security graph as nodes + edges JSON."""
-    return {"nodes": [n.model_dump() for n in list_nodes()], "edges": [e.model_dump() for e in list_edges()]}
+def get_graph(campaign_id: str | None = Query(None)) -> dict[str, Any]:
+    """Customer graph only; failed/candidate campaigns cannot lend attack paths."""
+    try:
+        campaigns = [load_campaign_snapshot(campaign_id)["assessment"]] if campaign_id is not None else list_campaigns()
+        rows = list_customer_findings(campaign_id=campaign_id)
+    except ValueError as err:
+        raise HTTPException(status_code=404, detail=str(err))
+    healthy = {campaign["campaign_id"] for campaign in campaigns if campaign["publishable"]}
+    allowed: set[str] = set()
+    for cid in healthy:
+        allowed.update(load_campaign_snapshot(cid)["node_ids"])
+    for finding in rows:
+        allowed.update(node.node_id for node in get_finding_chain(finding.finding_id)
+                       if node.attributes.get("campaign_id") in (None, finding.context["campaign_id"]))
+    nodes = [node for node in list_nodes() if node.node_id in allowed and node.attributes.get("campaign_id") in healthy | {None}]
+    node_ids = {node.node_id for node in nodes}
+    edges = [edge for edge in list_edges() if edge.src in node_ids and edge.dst in node_ids]
+    complete = bool(campaigns) and all(campaign["publishable"] for campaign in campaigns)
+    return {"view": "customer", "publishable": complete, "degraded": not complete,
+            "posture_score": campaigns[0]["posture_score"] if complete and len(campaigns) == 1 else None,
+            "findings": len(rows), "nodes": [node.model_dump(mode="json") for node in nodes],
+            "edges": [edge.model_dump(mode="json") for edge in edges]}
 
 
 @router.get("/findings/{id}/chain", response_model=list[SecurityNode])
 def get_finding_attack_chain(id: str) -> list[SecurityNode]:
     """Return the attack path (ordered nodes) for one finding."""
-    if get_finding(id) is None:
+    finding = _customer_finding(id)
+    if finding is None:
         raise HTTPException(status_code=404, detail=f"Finding '{id}' not found")
-    return get_finding_chain(id)
+    return [node for node in get_finding_chain(id) if node.attributes.get("campaign_id") in (None, finding.context["campaign_id"])]
 
 
 @router.post("/findings/{id}/status", response_model=Finding)
 def post_finding_status(id: str, req: StatusUpdateRequest) -> Finding:
     """Update finding status (retest hook)."""
     try:
-        status_enum = FindingStatus(req.status.lower())
+        status_enum = FindingStatus(req.status)
     except ValueError:
         valid = [s.value for s in FindingStatus]
         raise HTTPException(
             status_code=400,
             detail=f"Invalid status '{req.status}'. Must be one of: {valid}",
         )
+    if _customer_finding(id) is None:
+        raise HTTPException(status_code=404, detail=f"Finding '{id}' not found")
+    if status_enum in (FindingStatus.FIXED, FindingStatus.REPRODUCED):
+        # "fixed" is a proof claim, not an editable field. Only a same-target
+        # retest that replayed the exploit may set it.
+        raise HTTPException(
+            status_code=409,
+            detail=(
+                "'fixed' cannot be set directly. Verify the fix by replaying the "
+                "finding: POST /findings/{id}/retest against the same target."
+            ),
+        )
     updated = update_finding_status(id, status_enum)
     if updated is None:
         raise HTTPException(status_code=404, detail=f"Finding '{id}' not found")
-    return updated
+    return customer_finding(updated)
 
 
 @router.post("/findings/{id}/retest")
@@ -200,12 +278,16 @@ def get_campaign_report(id: str, request: Request) -> Response:
     """
     accept = request.headers.get("accept", "")
     try:
+        summary = get_campaign_run(id)
         if "text/html" in accept:
-            content = build_html_report(id)
+            content = build_html_report(
+                id, campaign_summary=summary, require_attestation=True
+            )
             return Response(content=content, media_type="text/html")
-        else:
-            content = build_report(id)
-            return Response(content=content, media_type="text/markdown")
+        content = build_report(id, campaign_summary=summary, require_attestation=True)
+        return Response(content=content, media_type="text/markdown")
+    except CampaignNotPublishable as err:
+        raise HTTPException(status_code=409, detail=str(err))
     except ValueError as err:
         raise HTTPException(status_code=404, detail=str(err))
 
@@ -215,7 +297,22 @@ def get_campaign_report(id: str, request: Request) -> Response:
 def campaign_trust_center(id: str) -> Response:
     """Return the public Trust Center HTML page for a campaign."""
     try:
-        content = build_trust_center(id)
+        content = build_trust_center(id, require_attestation=True)
         return Response(content=content, media_type="text/html")
+    except CampaignNotPublishable as err:
+        raise HTTPException(status_code=409, detail=str(err))
+    except ValueError as err:
+        raise HTTPException(status_code=404, detail=str(err))
+
+
+@router.get("/campaigns/{id}/summary")
+def get_campaign_summary_route(id: str) -> dict[str, Any]:
+    """Return the stored run attestation for a campaign.
+
+    The single source of truth for counts, tiers and publishability; the report,
+    the Trust Center, the dashboard and this endpoint all read the same record.
+    """
+    try:
+        return customer_campaign_summary(id)
     except ValueError as err:
         raise HTTPException(status_code=404, detail=str(err))

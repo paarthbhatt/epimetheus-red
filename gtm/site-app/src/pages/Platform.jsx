@@ -45,7 +45,7 @@ function EngineBlock({ e, i }) {
         </div>
         <div className="engine-block-body">
           <Reveal i={1}>
-            <h3 className="mini-h">What it finds</h3>
+            <h3 className="mini-h">Candidate contribution and limits</h3>
             <ul className="ticks">
               {e.finds.map((f) => (
                 <li key={f}>{f}</li>
@@ -60,7 +60,7 @@ function EngineBlock({ e, i }) {
             </pre>
           </Reveal>
           <Reveal i={3} className="engine-sample">
-            <span className="mono faint">finding</span>
+            <span className="mono faint">eligibility requirement, not a live finding</span>
             <Sev s={e.sample.sev} />
             <span className="mono">{e.sample.title}</span>
             <span className="mono faint">affected: {e.sample.affected}</span>
@@ -82,8 +82,8 @@ export default function Platform() {
       <PageHero
         label="Platform"
         accent="shards"
-        title="Six engines. One campaign. One finding schema."
-        lede="AI exploits cross layers: a prompt reaches a tool, the tool reaches data, the data was never meant to leave. Epimetheus Red attacks every layer in the same campaign and links the results on one graph."
+        title="Six integrations. Target-specific execution. Evidence before claims."
+        lede="Available adapters share a finding/evidence model. Which ones apply and actually succeed depends on the authorized scope. Integration, graph connectivity and a status label do not establish verified coverage."
       >
         <a className="btn" href={CONTACT}>
           {CTA_LABEL}
@@ -104,12 +104,12 @@ export default function Platform() {
               <span className="label-n">//</span> One schema
             </Reveal>
             <Reveal as="h2" i={1} id="schema-title">
-              Six engines, one shape of finding.
+              One schema, distinct evidence tiers.
             </Reveal>
             <Reveal as="p" i={2} className="lede">
-              Every engine is normalised into the same finding and evidence model. That is what lets a prompt-injection
-               finding from Entropy sit on the same graph as the tool boundary Atreides evaluates, the code sink
-               Guardiant found and the web authorization path Hunter verifies.
+              Runtime confirmation requires real LLM adjudication and same-target reproduction. Code-review
+              confirmed issues are separately labelled not runtime-proven. Static, policy and self-reported trace
+              candidates are not confirmed vulnerabilities; incomplete campaigns cannot publish customer output.
             </Reveal>
           </div>
           <Reveal i={2}>
@@ -132,7 +132,7 @@ export default function Platform() {
               </Reveal>
             </div>
             <Reveal as="p" i={2} className="lede">
-              Shown on our reference run: campaign {CAMPAIGN.id} against SupportBot. {CAMPAIGN.coverageNote}
+              Historical SupportBot diagnostic context, not a current run attestation. {CAMPAIGN.coverageNote}
             </Reveal>
           </div>
           <div className="tour">
@@ -151,13 +151,13 @@ export default function Platform() {
           </div>
           <Reveal className="cta-row">
             <a className="textlink" href={href('sample-report.html')}>
-              Open the sample report
+              Read the legacy-sample refusal
             </a>
           </Reveal>
         </div>
       </section>
 
-       <CtaBand title="Run all six against your app." />
+       <CtaBand title="Agree an authorized, testable scope." />
     </Layout>
   );
 }

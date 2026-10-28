@@ -16,7 +16,7 @@ export default function CtaBand({ title = 'Find the attack path before someone e
           </Reveal>
           <Reveal as="p" i={2} className="lede">
             {children ??
-              'A fixed-scope baseline on one repository and one staging endpoint. Findings with reproduction and fix guidance, and a retest on every fix.'}
+              'An authorized repository and staging scope, with reviewed evidence and retest requirements. Delivery is conditional on complete real verification; degraded or incomplete runs cannot publish customer output.'}
           </Reveal>
         </div>
         <Reveal i={3} className="cta-row">

@@ -839,3 +839,35 @@ th[aria-sort] .th-sort svg { opacity: 1; }
 .vbadge[data-ver="suspected_fp"] { color: #e2795f; border-color: rgba(226,121,95,.4); background: rgba(226,121,95,.07); }
 .vbadge[data-ver="unverified"] { opacity: .6; border-style: dashed; }
 .lifecycle-line { margin-top: 3px; letter-spacing: .02em; }
+
+/* ── Operator key gate (all data endpoints require auth) ─── */
+.key-gate {
+  position: fixed; inset: 0; z-index: 80;
+  display: grid; place-items: center; padding: 24px;
+  background: rgba(4, 5, 7, .82); backdrop-filter: blur(6px);
+}
+.key-gate[hidden] { display: none; }
+.key-gate-card {
+  width: min(420px, 100%); padding: 28px 26px;
+  background: var(--surface, #111316); border: 1px solid var(--border, #2a2e35);
+  box-shadow: 0 24px 60px rgba(0, 0, 0, .55);
+}
+.key-gate-eyebrow {
+  font-family: var(--font-display, inherit); text-transform: uppercase;
+  letter-spacing: .16em; font-size: 10.5px; color: var(--text-faint, #6b7280);
+}
+.key-gate-card h2 { margin: 8px 0 10px; font-size: 20px; font-weight: 600; color: var(--text, #e8eaed); }
+.key-gate-card p { margin: 0 0 16px; font-size: 13px; line-height: 1.55; color: var(--text-dim, #8a919c); }
+.key-gate-card label {
+  display: block; margin-bottom: 6px; font-size: 11px; letter-spacing: .08em;
+  text-transform: uppercase; color: var(--text-faint, #6b7280);
+}
+.key-gate-card input {
+  width: 100%; padding: 10px 12px; margin-bottom: 14px;
+  background: var(--bg, #08090b); color: var(--text, #e8eaed);
+  border: 1px solid var(--border, #2a2e35); font-family: var(--font-mono, monospace);
+  font-size: 13px;
+}
+.key-gate-card input:focus { outline: none; border-color: var(--text-dim, #8a919c); }
+.key-gate-card button { width: 100%; }
+.key-gate-error { color: #e2795f !important; }

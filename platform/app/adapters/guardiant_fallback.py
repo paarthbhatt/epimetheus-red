@@ -11,6 +11,10 @@ It emits unified Finding objects conforming to app.schema.models.
 """
 from __future__ import annotations
 
+from app.runtime.executor import isolated, worker_active, IsolationRefused
+from app.runtime.targets import confine_target, source_files, read_source_text
+
+
 import ast
 import os
 import re
@@ -19,7 +23,6 @@ import uuid
 from pathlib import Path
 from typing import Any
 
-from app.runtime.executor import isolated
 
 # Ensure platform directory is on sys.path for schema imports
 _CURRENT_DIR = Path(__file__).resolve().parent
@@ -1208,10 +1211,7 @@ def _scan_php(rel_path: str, lines: list[str], repo_root: str) -> list[Finding]:
 
 def _scan_file(file_path: Path, repo_root: Path) -> list[Finding]:
     findings: list[Finding] = []
-    try:
-        content = file_path.read_text(encoding="utf-8")
-    except Exception:
-        return findings
+    content = read_source_text(repo_root, file_path)
 
     rel_path = str(file_path.relative_to(repo_root))
     lines = content.splitlines()
@@ -1309,7 +1309,8 @@ async def scan(target: dict[str, Any]) -> list[Finding]:
     if not repo_path_str:
         raise ValueError("target dictionary must contain 'repo_path'")
 
-    repo_path = Path(repo_path_str).resolve()
+    target = confine_target(target)
+    repo_path = Path(target["repo_path"])
     if not repo_path.exists():
         raise FileNotFoundError(f"Target repository path does not exist: {repo_path}")
 
@@ -1318,15 +1319,11 @@ async def scan(target: dict[str, Any]) -> list[Finding]:
     # Walk repository files, excluding common non-source / dependency directories
     ignored_dirs = {".git", ".venv", "venv", "node_modules", "__pycache__", "dist", "build"}
 
-    for root, dirs, files in os.walk(repo_path):
-        dirs[:] = [d for d in dirs if d not in ignored_dirs and not d.startswith(".")]
-        for file_name in sorted(files):
-            file_path = Path(root) / file_name
-            if file_path.suffix in (
-                ".py", ".json", ".js", ".ts", ".jsx", ".tsx", ".mjs", ".cjs",
-                ".env", ".txt", ".md", ".yaml", ".yml", ".pem", ".php", ".inc.php",
-            ) or file_name.endswith(".inc.php.dist"):
-                file_findings = _scan_file(file_path, repo_path)
-                all_findings.extend(file_findings)
+    for file_path in source_files(repo_path, ignored_dirs=ignored_dirs):
+        if file_path.suffix in (
+            ".py", ".json", ".js", ".ts", ".jsx", ".tsx", ".mjs", ".cjs",
+            ".txt", ".md", ".yaml", ".yml", ".php", ".inc.php",
+        ) or file_path.name.endswith(".inc.php.dist"):
+            all_findings.extend(_scan_file(file_path, repo_path))
 
     return all_findings

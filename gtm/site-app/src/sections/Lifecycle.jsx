@@ -18,8 +18,8 @@ export default function Lifecycle() {
               </Reveal>
             </div>
             <Reveal as="p" i={2} className="lede">
-              One loop, run on every change: map what the AI app can reach, attack it from six layers, replay each
-              exploit after the fix, keep the proof, and catch the regression when it comes back.
+              A scoped workflow: discover relevant surfaces, run applicable checks, require real LLM adjudication
+              and same-target reproduction, then publish eligible evidence or communicate a blocker. Scheduling is operator-managed.
             </Reveal>
           </div>
           <ol className="cycle">

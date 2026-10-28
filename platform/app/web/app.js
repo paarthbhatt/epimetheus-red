@@ -5,14 +5,64 @@
   const API = "";
   const REDUCED_MOTION = window.matchMedia("(prefers-reduced-motion: reduce)");
 
+  /* ── Operator key gate ─────────────────────────────── */
+  // Every data endpoint requires `Authorization: Bearer <ER_API_KEY>`. The key
+  // lives in sessionStorage (per tab, cleared on close) and is never embedded
+  // in the page or a cookie.
+  const KEY_STORAGE = "er_api_key";
+  let apiKey = sessionStorage.getItem(KEY_STORAGE) || "";
+  let keyResolver = null;
+
+  function askForKey(message) {
+    const gate = $("#key-gate");
+    const input = $("#key-gate-input");
+    const err = $("#key-gate-error");
+    if (!gate) return Promise.resolve(false);
+    if (err) {
+      err.textContent = message || "";
+      err.hidden = !message;
+    }
+    gate.hidden = false;
+    if (input) { input.value = ""; input.focus(); }
+    return new Promise((resolve) => { keyResolver = resolve; });
+  }
+
+  function installKeyGate() {
+    const form = $("#key-gate-form");
+    if (!form) return;
+    form.addEventListener("submit", (event) => {
+      event.preventDefault();
+      const input = $("#key-gate-input");
+      const value = (input && input.value || "").trim();
+      if (!value) return;
+      apiKey = value;
+      sessionStorage.setItem(KEY_STORAGE, value);
+      $("#key-gate").hidden = true;
+      const resolve = keyResolver;
+      keyResolver = null;
+      if (input) input.value = "";
+      if (resolve) resolve(true);
+    });
+  }
+
   /* ── Fetch wrapper ─────────────────────────────────── */
-  async function api(method, path, body) {
+  async function api(method, path, body, retried) {
     const opts = { method, headers: {} };
+    if (apiKey) opts.headers["Authorization"] = `Bearer ${apiKey}`;
     if (body !== undefined) {
       opts.headers["Content-Type"] = "application/json";
       opts.body = JSON.stringify(body);
     }
     const res = await fetch(API + path, opts);
+    if (res.status === 401 && !retried) {
+      const unlocked = await askForKey("That key was not accepted.");
+      if (unlocked) return api(method, path, body, true);
+    }
+    if (res.status === 503) {
+      const detail = await res.json().catch(() => ({}));
+      askForKey(detail.detail || "This server has no operator key configured.");
+      throw new Error(`${method} ${path}: ${res.status}`);
+    }
     if (!res.ok) throw new Error(`${method} ${path}: ${res.status}`);
     return res.json();
   }
@@ -69,6 +119,8 @@
   const STATUS_RANK = { reproduced: 4, open: 3, fixed: 2, rejected: 1, false_positive: 0 };
   const SEVERITIES = ["critical", "high", "medium", "low", "info"];
   const STATUSES = ["open", "reproduced", "fixed", "rejected", "false_positive"];
+  // 'fixed' is a proof claim set only by a same-target retest, never by hand.
+  const SETTABLE_STATUSES = ["open", "rejected", "false_positive"];
   const LIVE_STATUS = new Set(["open", "reproduced"]);
   // Status colours for the breakdown donut; red stays reserved for confirmed exploitation.
   const STATUS_COLOR = {
@@ -85,10 +137,11 @@
   ];
 
   function computePosture(bySeverity) {
-    if (!bySeverity) return 100;
+    if (!bySeverity || typeof bySeverity !== "object") return null;
     let penalty = 0;
     for (const [s, c] of Object.entries(bySeverity)) {
-      penalty += (SEV_WEIGHT[s] || 0) * c;
+      if (!(s in SEV_WEIGHT) || !Number.isInteger(c) || c < 0) return null;
+      penalty += SEV_WEIGHT[s] * c;
     }
     return Math.max(0, 100 - penalty);
   }
@@ -244,38 +297,78 @@
   /* ── Render: Overview ──────────────────────────────── */
   const GAUGE_CIRC = 2 * Math.PI * 84;
 
-  function renderOverview() {
-    const bySev = {};
-    const byEng = {};
-    for (const f of findings) {
-      const s = f.severity || "info";
-      const e = f.engine || "unknown";
-      bySev[s] = (bySev[s] || 0) + 1;
-      byEng[e] = (byEng[e] || 0) + 1;
-    }
+  // Only verified findings cost posture. Unverified static candidates are
+  // false-positive-heavy, so counting them would make this gauge disagree with
+  // the client report and the Trust Center.
+  const SHIPPED_TIERS = new Set(["dynamically_verified", "code_review_confirmed"]);
+  function isVerified(f) {
+    const ctx = f.context || {}, ver = ctx.verification || {};
+    if (ctx.customer_eligible !== true || ctx.campaign_publishable !== true ||
+        !SHIPPED_TIERS.has(ctx.claim_tier) || ver.completed !== true ||
+        ver.backend !== "hcnsec" || ver.error || ver.status !== "confirmed") return false;
+    const receipt = (f.evidence || []).find((ev) => ev.evidence_id === ver.evidence_id);
+    const payload = receipt && receipt.payload;
+    const sameTarget = payload && ctx.target_identity &&
+      JSON.stringify(payload.target_identity) === JSON.stringify(ctx.target_identity);
+    return !!(receipt && receipt.kind === "llm_verification" && receipt.engine === f.engine &&
+      receipt.verified === true &&
+      receipt.hash === ver.receipt_hash && payload && payload.completed === true &&
+      payload.backend === "hcnsec" && payload.status === "confirmed" &&
+      payload.verdict === "true_positive" && Number.isFinite(payload.confidence) &&
+      payload.confidence >= 0.9 && payload.finding_id === f.finding_id &&
+      payload.campaign_id === ctx.campaign_id && sameTarget &&
+      typeof payload.model === "string" && payload.model && payload.model === ver.model);
+  }
 
-    const hasData = findings.length > 0 || !!lastCampaign;
-    const score = computePosture(bySev);
+  function customerPosture(rows, known, loaded) {
+    const eligible = rows.filter(isVerified), bySev = {}, byEng = {}, active = {}, byCampaign = {};
+    for (const f of eligible) {
+      bySev[f.severity] = (bySev[f.severity] || 0) + 1;
+      byEng[f.engine] = (byEng[f.engine] || 0) + 1;
+      byCampaign[f.context.campaign_id] = (byCampaign[f.context.campaign_id] || 0) + 1;
+      if (!(f.status === "fixed" && f.context.customer_fixed_proven === true)) {
+        active[f.severity] = (active[f.severity] || 0) + 1;
+      }
+    }
+    const complete = loaded && eligible.length > 0 && known.length > 0 && known.every((c) =>
+      c.publishable === true && c.degraded === false && Number.isInteger(c.posture_score) &&
+      c.posture_score >= 0 && c.posture_score <= 100 && Number.isInteger(c.findings) &&
+      c.findings === (byCampaign[c.campaign_id] || 0)) &&
+      Object.keys(byCampaign).every((cid) => known.some((c) => c.campaign_id === cid));
+    let score = complete ? computePosture(active) : null;
+    if (known.length === 1 && score !== known[0].posture_score) score = null;
+    return { eligible, bySev, byEng, score, measured: score !== null };
+  }
+
+  function renderOverview() {
+    const state = customerPosture(findings, campaigns, findingsLoaded && campaignsLoaded &&
+      (!lastCampaign || (lastCampaign.publishable === true && lastCampaign.degraded === false)));
+    const verified = state.eligible, bySev = state.bySev, byEng = state.byEng;
+    const hasData = state.measured, score = state.score;
     const band = !hasData ? "none" : score >= 80 ? "strong" : score >= 50 ? "attention" : "risk";
 
     $("#posture-panel").dataset.band = band;
     if (hasData) animateNumber(postureScore, score);
-    else { postureScore.textContent = "—"; postureScore.dataset.value = 0; }
+    else { cancelAnimationFrame(counterFrames.get(postureScore)); postureScore.textContent = "—"; delete postureScore.dataset.value; }
 
     const arc = $("#gauge-arc");
     if (arc) arc.style.strokeDashoffset = GAUGE_CIRC * (1 - (hasData ? score / 100 : 0));
 
     $("#posture-label").textContent = {
-      none: "No assessment yet", strong: "Strong posture", attention: "Needs attention", risk: "At risk",
+      none: "Unknown / not measured", strong: "Measured posture", attention: "Needs attention", risk: "At risk",
     }[band];
 
     if (!findingsLoaded) {
       postureMeta.textContent = "Findings could not be loaded from the API.";
     } else if (!hasData) {
-      postureMeta.textContent = "No campaign has run against this store yet, so there is no score to show. Run an attack campaign against the demo target to assess it across the engines.";
+      postureMeta.textContent = "Posture is not measured: run attestation is missing/degraded, evidence is incomplete, or there are no customer-eligible observations. This is not a clean-posture result.";
     } else {
       const engs = Object.keys(byEng).length;
-      postureMeta.textContent = `${findings.length} finding${findings.length !== 1 ? "s" : ""} from ${engs} engine${engs !== 1 ? "s" : ""} across ${campaigns.length} campaign${campaigns.length !== 1 ? "s" : ""} in the store. Every finding counts, whatever its status — the same rule the report and regression modules use.`;
+      const unverified = findings.length - verified.length;
+      const unverifiedNote = unverified
+        ? ` ${unverified} unverified candidate${unverified !== 1 ? "s" : ""} (static-only or awaiting review) are listed but excluded from posture and from client reports.`
+        : "";
+      postureMeta.textContent = `${verified.length} verified finding${verified.length !== 1 ? "s" : ""} from ${engs} engine${engs !== 1 ? "s" : ""} across ${campaigns.length} campaign${campaigns.length !== 1 ? "s" : ""} in the store — the same rule the report and Trust Center use.${unverifiedNote}`;
     }
 
     for (const sev of ["critical", "high", "medium", "low"]) {
@@ -435,17 +528,23 @@
       row.setAttribute("aria-label", `${f.severity} finding: ${f.title}. Press Enter for details.`);
       const live = f.severity === "critical" && (f.status === "open" || f.status === "reproduced");
       const ver = (f.context && f.context.verification) || null;
+      const tier = (f.context && f.context.claim_tier) || "";
+      const tierBadge = tier === "dynamically_verified"
+        ? `<span class="vbadge" data-ver="confirmed" title="Observed against the live target">dynamically verified</span>`
+        : tier === "code_review_confirmed"
+          ? `<span class="vbadge" data-ver="needs_review" title="Confirmed by code review, not runtime-proven">code review</span>`
+          : `<span class="vbadge" data-ver="unverified" title="Static candidate, not shipped as a finding">unverified</span>`;
       const verBadge = ver
         ? `<span class="vbadge" data-ver="${esc(ver.status || "needs_review")}" title="AI verification: ${esc(ver.status || "")} via ${esc(ver.backend || "unknown")}">${esc(ver.status || "needs_review")}${typeof ver.confidence === "number" ? ` <b class="num">${(ver.confidence * 100).toFixed(0)}%</b>` : ""}</span>`
-        : `<span class="vbadge" data-ver="unverified">unverified</span>`;
+        : tierBadge;
       row.innerHTML = `
         <td><span class="pill" data-severity="${esc(f.severity)}" data-live="${live}">${esc(f.severity)}</span></td>
         <td><div class="f-title">${esc(f.title)} ${verBadge}</div><div class="f-id">${esc(f.finding_id)}</div></td>
         <td><span class="engine-tag">${esc(f.engine)}</span></td>
         <td><span class="status-badge" data-status="${esc(f.status)}">${esc(statusText(f.status))}</span></td>
         <td class="f-time">${esc(fmtTime(f.last_seen))}</td>
-        <td><select class="row-status" aria-label="Set status for ${esc(f.finding_id)}">${STATUSES.map((st) =>
-          `<option value="${st}"${st === f.status ? " selected" : ""}>${esc(statusText(st))}</option>`).join("")}</select></td>
+        <td><select class="row-status" aria-label="Set status for ${esc(f.finding_id)}">${SETTABLE_STATUSES.map((st) =>
+          `<option value="${st}"${st === f.status ? " selected" : ""}>${esc(statusText(st))}</option>`).join("")}${f.status === "fixed" ? '<option value="fixed" selected>fixed (retest-verified)</option>' : ""}</select></td>
         <td><button class="btn btn-ghost btn-sm btn-row-retest" data-id="${esc(f.finding_id)}" aria-label="Retest finding ${esc(f.finding_id)}">Retest</button></td>
       `;
       row.addEventListener("click", () => openDetail(f.finding_id));
@@ -829,6 +928,12 @@
 
     const c = lastCampaign;
     $("#lab-campaign-id").textContent = c.campaign_id || "—";
+    if (c.publishable !== true || c.degraded !== false) {
+      for (const id of ["#lab-total", "#lab-engines-run", "#lab-skipped"]) $(id).textContent = "—";
+      $("#lab-engine-bars").innerHTML = emptyChart("Diagnostic run only — customer totals and posture are not measured.");
+      $("#lab-skipped-list").innerHTML = (c.degraded_reasons || ["Missing run attestation"]).map((reason) => `<li>${esc(reason)}</li>`).join("");
+      return;
+    }
     animateNumber($("#lab-total"), c.findings || 0);
     animateNumber($("#lab-engines-run"), c.by_engine ? Object.keys(c.by_engine).length : 0);
     animateNumber($("#lab-skipped"), c.skipped_engines ? c.skipped_engines.length : 0);
@@ -880,9 +985,9 @@
       for (const s of summary.skipped_engines || []) state[s.engine] = { state: "skipped", note: "skipped" };
       for (const [eng, n] of Object.entries(summary.by_engine || {})) state[eng] = { state: "done", note: `${n} finding${n !== 1 ? "s" : ""}` };
       renderScanEngines(state);
-      $("#scan-head-text").textContent = `Campaign ${summary.campaign_id} complete`;
-
-      showToast(`Campaign ${summary.campaign_id} completed — ${summary.findings} findings`);
+      const healthy = summary.publishable === true && summary.degraded === false;
+      $("#scan-head-text").textContent = healthy ? `Campaign ${summary.campaign_id} completed` : `Campaign ${summary.campaign_id} not publishable`;
+      showToast(healthy ? `Campaign ${summary.campaign_id}: ${summary.findings} customer-eligible findings` : `Campaign ${summary.campaign_id}: diagnostic/non-observation only; no customer posture`, healthy ? "" : "alert");
       graph.invalidate();
       filterState.node = "";
       await Promise.all([loadFindings(), loadCampaigns()]);
@@ -916,7 +1021,7 @@
   /* ── Loaders ───────────────────────────────────────── */
   async function loadFindings() {
     try {
-      findings = await api("GET", "/findings");
+      findings = (await api("GET", "/findings")).filter(isVerified);
       findingsLoaded = true;
     } catch (e) {
       findings = [];
@@ -1127,6 +1232,8 @@
   function lifecycleLine(c) {
     // Lifecycle-status line from campaign summary keys, present when available.
     const parts = [];
+    if (c.publishable !== true || c.degraded !== false) return "Not publishable · posture unknown · " + (c.degraded_reasons || []).join("; ");
+    if (c.posture_score == null) parts.push("posture unknown / not measured");
     if (c.guardiant_mode) parts.push(`guardiant: ${c.guardiant_mode}`);
     if (c.verify && typeof c.verify === "object") {
       parts.push(`confirmed ${c.verify.confirmed ?? 0} · review ${c.verify.needs_review ?? 0} · sus-FP ${c.verify.suspected_fp ?? 0}`);
@@ -1155,16 +1262,23 @@
         <td><div class="f-title">${esc(c.campaign_id)}</div>${life ? `<div class="lifecycle-line mono small dim" data-lifecycle="true">${esc(life)}</div>` : ""}</td>
         <td><div class="mono small" title="${esc(campLabel(c))}">${esc(shortPath(campLabel(c), 32))}</div></td>
         <td>${link ? `<span class="mono small">${esc(link.e.client || link.e.engagement_id)}</span> <span class="f-id">${esc(link.role)}</span>` : `<span class="dim small">—</span>`}</td>
-        <td><span class="art-links"><a href="${reportHref(c.campaign_id)}" target="_blank" rel="noopener">Report${EXT_ICON}</a><a href="${trustHref(c.campaign_id)}" target="_blank" rel="noopener">Trust${EXT_ICON}</a><button class="linkish btn-md" type="button">.md</button></span></td>`;
+        <td>${c.publishable === true && c.degraded === false ? `<span class="art-links"><a href="${reportHref(c.campaign_id)}" target="_blank" rel="noopener">Report${EXT_ICON}</a><a href="${trustHref(c.campaign_id)}" target="_blank" rel="noopener">Trust${EXT_ICON}</a><button class="linkish btn-md" type="button">.md</button></span>` : '<span class="dim small">Not publishable — diagnostics only</span>'}</td>`;
       row.addEventListener("click", (ev) => { if (!ev.target.closest("a,button")) setPreview(c.campaign_id, previewDoc); });
       row.addEventListener("keydown", (ev) => { if (ev.key === "Enter" && ev.target === row) setPreview(c.campaign_id, previewDoc); });
-      row.querySelector(".btn-md").addEventListener("click", () => downloadMarkdown(c.campaign_id));
+      row.querySelector(".btn-md")?.addEventListener("click", () => downloadMarkdown(c.campaign_id));
       frag.appendChild(row);
     }
     body.appendChild(frag);
   }
 
   function setPreview(cid, doc) {
+    const campaign = campaigns.find((c) => c.campaign_id === cid);
+    if (!campaign || campaign.publishable !== true || campaign.degraded !== false) {
+      $("#preview-frame").hidden = true;
+      $("#preview-frame").removeAttribute("src");
+      $("#preview-title").textContent = "Not publishable — no customer report/trust artifact";
+      return;
+    }
     previewCampaign = cid;
     previewDoc = doc;
     const frame = $("#preview-frame");
@@ -1184,6 +1298,11 @@
   $("#preview-trust").addEventListener("click", () => { if (previewCampaign) setPreview(previewCampaign, "trust"); });
 
   async function downloadMarkdown(cid) {
+    const campaign = campaigns.find((c) => c.campaign_id === cid);
+    if (!campaign || campaign.publishable !== true || campaign.degraded !== false) {
+      showToast("Campaign is not publishable; diagnostic data is not a customer report.", "alert");
+      return;
+    }
     try {
       const res = await fetch(API + reportHref(cid), { headers: { Accept: "text/markdown" } });
       if (!res.ok) throw new Error(`${res.status}`);
@@ -1288,22 +1407,22 @@
   function renderRegressionResults(diff) {
     $("#regression-results").hidden = false;
 
-    const verdict = (diff.verdict || "unchanged").toLowerCase();
+    const verdict = (diff.verdict || "inconclusive").toLowerCase();
     $("#verdict-tag").textContent = verdict.toUpperCase();
     $("#verdict-banner").dataset.verdict = verdict;
     $("#verdict-title").textContent = verdict === "improved"
       ? "Security posture improved"
       : verdict === "regressed"
       ? "Security regressions detected"
-      : "No net security change";
+      : verdict === "unchanged" ? "No observed change in comparable evidence" : "Inconclusive — not measured";
     $("#verdict-desc").textContent = verdict === "improved"
       ? `${diff.baseline} → ${diff.candidate}: vulnerabilities resolved without new high/critical risks.`
       : verdict === "regressed"
       ? `${diff.baseline} → ${diff.candidate}: candidate introduced new vulnerabilities, severity escalations, or a lower posture score.`
-      : `${diff.baseline} → ${diff.candidate}: findings and posture score are consistent across both campaigns.`;
+      : verdict === "unchanged" ? `${diff.baseline} → ${diff.candidate}: customer-eligible evidence is comparable and unchanged.` : (diff.degraded_reasons || ["Missing comparable completed evidence"]).join("; ");
 
     const deltaEl = $("#delta-score");
-    if (diff.posture_delta) {
+    if (diff.comparable === true && diff.posture_delta && Number.isInteger(diff.posture_delta.delta) && Number.isInteger(diff.posture_delta.baseline_score) && Number.isInteger(diff.posture_delta.candidate_score)) {
       const d = diff.posture_delta.delta;
       deltaEl.className = "delta-score " + (d > 0 ? "positive" : d < 0 ? "negative" : "neutral");
       animateNumber(deltaEl, d, (n) => (n > 0 ? `+${n}` : `${n}`));
@@ -1331,7 +1450,8 @@
     const container = $("#diff-lists");
     container.innerHTML =
       diffSection("resolved", "Resolved · fixed", resolved, (id) => diffItem(id, "resolved")) +
-      diffSection("persisted", "Persisted · still vulnerable", persisted, (id) => diffItem(id, "persisted")) +
+      diffSection("persisted", "Persisted · observed evidence", persisted, (id) => diffItem(id, "persisted")) +
+      diffSection("not-observed", "Not observed · not a verified fix", diff.not_observed_findings || [], (id) => diffItem(id, "not observed")) +
       diffSection("new", "New findings", newF, (id) => diffItem(id, "new")) +
       diffSection("regressed", "Severity regressions", regressions, (r) =>
         `<li><span class="pill" data-severity="${esc(r.to)}">${esc(r.to)}</span><span>${esc(r.finding_key || r.finding_id || "")} <span class="sev-shift">${esc(r.from)} → ${esc(r.to)}</span></span></li>`);
@@ -1359,7 +1479,7 @@
     const bar = $("#diff-bar");
     bar.innerHTML = total
       ? parts.filter((p) => p.n).map((p) => `<i data-kind="${p.kind}" style="flex-grow:${p.n}" title="${esc(p.label)}: ${p.n}"></i>`).join("")
-      : `<span class="chart-empty">Neither campaign has findings.</span>`;
+      : `<span class="chart-empty">No comparable customer evidence; this is not a clean result.</span>`;
     bar.setAttribute("aria-label", parts.map((p) => `${p.label} ${p.n}`).join(", "));
     $("#diff-bar-legend").innerHTML = parts.map((p) => `<li data-kind="${p.kind}"><i></i>${esc(p.label)}<b>${p.n}</b></li>`).join("");
   }
@@ -2097,6 +2217,7 @@
 
   /* ── Init ──────────────────────────────────────────── */
   async function init() {
+    installKeyGate();
     checkHealth();
     await Promise.all([loadFindings(), loadCampaigns(), loadEngagements()]);
     renderOverview();

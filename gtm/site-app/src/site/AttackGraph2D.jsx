@@ -67,7 +67,7 @@ export default function AttackGraph2D() {
         <g className="g-edge missing-edge">
           <path d={edge('tool', 'perm')} />
           <text x={710} y={292} className="g-rel red" textAnchor="start">
-            requires · MISSING
+            declared approval · historical
           </text>
         </g>
         {PATH.map(([a, b, rel], i) => (
@@ -82,18 +82,18 @@ export default function AttackGraph2D() {
           <Node key={k} k={k} onPath={['finding', 'policy', 'model', 'tool', 'data'].includes(k)} />
         ))}
       </svg>
-      <ol className="graph2d-list mono" aria-label="Attack path on the SupportBot reference target">
+      <ol className="graph2d-list mono" aria-label="Historical SupportBot illustrative relations, not an authenticated exploit chain">
         <li>finding: prompt-injection</li>
         {PATH.map(([, b, rel]) => (
           <li key={b}>
             <span className="path-rel">{rel}</span> {N[b].kind}: {N[b].id}
           </li>
         ))}
-        <li className="red">tool: refund requires permission: refund-approval (missing)</li>
+        <li className="red">Historical demo metadata: tool/refund and declared permission/refund-approval</li>
       </ol>
       <figcaption className="fine">
-        SupportBot reference target, from the platform graph manifest. The approval permission exists on the graph; nothing
-        on the path enforces it.
+        Historical SupportBot deterministic-stub illustration. Graph relations and permission declarations do not
+        prove real model execution, a principal-boundary bypass or a causal exploit chain. No current attack was run.
       </figcaption>
     </figure>
   );

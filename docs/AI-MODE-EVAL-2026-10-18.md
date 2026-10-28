@@ -1,3 +1,7 @@
+> **HISTORICAL / SUPERSEDED — not current product promises or approved outreach.** Preserve the dated plan, measurements and narrative below as context, not a successful current campaign attestation. Raw benchmark/evidence artifacts remain unchanged. The [current capability/publication contract](CURRENT-CAPABILITY-CONTRACT.md) overrides old engine-count, automatic-patch, complete-coverage, signed-proof, SaaS, isolation, retention and delivery claims. Degraded or incompletely verified runs cannot expose reports, Trust Centers, exports, clean-posture claims or verified-fix badges; pending review or a disclaimer is not permission to ship. Reverify evidence/authorization before reusing any outreach or disclosure draft.
+
+> **Measurement boundary:** locate recall is seeded file/line matching, not runtime exploitability. The historical verification budget was incomplete. Old zero-hallucination/precision language is not established production accuracy or customer eligibility.
+
 # Guardiant AI-Mode Eval - 2026-10-18
 
 **Scope:** fresh eval run, Guardiant v0.2.0 CLI in AI-mode with **real HCNSEC keys** (`.env`: `HCNSEC_BASE_URL` / `HCNSEC_API_KEY` / `HCNSEC_MODEL=auto`), 2 eval-suite targets, scored against `external-validation/eval-suite/manifest.json` ground truth. No demo/seeded key - every verifier LLM call went to the live backend (verdict payloads in the bundles carry `backend: "hcnsec"`, `model: "auto"`, at live latency).

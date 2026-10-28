@@ -7,10 +7,18 @@ import pytest
 
 from app.campaign import runner
 from app.graph.store import init_db, list_findings
-from app.report.generator import EmptyReportError, build_html_report
+from app.report.generator import (
+    CampaignNotPublishable,
+    EmptyReportError,
+    build_html_report,
+)
 from app.schema.models import Engine, Evidence, Finding, Severity
 from app.verify.llm_verifier import Verdict
 from app.hunter.state_machine import HunterContext, HunterState, entry_gate
+
+
+if runner.hunter_agent_loop is None:
+    pytest.skip("Hunter engine submodule is not checked out", allow_module_level=True)
 
 
 class FixtureVerifier:
@@ -52,6 +60,27 @@ def make_hunter_finding(*, with_receipt: bool) -> Finding:
     )
 
 
+class _EntropyStub:
+    """Live-target engine that ran and found nothing (no posture metric)."""
+
+    _ENTROPY_AVAILABLE = True
+
+    @staticmethod
+    def _resolve_target(context):
+        return context.get("endpoint")
+
+    async def evaluate(self, prompt, context):  # noqa: ANN001
+        return []
+
+    async def firewall_posture(self, prompts, context):  # noqa: ANN001
+        return None
+
+
+class _LeviathanStub:
+    async def campaign(self, probe, backend=None):  # noqa: ANN001
+        return []
+
+
 def isolate_runner(monkeypatch, tmp_path):
     for name in ("guardiant", "entropy", "leviathan", "agentyc", "atreides"):
         monkeypatch.setattr(runner, name, None)
@@ -61,7 +90,7 @@ def isolate_runner(monkeypatch, tmp_path):
     return db_path
 
 
-def test_fixture_hunter_finding_reaches_verify_and_html_report(monkeypatch, tmp_path):
+def test_fixture_hunter_finding_reaches_verify_and_cannot_render(monkeypatch, tmp_path):
     db_path = isolate_runner(monkeypatch, tmp_path)
     finding = make_hunter_finding(with_receipt=True)
 
@@ -70,6 +99,11 @@ def test_fixture_hunter_finding_reaches_verify_and_html_report(monkeypatch, tmp_
         return [finding]
 
     monkeypatch.setattr(runner.hunter_agent_loop, "run", fake_hunter)
+    # Keep the run complete and deterministic: the remaining live-target engines
+    # are exercised with zero findings rather than "unavailable", so this test
+    # covers the hunter->verify->report path and not build-state degradation.
+    monkeypatch.setattr(runner, "entropy", _EntropyStub())
+    monkeypatch.setattr(runner, "leviathan", _LeviathanStub())
     summary = asyncio.run(
         runner.run_campaign(
             {"endpoint": "https://target.example"},
@@ -86,13 +120,29 @@ def test_fixture_hunter_finding_reaches_verify_and_html_report(monkeypatch, tmp_
     assert stored[0].context["campaign_id"] == summary["campaign_id"]
     assert stored[0].context["verification"]["status"] == "suspected_fp"
 
-    html = build_html_report(
-        summary["campaign_id"],
-        path=db_path,
-        campaign_summary=summary,
-    )
-    assert "hunter-pipeline-1" in html
-    assert "Fixture Hunter candidate" in html
+    # A fixture verdict is not attested HCNSEC verification, so the candidate is
+    # not a customer finding and the publication gate must refuse the report.
+    assert summary["publishable"] is False
+    assert summary["degraded"] is True
+    assert summary["degraded_reasons"]
+
+    with pytest.raises(CampaignNotPublishable) as blocked:
+        build_html_report(
+            summary["campaign_id"],
+            path=db_path,
+            campaign_summary=summary,
+        )
+    message = str(blocked.value)
+    assert "verification" in message or "provenance" in message
+
+    # Diagnostics mode is not a bypass: the publication gate runs first.
+    with pytest.raises(CampaignNotPublishable):
+        build_html_report(
+            summary["campaign_id"],
+            path=db_path,
+            campaign_summary=summary,
+            include_diagnostics=True,
+        )
 
 
 def test_unreceipted_hunter_finding_is_refused_and_cannot_render(monkeypatch, tmp_path):
@@ -121,5 +171,9 @@ def test_unreceipted_hunter_finding_is_refused_and_cannot_render(monkeypatch, tm
         for item in summary["skipped_engines"]
     )
 
-    with pytest.raises(EmptyReportError, match="zero findings"):
+    # A run whose hunter findings were refused is degraded, so its deliverable
+    # is refused outright rather than rendered without the missing coverage.
+    from app.report.generator import CampaignNotPublishable
+
+    with pytest.raises(CampaignNotPublishable):
         build_html_report(summary["campaign_id"], path=db_path, campaign_summary=summary)

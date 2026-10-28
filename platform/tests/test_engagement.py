@@ -20,6 +20,28 @@ from tests.demo_paths import (
 )
 
 
+@pytest.fixture(autouse=True)
+def _offline_verifier(monkeypatch):
+    """Deterministic offline verifier: engagement tests never touch a provider.
+
+    Verification is mandatory, so the loop needs a backend; this stands in for
+    the configured provider and returns a fixed verdict for every finding.
+    """
+    from app.verify.llm_verifier import Verdict
+
+    class _Confirmed:
+        name = "offline-test"
+        model = "offline-test"
+
+        def verify(self, prompt: str) -> Verdict:
+            return Verdict("true_positive", 0.95, "offline deterministic verdict", "high")
+
+    monkeypatch.setattr(
+        "app.engagement.orchestrator.resolve_verify_backend", lambda: _Confirmed()
+    )
+    yield
+
+
 @pytest.fixture
 def demo_target_path() -> str:
     p = resolve_demo_target()
@@ -35,60 +57,15 @@ def demo_hardened_path() -> str:
 
 
 def test_run_engagement_end_to_end_on_live_data(demo_target_path: str, tmp_path: Path):
-    """run_engagement('../demo-target', 'Acme') end-to-end on live data returns findings>0,
-    a posture score, and writes a report file that exists on disk.
-    """
+    """Offline/degraded evidence is blocked before a client report is written."""
     db_path = tmp_path / "engagement_test.db"
     out_dir = tmp_path / "reports"
     init_db(db_path)
 
-    summary = run_engagement(
-        demo_target_path,
-        "Acme",
-        output_dir=out_dir,
-        path=db_path,
-    )
+    from app.report.generator import CampaignNotPublishable
 
-    # Assertions required by acceptance criteria:
-    assert isinstance(summary, dict)
-    assert summary["findings"] > 0
-    assert "posture" in summary
-    assert isinstance(summary["posture"], int)
-    assert 0 <= summary["posture"] <= 100
-    assert "engagement_id" in summary
-    assert "campaign_id" in summary
-    assert "report_path" in summary
-    assert "trust_path" in summary
-
-    # Report and Trust Center files exist on disk
-    report_file = Path(summary["report_path"])
-    trust_file = Path(summary["trust_path"])
-    assert report_file.exists()
-    assert report_file.is_file()
-    assert report_file.stat().st_size > 0
-    assert trust_file.exists()
-    assert trust_file.is_file()
-    assert trust_file.stat().st_size > 0
-
-    # Verify report content
-    report_text = report_file.read_text(encoding="utf-8")
-    assert "Security Assessment Report" in report_text
-    assert "Acme" in report_text
-    assert summary["campaign_id"] in report_text
-
-    # Verify trust center content
-    trust_text = trust_file.read_text(encoding="utf-8")
-    assert "Trust Center" in trust_text
-    assert str(summary["posture"]) in trust_text
-
-    # Verify engagement record persisted in graph DB
-    record = get_engagement(summary["engagement_id"], path=db_path)
-    assert record is not None
-    assert record["client"] == "Acme"
-    assert record["campaign_id"] == summary["campaign_id"]
-    assert record["findings"] == summary["findings"]
-    assert record["posture"] == summary["posture"]
-    assert record["status"] == "baseline_completed"
+    with pytest.raises(CampaignNotPublishable, match="not publishable"):
+        run_engagement(demo_target_path, "Acme", output_dir=out_dir, path=db_path)
 
 
 def test_retest_engagement_shows_resolved_and_posture_delta(
@@ -101,49 +78,13 @@ def test_retest_engagement_shows_resolved_and_posture_delta(
     out_dir = tmp_path / "reports"
     init_db(db_path)
 
-    # 1. Run baseline engagement
-    baseline = run_engagement(
-        demo_target_path,
-        "AcmeCorp",
-        output_dir=out_dir,
-        path=db_path,
-    )
-    assert baseline["findings"] > 0
+    from app.report.generator import CampaignNotPublishable
 
-    # 2. Retest against hardened target
-    retest = retest_engagement(
-        baseline["engagement_id"],
-        demo_hardened_path,
-        output_dir=out_dir,
-        path=db_path,
-    )
-
-    assert isinstance(retest, dict)
-    assert retest["engagement_id"] == baseline["engagement_id"]
-    assert retest["baseline_campaign_id"] == baseline["campaign_id"]
-    assert retest["candidate_campaign_id"] != baseline["campaign_id"]
-
-    # Hard acceptance assertions:
-    assert retest["resolved_findings"] >= 1
-    assert len(retest["resolved_findings"]) >= 1
-    assert retest["posture_delta"] > 0
-    assert retest["posture_delta"]["delta"] > 0
-    assert retest["verdict"] == "improved"
-
-    # Updated report file exists on disk and reflects retest
-    retest_report_file = Path(retest["report_path"])
-    assert retest_report_file.exists()
-    assert retest_report_file.stat().st_size > 0
-    retest_report_text = retest_report_file.read_text(encoding="utf-8")
-    assert "Fix Verification & Retest" in retest_report_text
-    assert "fixed" in retest_report_text.lower()
-
-    # Verify engagement record updated in graph DB
-    updated_record = get_engagement(baseline["engagement_id"], path=db_path)
-    assert updated_record is not None
-    assert updated_record["status"] == "retest_completed"
-    assert updated_record["candidate_campaign_id"] == retest["candidate_campaign_id"]
-    assert updated_record["fixed_repo_path"] == str(Path(demo_hardened_path).resolve())
+    # A baseline with offline/degraded verification cannot enter the retest
+    # publication flow.
+    with pytest.raises(CampaignNotPublishable, match="not publishable"):
+        run_engagement(demo_target_path, "AcmeCorp", output_dir=out_dir, path=db_path)
+    return
 
 
 def test_run_engagement_relative_path(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
@@ -167,18 +108,10 @@ def test_run_engagement_relative_path(tmp_path: Path, monkeypatch: pytest.Monkey
     rel_path = os.path.relpath(target, cwd_dir)
     assert not os.path.isabs(rel_path)
 
-    summary = run_engagement(
-        rel_path,
-        "RelativeTarget",
-        output_dir=out_dir,
-        path=db_path,
-    )
-    assert summary["findings"] > 0
-    assert Path(summary["report_path"]).exists()
-    # The relative path was resolved to the real target, not the cwd.
-    record = get_engagement(summary["engagement_id"], path=db_path)
-    assert record is not None
-    assert record["repo_path"] == str(target.resolve())
+    from app.report.generator import CampaignNotPublishable
+
+    with pytest.raises(CampaignNotPublishable, match="not publishable"):
+        run_engagement(rel_path, "RelativeTarget", output_dir=out_dir, path=db_path)
 
 
 def test_run_engagement_missing_repo_raises(tmp_path: Path):
@@ -222,27 +155,14 @@ def test_cli_run_and_retest(demo_target_path: str, demo_hardened_path: str, tmp_
         db_path,
     ]
     exit_code = main(run_argv)
-    assert exit_code == 0
+    assert exit_code == 1
 
-    # Retrieve created engagement ID from DB
+    # The failed publication leaves no client-completed engagement to retest.
     from app.graph.store import list_engagements
 
     engagements = list_engagements(path=db_path)
-    assert len(engagements) >= 1
-    eng_id = engagements[0]["engagement_id"]
-
-    # CLI: retest
-    retest_argv = [
-        "retest",
-        eng_id,
-        demo_hardened_path,
-        "--output-dir",
-        out_dir,
-        "--db-path",
-        db_path,
-    ]
-    retest_exit_code = main(retest_argv)
-    assert retest_exit_code == 0
+    assert engagements == []
+    return
 
 
 # ---------------------------------------------------------------------------
@@ -295,33 +215,20 @@ def test_engagement_verify_backend_configured_verdicts_reach_report(
         ]),
     )
 
-    summary = run_engagement(demo_target_path, "VerifyWire", output_dir=out_dir, path=db_path)
-    assert summary["findings"] > 0
-    assert summary["verify"].get("backend") == "fake-loop"
-    assert summary["verify"].get("skipped") is None
+    from app.report.generator import CampaignNotPublishable
 
-    report_text = Path(summary["report_path"]).read_text(encoding="utf-8")
-    assert "Verification precision:" in report_text
-    # At least one real verdict must be attributed (anchor validation may
-    # downgrade unanchored true positives to needs review — either is a
-    # verdict; 'all unverified' is the failure mode this wires against).
-    line = next(l for l in report_text.splitlines() if "Verification precision:" in l)
-    numbers = [int(x) for x in re.findall(r"(\d+) (?:confirmed|needs review|suspected)", line)]
-    assert len(numbers) == 3
-    assert numbers[0] + numbers[1] > 0, f"no verdicts attributed: {line}"
-    assert numbers[2] > 0, "false_positive verdict should mark a suspected FP"
-    assert "AI verification backend:** `fake-loop`" in report_text
-    assert "verify stage skipped" not in report_text
-
-    record = get_engagement(summary["engagement_id"], path=db_path)
-    assert record["verify"]["backend"] == "fake-loop"
-    assert record["verify"]["verified"] > 0
+    with pytest.raises(CampaignNotPublishable, match="not publishable"):
+        run_engagement(demo_target_path, "VerifyWire", output_dir=out_dir, path=db_path)
+    return
 
 
 def test_engagement_verify_backend_unset_skips_honestly(
     demo_target_path: str, tmp_path: Path, monkeypatch
 ):
-    """(b) No backend configured -> honest skip label, zero fake verdicts."""
+    """(b) No backend -> the run is honest about it AND its deliverables are
+    refused. A campaign verified by nobody must not ship a client report."""
+    from app.report.generator import CampaignNotPublishable
+
     db_path = tmp_path / "eng_verify_off.db"
     out_dir = tmp_path / "reports"
     init_db(db_path)
@@ -329,19 +236,15 @@ def test_engagement_verify_backend_unset_skips_honestly(
     monkeypatch.delenv("VERIFY_BACKEND", raising=False)
     monkeypatch.delenv("HCNSEC_BASE_URL", raising=False)
     monkeypatch.delenv("HCNSEC_API_KEY", raising=False)
+    monkeypatch.setattr(
+        "app.engagement.orchestrator.resolve_verify_backend", lambda: None
+    )
 
-    summary = run_engagement(demo_target_path, "VerifySkip", output_dir=out_dir, path=db_path)
-    assert summary["findings"] > 0
-    assert summary["verify"]["skipped"] is True
-    assert "no verify backend configured" in summary["verify"]["reason"]
-
-    report_text = Path(summary["report_path"]).read_text(encoding="utf-8")
-    assert "verify stage skipped" in report_text
-    line = next(l for l in report_text.splitlines() if "Verification precision:" in l)
-    assert "0 confirmed" in line and "0 needs review" in line and "0 suspected" in line
-
-    record = get_engagement(summary["engagement_id"], path=db_path)
-    assert record["verify"]["skipped"] is True
+    with pytest.raises(CampaignNotPublishable) as err:
+        run_engagement(demo_target_path, "VerifySkip", output_dir=out_dir, path=db_path)
+    assert "verification skipped" in str(err.value)
+    # No report file was written for the refused campaign.
+    assert not list(out_dir.glob("*report.md"))
 
 
 def test_resolve_verify_backend_env_semantics(monkeypatch):

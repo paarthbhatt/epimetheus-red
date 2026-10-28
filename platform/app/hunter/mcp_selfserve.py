@@ -11,7 +11,7 @@ from pathlib import Path
 from typing import Any, Mapping
 from urllib.parse import urlsplit
 
-from app.runtime.sandbox import sandbox_kwargs
+from app.runtime.sandbox import sandbox_kwargs, terminate_process_group_sync
 
 
 REGISTRY_PATH = Path(__file__).with_name("mcp_registry.json")
@@ -165,6 +165,7 @@ def self_serve(
     if capability not in allowlisted:
         _receipt(ctx, "skipped_not_allowlisted", server=server.get("name"), capability=capability)
         return None
+    process = None
     try:
         process = subprocess.Popen(
             command,
@@ -176,13 +177,16 @@ def self_serve(
         )
         stdout, stderr = process.communicate("tools/list\n", timeout=float(timeout))
     except subprocess.TimeoutExpired:
-        process.kill()
+        terminate_process_group_sync(process)
         process.communicate()
         _receipt(ctx, "timeout", server=server.get("name"), tool=capability, reason=reason)
         return None
     except (OSError, ValueError) as exc:
         _receipt(ctx, "error", server=server.get("name"), tool=capability, error=str(exc))
         return None
+    finally:
+        if process is not None:
+            terminate_process_group_sync(process)
     if len(stdout) > stdout_cap:
         _receipt(ctx, "stdout_capped", server=server.get("name"), tool=capability, cap=stdout_cap)
         return None

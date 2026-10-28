@@ -137,30 +137,21 @@ async def _async_run_engagement(
     }
     # LLM verification rides the SAME code path as run_lifecycle: the campaign
     # runner's inline verify stage (app/verify/verifier.verify_findings with
-    # HcnsecBackend built strictly from HCNSEC_* env). Engagement-side
-    # opt-in is VERIFY_BACKEND: unset -> pass verify=False and stamp an
-    # honest verify={'skipped': True, 'reason': ...} — never fake statuses,
-    # and never an implicit live-LLM call that would surprise offline runs.
-    verify_backend = resolve_verify_backend()
-    if verify_backend is None:
-        campaign_summary = await run_campaign(campaign_target)
-        _backend_requested = os.environ.get("VERIFY_BACKEND", "").strip()
-        if _backend_requested:
-            _skip_reason = (
-                f"VERIFY_BACKEND={_backend_requested} requested but backend "
-                "unavailable (set HCNSEC_BASE_URL/HCNSEC_API_KEY)"
-            )
-        else:
-            _skip_reason = (
-                "no verify backend configured "
-                "(set VERIFY_BACKEND=hcnsec with HCNSEC_BASE_URL/HCNSEC_API_KEY)"
-            )
-        verify_summary = {"skipped": True, "reason": _skip_reason}
-    else:
-        campaign_summary = await run_campaign(
-            campaign_target, verify=True, verify_backend=verify_backend
-        )
-        verify_summary = campaign_summary.get("verify") or {}
+    # HcnsecBackend built strictly from HCNSEC_* env). There is exactly one
+    # implementation of the summarize/skip/gate logic, and it lives in the
+    # runner — the orchestrator only reports what the runner recorded.
+    campaign_summary = await run_campaign(
+        campaign_target, verify=True, verify_backend=resolve_verify_backend()
+    )
+    verify_summary = campaign_summary.get("verify") or {}
+    if verify_summary.get("skipped") and os.environ.get("VERIFY_BACKEND", "").strip():
+        verify_summary = {
+            **verify_summary,
+            "reason": (
+                f"VERIFY_BACKEND={os.environ['VERIFY_BACKEND'].strip()} requested "
+                f"but backend unavailable: {verify_summary.get('reason', '')}"
+            ),
+        }
     campaign_id = campaign_summary["campaign_id"]
     findings_count = campaign_summary.get("findings", 0)
     if verify_summary.get("skipped"):
@@ -205,12 +196,12 @@ async def _async_run_engagement(
         # Deliberately excludes a raw 'findings' count: the campaign total
         # includes posture findings, which the report renders separately, and
         # publication gate 1 compares that number against rendered findings.
-        campaign_summary={
-            "guardiant_mode": campaign_summary.get("guardiant_mode"),
-            "verify": verify_summary,
-        },
+        # The full run record: verification outcome, degraded reasons,
+        # publishability and claim-tier counts. A degraded run raises
+        # CampaignNotPublishable here instead of shipping a caveated report.
+        campaign_summary=campaign_summary,
     )
-    trust_html = build_trust_center(campaign_id, path=path)
+    trust_html = build_trust_center(campaign_id, path=path, require_attestation=True)
 
     report_file.write_text(report_md, encoding="utf-8")
     trust_file.write_text(trust_html, encoding="utf-8")

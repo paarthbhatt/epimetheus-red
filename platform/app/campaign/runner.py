@@ -11,7 +11,14 @@ from urllib.parse import urlsplit
 
 try:
     from app.schema.models import Finding, SecurityNode, Severity
-    from app.graph.store import link_finding_to_node, upsert_finding, upsert_node
+    from app.claims import assign_tier, tier_counts
+    from app.verify.provenance import attach_identity, identity_for_target
+    from app.graph.store import (
+        link_finding_to_node,
+        save_campaign_run,
+        upsert_finding,
+        upsert_node,
+    )
     from app.graph.populate import persist
     from app.graph.manifest import (
         DEMO_MANIFEST,
@@ -24,7 +31,14 @@ try:
     from app.discovery.scanner import discover_surface
 except ImportError:
     from schema.models import Finding, SecurityNode, Severity
-    from graph.store import link_finding_to_node, upsert_finding, upsert_node
+    from claims import assign_tier, tier_counts
+    from verify.provenance import attach_identity, identity_for_target
+    from graph.store import (
+        link_finding_to_node,
+        save_campaign_run,
+        upsert_finding,
+        upsert_node,
+    )
     from graph.populate import persist
     from graph.manifest import (
         DEMO_MANIFEST,
@@ -170,7 +184,7 @@ def _hunter_has_evidence_receipt(finding: Any) -> bool:
 
 async def run_campaign(
     target: dict[str, Any],
-    verify: bool = False,
+    verify: bool = True,
     verify_backend: Any | None = None,
 ) -> dict[str, Any]:
     """Orchestrate security scan adapters against a target.
@@ -222,8 +236,9 @@ async def run_campaign(
     if _is_demo_target_path(repo_path) and not _demo_target_is_complete(repo_path):
         skipped_engines.append({
             "engine": "campaign",
+            "degraded": True,
             "error": (
-                f"demo-target path is unavailable or incomplete: {repo_path}; "
+                f"demo-target path does not exist or is incomplete: {repo_path}; "
                 "expected a directory containing app.py"
             ),
         })
@@ -236,6 +251,11 @@ async def run_campaign(
             "attack_paths": [],
             "cross_engine_chains": 0,
             "findings_detail": [],
+            "claim_tiers": {},
+            "target_refused": True,
+            "publishable": False,
+            "degraded": True,
+            "degraded_reasons": ["demo-target path is unavailable or incomplete"],
         }
 
     # Target confinement is terminal: a refused alias/config never reaches an
@@ -254,6 +274,7 @@ async def run_campaign(
             "attack_paths": [],
             "cross_engine_chains": 0,
             "findings_detail": [],
+            "claim_tiers": {},
             "publishable": False,
             "target_refused": True,
             "degraded": True,
@@ -270,6 +291,7 @@ async def run_campaign(
             "attack_paths": [],
             "cross_engine_chains": 0,
             "findings_detail": [],
+            "claim_tiers": {},
             "publishable": False,
             "target_refused": True,
             "degraded": True,
@@ -535,10 +557,13 @@ async def run_campaign(
         _campaign_workers.extend(receipts)
         for eng_name, res in zip(engine_keys, results):
             if isinstance(res, Exception):
-                entry: dict[str, Any] = {"engine": eng_name, "error": str(res)}
+                # Any engine crash, refusal or missed deadline is a degraded run.
+                entry: dict[str, Any] = {
+                    "engine": eng_name,
+                    "error": str(res),
+                    "degraded": True,
+                }
                 if isinstance(res, asyncio.TimeoutError):
-                    # A missed engine deadline is a degraded run, never a clean one.
-                    entry["degraded"] = True
                     entry["error"] = f"engine deadline exceeded: {type(res).__name__}"
                     _deadline_misses.append(eng_name)
                 skipped_engines.append(entry)
@@ -551,6 +576,7 @@ async def run_campaign(
                         ids = ", ".join(str(getattr(f, "finding_id", "unknown")) for f in blocked)
                         skipped_engines.append({
                             "engine": "hunter",
+                            "degraded": True,
                             "error": (
                                 "Iron Law blocked Hunter finding(s) without an EVIDENCE receipt: "
                                 f"{ids}"
@@ -561,6 +587,7 @@ async def run_campaign(
             elif eng_name == "hunter":
                 skipped_engines.append({
                     "engine": "hunter",
+                    "degraded": True,
                     "error": f"hunter returned unexpected result type: {type(res).__name__}",
                 })
 
@@ -625,6 +652,7 @@ async def run_campaign(
     for _f in all_findings:
         if isinstance(getattr(_f, "context", None), dict):
             _f.context.setdefault("campaign_id", campaign_id)
+            attach_identity(_f, identity_for_target(target, _f.engine))
 
     # Populate findings + component root. When an authoritative manifest exists,
     # skip text-heuristic surface extraction so it doesn't create duplicate,
@@ -706,6 +734,12 @@ async def run_campaign(
                 }
             )
 
+    # Classify every finding by evidence tier and persist it, so reports, the
+    # Trust Center and the API all read the same classification.
+    for _f in all_findings:
+        assign_tier(_f)
+        upsert_finding(_f)
+
     # Build summary
     by_severity: dict[str, int] = {s.value: 0 for s in Severity}
     for f in all_findings:
@@ -725,6 +759,7 @@ async def run_campaign(
         "campaign_id": campaign_id,
         "attack_paths": attack_paths,
         "cross_engine_chains": len(attack_paths),
+        "claim_tiers": tier_counts(all_findings),
         # Full finding detail (PLAN-PRECISION eval): serialized findings so the
         # eval harness can score against ground truth without touching the DB.
         "findings_detail": [
@@ -763,6 +798,21 @@ async def run_campaign(
         degraded_reasons.append(
             f"engine deadline exceeded: {', '.join(_deadline_misses)}"
         )
+    if all_findings:
+        if verify_summary is None:
+            degraded_reasons.append("verification did not run")
+        elif verify_summary.get("skipped"):
+            degraded_reasons.append(
+                "verification skipped: " + str(verify_summary.get("reason") or "no backend")
+            )
+        elif verify_summary.get("errors"):
+            degraded_reasons.append(
+                f"{len(verify_summary['errors'])} finding(s) could not be verified"
+            )
+        elif int(verify_summary.get("verified") or 0) != len(all_findings):
+            degraded_reasons.append(
+                "verified finding count does not match the campaign finding count"
+            )
     if guardiant_warning:
         degraded_reasons.append(f"guardiant degraded: {guardiant_warning}")
     summary.update({
@@ -774,5 +824,9 @@ async def run_campaign(
 
     if verify_summary is not None:
         summary["verify"] = verify_summary
+
+    # Persist the attestation record; report/Trust Center gates read this back
+    # instead of trusting the caller's in-memory summary.
+    save_campaign_run(summary)
 
     return summary
