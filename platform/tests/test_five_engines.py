@@ -16,6 +16,7 @@ from app.adapters import agentyc, leviathan
 from app.campaign.runner import run_campaign
 from app.graph.store import init_db
 from tests.demo_paths import demo_target_path
+from tests.env_guards import guardiant_ai_configured
 
 if not getattr(agentyc, "_AGENTYC_AVAILABLE", False):
     pytest.skip("Agentyc submodule is not checked out", allow_module_level=True)
@@ -36,6 +37,8 @@ def demo_target_dir() -> Path:
 def test_all_five_engines_fire_against_demo_target(
     demo_target_dir: Path, tmp_path: Path, monkeypatch
 ):
+    if not guardiant_ai_configured():
+        pytest.skip("Guardiant AI provider is not configured; the CLI cannot run a real AI scan")
     db_path = tmp_path / "five_engines.db"
     init_db(db_path)
     monkeypatch.setattr("app.graph.store._DB_PATH", db_path)

@@ -12,16 +12,47 @@ Extracts campaign findings and metadata from the graph store and renders:
 from __future__ import annotations
 
 import json
+from collections import Counter
 from pathlib import Path
 from typing import Any
 
 try:
-    from app.graph.store import get_connection, get_finding
+    from app.claims import (
+        SHIPPED_TIERS,
+        TIER_CANDIDATE,
+        TIER_CODE_REVIEW,
+        TIER_DYNAMIC,
+        TIER_LABELS,
+        TIER_POSTURE,
+        customer_finding,
+        customer_status,
+        retest_receipt,
+        verification_receipt,
+        split_findings,
+        tier_counts,
+        tier_of,
+    )
+    from app.graph.store import get_connection, load_campaign_snapshot
     from app.regression.detector import SEVERITY_WEIGHTS
     from app.report.html import render_report_html
     from app.schema.models import Engine, Finding, FindingStatus, Severity
 except ImportError:
-    from graph.store import get_connection, get_finding
+    from claims import (
+        SHIPPED_TIERS,
+        TIER_CANDIDATE,
+        TIER_CODE_REVIEW,
+        TIER_DYNAMIC,
+        TIER_LABELS,
+        TIER_POSTURE,
+        customer_finding,
+        customer_status,
+        retest_receipt,
+        verification_receipt,
+        split_findings,
+        tier_counts,
+        tier_of,
+    )
+    from graph.store import get_connection, load_campaign_snapshot
     from regression.detector import SEVERITY_WEIGHTS
     from report.html import render_report_html
     from schema.models import Engine, Finding, FindingStatus, Severity
@@ -67,10 +98,17 @@ class CampaignNotPublishable(RuntimeError):
     the CLI must print a "publication blocked" failure instead of COMPLETE.
     """
 
-    def __init__(self, reason: str, details: list[str] | None = None) -> None:
-        super().__init__(reason)
+    def __init__(
+        self,
+        reason: str,
+        details: list[str] | None = None,
+        *,
+        campaign_id: str | None = None,
+    ) -> None:
+        super().__init__(f"{reason}: {'; '.join(details)}" if details else reason)
         self.reason = reason
-        self.details = details or []
+        self.details = list(details or [])
+        self.campaign_id = campaign_id
 
 
 def posture_breakdown(severity_counts: dict[str, int]) -> str:
@@ -212,104 +250,9 @@ def load_campaign_findings(
     campaign_id: str,
     path: str | Path | None = None,
 ) -> tuple[dict[str, Any], list[Finding]]:
-    """Load campaign target metadata and linked findings from the SQLite graph store.
-
-    Returns:
-        tuple of (metadata_dict, list_of_findings)
-    Raises:
-        ValueError if no campaign or linked findings exist.
-    """
-    metadata: dict[str, Any] = {
-        "campaign_id": campaign_id,
-        "client": None,
-        "target": None,
-        "date": None,
-        "scope": None,
-    }
-
-    matched_node_ids: set[str] = set()
-
-    with get_connection(path) as conn:
-        # 1. Search for matching campaign nodes
-        cur = conn.execute(
-            """
-            SELECT node_id, kind, label, json_blob FROM nodes
-            WHERE node_id = ?
-               OR node_id = ?
-               OR json_blob LIKE ?
-            """,
-            (campaign_id, f"node-comp-{campaign_id}", f"%{campaign_id}%"),
-        )
-        for row in cur.fetchall():
-            matched_node_ids.add(row["node_id"])
-            try:
-                blob = json.loads(row["json_blob"])
-                attrs = blob.get("attributes", {})
-                if attrs.get("campaign_id") == campaign_id or campaign_id in row["node_id"]:
-                    tgt = attrs.get("target")
-                    if isinstance(tgt, dict):
-                        metadata["client"] = tgt.get("client") or tgt.get("client_name") or metadata["client"]
-                        metadata["target"] = (
-                            tgt.get("target")
-                            or tgt.get("repo_path")
-                            or tgt.get("endpoint")
-                            or metadata["target"]
-                        )
-                        metadata["scope"] = tgt.get("scope") or metadata["scope"]
-                        metadata["date"] = tgt.get("date") or metadata["date"]
-                    elif isinstance(tgt, str):
-                        metadata["target"] = tgt
-                    if not metadata["target"] and row["label"]:
-                        metadata["target"] = row["label"]
-            except Exception:
-                pass
-
-        # 2. Collect finding IDs linked to matched nodes
-        finding_ids: set[str] = set()
-        if matched_node_ids:
-            placeholders = ",".join("?" * len(matched_node_ids))
-            cur = conn.execute(
-                f"SELECT DISTINCT finding_id FROM finding_nodes WHERE node_id IN ({placeholders})",
-                list(matched_node_ids),
-            )
-            for r in cur.fetchall():
-                finding_ids.add(r[0])
-
-        # Also search finding_nodes directly by campaign_id or comp node
-        cur = conn.execute(
-            """
-            SELECT DISTINCT finding_id FROM finding_nodes
-            WHERE node_id = ? OR node_id = ? OR node_id LIKE ?
-            """,
-            (campaign_id, f"node-comp-{campaign_id}", f"%{campaign_id}%"),
-        )
-        for r in cur.fetchall():
-            finding_ids.add(r[0])
-
-        # Also check findings table for context.campaign_id or matching JSON
-        cur = conn.execute(
-            "SELECT finding_id, json_blob FROM findings WHERE json_blob LIKE ?",
-            (f"%{campaign_id}%",),
-        )
-        for r in cur.fetchall():
-            try:
-                fb = json.loads(r["json_blob"])
-                ctx = fb.get("context", {})
-                if ctx.get("campaign_id") == campaign_id:
-                    finding_ids.add(r["finding_id"])
-            except Exception:
-                pass
-
-    if not matched_node_ids and not finding_ids:
-        raise ValueError(f"Campaign '{campaign_id}' not found")
-
-    findings: list[Finding] = []
-    for fid in sorted(finding_ids):
-        f = get_finding(fid, path=path)
-        if f is not None:
-            findings.append(f)
-
-    return metadata, findings
+    """Use the canonical scoped/evidence-hydrating store reader."""
+    snapshot = load_campaign_snapshot(campaign_id, path=path)
+    return snapshot["metadata"], snapshot["findings"]
 
 
 def load_attack_paths(campaign_id: str, path: str | Path | None = None) -> list[dict[str, Any]]:
@@ -359,23 +302,45 @@ def _report_context(
     scope: str | None = None,
     date: str | None = None,
     path: str | Path | None = None,
+    campaign_summary: dict[str, Any] | None = None,
+    require_attestation: bool = False,
 ) -> dict[str, Any]:
-    """Load a campaign and resolve everything both report renderers need."""
-    metadata, raw_findings = load_campaign_findings(campaign_id, path=path)
+    """Load a campaign and resolve everything both report renderers need.
 
-    # Posture metrics (e.g. Entropy's firewall policy evaluation) are NOT target
-    # vulnerabilities — they are computed without ever contacting the target. Keep
-    # them out of the vulnerability counts, tables, and deep-dives; surface them in
-    # a dedicated posture section instead.
-    posture_findings = sorted(
-        [f for f in raw_findings if getattr(f, "evidence_kind", "") == "policy_evaluation"],
-        key=lambda f: f.finding_id,
+    Applies the publication gate: a campaign whose stored run record says it
+    was degraded (verification skipped/failed, engine crashed, scanner fell
+    back) raises CampaignNotPublishable instead of rendering.
+    """
+    snapshot = load_campaign_snapshot(campaign_id, path=path)
+    metadata, raw_findings = snapshot["metadata"], snapshot["findings"]
+    assessment = snapshot["assessment"]
+    if not assessment["publishable"]:
+        raise CampaignNotPublishable(
+            "campaign is not publishable (degraded or incomplete run)",
+            assessment["degraded_reasons"],
+            campaign_id=campaign_id,
+        )
+    # Caller-supplied display/patch data cannot replace the persisted run gate.
+    summary = {**(snapshot["summary"] or {}), **assessment}
+    patches = dict(snapshot["patches"])
+    supplied = (campaign_summary or {}).get("fixPatches")
+    if isinstance(supplied, dict):
+        patches.update({fid: values for fid, values in supplied.items() if isinstance(values, list) and all(isinstance(value, str) for value in values)})
+    summary["fixPatches"] = patches
+
+    # Partition by evidence tier. Posture metrics are not target vulnerabilities;
+    # unverified static candidates are not findings at all. Only dynamically
+    # verified and code-review-confirmed findings enter the counts.
+    buckets = split_findings(raw_findings)
+    posture_findings = sorted(buckets["posture"], key=lambda f: f.finding_id)
+    candidates = sorted(
+        buckets["candidates"],
+        key=lambda f: (SEVERITY_ORDER.get(f.severity, 99), f.finding_id),
     )
-    vuln_findings = [f for f in raw_findings if getattr(f, "evidence_kind", "") != "policy_evaluation"]
 
     # Deterministic sorting: severity rank first, then finding_id
     findings = sorted(
-        vuln_findings,
+        [customer_finding(f) for f in buckets["shipped"]],
         key=lambda f: (SEVERITY_ORDER.get(f.severity, 99), f.finding_id),
     )
 
@@ -419,8 +384,10 @@ def _report_context(
     elif findings:
         earliest_dt = min(f.first_seen for f in findings)
         report_date = earliest_dt.strftime("%Y-%m-%d")
+    elif raw_findings:
+        report_date = min(f.first_seen for f in raw_findings).strftime("%Y-%m-%d")
     else:
-        report_date = "2026-09-23"
+        report_date = "Not recorded"
 
     if scope:
         report_scope = scope
@@ -435,22 +402,40 @@ def _report_context(
     return {
         "campaign_id": campaign_id,
         "findings": findings,
+        "candidates": candidates,
         "posture_findings": posture_findings,
-        "severity_counts": severity_counts,
+        "tier_counts": tier_counts(raw_findings),
+        # Verification precision covers every non-posture finding: shipped and
+        # not-yet-shipped alike. Hiding the needs-review/suspected counts would
+        # make the verification layer look better than it is.
+        "precision_stats": precision_stats([*findings, *candidates]),
+        "severity_counts": dict(severity_counts),
+        "active_severity_counts": dict(Counter(f.severity for f in findings if customer_status(f) != "fixed")),
         "engine_counts": engine_counts,
         "status_counts": status_counts,
         "client": report_client,
         "target": report_target,
         "date": report_date,
         "scope": report_scope,
+        "campaign_summary": summary,
+        "posture_score": assessment["posture_score"],
+        "posture_status": assessment["posture_status"],
     }
+
+
+def _set_diagnostic_view(ctx: dict[str, Any], include: bool, confirmed_only: bool) -> list[Finding]:
+    detected = [*ctx["findings"], *ctx.get("candidates", []), *ctx.get("posture_findings", [])]
+    ctx["candidates"] = list(ctx.get("candidates", [])) if include and not confirmed_only else []
+    ctx["posture_findings"] = list(ctx.get("posture_findings", [])) if include else []
+    ctx["include_diagnostics"] = include
+    return detected
 
 
 def precision_stats(findings: list[Finding]) -> dict[str, int]:
     """Count findings by AI-verification status (context['verification'])."""
     stats = {"confirmed": 0, "needs_review": 0, "suspected_fp": 0, "unverified": 0}
     for f in findings:
-        ver = verification_info(f)
+        ver = verification_info(f) if verification_receipt(f) is not None else None
         status = str(ver.get("status") or "") if ver else ""
         if status in stats:
             stats[status] += 1
@@ -474,27 +459,41 @@ def assert_renderable(
     campaign_summary: dict[str, Any] | None = None,
     *,
     allow_empty: bool = False,
+    detected: list[Finding] | None = None,
 ) -> None:
-    """Gate 0 + 2: refuse to render a report from inconsistent or empty state.
+    """Gate 0 + 1: refuse to render a report from inconsistent or empty state.
+
+    ``findings`` are the verified findings that ship. ``detected`` is everything
+    the campaign detected (verified + unverified candidates): a clean run whose
+    candidates were all rejected still produces a legitimate report ("no
+    verified findings; N candidates not shipped"), while a campaign that
+    detected nothing at all is a failure, not a report.
 
     allow_empty exists ONLY for internal diagnostics/tests that deliberately
     exercise the empty-state rendering path; publication paths must never
     set it.
     """
-    if not findings:
+    detected = list(findings if detected is None else detected)
+    if not detected:
         if allow_empty:
             return
         raise EmptyReportError(
-            "report would render zero findings — refusing (gate 0: no empty render)"
+            "report would render zero findings — refusing "
+            "(gate 0: no empty render)"
         )
     if campaign_summary:
-        # Gate 2 half-check at render time: if the summary recorded engines_run,
-        # a posture of 100 with critical/high findings present is inconsistent.
-        summary_findings = int(campaign_summary.get("findings", 0) or 0)
-        if summary_findings and len(findings) != summary_findings:
+        # Gate 1: the rendered count must equal the verified count the run
+        # recorded. Comparing against the raw total would count unverified
+        # static candidates as shipped findings.
+        tiers = campaign_summary.get("claim_tiers")
+        if isinstance(tiers, dict):
+            expected = int(tiers.get(TIER_DYNAMIC, 0)) + int(tiers.get(TIER_CODE_REVIEW, 0))
+        else:
+            expected = int(campaign_summary.get("findings", 0) or 0)
+        if expected and len(findings) != expected:
             raise EmptyReportError(
-                f"rendered findings ({len(findings)}) != summary count "
-                f"({summary_findings}) — refusing (gate 1: bundle-vs-report)"
+                f"rendered findings ({len(findings)}) != recorded verified count "
+                f"({expected}) — refusing (gate 1: bundle-vs-report)"
             )
 
 
@@ -534,7 +533,9 @@ def build_report(
     path: str | Path | None = None,
     campaign_summary: dict[str, Any] | None = None,
     confirmed_only: bool = False,
+    include_diagnostics: bool = False,
     retest_note: str | None = None,
+    require_attestation: bool = False,
 ) -> str:
     """Generate a deterministic Markdown assessment report for a campaign.
 
@@ -545,13 +546,12 @@ def build_report(
         scope: Optional scope override for report header.
         date: Optional date override for report header.
         path: Optional SQLite database path.
-        campaign_summary: Optional campaign-run summary. When passed through,
-            its ``guardiant_mode``, ``verify``, ``posture_score`` and
-            ``fixPatches`` keys enrich the header and per-finding fix guidance.
-        confirmed_only: When True, findings whose AI verification status is
-            ``suspected_fp`` are excluded from every section of the report.
-            Default False keeps the historical behavior (all findings render,
-            suspected false positives in a separate 'not shipped' section).
+        campaign_summary: Optional fix-patch display data; cannot override the
+            persisted publication gate, counts, verifier or posture.
+        confirmed_only: Compatibility flag; customer reports always exclude
+            candidates and static posture rows.
+        include_diagnostics: Explicit private diagnostic appendix, default False.
+            Diagnostic rows never change customer totals, scores or fix counts.
         retest_note: Optional honest explanation for a retest that is not
             available, such as a repo-only target with no live endpoint. When
             omitted, the historical status summary is preserved.
@@ -566,8 +566,14 @@ def build_report(
         scope=scope,
         date=date,
         path=path,
+        campaign_summary=campaign_summary,
+        require_attestation=require_attestation,
     )
+    diagnostic_rows = _set_diagnostic_view(ctx, include_diagnostics, confirmed_only)
+    assert_renderable(ctx["findings"], ctx["campaign_summary"], detected=diagnostic_rows)
+    campaign_summary = ctx.get("campaign_summary")
     findings: list[Finding] = ctx["findings"]
+    candidates: list[Finding] = ctx.get("candidates", [])
     posture_findings: list[Finding] = ctx.get("posture_findings", [])
     severity_counts: dict[str, int] = ctx["severity_counts"]
     engine_counts: dict[str, int] = ctx["engine_counts"]
@@ -582,14 +588,10 @@ def build_report(
     except ImportError:
         from report.brand import compute_posture as _compute_posture
 
-    # AI-verification split: suspected false positives are never presented as
-    # shipped findings. In confirmed_only mode they are excluded entirely;
-    # otherwise they render in a dedicated 'Not Shipped' section.
-    suspected = [f for f in findings if (verification_info(f) or {}).get("status") == "suspected_fp"]
+    # Unverified candidates and suspected false positives are never presented as
+    # shipped findings. confirmed_only mode drops the transparency appendix too.
     if confirmed_only:
-        _ids = {f.finding_id for f in suspected}
-        findings = [f for f in findings if f.finding_id not in _ids]
-        suspected = []
+        candidates = []
 
     md_lines: list[str] = []
 
@@ -601,16 +603,16 @@ def build_report(
     md_lines.append(f"- **Date:** {report_date}")
     md_lines.append(f"- **Scope:** {report_scope}")
     md_lines.append(f"- **Campaign ID:** `{campaign_id}`")
-    posture_score = _compute_posture(severity_counts)
-    posture_detail = posture_breakdown(severity_counts)
+    posture_score = ctx["posture_score"]
+    posture_detail = posture_breakdown(ctx["active_severity_counts"]) if posture_score is not None else ""
     attestation, posture_extra = _attestation_lines(campaign_summary)
     if posture_extra:
         md_lines.extend(posture_extra)
     else:
-        md_lines.append(f"- **Posture score:** {posture_score}")
+        md_lines.append(f"- **Posture score:** {posture_score}" if posture_score is not None else "- **Posture score:** Unknown / not measured — no clean-posture claim")
     if posture_detail:
         md_lines.append(f"- **{posture_detail}**")
-    pstats = precision_stats(findings)
+    pstats = ctx.get("precision_stats") or precision_stats(findings)
     md_lines.append(
         "- **Verification precision:** "
         f"{pstats['confirmed']} confirmed / {pstats['needs_review']} needs review / "
@@ -618,6 +620,20 @@ def build_report(
         + (f" / {pstats['unverified']} unverified" if pstats["unverified"] else "")
     )
     md_lines.extend(attestation)
+    tiers = ctx.get("tier_counts", {})
+    md_lines.append(
+        "- **Evidence tiers:** "
+        f"{tiers.get(TIER_DYNAMIC, 0)} dynamically verified (live target) / "
+        f"{tiers.get(TIER_CODE_REVIEW, 0)} confirmed by code review / "
+        f"{tiers.get(TIER_CANDIDATE, 0)} unverified candidates (not shipped) / "
+        f"{tiers.get(TIER_POSTURE, 0)} control-posture metrics"
+    )
+    if campaign_summary is None:
+        md_lines.append(
+            "- **ATTESTATION MISSING:** this report was built without a campaign run "
+            "record, so verification and coverage cannot be proven. Internal use "
+            "only — do not deliver to a client."
+        )
     md_lines.append(
         "- **Honesty note:** Accuracy is measured, not asserted — this platform's "
         "precision/recall is published on the Trust Center alongside methodology."
@@ -818,31 +834,38 @@ def build_report(
                     md_lines.append("```")
             md_lines.append("")
     else:
-        md_lines.append("No critical severity findings were identified during this assessment.")
+        md_lines.append("No critical findings have customer-eligible evidence; this is not a claim that no vulnerabilities exist.")
         md_lines.append("")
     md_lines.append("---")
     md_lines.append("")
 
-    # 4z. Not shipped — suspected false positives (transparency, not findings).
-    if suspected:
-        md_lines.append("## Not Shipped (Suspected False Positives)")
+    # 4z. Not shipped — unverified static candidates / suspected false positives.
+    # Transparency without inflation: these never enter the counts above.
+    if include_diagnostics and candidates:
+        md_lines.append("## Private Diagnostics — Not Shipped (Unverified Candidates)")
         md_lines.append("")
         md_lines.append(
-            "These candidates were flagged by the AI verification layer as likely "
-            "false positives and are **not shipped** as findings. Listed for "
-            "transparency; excluded from remediation priorities."
+            f"{len(candidates)} detected candidate(s) were **not shipped** as findings: "
+            "they rest on static analysis alone, or the verification layer judged "
+            "them likely false positives. Static-only hits are false-positive-heavy, "
+            "so they are excluded from the finding totals, the posture score and the "
+            "remediation plan, and listed here only for transparency."
         )
         md_lines.append("")
-        md_lines.append("| ID | Title | Severity | Engine | Confidence |")
-        md_lines.append("| :--- | :--- | :--- | :--- | :--- |")
-        for f in suspected:
+        md_lines.append("| ID | Title | Severity | Engine | Basis | Confidence |")
+        md_lines.append("| :--- | :--- | :--- | :--- | :--- | :--- |")
+        for f in candidates:
             ver = verification_info(f) or {}
             conf = ver.get("confidence")
             conf_str = f"{float(conf):.2f}" if isinstance(conf, (int, float)) else "n/a"
             sev_str = f.severity.value.upper() if hasattr(f.severity, "value") else str(f.severity).upper()
             eng_str = f.engine.value if hasattr(f.engine, "value") else str(f.engine)
+            status = str(ver.get("status") or "unverified")
+            basis = f"{TIER_LABELS.get(tier_of(f), 'unverified')}; {status}"
             safe_title = f.title.replace("|", "/")
-            md_lines.append(f"| `{f.finding_id}` | {safe_title} | {sev_str} | {eng_str} | {conf_str} |")
+            md_lines.append(
+                f"| `{f.finding_id}` | {safe_title} | {sev_str} | {eng_str} | {basis} | {conf_str} |"
+            )
         md_lines.append("")
         md_lines.append("---")
         md_lines.append("")
@@ -861,7 +884,7 @@ def build_report(
             md_lines.append(f"   - **Affected:** `{affected_str}`")
             md_lines.append(f"   - **Action:** {remediation_text}")
     else:
-        md_lines.append("No remediation actions required.")
+        md_lines.append("No customer-verified remediation items are available; this does not establish a clean target.")
     md_lines.append("")
     md_lines.append("---")
     md_lines.append("")
@@ -939,8 +962,10 @@ def build_html_report(
     path: str | Path | None = None,
     campaign_summary: dict[str, Any] | None = None,
     confirmed_only: bool = False,
+    include_diagnostics: bool = False,
     retest_note: str | None = None,
     allow_empty: bool = False,
+    require_attestation: bool = False,
 ) -> str:
     """Generate the branded, print-ready HTML assessment report for a campaign.
 
@@ -953,21 +978,21 @@ def build_html_report(
         scope=scope,
         date=date,
         path=path,
+        campaign_summary=campaign_summary,
+        require_attestation=require_attestation,
     )
-    suspected = [
-        f for f in ctx["findings"]
-        if (verification_info(f) or {}).get("status") == "suspected_fp"
-    ]
-    if confirmed_only and suspected:
-        _ids = {f.finding_id for f in suspected}
-        ctx["findings"] = [f for f in ctx["findings"] if f.finding_id not in _ids]
-        suspected = []
-    ctx["suspected_findings"] = suspected
+    diagnostic_rows = _set_diagnostic_view(ctx, include_diagnostics, confirmed_only)
+    campaign_summary = ctx.get("campaign_summary")
     # Publication gate 0/1: refuse to render a zeroed or inconsistent report.
-    assert_renderable(ctx["findings"], campaign_summary, allow_empty=allow_empty)
+    assert_renderable(
+        ctx["findings"],
+        campaign_summary,
+        allow_empty=allow_empty,
+        detected=diagnostic_rows,
+    )
     ctx["campaign_summary"] = campaign_summary
     ctx["retest_note"] = retest_note
-    ctx["precision_stats"] = precision_stats(ctx["findings"])
+    ctx.setdefault("precision_stats", precision_stats(ctx["findings"]))
     ctx["engine_roles"] = ENGINE_ROLES
     ctx["all_engines"] = ALL_ENGINES
     ctx["remediation"] = {f.finding_id: _get_remediation(f) for f in ctx["findings"]}

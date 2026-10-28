@@ -68,3 +68,19 @@ reports/
 platform/data/*.db
 platform/bin/
 gtm/brag/
+# prowl-agent: derived state
+!.prowl/
+.prowl/*
+!.prowl/config.toml
+!.prowl/rules.toml
+!.prowl/knowledge/
+!.prowl/knowledge/**
+!.prowl/proposals/
+!.prowl/proposals/**
+.prowl/index.db*
+.prowl/cache/
+.prowl/logs/
+.prowl/editor/
+.prowl/setup-applies.json
+.prowl-setup.lock
+# /prowl-agent: derived state

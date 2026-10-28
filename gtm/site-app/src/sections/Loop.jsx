@@ -2,12 +2,12 @@ import { useRef, useState } from 'react';
 import { usePinnedProgress } from '../scroll.js';
 import { LOOP, RECEIPT, REFERENCE_RUN } from '../content.js';
 
-// Highlights the lines of the real receipt that the Retest and Prove steps produce.
+// Display required evidence, never an unqualified legacy or synthetic fixed receipt.
 function Receipt({ armed }) {
   return (
-    <pre className="receipt-code mono" aria-label="Verified retest receipt">
+    <pre className="receipt-code mono" aria-label="Required fix evidence, not a run result">
       {RECEIPT.split('\n').map((line, i) => {
-        const hot = /"outcome"|"status": "fixed"|"verified"|hardening_delta/.test(line);
+        const hot = /eligible baseline|same authorized target|changed source|replay completed/.test(line);
         return (
           <span key={i} className={`rl${hot && armed ? ' hot' : ''}`}>
             {line}
@@ -41,7 +41,7 @@ export default function Loop({ motionOn }) {
             <p className="label">
               <span className="label-n">04</span> The fix loop
             </p>
-            <h2 id="loop-title">A finding closes when the exploit stops working. Not when a ticket does.</h2>
+            <h2 id="loop-title">A fix needs changed same-target replay evidence. Not a vanished scanner hit.</h2>
           </div>
           <ol className="loop-track">
             {LOOP.map((s, i) => (
@@ -58,13 +58,13 @@ export default function Loop({ motionOn }) {
           <div className="loop-proof">
             <div className={`receipt${armed ? ' armed' : ''}`}>
               <div className="receipt-bar mono">
-                <span>retest receipt</span>
-                <span className={`receipt-state${armed ? ' on' : ''}`}>{armed ? 'fixed / verified' : 'reproduced'}</span>
+                <span>required evidence · not a run result</span>
+                <span className={`receipt-state${armed ? ' on' : ''}`}>{armed ? 'gate required' : 'candidate'}</span>
               </div>
               <Receipt armed={armed} />
             </div>
             <div className="refrun">
-              <p className="refrun-title mono">Reference run: demo-target vs demo-target-hardened</p>
+              <p className="refrun-title mono">Historical SupportBot sample: current proof not established</p>
               <dl className="refrun-grid">
                 {REFERENCE_RUN.map((r) => (
                   <div key={r.k} className="refrun-cell">
@@ -77,8 +77,8 @@ export default function Loop({ motionOn }) {
                 ))}
               </dl>
               <p className="fine">
-                The live injection-to-refund path was replayed against the hardened build: ingress rejected it, the
-                refund tool refused the unauthenticated call.
+                Historical direct-HTTP notes on a deterministic stub do not prove a real model executed the refund.
+                Legacy scanner-disappearance receipts cannot establish an eligible current verified fix.
               </p>
             </div>
           </div>

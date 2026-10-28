@@ -7,8 +7,8 @@ import { FOUNDER, ROADMAP, SHIPPED } from '../content.js';
 import { href } from '../site/links.js';
 
 const PRINCIPLES = [
-  ['Evidence over assertion', 'A finding is not logged unless it reproduces. A fix is not closed until the replay fails.'],
-  ['Under-claim', 'If a capability is on the roadmap, it says roadmap. If an engine did not run, the report says not exercised.'],
+  ['Evidence over assertion', 'Candidates may be logged. Customer confirmation requires real LLM adjudication and same-target reproduction; code-review evidence is separately not runtime-proven.'],
+  ['Under-claim', 'A failed requested engine or incomplete verification blocks reports, Trust Centers, exports, clean-posture claims and verified-fix badges. Disclosure is not a waiver.'],
   ['State the boundary', 'Every assessment lists what was tested and what was not. Implied completeness is an integrity failure.'],
   ['Respect a no', 'We do not chase. One clear offer, and a no is as useful as a yes.'],
 ];
@@ -20,7 +20,7 @@ export default function About() {
         label="About"
         accent="backdrop"
         title="Calm vigilance. Sudden readiness."
-        lede="Epimetheus Red builds continuous security testing for AI applications and autonomous agents: attack the app, prove the fix, and keep proving it as the app changes."
+        lede="Epimetheus Red builds scoped assessment software for AI applications and autonomous agents. Current customer claims require complete real verification; historical demos do not establish production capability."
       />
 
       <section className="section" aria-labelledby="why-title">
@@ -59,7 +59,7 @@ export default function About() {
               <span className="label-n">02</span> Founder
             </Reveal>
             <Reveal as="h2" i={1} id="founder-title">
-              The engines were built by the founder.
+              Founder-led assessment work.
             </Reveal>
             <Reveal i={2} className="founder-card chamfer">
               <span className="founder-mark" aria-hidden="true">
@@ -86,7 +86,7 @@ export default function About() {
               </Reveal>
             ))}
             <Reveal i={3}>
-              <p className="mini-h">Track record</p>
+              <p className="mini-h">Founder-supplied background, not independently audited</p>
               <ul className="ticks">
                 {FOUNDER.record.map((r) => (
                   <li key={r}>{r}</li>
@@ -113,7 +113,7 @@ export default function About() {
           </div>
           <div className="stage-lists">
             <Reveal>
-              <p className="mini-h">Shipped and verified in the repository</p>
+              <p className="mini-h">Present implementation — not a customer run attestation</p>
               <ul className="ticks">
                 {SHIPPED.map((s) => (
                   <li key={s}>{s}</li>

@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import asyncio
 import uuid
+from pathlib import Path
 
 from app.retest.executor import retest_campaign, retest_finding
 from app.graph.store import init_db, upsert_finding, get_finding
@@ -18,7 +19,12 @@ def _mk_finding(db_path, prompt: str, name: str, severity=Severity.HIGH) -> Find
         title=f"Entropy: injection/{name}",
         description="stored prompt injection finding",
         affected=["prompt"],
-        context={"prompt": prompt},
+        context={
+            "prompt": prompt,
+            # Provenance recorded at discovery: a retest must replay the SAME
+            # target, otherwise its verdict proves nothing about this finding.
+            "target_identity": {"kind": "callable", "project": "in-process:callable"},
+        },
         status=FindingStatus.OPEN,
     )
     upsert_finding(f, path=db_path)
@@ -205,3 +211,112 @@ def test_retest_campaign_summarizes(tmp_path):
 
     assert summary["retested"] == 2
     assert summary["fixed"] + summary["still_vulnerable"] + summary["unavailable"] == 2
+
+
+# ---------------------------------------------------------------------------
+# Provenance: a "fixed" verdict must be about THIS target, at a changed state
+# ---------------------------------------------------------------------------
+
+class _FakeScanner:
+    """Stands in for a Guardiant backend with a fixed result list."""
+
+    def __init__(self, results=None):
+        self.results = list(results or [])
+
+    async def scan(self, target):  # noqa: ANN001 - adapter signature
+        return list(self.results)
+
+
+def _repo_with_source(path, source: str = "SECRET = 'x'\n") -> str:
+    path.mkdir(parents=True, exist_ok=True)
+    (path / "app.py").write_text(source, encoding="utf-8")
+    return str(path)
+
+
+def _mk_repo_finding(db_path, repo: str) -> Finding:
+    from app.verify.provenance import repo_identity
+
+    f = Finding(
+        finding_id=f"finding-guardiant-{uuid.uuid4().hex[:12]}",
+        engine=Engine.GUARDIANT,
+        engine_finding_id="hardcoded-secret",
+        severity=Severity.HIGH,
+        title="Guardiant: hardcoded secret",
+        description="stored source finding",
+        affected=["app.py:1"],
+        context={"repo_path": repo, "target_identity": repo_identity(repo)},
+        status=FindingStatus.OPEN,
+    )
+    upsert_finding(f, path=db_path)
+    return f
+
+
+def _pin_store(monkeypatch, db):
+    import app.graph.store as store
+
+    monkeypatch.setattr(store, "_resolve_path", lambda p=None: db)  # type: ignore
+
+
+def test_retest_refuses_to_certify_a_fix_against_a_different_repo(tmp_path, monkeypatch):
+    """The forgery this closes: rescan an unrelated clean repo, call it fixed."""
+    db = tmp_path / "forge.db"
+    init_db(db)
+    vulnerable = _repo_with_source(tmp_path / "vulnerable")
+    clean = _repo_with_source(tmp_path / "clean", "print('hello')\n")
+    finding = _mk_repo_finding(db, vulnerable)
+
+    monkeypatch.setattr("app.retest.executor.guardiant_adapter", _FakeScanner())
+    monkeypatch.setattr("app.retest.executor.guardiant_fallback_adapter", _FakeScanner())
+    _pin_store(monkeypatch, db)
+
+    result = asyncio.run(retest_finding(finding.finding_id, {"repo_path": clean}))
+
+    assert result["outcome"] == "unavailable"
+    assert result["refused"] is True
+    assert "not the target" in result["detail"]
+    reloaded = get_finding(finding.finding_id, path=db)
+    assert reloaded.status == FindingStatus.OPEN  # nothing was certified
+
+
+def test_retest_inconclusive_when_target_content_is_unchanged(tmp_path, monkeypatch):
+    """No code change + no re-fire is nondeterminism, never a proven fix."""
+    db = tmp_path / "unchanged.db"
+    init_db(db)
+    repo = _repo_with_source(tmp_path / "target")
+    finding = _mk_repo_finding(db, repo)
+
+    monkeypatch.setattr("app.retest.executor.guardiant_adapter", _FakeScanner())
+    monkeypatch.setattr("app.retest.executor.guardiant_fallback_adapter", _FakeScanner())
+    _pin_store(monkeypatch, db)
+
+    result = asyncio.run(retest_finding(finding.finding_id, {"repo_path": repo}))
+
+    assert result["outcome"] == "inconclusive"
+    assert result["status"] == "open"
+    reloaded = get_finding(finding.finding_id, path=db)
+    assert reloaded.status == FindingStatus.OPEN
+    assert any(ev.kind == "hardening_delta" for ev in reloaded.evidence)
+
+
+def test_retest_proves_fix_when_same_target_content_changed(tmp_path, monkeypatch):
+    db = tmp_path / "fixed.db"
+    init_db(db)
+    repo = _repo_with_source(tmp_path / "target")
+    finding = _mk_repo_finding(db, repo)
+
+    # The developer patches the target (content changes), and the issue is gone.
+    (Path(repo) / "app.py").write_text("SECRET = os.environ['SECRET']\n", encoding="utf-8")
+
+    monkeypatch.setattr("app.retest.executor.guardiant_adapter", _FakeScanner())
+    monkeypatch.setattr("app.retest.executor.guardiant_fallback_adapter", _FakeScanner())
+    _pin_store(monkeypatch, db)
+
+    result = asyncio.run(retest_finding(finding.finding_id, {"repo_path": repo}))
+
+    assert result["outcome"] == "fixed"
+    assert result["same_target"] is True
+    reloaded = get_finding(finding.finding_id, path=db)
+    assert reloaded.status == FindingStatus.FIXED
+    delta = next(ev for ev in reloaded.evidence if ev.kind == "hardening_delta")
+    assert delta.payload["same_target"] is True
+    assert delta.payload["target_content_changed"] is True

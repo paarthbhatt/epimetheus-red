@@ -32,7 +32,7 @@ export default function Hero({ still, motionOn }) {
           <div className="hero-copy">
             <m.p className="eyebrow" {...rise(0)}>
               <span className="tick" aria-hidden="true" />
-              Continuous security testing for AI apps and agents
+              Scoped security testing for AI apps and agents
             </m.p>
             {/* transform-only entrance: the headline is the LCP element, keep it painted */}
             <m.h1
@@ -54,8 +54,8 @@ export default function Hero({ still, motionOn }) {
             <m.div className="hero-status mono" {...rise(2)} aria-hidden="true">
               <span className="status-dot" />
               <span className="status-swap">
-                <span className="status-a">standby / watching prompts, tools and permissions</span>
-                <span className="status-b">signal / attack path reproduced, retest armed</span>
+                <span className="status-a">authorized scope / evidence required</span>
+                <span className="status-b">incomplete verification / publication blocked</span>
               </span>
             </m.div>
           </div>

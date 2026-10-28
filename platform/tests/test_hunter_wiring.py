@@ -46,7 +46,8 @@ def test_runner_degrades_when_hunter_raises(monkeypatch, tmp_path) -> None:
 
     assert summary["campaign_id"].startswith("camp-")
     skipped = [item for item in summary["skipped_engines"] if item["engine"] == "hunter"]
-    assert skipped and skipped[0]["error"] == "fixture hunter failure"
+    assert skipped and "fixture hunter failure" in skipped[0]["error"]
+    assert skipped[0].get("degraded") is True
     assert summary["findings"] == 0
 
 

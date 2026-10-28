@@ -134,8 +134,16 @@ def test_correlate_persists_cross_engine_edge(tmp_path):
 
         component = _component("camp-persist")
         findings = [_entropy_injection(), _guardiant_refund_authz()]
+        for finding in findings:
+            finding.context["campaign_id"] = "camp-persist"
+        from tests.test_claims_fixtures import complete_fixture, seed_run
+
+        fixture_root = tmp_path / "verified-target"
+        for finding in findings:
+            complete_fixture(finding, fixture_root)
         # Mirror the runner: component + findings persisted, then manifest surfaces.
         persist(component, findings, path=db_path, extract_surfaces=False)
+        seed_run(db_path, "camp-persist", findings)
         surfaces = ingest_manifest(component, DEMO_MANIFEST, path=db_path)
         chains = correlate_campaign(findings, surfaces, "camp-persist", path=db_path)
         assert chains

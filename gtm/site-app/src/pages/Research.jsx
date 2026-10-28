@@ -5,6 +5,7 @@ import Reveal from '../sections/Reveal.jsx';
 import { TeardownCard } from '../sections/ResearchTeaser.jsx';
 import { StandardsBand } from '../sections/Standards.jsx';
 import { CATALOG } from '../content.js';
+import { href } from '../site/links.js';
 
 export default function Research() {
   return (
@@ -13,7 +14,7 @@ export default function Research() {
         label="Research"
         accent="findings"
         title="Attacks, written up so you can check them."
-        lede="Every teardown carries the payload, the output, the graph path, the fix and the retest that proved it. Findings in someone else's system are published only with the owner's approval."
+        lede="Historical demos and evals are labelled with their measurement and verification limits, not current production claims. Findings in another owner's system require authorization and publication approval."
       />
 
       <section className="section research-list" aria-labelledby="teardowns-title">
@@ -33,15 +34,15 @@ export default function Research() {
                 <header className="disclosure-top mono">
                   <span className="disclosure-id">EVAL-2026-10-18</span>
                   <span className="sev sev-high mono">EVAL</span>
-                  <span className="disclosure-status">published</span>
+                  <span className="disclosure-status">historical diagnostic</span>
                 </header>
                 <h3 className="disclosure-title">
                   <a href={href('research/guardiant-ai-mode-eval/')}>
-                    AI agent vs two vulnerable apps: our first recall scoreboard
+                    Historical AI-mode eval: locations and incomplete verification
                   </a>
                 </h3>
                 <p className="disclosure-short">
-                  15/15 seeded vulnerabilities located on public vulnerable targets, zero hallucinated confirms — plus the numbers we could not measure and why.
+                  Historical seeded file/line matches, not runtime exploitation or production recall. The verifier budget was incomplete and legacy completed labels did not establish publication eligibility.
                 </p>
               </article>
             </Reveal>
@@ -64,12 +65,12 @@ export default function Research() {
                 <span className="label-n">//</span> Attack catalog
               </Reveal>
               <Reveal as="h2" i={1} id="catalog-title">
-                Six threat classes. Eighteen named vectors.
+                Documented threat classes, not guaranteed tested coverage.
               </Reveal>
             </div>
             <Reveal as="p" i={2} className="lede">
-              The catalog behind our campaigns, cross-mapped to the OWASP Top 10 for LLM Applications and MITRE ATLAS.
-              It is documentation today; each engine ships the part of it that it can replay.
+              Research vocabulary cross-referenced to OWASP LLM and MITRE ATLAS, not a promise that every vector
+              is implemented, exercised or completely covered. Actual campaign evidence must establish what ran.
             </Reveal>
           </div>
           <div className="catalog-grid">
@@ -97,8 +98,8 @@ export default function Research() {
       </section>
 
       <CtaBand title="Want a teardown of your own app?">
-        The baseline assessment is the same method, pointed at your repository and staging endpoint, and the findings stay
-        yours.
+        Agree a staging scope and evidence requirements first. A real customer assessment is not the historical
+        stub-demo method; degraded or incomplete verification blocks publication.
       </CtaBand>
     </Layout>
   );

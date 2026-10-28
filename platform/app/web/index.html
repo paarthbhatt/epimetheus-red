@@ -421,6 +421,18 @@
     <div id="detail-content"></div>
   </aside>
 
+  <div class="key-gate" id="key-gate" hidden role="dialog" aria-modal="true" aria-labelledby="key-gate-title">
+    <form class="key-gate-card" id="key-gate-form">
+      <div class="key-gate-eyebrow">Restricted console</div>
+      <h2 id="key-gate-title">Operator key required</h2>
+      <p>Findings, reports and engagements are served only to an authenticated operator. Enter the key printed by <code>scripts/run-local.sh</code>.</p>
+      <label for="key-gate-input">API key</label>
+      <input id="key-gate-input" name="key" type="password" autocomplete="off" spellcheck="false" required>
+      <p class="key-gate-error" id="key-gate-error" role="alert" hidden></p>
+      <button class="btn btn-primary" type="submit">Unlock</button>
+    </form>
+  </div>
+
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
   <script src="/static/app.js"></script>

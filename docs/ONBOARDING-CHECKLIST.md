@@ -1,40 +1,65 @@
 # Client Onboarding Checklist
 
-Per-client run card. Source: `gtm/08-client-onboarding.md` §3–§4. Tick every box or record why
-not — an unticked box with no reason is a failed onboarding.
+Required run card. [Current capability/publication contract](CURRENT-CAPABILITY-CONTRACT.md)
+overrides historical GTM timelines, dry runs and sample-report promises. An unticked
+publication requirement is a blocker, not a report caveat.
 
-**Client**: ____________________  **slug**: `__________`  **tenant_id**: `__________`
-**Kickoff (Day 1)**: __________  **Walkthrough (Day 10)**: __________
+**Client:** __________ **scope/project identity:** __________ **operator:** __________
+**Agreed testing window:** __________ **workspace/DB:** __________
 
-## A. Commercial — before any work
-- [ ] Scope reply sent (≤48h of inbound) with in-scope targets **and** out-of-bounds list (repo SHA, endpoints, MCP tools, DBs, webhooks; prod DB / corporate IAM / third parties excluded)
-- [ ] NDA + RoE signed (three non-negotiables per `05-compliance-legal.md`)
-- [ ] Written kickoff confirmation: target, deliverables, dates, price (custom)
-- [ ] Payment: invoice sent / rails confirmed (design partner: net-15)
-- [ ] Deliverables agreed: exec + tech report, repro steps per confirmed finding, retest receipt, walkthrough
+## A. Authorization and commercial scope
 
-## B. Credentials & workspace — Day 1 morning
-- [ ] Secrets via vault secure-send ONLY (1Password/Bitwarden) — never email/Slack
-- [ ] Model-gateway key budget cap set ($50)
-- [ ] Read-only repo access at agreed SHA; staging base URL + model id + auth scheme received
-- [ ] Workspace created: `~/engagements/<client-slug>-<date>/`; repo cloned read-only
-- [ ] Registry row created (`tenancy.py`): tenant_id, name, repo_path
-- [ ] Per-engagement DB set (`ER_DB_PATH=<workspace>/epimetheus.db`); fresh `ER_API_KEY` issued; instance on 127.0.0.1
+- [ ] Written target ownership/authorization, exact source SHA or deployment identity,
+      permitted actions, third-party permissions and out-of-bounds list
+- [ ] NDA, RoE and reviewed SOW with pricing, delivery dependencies, retention and
+      notification channels agreed; no promised finding count or verified-fix outcome
+- [ ] Staging/synthetic data only; no unauthorized production or financial mutations
+- [ ] Client understands bounded coverage, no certification and no security guarantee
 
-## C. Execution — Day 1 PM → Day 2
-- [ ] Full campaign: 6 engines, all receipts present
-- [ ] Any degraded/skipped engine recorded (disclosed in report, never silent)
+## B. Credentials, isolation and workspace
 
-## D. Triage & report — Day 3–9
-- [ ] Every confirmed finding manually verified; repro steps written
-- [ ] Honesty pass: `degraded_reasons` empty or explicitly disclosed
-- [ ] Day 8: draft to client; Day 9: final exec + tech report delivered
+- [ ] Credentials exchanged through an approved private channel, never chat/shared logs
+- [ ] Approved real AI/model/verifier routing and budget; no inherited unrelated keys
+- [ ] External disposable sandbox, read-only scope where appropriate, credential/egress
+      controls and protected evidence retention **provisioned and verified**
+- [ ] Separate workspace and `ER_DB_PATH`, restricted operator key and local binding
+- [ ] Understand POSIX limits are containment, not container or microVM isolation;
+      DB/registry rows are not secure SaaS tenancy
 
-## E. Walkthrough & retest — Day 10 → post
-- [ ] Walkthrough call held; remediations agreed in writing
-- [ ] Client patches → retest run → verification receipt issued (outcome: fixed / still_vulnerable / unavailable — never guessed)
+## C. Execution and verification
 
-## F. Teardown — close
-- [ ] `ER_API_KEY` revoked; vault send deleted
-- [ ] Engagement DB + reports archived per retention agreement
-- [ ] Workspace deleted; registry entry marked `closed`
+- [ ] Applicable engines selected from real scope; actual execution and receipts recorded
+- [ ] Not-applicable reasons distinguished from failed requested engines
+- [ ] Requested Guardiant AI work actually completed; no static-fallback substitution
+- [ ] Real model/verifier calls completed; no mock/heuristic/budget/error confirmation
+- [ ] Each confirmed vulnerability has real LLM adjudication and same-target reproduction
+- [ ] Code-review confirmed issues labelled **not runtime-proven**, source anchors checked
+- [ ] Static hits, `needs_review`, suspected FPs, posture and self-reported traces kept
+      as operator diagnostics, not confirmed totals or clean-posture claims
+
+## D. Mandatory publication gate
+
+- [ ] Persisted run attestation explicitly permits publication; missing attestation refuses
+- [ ] `degraded: false`, empty `degraded_reasons` and complete verification of requested scope
+- [ ] No unresolved core-trust enforcement gap in the actual entry path
+- [ ] Evidence and actual target identities support every customer claim
+
+**Degraded or incompletely verified campaign, or fail any gate: do not produce or expose reports, Trust Centers, exports,
+clean-posture claims or verified-fix badges.** Never ship with pending human review
+or "degraded but disclosed." Notify the client of the blocker and rerun when repaired.
+
+## E. Walkthrough and retest
+
+- [ ] Review only eligible evidence; remediation guidance is not an automatically merged patch
+- [ ] A verified fix has an eligible baseline, same project/target identity, recorded
+      changed state and successful original-exploit replay with harm absent
+- [ ] Wrong/missing targets, unchanged source, timeouts, failed scans and disappeared
+      static matches remain unavailable/inconclusive, never verified fixes
+- [ ] Baseline, patched-state and replay receipts retained separately
+
+## F. Teardown
+
+- [ ] Operator credentials/access revoked; private credential shares removed
+- [ ] Evidence archived/deleted under the agreed retention policy; client notified
+- [ ] Workspace cleanup recorded; registry closure only if implemented, otherwise a
+      manual engagement record — do not promise a nonexistent tenant lifecycle API

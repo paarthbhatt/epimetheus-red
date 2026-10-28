@@ -1,3 +1,5 @@
+> **UPSTREAM ENGINE REVIEW — historical/integration context.** Standalone engine capabilities below are not Epimetheus current customer promises. See the [current platform contract](../CURRENT-CAPABILITY-CONTRACT.md); adapter presence does not establish successful target-bound execution or publication eligibility.
+
 # Atreides Engine Technical Review
 
 ## 1) ARCHITECTURE & PACKAGE LAYOUT

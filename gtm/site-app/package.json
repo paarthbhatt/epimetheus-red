@@ -8,6 +8,7 @@
     "build": "vite build",
     "preview": "vite preview --outDir ../site",
     "verify": "node scripts/verify.mjs",
+    "test:claims": "node --test scripts/claims.test.mjs",
     "poster": "node scripts/poster.mjs"
   },
   "dependencies": {

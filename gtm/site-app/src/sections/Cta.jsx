@@ -15,9 +15,9 @@ export default function Cta({ still }) {
             Get a security baseline.
           </Reveal>
           <Reveal as="p" i={2} className="lede">
-            We connect to your AI application, run the six-engine campaign, and hand back verified findings with
-            reproduction steps, fix guidance and a retest you can rerun after every change. Ten business days,
-            custom scoped per organization.
+            Agree an authorized staging scope, applicable integrations, evidence requirements and testing window.
+            Customer output requires real LLM adjudication, same-target reproduction and a complete publication gate.
+            No guaranteed findings, verified fixes or report from a degraded run.
           </Reveal>
           <Reveal i={3} className="cta-row">
             <a className="btn" href={CONTACT}>

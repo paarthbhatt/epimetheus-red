@@ -1,11 +1,48 @@
-"""Shared collection guards for optional engine/demo integration tests."""
+"""Shared collection guards and hermetic environment for the test suite.
+
+Policies enforced here so the suite cannot pass by accident:
+
+1. Tests never call a real LLM provider. ``HCNSEC_*`` is stripped, so campaign
+   verification deterministically exercises the honest "no backend" path.
+2. Tests are not authenticated by default (``ER_AUTH_ALLOW_ANON=1``) because
+   most of them predate the auth gate. Tests that exercise auth set
+   ``ER_API_KEY`` themselves via monkeypatch, which always wins.
+3. Optional engine coverage is decided by checkout presence, never by
+   parent-process import flags: engine modules are imported only inside
+   subprocess workers, so their module-level ``_*_AVAILABLE`` flags are False
+   in the API process even when the submodule is installed.
+"""
 from __future__ import annotations
 
 import os
-from pathlib import Path
 import tempfile
+from pathlib import Path
 
 import pytest
+
+for _secret in ("HCNSEC_BASE_URL", "HCNSEC_API_KEY", "HCNSEC_MODEL"):
+    os.environ.pop(_secret, None)
+
+os.environ.pop("ER_API_KEY", None)
+os.environ["ER_AUTH_ALLOW_ANON"] = "1"
+# Keep test runs out of the operator's real store.
+os.environ.setdefault(
+    "ER_DB_PATH", str(Path(tempfile.mkdtemp(prefix="epimetheus-tests-")) / "epimetheus.db")
+)
+
+_ENGINES_DIR = Path(__file__).resolve().parents[2] / "engines"
+
+
+def engine_checked_out(name: str) -> bool:
+    """True when the engine submodule is present on disk.
+
+    Parent-process ``_AGENTYC_AVAILABLE``-style flags are always False under
+    worker isolation, so they cannot be used to decide whether a test can run.
+    """
+    try:
+        return (_ENGINES_DIR / name).is_dir()
+    except OSError:
+        return False
 
 
 @pytest.fixture(autouse=True)
@@ -23,6 +60,7 @@ def _confinement_defaults(monkeypatch, tmp_path):
     extra = [
         demo_target_path(),
         demo_hardened_path(),
+        Path(__file__).resolve().parent.parent.parent,
         Path(__file__).resolve().parent.parent.parent / "external-validation" / "targets",
         Path(__file__).resolve().parent / "fixtures" / "taint_corpus",
     ]
@@ -51,11 +89,9 @@ def pytest_runtest_setup(item: pytest.Item) -> None:
     attempt to use them.
     """
     if item.name == "test_demo_target_campaign_yields_cross_engine_chain":
-        from app.adapters import agentyc, leviathan
-
-        if not getattr(agentyc, "_AGENTYC_AVAILABLE", False):
+        if not engine_checked_out("Agentyc"):
             pytest.skip("Agentyc submodule is not checked out")
-        if not getattr(leviathan, "_LEVIATHAN_AVAILABLE", False):
+        if not engine_checked_out("leviathan"):
             pytest.skip("Leviathan submodule is not checked out")
 
     if item.name in {
@@ -67,6 +103,17 @@ def pytest_runtest_setup(item: pytest.Item) -> None:
         hardened = demo_hardened_path()
         if not hardened.is_dir():
             pytest.skip(f"optional demo-target-hardened checkout/fixture unavailable at {hardened}")
+
+    if item.name in {
+        "test_runner_degrades_when_hunter_raises",
+        "test_runner_persists_hunter_findings_with_other_engine_results",
+    }:
+        from app.campaign import runner
+
+        # The agent loop is an in-process module (not worker-isolated), so a
+        # missing checkout genuinely surfaces here as ``None``.
+        if runner.hunter_agent_loop is None:
+            pytest.skip("Hunter agent-loop submodule is not checked out")
 
 
 # --------------------------------------------------------------------------

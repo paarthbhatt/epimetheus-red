@@ -71,7 +71,7 @@ def trust_campaign(tmp_path):
         evidence_id="ev-fix-001",
         kind="hardening_delta",
         engine=Engine.ENTROPY,
-        payload={"outcome": "fixed", "previous_status": "open"},
+        payload={"outcome": "fixed", "previous_status": "open", "same_target": True},
         verified=True,
     )
     f2 = Finding(
@@ -118,7 +118,7 @@ def trust_campaign(tmp_path):
         evidence_id="ev-fix-002",
         kind="hardening_delta",
         engine=Engine.AGENTYC,
-        payload={"outcome": "fixed", "previous_status": "open"},
+        payload={"outcome": "fixed", "previous_status": "open", "same_target": True},
         verified=True,
     )
     f5 = Finding(
@@ -134,9 +134,20 @@ def trust_campaign(tmp_path):
     )
     findings.append(f5)
 
+    from tests.test_claims_fixtures import complete_fixture, retest_fixture, seed_run
+
+    fixture_root = tmp_path / "verified-target"
+    for f in findings:
+        complete_fixture(f, fixture_root)
+    # Only a valid same-target replay can prove a fix.  The Agentyc finding is
+    # intentionally left as a diagnostic candidate by the claim policy.
+    retest_fixture(f2, outcome="fixed")
+
     for f in findings:
         upsert_finding(f, path=db_path)
         link_finding_to_node(f.finding_id, comp_node.node_id, path=db_path)
+
+    seed_run(db_path, campaign_id, findings)
 
     return campaign_id, db_path, findings
 
@@ -147,7 +158,7 @@ def test_trust_center_contains_posture_score(trust_campaign):
 
     # Posture formula: 100 - (1*15 + 1*8 + 1*3 + 1*1 + 1*0) = 100 - 27 = 73
     assert "73" in html
-    assert "Fair" in html
+    assert "Good" in html
 
 
 def test_trust_center_contains_all_engines(trust_campaign):
@@ -162,8 +173,8 @@ def test_trust_center_verified_fix_count(trust_campaign):
     campaign_id, db_path, _ = trust_campaign
     html = build_trust_center(campaign_id, path=db_path)
 
-    # 2 findings are fixed with verified hardening_delta
-    assert ">2<" in html  # stat-card value for verified fixes
+    # Only the non-Agentyc finding has a policy-valid same-target replay.
+    assert ">1<" in html  # stat-card value for verified fixes
     assert "Fixes Verified" in html
 
 
@@ -270,8 +281,8 @@ def test_trust_center_public_safe_and_has_methodology(trust_campaign):
     assert "/srv/repos" not in html_out
     # methodology + honest framing + policy statement
     assert "Method" in html_out
-    assert "Engines used" in html_out
-    assert "no finding ships unverified" in html_out
+    assert "Platform engine catalog" in html_out
+    assert "nothing unverified is counted" in html_out
     assert "AI verification backend" in html_out or "Measured" in html_out
 
 
@@ -283,5 +294,6 @@ def test_trust_center_renders_matrix_ranges(monkeypatch, trust_campaign):
     ]
     monkeypatch.setattr("app.trust.center._load_eval_matrix", lambda: matrix)
     html_out = build_trust_center(campaign_id, path=db_path)
-    assert "60%" in html_out and "88%" in html_out  # recall range rendered
-    assert "no finding ships unverified" in html_out
+    assert "No validated known-truth accuracy numbers are available" in html_out
+    assert "60%" not in html_out and "88%" not in html_out
+    assert "nothing unverified is counted" in html_out

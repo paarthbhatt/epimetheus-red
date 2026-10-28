@@ -27,8 +27,8 @@ export default function Assessment() {
     <Layout>
       <PageHero
         label="Assessment"
-        title="Start with one verified finding."
-        lede="We sell the assessment first and the platform second. A fixed-scope baseline on your AI application: six engines, real reproduction, and a retest that shows whether your fix actually closed the path."
+        title="Start with a scoped, evidence-bound assessment."
+        lede="Agree applicable integrations, authorization and verification requirements first. We do not guarantee a finding or fix; only complete real LLM adjudication, same-target reproduction and a positive campaign gate permit customer output."
         aside={<Offer />}
       />
 
@@ -42,7 +42,8 @@ export default function Assessment() {
               The baseline, line by line.
             </Reveal>
             <Reveal as="p" i={2} className="lede">
-              Fix verification ships inside the baseline, not as a premium extra. It is the part scanners skip.
+              Evidence-bound retest can be scoped with the assessment. It is conditional on an eligible baseline,
+              a recorded changed same-target state and completed original-exploit replay, not a guaranteed fixed badge.
             </Reveal>
           </div>
           <div>
@@ -69,10 +70,10 @@ export default function Assessment() {
       <section className="section timeline-sec" aria-labelledby="timeline-title">
         <div className="wrap">
           <Reveal as="p" className="label">
-            <span className="label-n">02</span> Ten business days
+            <span className="label-n">02</span> Agreed testing window and dependencies
           </Reveal>
           <Reveal as="h2" i={1} id="timeline-title">
-            From SOW to verified fix.
+            From agreed scope to eligible evidence — or a blocker.
           </Reveal>
           <ol className="timeline">
             {TIMELINE.map(([d, t, b], i) => (
@@ -135,7 +136,7 @@ export default function Assessment() {
               {CTA_LABEL}
             </a>
             <a className="textlink" href={href('sample-report.html')}>
-              See a sample report first
+              Why the legacy sample is withheld
             </a>
           </div>
         </div>

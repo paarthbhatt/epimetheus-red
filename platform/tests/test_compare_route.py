@@ -50,7 +50,12 @@ def seeded_compare_db(tmp_path):
         context={"campaign_id": base_id},
         status=FindingStatus.OPEN,
     )
+    from tests.test_claims_fixtures import complete_fixture, seed_run
+
+    complete_fixture(f_base, tmp_path / "base-target")
     upsert_finding(f_base, path=db_path)
+    seed_run(db_path, base_id, [f_base])
+    seed_run(db_path, cand_id, [])
 
     # Cand finding: same key, resolved (absent in cand)
     # Cand has no findings (or fixed)
@@ -119,10 +124,13 @@ def test_compare_route_success_with_id_aliases(seeded_compare_db, monkeypatch):
         data1 = res1.json()
         assert data1["baseline"] == base_id
         assert data1["candidate"] == cand_id
-        assert data1["verdict"] == "improved"
+        # A clean candidate has no measured customer posture; absence is not
+        # proof that the baseline finding was fixed.
+        assert data1["verdict"] == "inconclusive"
+        assert data1["comparable"] is False
         assert "resolved_findings" in data1
-        assert "F-BASE-001" in data1["resolved_findings"]
-        assert data1["posture_delta"]["delta"] == 3  # Medium penalty 3 resolved
+        assert data1["resolved_findings"] == []
+        assert data1["posture_delta"]["delta"] is None
 
         # Form 2: baseline and candidate
         res2 = client.post(
@@ -168,4 +176,3 @@ def test_compare_route_real_two_campaigns_db():
         assert "resolved_findings" in data
         assert "persisted_findings" in data
         assert "severity_regressions" in data
-

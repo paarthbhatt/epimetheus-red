@@ -1,3 +1,5 @@
+> **LEGAL TEMPLATE — not an implementation attestation.** Complete engagement-specific fields and obtain legal review. Encryption/isolation/retention clauses are obligations to provision and verify, not controls the platform automatically enforces. This text applies only to eligible reports; it cannot waive the [current publication contract](../../docs/CURRENT-CAPABILITY-CONTRACT.md). Degraded or incompletely verified runs must not expose reports, Trust Centers, exports, clean-posture claims or verified-fix badges.
+
 > **NOT LEGAL ADVICE — have counsel review before use.**
 
 # Master Services Agreement (MSA) + Statement of Work (SOW) — Outline

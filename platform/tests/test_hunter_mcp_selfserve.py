@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import json
 import sys
+import time
 from pathlib import Path
 from types import SimpleNamespace
 
@@ -46,6 +47,25 @@ def test_timeout_is_bounded_and_recorded(tmp_path):
     path = _registry(tmp_path, command=[sys.executable, "-c", "import time; time.sleep(2)"], tools=["fixture.inspect"])
     ctx = SimpleNamespace(policy={"mcp_selfserve": True}, receipts=[])
     assert self_serve(ctx, "fixture.inspect", registry_path=path, timeout=0.01) is None
+    assert ctx.receipts[-1]["status"] == "timeout"
+
+
+def test_timeout_kills_mcp_descendants(tmp_path):
+    heartbeat = tmp_path / "heartbeat"
+    child = "import pathlib,time; p=pathlib.Path(%r);\nwhile True: p.write_text('alive'); time.sleep(.02)" % str(heartbeat)
+    leader = "import subprocess,sys,time; subprocess.Popen([sys.executable,'-c',%r]); time.sleep(2)" % child
+    path = _registry(tmp_path, command=[sys.executable, "-c", leader], tools=["fixture.inspect"])
+    ctx = SimpleNamespace(policy={"mcp_selfserve": True}, receipts=[])
+
+    assert self_serve(ctx, "fixture.inspect", registry_path=path, timeout=0.5) is None
+    for _ in range(100):
+        if heartbeat.exists():
+            break
+        time.sleep(.01)
+    assert heartbeat.exists()
+    before = heartbeat.read_text()
+    time.sleep(.1)
+    assert heartbeat.read_text() == before
     assert ctx.receipts[-1]["status"] == "timeout"
 
 

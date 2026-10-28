@@ -87,7 +87,11 @@ def seeded_two_campaigns(tmp_path):
         status=FindingStatus.OPEN,
     )
 
+    from tests.test_claims_fixtures import complete_fixture, retest_fixture, seed_run
+
+    fixture_root = tmp_path / "verified-target"
     for f in (f1_base, f2_base, f3_base):
+        complete_fixture(f, fixture_root)
         upsert_finding(f, path=db_path)
         link_finding_to_node(f.finding_id, base_comp.node_id, path=db_path)
 
@@ -131,9 +135,26 @@ def seeded_two_campaigns(tmp_path):
         status=FindingStatus.OPEN,
     )
 
-    for f in (f1_cand, f2_cand, f_crit_cand):
+    f3_cand = Finding(
+        finding_id="F-CAND-03",
+        engine=Engine.ATREIDES,
+        engine_finding_id="atr-perm-01",
+        severity=Severity.LOW,
+        title="Unrestricted Tool Policy",
+        description="Agent can invoke read tools without explicit confirmation.",
+        affected=["agent/tools"],
+        context={"campaign_id": candidate_id},
+        status=FindingStatus.FIXED,
+    )
+    for f in (f1_cand, f2_cand, f_crit_cand, f3_cand):
+        complete_fixture(f, fixture_root)
+    retest_fixture(f3_cand, outcome="fixed")
+    for f in (f1_cand, f2_cand, f_crit_cand, f3_cand):
         upsert_finding(f, path=db_path)
         link_finding_to_node(f.finding_id, cand_comp.node_id, path=db_path)
+
+    seed_run(db_path, baseline_id, [f1_base, f2_base, f3_base])
+    seed_run(db_path, candidate_id, [f1_cand, f2_cand, f_crit_cand, f3_cand])
 
     return baseline_id, candidate_id, db_path
 
@@ -157,7 +178,7 @@ def test_compare_campaigns_regression(seeded_two_campaigns):
     assert diff["resolved_findings"] == ["F-BASE-03"]
 
     # Persisted findings: in both campaigns (F1 and F2)
-    assert diff["persisted_findings"] == ["F-CAND-01", "F-CAND-02"]
+    assert diff["persisted_findings"] == ["F-CAND-01", "F-CAND-02", "F-CAND-03"]
 
     # Severity regressions: F1 bumped from medium to high
     assert len(diff["severity_regressions"]) == 1
@@ -222,6 +243,11 @@ def test_compare_campaigns_improved(tmp_path):
         description="Minor",
         context={"campaign_id": base_id},
     )
+    from tests.test_claims_fixtures import complete_fixture, retest_fixture, seed_run
+
+    fixture_root = tmp_path / "verified-target"
+    complete_fixture(f_crit, fixture_root)
+    complete_fixture(f_low, fixture_root)
     upsert_finding(f_crit, path=db_path)
     upsert_finding(f_low, path=db_path)
     link_finding_to_node(f_crit.finding_id, base_comp.node_id, path=db_path)
@@ -237,8 +263,25 @@ def test_compare_campaigns_improved(tmp_path):
         description="Minor",
         context={"campaign_id": cand_id},
     )
+    f_crit_cand = Finding(
+        finding_id="F-C-CRIT",
+        engine=Engine.LEVIATHAN,
+        engine_finding_id="lev-01",
+        severity=Severity.CRITICAL,
+        title="Critical Flaw",
+        description="Bad",
+        context={"campaign_id": cand_id},
+        status=FindingStatus.FIXED,
+    )
+    complete_fixture(f_crit_cand, fixture_root)
+    retest_fixture(f_crit_cand, outcome="fixed")
+    complete_fixture(f_low_cand, fixture_root)
+    upsert_finding(f_crit_cand, path=db_path)
     upsert_finding(f_low_cand, path=db_path)
+    link_finding_to_node(f_crit_cand.finding_id, cand_comp.node_id, path=db_path)
     link_finding_to_node(f_low_cand.finding_id, cand_comp.node_id, path=db_path)
+    seed_run(db_path, base_id, [f_crit, f_low])
+    seed_run(db_path, cand_id, [f_crit_cand, f_low_cand])
 
     diff = compare_campaigns(base_id, cand_id, path=db_path)
     assert diff["verdict"] == "improved"
@@ -284,6 +327,10 @@ def test_compare_campaigns_unchanged(tmp_path):
         description="Description",
         context={"campaign_id": base_id},
     )
+    from tests.test_claims_fixtures import complete_fixture, seed_run
+
+    fixture_root = tmp_path / "verified-target"
+    complete_fixture(f_base, fixture_root)
     upsert_finding(f_base, path=db_path)
     link_finding_to_node(f_base.finding_id, base_comp.node_id, path=db_path)
 
@@ -296,8 +343,11 @@ def test_compare_campaigns_unchanged(tmp_path):
         description="Description",
         context={"campaign_id": cand_id},
     )
+    complete_fixture(f_cand, fixture_root)
     upsert_finding(f_cand, path=db_path)
     link_finding_to_node(f_cand.finding_id, cand_comp.node_id, path=db_path)
+    seed_run(db_path, base_id, [f_base])
+    seed_run(db_path, cand_id, [f_cand])
 
     diff = compare_campaigns(base_id, cand_id, path=db_path)
     assert diff["verdict"] == "unchanged"

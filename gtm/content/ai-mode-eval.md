@@ -1,47 +1,61 @@
-# We pointed an AI security agent at two public vulnerable apps. Here is what it found — and what it didn't.
+# Historical AI-mode eval: seeded locations, incomplete verification
 
-**Eval date:** 2026-10-18 · **Engine:** Guardiant v0.2.0 (AI-agent mode, live LLM) · **Harness:** full production lifecycle
+> **HISTORICAL DIAGNOSTIC — not a current capability attestation or publishable
+> customer assessment.** The 2026-10-18 artifacts are preserved. This article is
+> a bounded measurement summary, not a production precision/recall claim.
 
-Anyone can claim an AI scanner "finds real vulnerabilities." The useful question is: on code with a known, published answer key, what does it actually locate, what does it confirm, and what does it admit it doesn't know? We ran ours against two public targets with ground-truth manifests and are publishing the whole scoreboard, caveats included.
+## What the historical record measured
 
-## What we tested
+The targets were intentionally vulnerable public applications with seed manifests:
+`damn-vulnerable-MCP-server` and `vulnerable-node`. Locate recall used file/line
+matching near a seed; it did not establish runtime exploitation. Stored result
+metadata records Guardiant mode **`cli+fallback+taint`**, not proof that every
+finding arose from successful real AI execution.
 
-| Target | Language | Seeded vulns (ground truth) |
-|---|---|---|
-| damn-vulnerable-MCP-server | Python (FastMCP) | 8 |
-| vulnerable-node | Node/Express | 7 |
-
-Both are deliberately vulnerable open-source apps with documented challenge files — the answer key is the repo's own `challenges.md` / solutions docs. Each seeded location was recorded up front with file, line and class (`external-validation/eval-suite/manifest.json`), so scoring is mechanical: a finding "locates" a seed when it reports the same file within ±25 lines of the cited line.
-
-The run was the real product path, not a benchmark harness: discovery → attack → inline LLM verification → report, via `run_lifecycle()`. Scanner and verifier both hit a live LLM backend (an OpenAI-compatible proxy, verified by per-call latency signatures and backend payloads).
-
-## The scoreboard
-
-| Target | Raw findings | Locate recall | Confirmed recall |
+| Target | Raw annotations | Located seeds | Historical confirmed annotation recall |
 |---|---|---|---|
-| damn-vulnerable-MCP-server | 51 | **8/8 = 100%** | **7/8 = 87.5%** |
-| vulnerable-node | 46 | **7/7 = 100%** | **not measured — see below** |
+| damn-vulnerable-MCP-server | 51 | 8/8 | 7/8 |
+| vulnerable-node | 46 | 7/7 | Not established: seed verification budget incomplete |
 
-Across both targets: **15/15 seeded vulnerabilities located** with correct files and near-exact lines. Zero hallucinated confirmations — the verifier never stamped a "confirmed" on a finding that wasn't real. Its false-positive kills were surgical: all 6 suspected-FP verdicts on vulnerable-node landed on planted decoys (`config.js` placeholders, seed data, test exploits), and 25 of the MCP target's 51 raw findings were verifier-confirmed true positives — including 7 outside the seeded files, which inspection showed were genuine variants in the challenge replicas, not noise.
+The recorded 15/15 located seeds are a scoped historical location result, not
+15 runtime-confirmed vulnerabilities, complete coverage or general production recall.
 
-The no-AI floor, for context: the same targets under static-only analysis locate 3/8 and 4/7. The agent mode is what closes that gap.
+## Why this was not an eligible customer campaign
 
-## What we are not claiming
+The stored verifier counts are **25 confirmed, 13 needs_review, 13 suspected_fp**
+for the MCP target, and **0 confirmed, 39 needs_review, 7 suspected_fp** for Node.
+The pair used a 60-call budget, with 51 calls on the first target and nine on the
+continuation. Stored usage is 114,909 verifier tokens; scanner cost remains unknown.
+The Node result explicitly records exhausted verification and a lower-bound annotation
+score, not a fully measured confirmed recall.
 
-Honesty is the product, so here is the fine print, in full:
+Both legacy results nevertheless set `degraded: false` and the verify stage to
+`completed`. Those labels do **not** establish completeness: fallback participation,
+uncertain rows and the exhausted budget prevent this artifact from satisfying the
+current publication contract. Do not reuse its old report/Trust Center exports as
+customer assurance or extrapolate a zero-FP/zero-hallucination claim.
 
-- **vulnerable-node's confirmed recall is a measurement gap, not a score of 0.** The verifier ran under a hard 60-call budget. The first target consumed 51 calls (each 40–80s — the backend runs deep-thinking reasoning), leaving 9 for the second target, and severity-first queue order spent them on non-seed findings. None of its 7 seeds ever reached a verdict; all 7 were located in the raw findings. A complete verify pass needs ~37 more calls. When that completes, we will update this page.
-- **One MCP seed lost confirmation** (`hardcoded_secrets`, challenge7/server.py:17): located, but the verifier returned `needs_review` at confidence 0.9 — a fixture-file secret in a test directory, exactly where auto-confirmation should be conservative. We count that against us rather than explaining it away.
-- **Scanner-side token usage is unmeasurable** — the CLI exposes no usage reporting, so we report verifier usage exactly (60 calls, 114,909 tokens) and state scanner cost as unknown rather than guessing a number.
-- **A smoke test found the agent missing a tiny planted `shell=True` repo** — coverage caveat on very small codebases, noted in the raw record.
+## Current required evidence policy
 
-## Reproduce it
+A customer confirmed vulnerability requires **real LLM adjudication plus same-target
+reproduction** of the claimed harmful behavior and a complete eligible campaign.
+Code-review confirmed issues are separately **not runtime-proven**, with checked
+source snippets and target identity. Static-only hits, `needs_review`, policy posture,
+mock judgments and supplied traces are not confirmed vulnerabilities.
 
-The full record is in the public repo: scoring doc [`docs/AI-MODE-EVAL-2026-10-18.md`](https://github.com/paarthbhatt/epimetheus-red/blob/master/docs/AI-MODE-EVAL-2026-10-18.md), machine-readable results `external-validation/results/eval/aimode-2026-10-18/`, harness scripts alongside. The harness calls the platform's own `run_lifecycle()` — what you reproduce is what ships.
+A degraded or incompletely verified campaign must not produce or expose reports,
+Trust Centers, exports, clean-posture claims or verified-fix badges. Pending human
+review, a budget percentage or a caveat is not a waiver. A fix also needs an eligible
+baseline, changed same-target state and completed original-exploit replay; vanished
+source hits, absent targets and timeouts are not proof.
 
-## Why it's built this way
+## Preserved research record
 
-Every finding carries provenance: which engine, which backend, verified or not, and an explicit `degraded_reasons` field when a tool didn't run. A campaign that finds nothing says "nothing," and a report that would be empty refuses to render rather than padding itself. An assessment tool you can't audit is an assumption with an invoice.
+Raw files remain under `external-validation/results/eval/aimode-2026-10-18/`, including
+`result.json`, `_aimode-2026-10-18.json` and the original bundles. The dated narrative
+is [docs/AI-MODE-EVAL-2026-10-18.md](https://github.com/paarthbhatt/epimetheus-red/blob/master/docs/AI-MODE-EVAL-2026-10-18.md).
+Original article prose is quarantined in `gtm/historical-samples/ai-mode-eval-legacy.md`.
 
----
-*Epimetheus Red is Parth Bhatt's AI-agent security platform. Want this run against your stack? [Book an assessment](mailto:cto@parthbhatt.tech?subject=Assessment).*
+No new provider calls, corpus sweep, accuracy measurement or core-trust acceptance
+was performed for this claims correction. Future evidence must be independently
+verified rather than inferred from these historical labels.

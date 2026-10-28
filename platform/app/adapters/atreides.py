@@ -15,6 +15,9 @@ for a tool that was not observed against a live target.
 """
 from __future__ import annotations
 
+from app.runtime.sandbox import terminate_process_group
+from app.runtime.executor import worker_only
+
 import asyncio
 import hashlib
 import json
@@ -25,7 +28,7 @@ import urllib.request
 import uuid
 from dataclasses import dataclass, field
 
-from app.runtime.executor import isolated, worker_only
+from app.runtime.executor import isolated
 from pathlib import Path
 from typing import Any
 
@@ -39,7 +42,8 @@ if str(_PLATFORM_DIR) not in sys.path:
 
 try:
     from app.schema.models import Engine, Evidence, Finding, FindingStatus, Severity
-    from app.runtime.sandbox import sandbox_kwargs
+    from app.runtime.sandbox import sandbox_kwargs, terminate_process_group
+    from app.runtime.executor import isolated, require_worker
 except ImportError:
     from schema.models import Engine, Evidence, Finding, FindingStatus, Severity
     from runtime.sandbox import sandbox_kwargs
@@ -191,6 +195,7 @@ def _looks_like_auth_error(parsed: dict[str, Any] | None) -> bool:
     return any(k in msg for k in ("unauthor", "auth", "forbidden", "permission", "token", "credential"))
 
 
+@worker_only
 def _probe_http_sync(url: str, token: str | None, timeout: float) -> ServerObservation:
     obs = ServerObservation(transport="http", endpoint=url)
 
@@ -292,11 +297,7 @@ async def _probe_stdio(command: str, args: list[str], cwd: str | None, timeout: 
         if not obs.reachable:
             obs.error = "stdio MCP server did not respond before timeout"
     finally:
-        try:
-            proc.kill()
-            await proc.wait()
-        except ProcessLookupError:
-            pass
+        await terminate_process_group(proc)
     return obs
 
 
