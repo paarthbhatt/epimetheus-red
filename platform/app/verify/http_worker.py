@@ -21,12 +21,8 @@ class _NoRedirect(urllib.request.HTTPRedirectHandler):
         return None
 
 
-def main() -> None:
+def _post_json(data: dict) -> dict:
     try:
-        raw = sys.stdin.buffer.read(_MAX_BYTES + 1)
-        if len(raw) > _MAX_BYTES:
-            raise ValueError("request too large")
-        data = json.loads(raw)
         parts = urlsplit(data["url"])
         if (parts.scheme != "https" or not parts.hostname or parts.username
                 or parts.password or parts.query or parts.fragment):
@@ -40,15 +36,34 @@ def main() -> None:
             body = response.read(_MAX_BYTES + 1)
         if len(body) > _MAX_BYTES:
             raise ValueError("response too large")
-        result = {"ok": True, "response": json.loads(body)}
+        return {"ok": True, "response": json.loads(body)}
     except urllib.error.HTTPError as exc:
-        result = {"ok": False, "error": f"HTTP {exc.code}"}
+        return {"ok": False, "error": f"HTTP {exc.code}"}
     except (TimeoutError, socket.timeout):
-        result = {"ok": False, "error": "HTTP socket timeout"}
+        return {"ok": False, "error": "HTTP socket timeout"}
     except urllib.error.URLError:
-        result = {"ok": False, "error": "HTTP connection failed"}
+        return {"ok": False, "error": "HTTP connection failed"}
     except Exception:
         # Do not echo source text, URLs, headers, prompts, or credentials.
+        return {"ok": False, "error": "invalid HTTP transport request or response"}
+
+
+def post_json(data: dict) -> dict:
+    """Fixed worker-table entry used by the approved execution boundary."""
+    from app.runtime.executor import require_worker
+
+    require_worker()
+    return _post_json(data)
+
+
+def main() -> None:
+    try:
+        raw = sys.stdin.buffer.read(_MAX_BYTES + 1)
+        if len(raw) > _MAX_BYTES:
+            raise ValueError("request too large")
+        data = json.loads(raw)
+        result = _post_json(data)
+    except Exception:
         result = {"ok": False, "error": "invalid HTTP transport request or response"}
     sys.stdout.write(json.dumps(result))
     sys.stdout.flush()

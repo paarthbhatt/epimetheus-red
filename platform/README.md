@@ -88,10 +88,11 @@ No provider-backed campaign was run by this claims audit.
 - `ER_TARGET_ROOT` confines allowed filesystem roots; verify scope before execution.
 - `ER_DB_PATH` selects a separate store. Registry entries/DB files are operational
   separation, not secure hosted tenancy.
-- `app/runtime/sandbox.py` applies best-effort POSIX subprocess resource limits:
-  **containment, not container/microVM isolation**. Client work needs an externally
-  provisioned and verified disposable sandbox, egress/credential policy and
-  protected evidence retention.
+- `app/runtime/executor.py` requires bubblewrap for publishable workers. `hardened`
+  denies network; `approved_egress` retains read-only/process isolation and records
+  a short-lived external-firewall attestation. The platform does not create that
+  firewall. `local_unsafe` is always diagnostic-only. This remains a single-operator
+  containment boundary, not container/microVM isolation or hosted tenancy.
 - Demo targets are deliberately vulnerable and must never be deployed.
 - A digest protects content integrity only; it does not prove origin, real execution,
   exploitability or an independently signed/immutable audit trail.

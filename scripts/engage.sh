@@ -5,9 +5,8 @@
 # existing `python -m app.engagement` CLI -> prints report path, degraded_reasons,
 # tools_run. YAGNI: no server, no deps, no rebuild of the orchestrator.
 #
-# NOTE on app.lifecycle_cli: it enforces the product hard rule that repo scans
-# require GUARDIANT_ENABLE_AI=1 (exit 2 otherwise). This launcher runs the honest
-# AI-off static loop via app.engagement (same campaign/report/receipts spine).
+# This is the customer-delivery path, not an AI-off diagnostic shortcut. It
+# requires authorization evidence, approved egress, real Guardiant AI and HCNSEC.
 set -euo pipefail
 
 usage() {
@@ -57,9 +56,30 @@ SLUG="$(printf '%s' "$TENANT" | tr '[:upper:]' '[:lower:]' | sed -E 's/[^a-z0-9]
 [[ -n "$SLUG" ]] || { echo "tenant name produced empty slug" >&2; exit 1; }
 DATE="$(date +%F)"
 export ER_DB_PATH="${ER_DB_PATH:-$PLATFORM/data/$SLUG.db}"
-export GUARDIANT_ENABLE_AI="${GUARDIANT_ENABLE_AI:-0}"
 OUT_DIR="$ROOT/reports/$SLUG-$DATE"
 mkdir -p "$OUT_DIR" "$(dirname "$ER_DB_PATH")"
+
+# --- Customer-delivery prerequisites ----------------------------------------
+required=(
+  ER_APPROVED_EGRESS_POLICY HCNSEC_BASE_URL HCNSEC_API_KEY
+  GUARDIANT_AI_PROVIDER GUARDIANT_AI_API_KEY GUARDIANT_AI_MODEL GUARDIANT_AI_BASE_URL
+  ER_ROE_EVIDENCE ER_SCOPE_EVIDENCE ER_OUT_OF_SCOPE_EVIDENCE
+  ER_DATA_HANDLING_EVIDENCE ER_CONTACT_EVIDENCE ER_EMERGENCY_STOP_EVIDENCE
+)
+for name in "${required[@]}"; do
+  [[ -n "${!name:-}" ]] || {
+    echo "REFUSED: $name is required for a customer engagement." >&2
+    exit 1
+  }
+done
+[[ "${ER_EXECUTION_MODE:-}" == "approved_egress" ]] || {
+  echo "REFUSED: ER_EXECUTION_MODE must be approved_egress." >&2
+  exit 1
+}
+[[ "${GUARDIANT_ENABLE_AI:-}" == "1" ]] || {
+  echo "REFUSED: GUARDIANT_ENABLE_AI=1 is required; static fallback cannot publish." >&2
+  exit 1
+}
 
 echo "== Epimetheus Red engagement intake =="
 echo "  tenant        $TENANT (slug: $SLUG)"
@@ -67,7 +87,8 @@ echo "  target        $REPO"
 echo "  scope         $SCOPE_NOTE"
 echo "  db (per-tenant) $ER_DB_PATH"
 echo "  report dir    $OUT_DIR"
-echo "  GUARDIANT_ENABLE_AI=$GUARDIANT_ENABLE_AI (static AI-off loop; AI-mode requires provider keys + app.lifecycle_cli)"
+echo "  execution     approved_egress (policy: $ER_APPROVED_EGRESS_POLICY)"
+echo "  verification  real Guardiant AI + HCNSEC required; any failure blocks output"
 
 cd "$PLATFORM"
 
@@ -85,7 +106,13 @@ PYEOF
 
 # --- Run the engagement loop (discover -> campaign -> report -> receipts) ---
 "$PY" -m app.engagement run "$REPO" --client "$TENANT" \
-  --output-dir "$OUT_DIR" --db-path "$ER_DB_PATH"
+  --output-dir "$OUT_DIR" --db-path "$ER_DB_PATH" \
+  --auth-evidence "signed_roe=$ER_ROE_EVIDENCE" \
+  --auth-evidence "scope_defined=$ER_SCOPE_EVIDENCE" \
+  --auth-evidence "out_of_scope_ack=$ER_OUT_OF_SCOPE_EVIDENCE" \
+  --auth-evidence "data_handling=$ER_DATA_HANDLING_EVIDENCE" \
+  --auth-evidence "point_of_contact=$ER_CONTACT_EVIDENCE" \
+  --auth-evidence "emergency_stop=$ER_EMERGENCY_STOP_EVIDENCE"
 
 # --- Receipts: report path + degraded_reasons + tools_run --------------------
 "$PY" - "$ER_DB_PATH" "$SLUG" "$TENANT" <<'PYEOF'

@@ -39,7 +39,13 @@ try:
         load_campaign_findings,
     )
     from app.trust.center import build_trust_center
-    from app.graph.store import init_db, list_edges, list_nodes
+    from app.graph.store import get_campaign_run, init_db, list_edges, list_nodes
+    from app.claims import customer_finding, is_shipped, publication_assessment
+    from app.engagement.preflight import (
+        PreflightNotSatisfied,
+        assert_ready as _preflight_assert_ready,
+        authorization_receipt as _authorization_receipt,
+    )
     from app.regression.detector import compute_posture_score
     from app.schema.models import Finding
 except ImportError:  # pragma: no cover - flat-package fallback
@@ -53,7 +59,13 @@ except ImportError:  # pragma: no cover - flat-package fallback
         load_campaign_findings,
     )
     from trust.center import build_trust_center
-    from graph.store import init_db, list_edges, list_nodes
+    from graph.store import get_campaign_run, init_db, list_edges, list_nodes
+    from claims import customer_finding, is_shipped, publication_assessment
+    from engagement.preflight import (
+        PreflightNotSatisfied,
+        assert_ready as _preflight_assert_ready,
+        authorization_receipt as _authorization_receipt,
+    )
     from regression.detector import compute_posture_score
     from schema.models import Finding
 
@@ -321,12 +333,36 @@ async def run_lifecycle(
     db_path: str | Any = None,
     out_dir: str = "reports/lifecycle",
     verify_backend: Any | None = None,
+    engagement_config: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
     """Run the full Discover→Attack→Verify→Fix→Retest→Prove→Watch lifecycle.
 
     Returns a lifecycle_bundle dict with stage results, the confirmed-findings
     client bundle, the evidence graph export, and artifact paths under out_dir.
     """
+    # Mandatory pre-flight authorization gate. An omitted checklist is a failed
+    # checklist: no campaign may become publishable without persisted
+    # authorization evidence, regardless of which entry point invoked it.
+    try:
+        _preflight_assert_ready(engagement_config or {})
+    except PreflightNotSatisfied as exc:
+        return {
+            "lifecycle_id": "life-" + uuid.uuid4().hex[:10],
+            "campaign_id": "",
+            "status": "blocked_preflight",
+            "preflight": "blocked",
+            "blocking": exc.blocking,
+            "stages": {},
+            "confirmed_findings": [],
+            "artifacts": {},
+            "degraded": True,
+            "degraded_reasons": [
+                f"preflight blocked on: {', '.join(exc.blocking)}"
+            ],
+            "publication_assessment": {"publishable": False},
+        }
+    authorization_receipt = _authorization_receipt(engagement_config or {})
+
     # AI-mode policy: never accept a static-only Guardiant run as product output.
     if repo_path and str(__import__("os").environ.get("GUARDIANT_ENABLE_AI", "")) != "1":
         raise AIModePolicyError(
@@ -345,6 +381,7 @@ async def run_lifecycle(
 
     # ---- 1. ANALYZE / DISCOVER ----------------------------------------
     target = build_target(repo_path, endpoint_url, mcp_command, trace_file)
+    target["authorization_receipt"] = authorization_receipt
     surface: dict[str, Any] | None = None
     if repo_path:
         try:
@@ -398,21 +435,24 @@ async def run_lifecycle(
         except Exception:
             findings = []
     counts = {"confirmed": 0, "needs_review": 0, "suspected_fp": 0, "unverified": 0}
-    confirmed: list[Finding] = []
-    degraded_reasons: list[str] = []
     for f in findings:
         status = _verification_status(f)
         if status == "confirmed":
             counts["confirmed"] += 1
-            confirmed.append(f)
         elif status == "needs_review":
             counts["needs_review"] += 1
         elif status == "suspected_fp":
             counts["suspected_fp"] += 1
         else:
             counts["unverified"] += 1
-    # Only confirmed findings enter the client-facing bundle.
-    confirmed_dicts = [_finding_dict(f) for f in confirmed]
+    persisted_run = get_campaign_run(campaign_id, path=db_path) if campaign_id else None
+    assessment = publication_assessment(campaign_id, findings, persisted_run)
+    shipped = [customer_finding(f) for f in findings if is_shipped(f)] if assessment["publishable"] else []
+    shipped_ids = {finding.finding_id for finding in shipped}
+    # The legacy key stays for compatibility, but its contents now mean current
+    # contract-eligible customer findings rather than raw verifier status.
+    confirmed_dicts = [_finding_dict(f) for f in shipped]
+    degraded_reasons: list[str] = list(assessment["degraded_reasons"])
 
     # Degraded propagation: guardiant findings that came back as static
     # fallback (AI run cli-failed) keep their findings but mark the bundle.
@@ -432,7 +472,7 @@ async def run_lifecycle(
 
     # ---- 4. FIX (remediation guidance per confirmed finding) ------------
     fix_items: list[dict[str, Any]] = []
-    for f in confirmed:
+    for f in shipped:
         try:
             remediation = _get_remediation(f)
         except Exception:
@@ -451,7 +491,15 @@ async def run_lifecycle(
     # replayed against. Repo-only or trace-only targets record not_available.
     retest_result: dict[str, Any]
     live_retestable = bool(endpoint_url or mcp_command)
-    if not live_retestable:
+    if not assessment["publishable"]:
+        retest_result = {
+            "campaign_id": campaign_id,
+            "status": "blocked",
+            "reason": "baseline campaign is not publishable; no verified customer finding may be retested",
+            "retestable": False,
+            "results": [],
+        }
+    elif not live_retestable:
         retest_result = {
             "campaign_id": campaign_id,
             "status": "not_available",
@@ -502,8 +550,9 @@ async def run_lifecycle(
         }
 
     # ---- 7. WATCH (posture baseline + compare hook) ----------------------
-    posture_score = compute_posture_score(findings)
+    posture_score = assessment["posture_score"]
     watch = {
+        "status": "baseline_recorded" if assessment["publishable"] else "diagnostic_only",
         "posture_score": posture_score,
         "baseline_campaign_id": campaign_id,
         "compare_hook": "app.regression.detector.compare_campaigns(baseline_campaign_id, candidate_campaign_id)",
@@ -513,30 +562,38 @@ async def run_lifecycle(
     # ---- Artifacts --------------------------------------------------------
     artifacts: dict[str, str] = {}
     report_path = out_path / f"{campaign_id or lifecycle_id}-report.html"
-    try:
-        retest_note = (
-            REPO_ONLY_RETEST_NOTE
-            if repo_path and not live_retestable and retest_result.get("status") == "not_available"
-            else None
-        )
-        report_path.write_text(
-            build_html_report(campaign_id, path=db_path, retest_note=retest_note),
-            encoding="utf-8",
-        )
-        artifacts["report_html"] = str(report_path)
-    except Exception as exc:
-        artifacts["report_html_error"] = str(exc)
+    if assessment["publishable"]:
+        try:
+            retest_note = (
+                REPO_ONLY_RETEST_NOTE
+                if repo_path
+                and not live_retestable
+                and retest_result.get("status") == "not_available"
+                else None
+            )
+            report_path.write_text(
+                build_html_report(campaign_id, path=db_path, retest_note=retest_note),
+                encoding="utf-8",
+            )
+            artifacts["report_html"] = str(report_path)
+        except Exception as exc:
+            artifacts["report_html_error"] = str(exc)
+    else:
+        artifacts["report_html_blocked"] = "; ".join(assessment["degraded_reasons"])
     trust_path = out_path / f"{campaign_id or lifecycle_id}-trust-center.html"
-    try:
-        trust_path.write_text(build_trust_center(campaign_id, path=db_path), encoding="utf-8")
-        artifacts["trust_center"] = str(trust_path)
-    except Exception as exc:
-        artifacts["trust_center_error"] = str(exc)
+    if assessment["publishable"]:
+        try:
+            trust_path.write_text(build_trust_center(campaign_id, path=db_path), encoding="utf-8")
+            artifacts["trust_center"] = str(trust_path)
+        except Exception as exc:
+            artifacts["trust_center_error"] = str(exc)
+    else:
+        artifacts["trust_center_blocked"] = "; ".join(assessment["degraded_reasons"])
     graph_path = out_path / f"{campaign_id or lifecycle_id}-evidence-graph.json"
     graph_path.write_text(json.dumps(graph_export, indent=2, sort_keys=True, default=str), encoding="utf-8")
     artifacts["evidence_graph_json"] = str(graph_path)
 
-    degraded = bool(degraded_reasons) or str(campaign_result.get("guardiant_mode") or "") in (
+    degraded = not assessment["publishable"] or bool(degraded_reasons) or bool(campaign_result.get("degraded")) or str(campaign_result.get("guardiant_mode") or "") in (
         "cli-failed", "fallback_only", "fallback_after_cli_error",
     ) or any(isinstance(s, dict) and s.get("engine") == "guardiant" and s.get("degraded")
              for s in campaign_result.get("skipped_engines") or [])
@@ -549,6 +606,10 @@ async def run_lifecycle(
     bundle: dict[str, Any] = {
         "lifecycle_id": lifecycle_id,
         "campaign_id": campaign_id,
+        "status": "publishable" if assessment["publishable"] else "diagnostic_only",
+        "preflight": "passed",
+        "authorization": authorization_receipt,
+        "publication_assessment": assessment,
         "target_profile": target_profile,
         "degraded": degraded,
         "degraded_reasons": degraded_reasons,
@@ -559,7 +620,7 @@ async def run_lifecycle(
                 "target_profile": target_profile,
             },
             "attack": {
-                "status": "completed",
+                "status": "completed" if not campaign_result.get("degraded") else "degraded",
                 "campaign_id": campaign_id,
                 "engines_run": sorted(campaign_result.get("by_engine", {}).keys()),
                 "skipped_engines": campaign_result.get("skipped_engines", []),
@@ -576,21 +637,21 @@ async def run_lifecycle(
                         "context": f.context if isinstance(f.context, dict) else {},
                     }
                     for f in findings
-                    if f not in confirmed
+                    if f.finding_id not in shipped_ids
                 ],
             },
             "verify": {
-                "status": "completed",
+                "status": "completed" if assessment["publishable"] else "blocked",
                 "inline": True,
                 "counts": counts,
             },
             "fix": {
-                "status": "completed",
+                "status": "ready" if assessment["publishable"] and fix_items else "blocked",
                 "guidance": fix_items,
             },
             "retest": retest_result,
             "prove": {
-                "status": "completed",
+                "status": "completed" if assessment["publishable"] else "blocked",
                 "counts": counts,
                 "confirmed": counts["confirmed"],
                 "needs_review": counts["needs_review"],

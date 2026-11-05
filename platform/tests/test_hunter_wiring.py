@@ -35,7 +35,7 @@ def test_runner_degrades_when_hunter_raises(monkeypatch, tmp_path) -> None:
     async def broken_hunter(endpoint: str):
         raise RuntimeError("fixture hunter failure")
 
-    monkeypatch.setattr(runner.hunter_agent_loop, "run", broken_hunter)
+    monkeypatch.setattr(runner, "_run_hunter_worker", broken_hunter)
     for name in ("guardiant", "entropy", "leviathan", "agentyc", "atreides"):
         monkeypatch.setattr(runner, name, None)
     db_path = tmp_path / "campaign.db"
@@ -78,7 +78,7 @@ def test_runner_persists_hunter_findings_with_other_engine_results(monkeypatch, 
         assert endpoint == "https://example.com"
         return [finding]
 
-    monkeypatch.setattr(runner.hunter_agent_loop, "run", fake_hunter)
+    monkeypatch.setattr(runner, "_run_hunter_worker", fake_hunter)
     for name in ("guardiant", "entropy", "leviathan", "agentyc", "atreides"):
         monkeypatch.setattr(runner, name, None)
     db_path = tmp_path / "campaign.db"

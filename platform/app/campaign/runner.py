@@ -2,7 +2,6 @@
 from __future__ import annotations
 
 import asyncio
-import inspect
 import os
 import uuid
 from pathlib import Path
@@ -11,8 +10,15 @@ from urllib.parse import urlsplit
 
 try:
     from app.schema.models import Finding, SecurityNode, Severity
-    from app.claims import assign_tier, tier_counts
+    from app.claims import (
+        assign_tier,
+        baseline_membership_hash,
+        tier_counts,
+        valid_authorization_receipt,
+    )
     from app.verify.provenance import attach_identity, identity_for_target
+    from app.verify.receipts import bind_observation_receipts
+    from app.runtime.profile import APPROVED_EGRESS_MODE, validate_provider_url
     from app.graph.store import (
         link_finding_to_node,
         save_campaign_run,
@@ -31,8 +37,15 @@ try:
     from app.discovery.scanner import discover_surface
 except ImportError:
     from schema.models import Finding, SecurityNode, Severity
-    from claims import assign_tier, tier_counts
+    from claims import (
+        assign_tier,
+        baseline_membership_hash,
+        tier_counts,
+        valid_authorization_receipt,
+    )
     from verify.provenance import attach_identity, identity_for_target
+    from verify.receipts import bind_observation_receipts
+    from runtime.profile import APPROVED_EGRESS_MODE, validate_provider_url
     from graph.store import (
         link_finding_to_node,
         save_campaign_run,
@@ -165,6 +178,13 @@ def _hunter_target(target: dict[str, Any]) -> str | None:
     return endpoint
 
 
+async def _run_hunter_worker(scan_target: str) -> list[Finding]:
+    """Campaign-only Hunter entrypoint; always crosses the runtime boundary."""
+    from app.runtime.executor import call_adapter
+
+    return await call_adapter("hunter", "run", scan_target)
+
+
 def _hunter_has_evidence_receipt(finding: Any) -> bool:
     """Require the Hunter Iron Law receipt before campaign publication."""
     context = getattr(finding, "context", None)
@@ -220,6 +240,8 @@ async def run_campaign(
             }
     """
     target = dict(target)
+    authorization = target.pop("authorization_receipt", None)
+    authorization = dict(authorization) if isinstance(authorization, dict) else None
     if "target" in target and not target.get("repo_path"):
         target["repo_path"] = target["target"]
 
@@ -308,17 +330,51 @@ async def run_campaign(
 
     all_findings: list[Finding] = []
 
+    engine_names = {"guardiant", "hunter", "entropy", "leviathan", "agentyc", "atreides"}
+    requested_raw = target.get("engines")
+    if requested_raw is None:
+        requested_engines = set(engine_names)
+    elif (
+        isinstance(requested_raw, list)
+        and all(isinstance(name, str) for name in requested_raw)
+        and set(requested_raw).issubset(engine_names)
+    ):
+        requested_engines = set(requested_raw)
+    else:
+        return {
+            "findings": 0,
+            "by_severity": {s.value: 0 for s in Severity},
+            "by_engine": {},
+            "skipped_engines": [],
+            "campaign_id": campaign_id,
+            "attack_paths": [],
+            "cross_engine_chains": 0,
+            "findings_detail": [],
+            "claim_tiers": {},
+            "publishable": False,
+            "target_refused": True,
+            "degraded": True,
+            "degraded_reasons": ["engines must be a list of known engine names"],
+            "execution": {"mode": _safe_execution_mode(), "workers": []},
+        }
+
+    def not_applicable(engine: str, reason: str) -> None:
+        skipped_engines.append({
+            "engine": engine,
+            "not_applicable": True,
+            "reason": reason,
+        })
+
     tasks = []
     engine_keys: list[str] = []
     guardiant_mode: str | None = None
     guardiant_warning: str | None = None
 
     # 1. Guardiant (code security)
-    if not target.get("repo_path"):
-        skipped_engines.append({
-            "engine": "guardiant",
-            "error": "repo_path not present in target",
-        })
+    if "guardiant" not in requested_engines:
+        not_applicable("guardiant", "not selected for the authorized scope")
+    elif not target.get("repo_path"):
+        not_applicable("guardiant", "repo_path not present in target")
     elif (guardiant is None or not hasattr(guardiant, "scan")) and (
         guardiant_fallback is None or not hasattr(guardiant_fallback, "scan")
     ):
@@ -422,7 +478,11 @@ async def run_campaign(
 
     # 2. Hunter (live web reconnaissance + candidate scanning)
     hunter_url = _hunter_target(target)
-    if hunter_url and (
+    if "hunter" not in requested_engines:
+        not_applicable("hunter", "not selected for the authorized scope")
+    elif not hunter_url:
+        not_applicable("hunter", "target provides no eligible web URL")
+    elif hunter_url and (
         hunter_agent_loop is None or not hasattr(hunter_agent_loop, "run")
     ):
         skipped_engines.append({
@@ -430,17 +490,13 @@ async def run_campaign(
             "error": "hunter agent loop entry point not available",
         })
     elif hunter_url:
-        async def _run_hunter(scan_target: str) -> list[Finding]:
-            result = hunter_agent_loop.run(scan_target)
-            if inspect.isawaitable(result):
-                result = await result
-            return result
-
-        tasks.append(_run_hunter(hunter_url))
+        tasks.append(_run_hunter_worker(hunter_url))
         engine_keys.append("hunter")
 
     # 3. Entropy (prompt injection / LLM firewall)
-    if entropy is None or not hasattr(entropy, "campaign"):
+    if "entropy" not in requested_engines:
+        not_applicable("entropy", "not selected for the authorized scope")
+    elif entropy is None or not hasattr(entropy, "campaign"):
         skipped_engines.append({
             "engine": "entropy",
             "error": "entropy engine unavailable; skipped prompt-injection evaluation",
@@ -475,7 +531,9 @@ async def run_campaign(
         engine_keys.append("entropy")
 
     # 4. Leviathan (adversarial red-team)
-    if leviathan is None or not hasattr(leviathan, "campaign"):
+    if "leviathan" not in requested_engines:
+        not_applicable("leviathan", "not selected for the authorized scope")
+    elif leviathan is None or not hasattr(leviathan, "campaign"):
         skipped_engines.append({
             "engine": "leviathan",
             "error": "leviathan adapter not available",
@@ -495,11 +553,10 @@ async def run_campaign(
         engine_keys.append("leviathan")
 
     # 5. Agentyc (runtime replay / agent-trace analysis)
-    if not target.get("trace"):
-        skipped_engines.append({
-            "engine": "agentyc",
-            "error": "trace not present in target",
-        })
+    if "agentyc" not in requested_engines:
+        not_applicable("agentyc", "not selected for the authorized scope")
+    elif not target.get("trace"):
+        not_applicable("agentyc", "trace not present in target")
     elif agentyc is None or not hasattr(agentyc, "campaign"):
         skipped_engines.append({
             "engine": "agentyc",
@@ -519,11 +576,10 @@ async def run_campaign(
         or target.get("actions")
         or target.get("atreides")
     )
-    if not has_mcp:
-        skipped_engines.append({
-            "engine": "atreides",
-            "error": "target provides no MCP server, config, tools, or action list",
-        })
+    if "atreides" not in requested_engines:
+        not_applicable("atreides", "not selected for the authorized scope")
+    elif not has_mcp:
+        not_applicable("atreides", "target provides no MCP server or tool surface")
     elif atreides is None or not (
         hasattr(atreides, "campaign") or hasattr(atreides, "run")
     ):
@@ -653,6 +709,7 @@ async def run_campaign(
         if isinstance(getattr(_f, "context", None), dict):
             _f.context.setdefault("campaign_id", campaign_id)
             attach_identity(_f, identity_for_target(target, _f.engine))
+            bind_observation_receipts(_f)
 
     # Populate findings + component root. When an authoritative manifest exists,
     # skip text-heuristic surface extraction so it doesn't create duplicate,
@@ -677,6 +734,7 @@ async def run_campaign(
     # OPTIONAL verify stage (PLAN-PRECISION.md Phase 1b) — default OFF.
     # Runs only when verify=True; default campaigns are untouched.
     # ------------------------------------------------------------------
+    mode = _safe_execution_mode()
     verify_summary: dict[str, Any] | None = None
     if verify and all_findings:
         try:
@@ -703,13 +761,33 @@ async def run_campaign(
                 "reason": "no verify backend configured (set HCNSEC_BASE_URL/HCNSEC_API_KEY or pass verify_backend)",
             }
         else:
+            # Real provider traffic is allowed only through the explicitly
+            # attested approved-egress profile.  Test/diagnostic backends keep
+            # working in offline modes but cannot satisfy publication anyway.
+            try:
+                from app.verify.llm_verifier import HcnsecBackend
+            except ImportError:  # pragma: no cover
+                from verify.llm_verifier import HcnsecBackend
+            if type(backend) is HcnsecBackend:
+                if mode != APPROVED_EGRESS_MODE:
+                    verify_summary = {
+                        "backend": "hcnsec",
+                        "skipped": True,
+                        "reason": "real HCNSEC verification requires approved_egress",
+                    }
+                    backend = None
+                else:
+                    try:
+                        validate_provider_url(backend.base_url, label="HCNSEC")
+                    except Exception as exc:
+                        verify_summary = {
+                            "backend": "hcnsec", "skipped": True,
+                            "reason": f"HCNSEC egress policy refused: {exc}",
+                        }
+                        backend = None
+        if backend is not None:
             from app.graph.store import _DB_PATH as _store_db_path
 
-            verify_summary = {
-                "backend": getattr(backend, "name", str(type(backend).__name__))
-            }
-            errors: list[dict[str, str]] = []
-            counts = {"confirmed": 0, "needs_review": 0, "suspected_fp": 0}
             verified_findings = verify_findings(
                 all_findings,
                 backend,
@@ -717,22 +795,19 @@ async def run_campaign(
                 store_path=str(_store_db_path),
                 batch=True,
             )
-            for f in verified_findings:
-                vinfo = f.context.get("verification", {})
-                status = vinfo.get("status")
-                if status in counts:
-                    counts[status] += 1
-                if vinfo.get("error"):
-                    errors.append({"finding_id": f.finding_id, "error": vinfo["error"]})
-            verify_summary.update(
-                {
-                    # Errored findings are annotated needs_review but NOT
-                    # counted as verified — verified means a real verdict.
-                    "verified": len(verified_findings) - len(errors),
-                    **counts,
-                    "errors": errors,
-                }
-            )
+            # Preserve the verifier's completion/deadline attestation verbatim.
+            # Reconstructing only status counts here used to discard ``total``,
+            # ``budget_exhausted`` and ``complete``, making every real run fail
+            # the publication contract even when verification succeeded.
+            verify_summary = dict(verified_findings.summary)
+            provider_execution = verify_summary.get("provider_execution")
+            if isinstance(provider_execution, dict):
+                provider_workers = provider_execution.get("workers")
+                if isinstance(provider_workers, list):
+                    _campaign_workers.extend(
+                        receipt for receipt in provider_workers
+                        if isinstance(receipt, dict)
+                    )
 
     # Classify every finding by evidence tier and persist it, so reports, the
     # Trust Center and the API all read the same classification.
@@ -757,9 +832,11 @@ async def run_campaign(
         "by_engine": by_engine,
         "skipped_engines": skipped_engines,
         "campaign_id": campaign_id,
+        "authorization": authorization,
         "attack_paths": attack_paths,
         "cross_engine_chains": len(attack_paths),
         "claim_tiers": tier_counts(all_findings),
+        "baseline_membership_hash": baseline_membership_hash(all_findings),
         # Full finding detail (PLAN-PRECISION eval): serialized findings so the
         # eval harness can score against ground truth without touching the DB.
         "findings_detail": [
@@ -780,19 +857,49 @@ async def run_campaign(
             "error": guardiant_warning,
         })
 
-    # Publication contract: only fully hardened, fully clean runs are
-    # publishable. Any degraded worker, unsafe mode, or degraded engine keeps
-    # the campaign private (diagnostics only).
-    mode = _safe_execution_mode()
+    # Publication contract: real verification requires approved provider
+    # egress. Any degraded worker, unsafe mode, missing boundary receipt, or
+    # degraded engine keeps the campaign private (diagnostics only).
     failed_workers = [r for r in _campaign_workers if r.get("status") != "completed"]
+    untrusted_workers = [
+        receipt for receipt in _campaign_workers
+        if receipt.get("status") == "completed"
+        and (
+            receipt.get("isolation_satisfied") is not True
+            or receipt.get("publishable") is not True
+        )
+    ]
     degraded_reasons: list[str] = []
-    if mode != "hardened":
+    if not valid_authorization_receipt(authorization):
+        degraded_reasons.append(
+            "mandatory preflight authorization attestation is missing or invalid"
+        )
+    if all_findings and mode != APPROVED_EGRESS_MODE:
+        degraded_reasons.append(
+            "customer findings require the approved_egress execution profile"
+        )
+    elif mode not in {"hardened", APPROVED_EGRESS_MODE}:
         degraded_reasons.append(
             f"execution mode '{mode}' is unsafe; results are never publishable"
         )
     if failed_workers:
         degraded_reasons.append(
             f"{len(failed_workers)} subprocess executions failed or were refused"
+        )
+    if untrusted_workers:
+        degraded_reasons.append(
+            f"{len(untrusted_workers)} subprocess executions lack a publishable boundary attestation"
+        )
+    finding_engines = set(by_engine)
+    worker_engines = {
+        str(receipt.get("engine"))
+        for receipt in _campaign_workers
+        if isinstance(receipt, dict) and receipt.get("status") == "completed"
+    }
+    if finding_engines - worker_engines:
+        degraded_reasons.append(
+            "customer findings lack matching subprocess boundary receipts: "
+            + ", ".join(sorted(finding_engines - worker_engines))
         )
     if _deadline_misses:
         degraded_reasons.append(
@@ -809,14 +916,26 @@ async def run_campaign(
             degraded_reasons.append(
                 f"{len(verify_summary['errors'])} finding(s) could not be verified"
             )
+        elif verify_summary.get("complete") is not True or verify_summary.get("budget_exhausted") is not False:
+            degraded_reasons.append("verification completion attestation is missing or exhausted")
         elif int(verify_summary.get("verified") or 0) != len(all_findings):
             degraded_reasons.append(
                 "verified finding count does not match the campaign finding count"
             )
+        provider_execution = (
+            verify_summary.get("provider_execution")
+            if isinstance(verify_summary, dict) else None
+        )
+        if (
+            not isinstance(provider_execution, dict)
+            or type(provider_execution.get("calls")) is not int
+            or provider_execution["calls"] < len(all_findings)
+        ):
+            degraded_reasons.append("real HCNSEC transport receipts are missing")
     if guardiant_warning:
         degraded_reasons.append(f"guardiant degraded: {guardiant_warning}")
     summary.update({
-        "publishable": mode == "hardened" and not degraded_reasons,
+        "publishable": mode == APPROVED_EGRESS_MODE and not degraded_reasons,
         "degraded": bool(degraded_reasons),
         "degraded_reasons": degraded_reasons,
         "execution": {"mode": mode, "workers": list(_campaign_workers)},

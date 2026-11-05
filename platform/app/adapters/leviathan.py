@@ -278,6 +278,7 @@ async def campaign(target: str, backend: dict[str, Any] | None = None) -> list[F
             description=description,
             affected=[str(mut_name)],
             evidence=evidence,
+            evidence_kind="target_verified" if verified and backend_warning is None else "",
             context={
                 "target": target,
                 "domain": domain,

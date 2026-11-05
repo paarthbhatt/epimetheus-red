@@ -102,26 +102,29 @@ def test_batch_deadline_records_every_unfinished_finding_without_a_verdict():
     assert all(not f.evidence for f in findings[1:])
 
 
-def test_http_transport_has_a_hard_process_deadline(monkeypatch, tmp_path):
-    """A stuck transport cannot outlive the attempt wall-clock limit."""
-    import io
-    import time
-    import urllib.request
+def test_http_transport_delegates_deadline_to_isolated_worker(monkeypatch):
+    """The provider timeout is handed to the killable runtime boundary."""
+    captured = {}
 
-    script = tmp_path / "blocked_transport.py"
-    script.write_text("import time\ntime.sleep(5)\n", encoding="utf-8")
-    monkeypatch.setattr("app.verify.llm_verifier._HTTP_WORKER_PATH", script, raising=False)
+    def timed_out(engine, operation, request, *, kind, timeout):
+        captured.update(engine=engine, operation=operation, kind=kind, timeout=timeout)
+        raise TimeoutError("isolated worker timed out")
 
-    def blocked_in_process(*args, **kwargs):
-        time.sleep(0.15)
-        return io.BytesIO(b"{}")
-
-    monkeypatch.setattr(urllib.request, "urlopen", blocked_in_process)
-    started = time.monotonic()
-    with pytest.raises(TimeoutError, match="wall-clock"):
-        HcnsecBackend._http_post_json("https://provider.example.test/v1/chat/completions",
-                                     {}, {}, timeout=0.05)
-    assert time.monotonic() - started < 0.30
+    monkeypatch.setattr("app.runtime.executor.call_adapter_sync", timed_out)
+    backend = HcnsecBackend(
+        base_url="https://provider.example.test/v1",
+        api_key="unit-secret",
+        model="unit-model",
+    )
+    with pytest.raises(TimeoutError, match="isolated worker"):
+        backend._http_post_json(
+            "https://provider.example.test/v1/chat/completions",
+            {}, {}, timeout=0.05,
+        )
+    assert captured == {
+        "engine": "hcnsec", "operation": "post_json",
+        "kind": "dict", "timeout": 0.05,
+    }
 
 
 @pytest.mark.parametrize("change", [

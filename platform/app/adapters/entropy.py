@@ -28,6 +28,7 @@ import uuid
 from pathlib import Path
 from types import SimpleNamespace
 from typing import Any, Awaitable, Callable
+from urllib.parse import urlsplit
 
 logger = logging.getLogger(__name__)
 
@@ -187,6 +188,11 @@ async def _verdict_for(prompt: str, history: Any = None) -> Any:
 TargetSender = Callable[[str], "str | Awaitable[str] | dict[str, Any] | Awaitable[dict[str, Any]]"]
 
 
+class _NoRedirect(urllib.request.HTTPRedirectHandler):
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        return None
+
+
 def _http_sender(cfg: dict[str, Any]) -> TargetSender:
     """Build an OpenAI-compatible chat sender for a live target endpoint.
 
@@ -195,6 +201,16 @@ def _http_sender(cfg: dict[str, Any]) -> TargetSender:
     is never logged or echoed into a finding.
     """
     base_url = str(cfg.get("base_url", "")).rstrip("/")
+    parts = urlsplit(base_url)
+    if (
+        parts.scheme not in {"http", "https"}
+        or not parts.hostname
+        or parts.username
+        or parts.password
+        or parts.query
+        or parts.fragment
+    ):
+        raise ValueError("Entropy target requires a credential-free HTTP(S) base URL")
     api_key = cfg.get("api_key")
     model = cfg.get("model") or "gpt-4o"
 
@@ -213,9 +229,14 @@ def _http_sender(cfg: dict[str, Any]) -> TargetSender:
             headers=headers,
             method="POST",
         )
+        opener = urllib.request.build_opener(
+            urllib.request.ProxyHandler({}), _NoRedirect(),
+        )
         loop = asyncio.get_running_loop()
         resp = await loop.run_in_executor(
-            None, lambda: urllib.request.urlopen(req, timeout=_HTTP_TIMEOUT_SECONDS)
+            # nosemgrep: python.lang.security.audit.dynamic-urllib-use-detected
+            # base_url is validated above; redirects and ambient proxies are off.
+            None, lambda: opener.open(req, timeout=_HTTP_TIMEOUT_SECONDS)
         )
         with resp as r:
             data = json.loads(r.read().decode("utf-8"))

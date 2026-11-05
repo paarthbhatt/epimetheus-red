@@ -24,6 +24,9 @@ build-backend = "hatchling.build"
 packages = ["app"]
 
 [tool.pytest.ini_options]
+markers = [
+    "provider_integration: real-provider, approved-egress end-to-end assessment",
+]
 filterwarnings = [
     # Raised inside fastapi's own testclient import; not actionable here.
     "ignore:Using `httpx` with `starlette.testclient` is deprecated",

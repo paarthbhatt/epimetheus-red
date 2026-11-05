@@ -106,13 +106,18 @@ not runtime proof. Tamper-evident records are not immutable independent attestat
 
 ## Containment versus isolation
 
-`platform/app/runtime/sandbox.py` applies best-effort POSIX subprocess resource
-limits. It is **not a container or microVM security boundary**. The product does
-not establish read-only mounts, network egress allowlists, credential isolation,
-encrypted retention, immutable storage or per-customer security isolation merely
-by applying those limits. Concurrent executor controls are path/configuration
-dependent and have not been exercised or independently accepted by this claims lane.
-Separate DB files/registry rows are operational separation, not hosted tenancy.
+`platform/app/runtime/executor.py` now fails closed around a Linux bubblewrap
+user/PID/mount boundary, read-only target snapshots and an environment allowlist.
+`hardened` denies network. `approved_egress` shares the disposable host's network
+namespace only after validating a short-lived, permission-protected policy naming
+exact target/provider hosts and an externally applied firewall ruleset. The
+platform records that policy hash and ruleset identifier; it does **not** create or
+independently verify the firewall. `local_unsafe` remains diagnostic-only.
+
+This is not a container/microVM, encrypted retention, immutable storage or
+per-customer security isolation. Separate DB files/registry rows are operational
+separation, not hosted tenancy. A policy JSON without the named firewall actually
+being active is a false operator attestation and must never be used for client work.
 
 For real client work the operator must provision and verify an external disposable
 sandbox, authorized staging scope, minimal credentials, explicit model routing and
@@ -145,13 +150,12 @@ security assessment or proof that a real model executed the refund.
 | Report gate | `platform/app/report/generator.py`: `_report_context`; `platform/app/report/html.py` |
 | Trust Center gate | `platform/app/trust/center.py`; `platform/app/routes/findings.py` |
 | Target identity and retest | `platform/app/verify/provenance.py`; `platform/app/retest/executor.py`: `retest_finding` |
-| Resource containment | `platform/app/runtime/sandbox.py`: `sandbox_kwargs`, `apply_resource_limits` |
+| Execution boundary and approved egress | `platform/app/runtime/executor.py`; `platform/app/runtime/profile.py` |
 | Engine semantics | `platform/app/adapters/{guardiant,entropy,leviathan,atreides,agentyc}.py`; `platform/app/hunter/` |
 
-**Known gap at claims-audit inspection:** legacy tier/gate paths and retest adapters
-were not uniformly enforcing this stricter contract (for example Entropy's
-non-refusal heuristic and Guardiant re-scan disappearance). Python implementation
-is owned by the concurrent core-trust workstream. Keep customer publication blocked
-until that workstream's independent tests and persisted run evidence establish
-compliance. This document intentionally states the required policy without
-claiming that a documentation or UI edit fixed backend behavior.
+The receipt, verification, publication, lifecycle and retest paths now enforce this
+contract in offline tests, including wrong-target, unchanged-state, synthetic
+transport and incomplete-verification refusals. This is implementation evidence,
+not a claim that a real provider-backed customer assessment has succeeded. Keep
+customer publication blocked until the provider-gated reference run records a
+positive persisted assessment through normal product code.

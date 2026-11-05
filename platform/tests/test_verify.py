@@ -344,6 +344,35 @@ class TestHcnsecBackend:
         assert captured["payload"]["messages"][0]["content"] == "PROMPT-TEXT"
         assert captured["timeout"] == HCNSEC_TIMEOUT_S == 45
 
+    def test_real_transport_path_retains_boundary_receipt(self, monkeypatch):
+        execution = {
+            "engine": "hcnsec", "mode": "approved_egress",
+            "status": "completed", "isolation_satisfied": True,
+            "publishable": True, "egress_policy_hash": "sha256:" + "a" * 64,
+            "sandbox_id": "fixture-sandbox",
+        }
+
+        def isolated_transport(engine, operation, request, *, kind, timeout):
+            assert (engine, operation, kind) == ("hcnsec", "post_json", "dict")
+            assert request["headers"]["Authorization"] == "Bearer unit-secret"
+            return {
+                "ok": True,
+                "response": {"choices": [{"message": {"content": (
+                    '{"verdict":"true_positive","confidence":0.99,'
+                    '"reason":"observed","adjusted_severity":"high"}'
+                )}}]},
+                "execution": execution,
+            }
+
+        monkeypatch.setattr("app.runtime.executor.call_adapter_sync", isolated_transport)
+        backend = HcnsecBackend(
+            base_url="https://provider.example.test/v1",
+            api_key="unit-secret",
+            model="live-model",
+        )
+        assert backend.verify("prompt").verdict == "true_positive"
+        assert backend.transport_receipts() == [execution]
+
     def test_model_defaults_to_glm_5_3_flash(self, monkeypatch):
         monkeypatch.setenv("HCNSEC_BASE_URL", "https://api.example.test/v1")
         monkeypatch.setenv("HCNSEC_API_KEY", "sk-test-key")
@@ -697,9 +726,12 @@ class TestRunnerVerifyStage:
         )
         vs = summary["verify"]
         assert vs["backend"] == "fake"
+        assert vs["total"] == summary["findings"]
         assert vs["verified"] == summary["findings"] > 0
         assert vs["suspected_fp"] == summary["findings"]
         assert vs["errors"] == []
+        assert vs["budget_exhausted"] is False
+        assert vs["complete"] is True
 
         stored = list_findings(path=entropy_only_runner)
         assert stored

@@ -1,10 +1,11 @@
 """Select exactly one executable Hunter methodology playbook."""
 from __future__ import annotations
 
-import importlib
 import inspect
 from collections.abc import Mapping
 from typing import Any
+
+from .playbooks import auth_ato, cors, graphql, idor, info_disclosure, logic, ssrf, xss
 
 
 _ROUTES = {
@@ -27,6 +28,17 @@ _ROUTES = {
     "source_code": "info_disclosure",
     "info_disclosure": "info_disclosure",
     "cors": "cors",
+}
+
+_PLAYBOOKS = {
+    "idor": idor,
+    "auth_ato": auth_ato,
+    "logic": logic,
+    "graphql": graphql,
+    "xss": xss,
+    "ssrf": ssrf,
+    "info_disclosure": info_disclosure,
+    "cors": cors,
 }
 
 
@@ -83,7 +95,7 @@ def run(ctx: Any, vector: Any) -> list[Any]:
         "playbook": canonical,
     }
     _record(ctx, "selected", vector=selected[0], playbook=canonical)
-    module = importlib.import_module(f"app.hunter.playbooks.{canonical}")
+    module = _PLAYBOOKS[canonical]
     handler = getattr(module, "run", None)
     try:
         if callable(handler):

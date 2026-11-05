@@ -27,6 +27,7 @@ import urllib.error
 import urllib.request
 import uuid
 from dataclasses import dataclass, field
+from urllib.parse import urlsplit
 
 from app.runtime.executor import isolated
 from pathlib import Path
@@ -161,8 +162,22 @@ def _parse_jsonrpc_body(raw: str) -> dict[str, Any] | None:
     return None
 
 
+class _NoRedirect(urllib.request.HTTPRedirectHandler):
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        return None
+
+
 def _http_jsonrpc(url: str, payload: dict[str, Any], token: str | None, timeout: float):
     """POST a single JSON-RPC request. Returns (status_code, parsed, error)."""
+    parts = urlsplit(url)
+    if (
+        parts.scheme not in {"http", "https"}
+        or not parts.hostname
+        or parts.username
+        or parts.password
+        or parts.fragment
+    ):
+        return None, None, "invalid credential-free HTTP(S) MCP URL"
     body = json.dumps({"jsonrpc": "2.0", **payload}).encode("utf-8")
     headers = {
         "content-type": "application/json",
@@ -171,8 +186,14 @@ def _http_jsonrpc(url: str, payload: dict[str, Any], token: str | None, timeout:
     if token:
         headers["authorization"] = f"Bearer {token}"
     req = urllib.request.Request(url, data=body, headers=headers, method="POST")
+    opener = urllib.request.build_opener(
+        urllib.request.ProxyHandler({}), _NoRedirect(),
+    )
     try:
-        with urllib.request.urlopen(req, timeout=timeout) as resp:
+        # nosemgrep: python.lang.security.audit.dynamic-urllib-use-detected
+        # Scheme/credentials are checked above; redirects and ambient proxies
+        # are disabled, and the runtime profile enforces the approved hosts.
+        with opener.open(req, timeout=timeout) as resp:
             raw = resp.read().decode("utf-8", "replace")
             return resp.status, _parse_jsonrpc_body(raw), None
     except urllib.error.HTTPError as exc:

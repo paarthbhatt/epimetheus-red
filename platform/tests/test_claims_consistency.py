@@ -318,6 +318,42 @@ def test_completed_same_target_fix_is_the_only_risk_clearance(recorded_finding):
     assert posture_score([recorded_finding]) == 100
 
 
+def test_retest_receipt_rejects_a_different_project(recorded_finding):
+    from app.claims import retest_receipt
+    from tests.test_claims_fixtures import payload_digest, retest_fixture
+
+    evidence = retest_fixture(recorded_finding)
+    evidence.payload["retest_target_identity"] = {
+        **evidence.payload["retest_target_identity"],
+        "project": "https://example.invalid/a-different-project",
+    }
+    evidence.hash = payload_digest(evidence.payload)
+    assert retest_receipt(recorded_finding, "fixed") is None
+
+
+@pytest.mark.parametrize("mutation", ["wrong_url", "unchanged_state"])
+def test_endpoint_retest_rejects_wrong_or_unchanged_deployment(tmp_path, mutation):
+    from app.claims import retest_receipt
+    from tests.test_claims_fixtures import complete_fixture, payload_digest, retest_fixture
+
+    finding = complete_fixture(Finding(
+        finding_id=f"endpoint-{mutation}", engine=Engine.ENTROPY,
+        severity=Severity.HIGH, title="Observed endpoint leak",
+        description="Unit contract shape.", affected=["prompt"],
+        context={"campaign_id": "camp-endpoint-retest"},
+    ), tmp_path / mutation)
+    evidence = retest_fixture(finding)
+    replay = evidence.payload["retest_target_identity"]
+    if mutation == "wrong_url":
+        # Leave the claimed project untouched: identity validation must derive
+        # the endpoint from the URL rather than trusting that assertion.
+        replay["url"] = "https://other.invalid/v1/chat/completions"
+    else:
+        replay["state_digest"] = evidence.payload["target_identity"]["state_digest"]
+    evidence.hash = payload_digest(evidence.payload)
+    assert retest_receipt(finding, "fixed") is None
+
+
 def test_all_report_and_trust_scores_clear_only_with_valid_fix(campaign_store, monkeypatch):
     import re
     from app.graph.store import upsert_finding

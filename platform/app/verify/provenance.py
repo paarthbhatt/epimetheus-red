@@ -72,6 +72,73 @@ def _normalise_remote(url: str | None) -> str | None:
     return u or None
 
 
+_STATE_KEYS = (
+    "state_digest",
+    "deployment_digest",
+    "deployment_revision",
+    "release_id",
+    "deployment_id",
+)
+
+
+def canonical_http_project(value: Any) -> str | None:
+    """Return one credential-free HTTP target identity, including its query."""
+    if not isinstance(value, str) or not value:
+        return None
+    try:
+        parts = urlsplit(value)
+        if (
+            parts.scheme.lower() not in {"http", "https"}
+            or not parts.hostname
+            or parts.username
+            or parts.password
+            or parts.fragment
+        ):
+            return None
+        try:
+            port = parts.port
+        except ValueError:
+            return None
+        default_port = 80 if parts.scheme.lower() == "http" else 443
+        authority = (
+            parts.hostname.lower()
+            if port in {None, default_port}
+            else f"{parts.hostname.lower()}:{port}"
+        )
+        project = f"{parts.scheme.lower()}://{authority}{(parts.path or '').rstrip('/')}"
+        return f"{project}?{parts.query}" if parts.query else project
+    except (TypeError, ValueError):
+        return None
+
+
+def deployment_state_digest(*sources: Any) -> str | None:
+    """Hash an explicit deployment/release token without retaining its value."""
+    for source in sources:
+        if not isinstance(source, dict):
+            continue
+        for key in _STATE_KEYS:
+            value = source.get(key)
+            if value in (None, ""):
+                continue
+            text = str(value).strip()
+            if not text:
+                continue
+            if key in {"state_digest", "deployment_digest"}:
+                digest = text.removeprefix("sha256:")
+                if len(digest) == 64 and all(char in "0123456789abcdef" for char in digest):
+                    return "sha256:" + digest
+            blob = json.dumps({key: value}, sort_keys=True, default=str, allow_nan=False)
+            return "sha256:" + hashlib.sha256(blob.encode()).hexdigest()
+    return None
+
+
+def _with_state(identity: dict[str, Any], *sources: Any) -> dict[str, Any]:
+    digest = deployment_state_digest(*sources)
+    if digest:
+        identity["state_digest"] = digest
+    return identity
+
+
 def source_digest(root: Path) -> str:
     """Content digest of a working tree (stable, path-relative, order-free)."""
     digest = hashlib.sha256()
@@ -132,7 +199,12 @@ def repo_identity(
     }
 
 
-def endpoint_identity(endpoint: Any, *, model: str | None = None) -> dict[str, Any] | None:
+def endpoint_identity(
+    endpoint: Any,
+    *,
+    model: str | None = None,
+    state: dict[str, Any] | None = None,
+) -> dict[str, Any] | None:
     """Identity of a live HTTP/chat endpoint (or an in-process target model)."""
     if endpoint is None:
         return None
@@ -164,37 +236,73 @@ def endpoint_identity(endpoint: Any, *, model: str | None = None) -> dict[str, A
                     "addressable": False}
         return None
     url = str(base)
-    parts = urlsplit(url)
-    if parts.scheme and parts.netloc:
-        project = f"{parts.scheme.lower()}://{parts.netloc.lower()}{parts.path}".rstrip("/")
-    else:
-        project = url.rstrip("/")
-    return {
+    project = canonical_http_project(url)
+    if project is None:
+        return None
+    return _with_state({
         "kind": "endpoint",
         "project": project,
         "url": url,
         "model": model_id,
         "addressable": True,
-    }
+    }, endpoint, state)
 
 
 def mcp_identity(target: dict[str, Any]) -> dict[str, Any] | None:
-    """Identity of an MCP server / tool surface."""
+    """Identity of a connectable MCP server / tool surface.
+
+    Keep the transport in the identity kind because replaying an HTTP server is
+    not equivalent to launching an unrelated stdio command with the same label.
+    Declared tool lists/config blobs without a connectable URL or command are
+    diagnostics, not target identities.
+    """
     raw = (
         target.get("mcp_config")
         or target.get("mcp_server")
         or target.get("mcp")
         or target.get("atreides")
+        or target.get("mcp_command")
+        or target.get("command")
     )
     if raw is None:
         return None
     if isinstance(raw, dict):
-        ident = raw.get("command") or raw.get("url") or raw.get("name") or raw.get("server")
-        if ident:
-            return {"kind": "mcp", "project": str(ident)}
-        blob = json.dumps(raw, sort_keys=True, default=str)
-        return {"kind": "mcp", "project": "sha256:" + hashlib.sha256(blob.encode()).hexdigest()}
-    return {"kind": "mcp", "project": str(raw)}
+        command = raw.get("command")
+        url = raw.get("url") or raw.get("endpoint")
+        if command:
+            args = [str(arg) for arg in raw.get("args", [])]
+            project = "stdio:" + " ".join([str(command), *args]).strip()
+            return _with_state({
+                "kind": "mcp_stdio", "project": project,
+                "command": str(command), "args": args,
+            }, raw, target)
+        if url:
+            endpoint = endpoint_identity(str(url), state=target)
+            if endpoint is None:
+                return None
+            return {**endpoint, "kind": "mcp_http"}
+        return None
+    if isinstance(raw, list) and raw:
+        command, *args = [str(value) for value in raw]
+        return _with_state({
+            "kind": "mcp_stdio",
+            "project": "stdio:" + " ".join([command, *args]).strip(),
+            "command": command,
+            "args": args,
+        }, target)
+    value = str(raw).strip()
+    if not value:
+        return None
+    if value.startswith(("http://", "https://")):
+        endpoint = endpoint_identity(value, state=target)
+        return {**endpoint, "kind": "mcp_http"} if endpoint is not None else None
+    args = [str(arg) for arg in target.get("mcp_args", [])]
+    return _with_state({
+        "kind": "mcp_stdio",
+        "project": "stdio:" + " ".join([value, *args]).strip(),
+        "command": value,
+        "args": args,
+    }, target)
 
 
 def trace_identity(trace: Any) -> dict[str, Any] | None:
@@ -229,7 +337,7 @@ def identity_for_target(target: dict[str, Any], engine: Any) -> dict[str, Any] |
             model = str(endpoint.get("model") or endpoint.get("model_id") or "") or None
         elif target.get("target_model") is not None and endpoint is target.get("target_model"):
             model = str(target.get("model") or "") or None
-        return endpoint_identity(endpoint, model=model)
+        return endpoint_identity(endpoint, model=model, state=target)
     if eng == "atreides":
         return mcp_identity(target)
     if eng == "agentyc":
@@ -275,7 +383,36 @@ def same_target(
             f"target kind changed ({stored.get('kind')} -> {current.get('kind')}); "
             "a different surface cannot prove a fix"
         )
-    if str(stored.get("project")) != str(current.get("project")):
+    kind = str(stored.get("kind"))
+    if kind in {"endpoint", "mcp_http"}:
+        stored_project = canonical_http_project(stored.get("url"))
+        current_project = canonical_http_project(current.get("url"))
+        matches = (
+            stored_project is not None
+            and stored_project == current_project
+            and stored.get("project") == stored_project
+            and current.get("project") == current_project
+        )
+        if kind == "endpoint" and (stored.get("model") or current.get("model")):
+            matches = matches and stored.get("model") == current.get("model")
+    elif kind == "mcp_stdio":
+        stored_project = "stdio:" + " ".join([
+            str(stored.get("command") or ""),
+            *(str(arg) for arg in stored.get("args", [])),
+        ]).strip()
+        current_project = "stdio:" + " ".join([
+            str(current.get("command") or ""),
+            *(str(arg) for arg in current.get("args", [])),
+        ]).strip()
+        matches = (
+            stored.get("command") == current.get("command")
+            and stored.get("args", []) == current.get("args", [])
+            and stored.get("project") == stored_project
+            and current.get("project") == current_project
+        )
+    else:
+        matches = str(stored.get("project")) == str(current.get("project"))
+    if not matches:
         return False, (
             f"retest target {describe(current)} is not the target this finding was "
             f"discovered in ({describe(stored)}); refusing to certify a fix against "
@@ -284,12 +421,23 @@ def same_target(
     return True, "same target"
 
 
+def target_state_changed(
+    stored: dict[str, Any] | None,
+    current: dict[str, Any] | None,
+) -> bool:
+    """Whether a same-target replay has a recorded, changed target state."""
+    same, _ = same_target(stored, current)
+    if not same or not stored or not current:
+        return False
+    if stored.get("kind") == "repo":
+        before = stored.get("content_digest")
+        after = current.get("content_digest")
+    else:
+        before = stored.get("state_digest")
+        after = current.get("state_digest")
+    return bool(before and after and before != after)
+
+
 def repo_content_changed(stored: dict[str, Any] | None, current: dict[str, Any] | None) -> bool:
-    """Whether a repo target's content differs from discovery time."""
-    if not stored or not current or stored.get("kind") != "repo":
-        return True  # non-repo targets cannot be content-compared; don't block
-    before = stored.get("content_digest")
-    after = current.get("content_digest")
-    if not before or not after:
-        return True
-    return before != after
+    """Backward-compatible alias for callers migrating to target state proof."""
+    return target_state_changed(stored, current)

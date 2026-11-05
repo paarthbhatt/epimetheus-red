@@ -109,7 +109,9 @@ def _severity(findings: Iterable[Finding]) -> Severity:
 
 
 def _chain_finding(chain: Mapping[str, Any], findings: list[Finding], campaign_id: str, index: int) -> Finding:
-    digest = hashlib.sha1(json.dumps(chain, sort_keys=True, default=str).encode()).hexdigest()[:12]
+    digest = hashlib.sha256(
+        json.dumps(chain, sort_keys=True, default=str).encode()
+    ).hexdigest()[:12]
     finding_id = f"finding-hunter-chain-{campaign_id}-{index}-{digest}"
     receipt_id = f"hunter-chain-{campaign_id}-{index}"
     source_ids = list(chain.get("finding_ids", []))

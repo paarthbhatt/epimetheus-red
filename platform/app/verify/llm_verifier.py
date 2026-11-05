@@ -20,9 +20,8 @@ import logging
 import math
 import os
 import re
-import signal
 import subprocess
-import sys
+import threading
 import time
 from dataclasses import asdict, dataclass
 from pathlib import Path
@@ -290,7 +289,6 @@ HCNSEC_MODEL_ENV = "HCNSEC_MODEL"
 HCNSEC_MODEL_DEFAULT = "glm-5.3-flash"
 HCNSEC_TIMEOUT_S = 45
 HCNSEC_RETRIES = 2  # retries AFTER the first attempt (3 total attempts)
-_HTTP_WORKER_PATH = Path(__file__).with_name("http_worker.py")
 
 
 def _strict_live_verdict(payload: Any) -> Verdict:
@@ -351,6 +349,8 @@ class HcnsecBackend:
         self.timeout = _bounded_number("HCNSEC_TIMEOUT_S", timeout, HCNSEC_TIMEOUT_S, 0.01, 60)
         self.retries = int(_bounded_number("HCNSEC_RETRIES", retries, HCNSEC_RETRIES, 0, 3, integer=True))
         self.retry_backoff = _bounded_number("HCNSEC_RETRY_BACKOFF_S", retry_backoff, 1, 0, 5)
+        self._transport_receipts: list[dict[str, Any]] = []
+        self._transport_lock = threading.Lock()
         if not self.base_url or not self.api_key:
             raise VerifierError(
                 "HcnsecBackend requires HCNSEC_BASE_URL and HCNSEC_API_KEY in the environment"
@@ -360,48 +360,46 @@ class HcnsecBackend:
     def model_id(self) -> str:
         return self.model
 
-    @staticmethod
-    def _http_post_json(url: str, payload: dict[str, Any],
+    def _http_post_json(self, url: str, payload: dict[str, Any],
                         headers: dict[str, str], timeout: float) -> dict[str, Any]:
-        """Run trusted HTTP I/O in a killable process, not a server thread.
-
-        A socket timeout alone cannot bound a slow-drip response. Credentials
-        go over stdin, never argv or logs. This is a trusted transport process,
-        not a filesystem/network sandbox for untrusted target code.
-        """
+        """Run provider I/O through the same attested worker boundary as adapters."""
         request = json.dumps({"url": url, "payload": payload, "headers": headers,
                               "timeout": timeout})
-        proc = subprocess.Popen(
-            [sys.executable, "-I", str(_HTTP_WORKER_PATH)],
-            stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
-            text=True, start_new_session=True,
-            env={"PATH": os.defpath, "LANG": "C.UTF-8"},
-        )
         try:
-            stdout, _ = proc.communicate(request, timeout=timeout)
-        except subprocess.TimeoutExpired as exc:
-            if os.name == "posix":
-                try:
-                    os.killpg(proc.pid, signal.SIGKILL)
-                except ProcessLookupError:
-                    pass
-            else:  # pragma: no cover
-                proc.kill()
-            proc.communicate(timeout=2)
-            raise TimeoutError("hcnsec HTTP attempt exceeded its wall-clock timeout") from exc
-        if proc.returncode != 0 or len(stdout) > 1_100_000:
-            raise ConnectionError("hcnsec HTTP transport worker failed")
+            from app.runtime.executor import call_adapter_sync
+        except ImportError:  # pragma: no cover - direct-script fallback
+            from runtime.executor import call_adapter_sync
         try:
-            result = json.loads(stdout)
-            if not isinstance(result, dict) or result.get("ok") is not True:
-                error = result.get("error", "invalid transport response") if isinstance(result, dict) else "invalid transport response"
-                raise ConnectionError(str(error))
-            response = result["response"]
+            result = call_adapter_sync(
+                "hcnsec", "post_json", json.loads(request), kind="dict",
+                timeout=timeout,
+            )
+            execution = result.pop("execution", None)
+            if isinstance(execution, dict):
+                with self._transport_lock:
+                    self._transport_receipts.append(dict(execution))
+            if result.get("ok") is not True:
+                raise ConnectionError(str(result.get("error", "invalid transport response")))
+            response = result.get("response")
             if not isinstance(response, dict):
                 raise ConnectionError("hcnsec returned a non-object response")
             return response
-        except (ValueError, KeyError) as exc:
-            raise ConnectionError("hcnsec HTTP transport returned malformed JSON") from exc
+        except TimeoutError:
+            raise
+        except ConnectionError:
+            raise
+        except Exception as exc:
+            raise ConnectionError("hcnsec HTTP transport worker failed") from exc
+
+    def transport_receipts(self) -> list[dict[str, Any]]:
+        """Return detached receipts produced only by the real transport path."""
+        with self._transport_lock:
+            return [dict(receipt) for receipt in self._transport_receipts]
+
+    def reset_transport_receipts(self) -> None:
+        """Start one campaign verification batch with an empty receipt set."""
+        with self._transport_lock:
+            self._transport_receipts.clear()
 
     def _content_from_response(self, resp: dict[str, Any]) -> str:
         try:

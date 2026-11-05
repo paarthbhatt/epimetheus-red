@@ -365,10 +365,10 @@ def _get_nodes_by_ids(node_ids: list[str], path: str | Path | None) -> dict[str,
     if not node_ids:
         return {}
     with get_connection(path) as conn:
-        placeholders = ",".join("?" * len(node_ids))
         cur = conn.execute(
-            f"SELECT json_blob, node_id FROM nodes WHERE node_id IN ({placeholders})",
-            node_ids,
+            "SELECT json_blob, node_id FROM nodes "
+            "WHERE node_id IN (SELECT value FROM json_each(?))",
+            (json.dumps(node_ids),),
         )
         return {row[1]: SecurityNode.model_validate_json(row[0]) for row in cur.fetchall()}
 
