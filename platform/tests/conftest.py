@@ -20,8 +20,9 @@ from pathlib import Path
 
 import pytest
 
-for _secret in ("HCNSEC_BASE_URL", "HCNSEC_API_KEY", "HCNSEC_MODEL"):
-    os.environ.pop(_secret, None)
+if os.environ.get("ER_RUN_PROVIDER_INTEGRATION") != "1":
+    for _secret in ("HCNSEC_BASE_URL", "HCNSEC_API_KEY", "HCNSEC_MODEL"):
+        os.environ.pop(_secret, None)
 
 os.environ.pop("ER_API_KEY", None)
 os.environ["ER_AUTH_ALLOW_ANON"] = "1"

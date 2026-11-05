@@ -154,7 +154,10 @@ def test_source_scans_run_in_a_real_worker(tmp_path, adapter):
         assert receipt["boundary"] == "bubblewrap"
         assert receipt["worker_pid"] != os.getpid()
         assert receipt["process_group_cleanup"] is True
-        assert receipt["publishable"] is False, "source scans are diagnostics, not shipped vulnerabilities"
+        assert receipt["isolation_satisfied"] is True
+        assert receipt["publishable"] is True, "the boundary receipt is publication-eligible"
+        from app.claims import is_shipped
+        assert is_shipped(finding) is False, "a safe boundary does not make a scanner candidate shippable"
 
 
 def test_discovery_runs_in_a_worker(tmp_path):

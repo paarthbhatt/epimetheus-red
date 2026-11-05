@@ -134,7 +134,8 @@ def test_runner_skips_atreides_without_mcp_input(monkeypatch, tmp_path):
         skipped_names = [s["engine"] for s in summary["skipped_engines"]]
         assert "atreides" in skipped_names
         atreides_skip = next(s for s in summary["skipped_engines"] if s["engine"] == "atreides")
-        assert "no MCP server" in atreides_skip["error"]
+        assert atreides_skip["not_applicable"] is True
+        assert "no MCP server" in atreides_skip["reason"]
 
     asyncio.run(_test())
 

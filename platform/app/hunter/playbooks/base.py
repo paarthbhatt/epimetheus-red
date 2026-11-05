@@ -217,8 +217,19 @@ def http_request(ctx: Any, request: dict[str, Any]) -> HTTPResponse:
     elif isinstance(data, str):
         data = data.encode("utf-8")
     req = urllib.request.Request(request["url"], data=data, headers=request["headers"], method=request["method"])
+
+    class _NoRedirect(urllib.request.HTTPRedirectHandler):
+        def redirect_request(self, req, fp, code, msg, headers, newurl):
+            return None
+
+    opener = urllib.request.build_opener(
+        urllib.request.ProxyHandler({}), _NoRedirect(),
+    )
     try:
-        with urllib.request.urlopen(req, timeout=float(_value(_policy(ctx), "timeout", 15))) as response:
+        # nosemgrep: python.lang.security.audit.dynamic-urllib-use-detected
+        # _scope_allows checks HTTP(S) and the authorized host. Redirects and
+        # ambient proxies are disabled so that decision cannot be bypassed.
+        with opener.open(req, timeout=float(_value(_policy(ctx), "timeout", 15))) as response:
             return HTTPResponse(response.status, dict(response.headers.items()), response.read().decode("utf-8", "replace"), response.geturl())
     except urllib.error.HTTPError as exc:
         return HTTPResponse(exc.code, dict(exc.headers.items()), exc.read().decode("utf-8", "replace"), request["url"])
@@ -336,6 +347,7 @@ def finding_from_step(
         kind="target_verified",
         engine=Engine.HUNTER,
         payload=payload if isinstance(payload, dict) else {"detail": str(payload)},
+        verified=True,
     )
     return Finding(
         finding_id=finding_id,

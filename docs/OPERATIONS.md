@@ -9,8 +9,10 @@ legacy entry points enforce them. Historical sample output is diagnostic only.
 - Obtain written authorization, exact target identity/state and scope exclusions.
 - Use an authorized staging target with synthetic data, not production financial
   or customer-data mutation paths.
-- Provision and verify an external disposable sandbox with credential and egress
-  policy. Platform POSIX resource limits are containment, **not isolation**.
+- Provision a disposable Linux sandbox and apply an outbound firewall that permits
+  only the authorized target and provider hosts. Record the firewall ruleset/change
+  ID. The platform validates and records this attestation; it does not install the
+  firewall for you.
 - Protect evidence storage and agree retention/deletion; the platform does not
   automatically enforce encrypted retention or secure hosted tenancy.
 - Configure approved real Guardiant AI/model/verifier routes and budgets privately.
@@ -18,6 +20,28 @@ legacy entry points enforce them. Historical sample output is diagnostic only.
   repository scans, but does not prove that AI calls completed successfully.
 - Use a separate `ER_DB_PATH`/workspace per engagement and operator authentication.
   DB/registry separation is not a per-customer SaaS security boundary.
+
+After the firewall is active, create a policy that expires within 24 hours:
+
+```bash
+python scripts/create-approved-egress-policy.py \
+  --sandbox-id assessment-001 \
+  --approved-by operator@example.com \
+  --network-control external_firewall \
+  --network-control-id fw-ruleset-001 \
+  --target-host staging.example.com \
+  --provider-host provider.example.com \
+  --hours 8 \
+  --output /secure/assessment-001-egress.json
+
+export ER_EXECUTION_MODE=approved_egress
+export ER_APPROVED_EGRESS_POLICY=/secure/assessment-001-egress.json
+```
+
+Do not use `approved_egress` on an ordinary workstation with unrestricted outbound
+networking. The policy file is an attestation, not the firewall. `hardened` denies
+network; `local_unsafe` can diagnose locally but can never publish. These controls
+provide containment, not container/microVM isolation or hosted tenancy.
 
 ## 2. Lifecycle CLI
 
@@ -27,10 +51,17 @@ From `platform/`, after setup:
 .venv/bin/python -m app.lifecycle_cli --help
 
 # Example authorized repo scope; configure approved real AI/LLM backends privately.
+# The six --preflight gates are mandatory: without them no campaign starts.
 .venv/bin/python -m app.lifecycle_cli \
   --repo /path/to/authorized-target \
   --db-path /path/to/engagement/epimetheus.db \
-  --out-dir /path/to/engagement/lifecycle
+  --out-dir /path/to/engagement/lifecycle \
+  --preflight "signed_roe=RoE v3 signed by client CTO 2026-11-01" \
+  --preflight "scope_defined=https://staging.example.com + repo main@a1b2c3d" \
+  --preflight "out_of_scope_ack=production, billing and third-party SSO excluded" \
+  --preflight "data_handling=mutual DPA 2026-09, evidence deleted after 30 days" \
+  --preflight "point_of_contact=name/phone for client primary and escalation" \
+  --preflight "emergency_stop=name/phone reachable within 15 minutes"
 ```
 
 Optional CLI inputs are `--url` (authorized staging URL), `--mcp-cmd` (approved
@@ -38,12 +69,22 @@ stdio command), and `--trace` (supplied JSON/JSONL trace). Select applicable eng
 from the actual scope, not a universal six-engine campaign. A URL is not automatically
 an MCP or model endpoint. Trace replay does not attest real runtime execution.
 
+Preflight evidence is hashed into the campaign's authorization attestation; the raw
+contact and document text is not stored. Only the gate keys are checked, so paste
+references (document IDs, dates, ticket numbers) rather than full agreements.
+Exit code 3 means preflight blocked; nothing ran and nothing was written.
+
 Do not interpret stage names, artifact filenames or exit 0 as proof of completed
-AI verification or publication eligibility. Inspect the persisted run and evidence.
+AI verification or publication eligibility. Inspect `publication_assessment` and the
+persisted run and evidence. A bundle with `status: diagnostic_only` is operator data,
+not a customer deliverable, and contains no report or Trust Center artifact.
 
 ## 3. Ship/no-ship gate — no exceptions
 
 - [ ] Explicit positive publication decision in the persisted campaign attestation
+- [ ] Mandatory engagement preflight passed with non-empty authorization evidence
+- [ ] Every adapter and HCNSEC call has a matching publishable execution receipt and
+      one consistent approved-egress policy hash/sandbox ID
 - [ ] `degraded: false` and empty `degraded_reasons`
 - [ ] Requested AI/model/engine work actually succeeded; no static fallback, mock
       target/judge, suppressed backend error, unexecuted scope or exhausted verification

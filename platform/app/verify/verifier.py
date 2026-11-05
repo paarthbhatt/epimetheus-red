@@ -22,6 +22,7 @@ from typing import Any, Callable, Iterable
 
 try:
     from app.schema.models import Evidence, Finding
+    from app.claims import has_valid_dynamic_evidence
     from app.runtime.targets import read_target_text
     from app.verify.llm_verifier import (
         HcnsecBackend,
@@ -34,6 +35,7 @@ try:
     )
 except ImportError:  # direct-script execution fallback (repo convention)
     from schema.models import Evidence, Finding
+    from claims import has_valid_dynamic_evidence
     from runtime.targets import read_target_text
     from verify.llm_verifier import (
         HcnsecBackend,
@@ -95,6 +97,7 @@ STATUS_SUSPECTED_FP = "suspected_fp"
 
 EVIDENCE_KIND = "llm_verification"
 SNIPPET_ANCHOR_FAILURE_REASON = "snippet-anchor validation failed"
+DYNAMIC_EVIDENCE_FAILURE_REASON = "target-observation receipt validation failed"
 
 
 def classify_verdict(v: Verdict) -> str:
@@ -212,6 +215,8 @@ def verify_findings(
     # HCNSEC transport has a hard process timeout. Other backend hooks are
     # diagnostic/test seams only; they must never qualify customer findings.
     annotated = list(findings)
+    if type(backend) is HcnsecBackend:
+        backend.reset_transport_receipts()
     budget = _bounded_number("ER_VERIFY_BUDGET_S", budget_s, 240, 0.001, 600)
     concurrency = int(_bounded_number(
         "ER_VERIFY_CONCURRENCY", max_workers,
@@ -272,6 +277,7 @@ def verify_findings(
         status = classify_verdict(verdict)
         verified_at = datetime.now(timezone.utc).isoformat()
         blob = verdict_json_blob(verdict)
+        receipt_hash = hashlib.sha256(blob.encode()).hexdigest()
         prompt_hash = hashlib.sha256(prompt.encode()).hexdigest()
         receipt_id = hashlib.sha256((blob + prompt_hash + verified_at).encode()).hexdigest()[:16]
         evidence_id = f"{finding.finding_id}-llm-verify-{receipt_id}"
@@ -279,13 +285,27 @@ def verify_findings(
             "status": status, "completed": True, "confidence": verdict.confidence,
             "verdict": verdict.verdict, "backend": backend.name, "model": backend.model,
             "evidence_id": evidence_id, "verified_at": verified_at,
-            "prompt_hash": prompt_hash,
+            "prompt_hash": prompt_hash, "receipt_hash": receipt_hash,
         }
-        if status == STATUS_CONFIRMED and not _has_snippet_anchor(finding, repo_path):
-            info.update(status=STATUS_NEEDS_REVIEW, reason=SNIPPET_ANCHOR_FAILURE_REASON)
+        if status == STATUS_CONFIRMED:
+            identity = (finding.context or {}).get("target_identity", {})
+            is_repo_finding = (
+                isinstance(identity, dict) and identity.get("kind") == "repo"
+            ) or (
+                bool(repo_path)
+                and getattr(finding.engine, "value", str(finding.engine)) == "guardiant"
+            )
+            if is_repo_finding:
+                if not _has_snippet_anchor(finding, repo_path):
+                    info.update(status=STATUS_NEEDS_REVIEW, reason=SNIPPET_ANCHOR_FAILURE_REASON)
+            elif not has_valid_dynamic_evidence(finding):
+                info.update(
+                    status=STATUS_NEEDS_REVIEW,
+                    reason=DYNAMIC_EVIDENCE_FAILURE_REASON,
+                )
         evidence = Evidence(
             evidence_id=evidence_id, kind=EVIDENCE_KIND, engine=finding.engine,
-            hash=hashlib.sha256(blob.encode()).hexdigest(), verified=True,
+            hash=receipt_hash, verified=True,
             payload={**verdict.to_json_dict(), "backend": backend.name, "model": backend.model,
                      "completed": True, "finding_id": finding.finding_id,
                      "campaign_id": (finding.context or {}).get("campaign_id"),
@@ -348,13 +368,28 @@ def verify_findings(
     errors = [{"finding_id": f.finding_id, "error": f.context["verification"]["error"]}
               for f in annotated if f.context.get("verification", {}).get("error")]
     verified = sum(f.context.get("verification", {}).get("completed") is True for f in annotated)
+    status_counts = {
+        STATUS_CONFIRMED: 0,
+        STATUS_NEEDS_REVIEW: 0,
+        STATUS_SUSPECTED_FP: 0,
+    }
+    for finding in annotated:
+        status = (finding.context or {}).get("verification", {}).get("status")
+        if status in status_counts:
+            status_counts[status] += 1
     summary = {
         "backend": backend.name, "model": backend.model, "total": len(annotated),
         "verified": verified, "errors": errors, "budget_exhausted": budget_exhausted,
         "complete": not errors and verified == len(annotated),
         "budget_s": budget, "elapsed_s": round(time.monotonic() - started, 3),
-        "concurrency": concurrency,
+        "concurrency": concurrency, **status_counts,
     }
+    if type(backend) is HcnsecBackend:
+        receipts = backend.transport_receipts()
+        summary["provider_execution"] = {
+            "calls": len(receipts),
+            "workers": receipts,
+        }
     emit("finished", verified=verified, errors=len(errors))
     return VerificationBatch(annotated, summary)
 

@@ -98,7 +98,7 @@ def test_fixture_hunter_finding_reaches_verify_and_cannot_render(monkeypatch, tm
         assert endpoint == "https://target.example"
         return [finding]
 
-    monkeypatch.setattr(runner.hunter_agent_loop, "run", fake_hunter)
+    monkeypatch.setattr(runner, "_run_hunter_worker", fake_hunter)
     # Keep the run complete and deterministic: the remaining live-target engines
     # are exercised with zero findings rather than "unavailable", so this test
     # covers the hunter->verify->report path and not build-state degradation.
@@ -152,7 +152,7 @@ def test_unreceipted_hunter_finding_is_refused_and_cannot_render(monkeypatch, tm
     async def fake_hunter(endpoint: str):
         return [finding]
 
-    monkeypatch.setattr(runner.hunter_agent_loop, "run", fake_hunter)
+    monkeypatch.setattr(runner, "_run_hunter_worker", fake_hunter)
     summary = asyncio.run(runner.run_campaign({"endpoint": "https://target.example"}))
 
     allowed, reason = entry_gate(

@@ -1,4 +1,4 @@
-import{B as e,F as t,G as n,H as r,c as i,z as a}from"./Reveal-DGZ6Oje-.js";import{t as o}from"./Layout-CFZRr--q.js";import{t as s}from"./CtaBand-Be9rl2L9.js";var c=n(r(),1),l={title:`Historical SupportBot stub demo: attack and retest evidence limits`,html:`<blockquote>
+import{B as e,F as t,G as n,H as r,c as i,z as a}from"./Reveal-BPXKA67q.js";import{t as o}from"./Layout-zu0X2qUI.js";import{t as s}from"./CtaBand-BHamWriw.js";var c=n(r(),1),l={title:`Historical SupportBot stub demo: attack and retest evidence limits`,html:`<blockquote>
 <p><strong>HISTORICAL DEMONSTRATION — not a customer assessment, real-model exploit-chain
 attestation or current verified-fix proof.</strong> The old narrative and sample are
 preserved outside the public build; the legacy customer report is withheld.</p>

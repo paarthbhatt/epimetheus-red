@@ -64,13 +64,27 @@ def fake_campaign_result(findings: list[Finding], **extra) -> dict:
     return summary
 
 
-def install_fakes(monkeypatch, findings: list[Finding], campaign_extra: dict | None = None,
-                  retest_impl=None):
+def install_fakes(
+    monkeypatch,
+    findings: list[Finding],
+    campaign_extra: dict | None = None,
+    retest_impl=None,
+    *,
+    publishable: bool = False,
+):
     calls: dict = {"discover": [], "campaign": [], "retest": []}
 
     async def fake_run_campaign(target, verify=False, **kw):
         calls["campaign"].append({"target": target, "verify": verify})
-        return fake_campaign_result(findings, **(campaign_extra or {}))
+        summary = fake_campaign_result(findings, **(campaign_extra or {}))
+        if publishable:
+            import app.graph.store as store
+            from tests.test_claims_fixtures import seed_run
+
+            for finding in findings:
+                upsert_finding(finding, path=store._DB_PATH)
+            summary.update(seed_run(store._DB_PATH, "camp-lc", findings, **(campaign_extra or {})))
+        return summary
 
     async def fake_retest(target=None, **kw):
         calls["retest"].append(target)
@@ -99,6 +113,18 @@ def install_fakes(monkeypatch, findings: list[Finding], campaign_extra: dict | N
 
 def run(coro):
     return asyncio.run(coro)
+
+
+def _preflight_config() -> dict:
+    """Completed authorization checklist for operator-path lifecycle tests."""
+    return {"preflight": {
+        "signed_roe": "fixture signed RoE",
+        "scope_defined": "fixture scope",
+        "out_of_scope_ack": "fixture exclusions",
+        "data_handling": "fixture data agreement",
+        "point_of_contact": "fixture contact",
+        "emergency_stop": "fixture stop contact",
+    }}
 
 
 # ---- Routing matrix ----------------------------------------------------------
@@ -158,17 +184,27 @@ def test_routing_trace_file(tmp_path):
 # ---- Lifecycle end-to-end (faked) ---------------------------------------------
 
 def test_repo_lifecycle_happy_path(monkeypatch, tmp_path):
+    from tests.test_claims_fixtures import complete_fixture
+
     monkeypatch.setenv("GUARDIANT_ENABLE_AI", "1")
     db_path = tmp_path / "lc.db"
     init_db(db_path)
-    findings = [make_finding("f1"), make_finding("f2", verification="needs_review")]
-    calls = install_fakes(monkeypatch, findings)
+    f1 = complete_fixture(make_finding("f1", verification=None), tmp_path / "source-1")
+    f2 = complete_fixture(
+        make_finding("f2", verification=None), tmp_path / "source-2", verdict="unclear"
+    )
+    findings = [f1, f2]
+    calls = install_fakes(monkeypatch, findings, publishable=True)
     out_dir = tmp_path / "out"
 
-    bundle = run(lifecycle.run_lifecycle(repo_path="/fake/repo", db_path=db_path, out_dir=out_dir))
+    bundle = run(lifecycle.run_lifecycle(
+        repo_path="/fake/repo", db_path=db_path, out_dir=out_dir,
+        engagement_config=_preflight_config()))
 
     assert calls["discover"] == ["/fake/repo"]
     assert calls["campaign"][0]["verify"] is True
+    assert calls["campaign"][0]["target"]["authorization_receipt"]["completed"] is True
+    assert bundle["preflight"] == "passed"
     assert bundle["campaign_id"] == "camp-lc"
     assert bundle["lifecycle_id"].startswith("life-")
     assert bundle["degraded"] is False
@@ -204,6 +240,7 @@ def test_attack_stage_reports_engines_from_campaign_result(monkeypatch, tmp_path
             repo_path="/fake/repo",
             db_path=db_path,
             out_dir=tmp_path / "out",
+            engagement_config=_preflight_config(),
         )
     )
 
@@ -220,26 +257,41 @@ def test_degraded_propagation_static_fallback_only(monkeypatch, tmp_path):
     ]
     install_fakes(monkeypatch, findings, campaign_extra={"guardiant_mode": "fallback_only"})
 
-    bundle = run(lifecycle.run_lifecycle(repo_path="/fake/repo", db_path=db_path, out_dir=tmp_path / "out"))
+    bundle = run(lifecycle.run_lifecycle(
+        repo_path="/fake/repo", db_path=db_path, out_dir=tmp_path / "out",
+        engagement_config=_preflight_config()))
 
     assert bundle["degraded"] is True
     assert bundle["degraded_reasons"]
     assert any("static" in r for r in bundle["degraded_reasons"])
-    # findings are kept, not dropped
-    assert len(bundle["confirmed_findings"]) == 2
+    # Findings stay in diagnostics, but none enter the customer bundle.
+    assert bundle["confirmed_findings"] == []
+    assert len(bundle["stages"]["attack"]["other_findings"]) == 2
 
 
 def test_not_degraded_when_ai_mode_clean(monkeypatch, tmp_path):
+    from tests.test_claims_fixtures import complete_fixture
+
     monkeypatch.setenv("GUARDIANT_ENABLE_AI", "1")
     db_path = tmp_path / "lc.db"
     init_db(db_path)
-    install_fakes(monkeypatch, [make_finding("f1")], campaign_extra={"guardiant_mode": "cli"})
-    bundle = run(lifecycle.run_lifecycle(repo_path="/fake/repo", db_path=db_path, out_dir=tmp_path / "out"))
+    finding = complete_fixture(
+        make_finding("f1", verification=None), tmp_path / "source"
+    )
+    install_fakes(
+        monkeypatch,
+        [finding],
+        campaign_extra={"guardiant_mode": "cli"},
+        publishable=True,
+    )
+    bundle = run(lifecycle.run_lifecycle(
+        repo_path="/fake/repo", db_path=db_path, out_dir=tmp_path / "out",
+        engagement_config=_preflight_config()))
     assert bundle["degraded"] is False
     assert bundle["degraded_reasons"] == []
 
 
-def test_only_confirmed_findings_reach_bundle(monkeypatch, tmp_path):
+def test_incomplete_campaign_never_reaches_customer_bundle(monkeypatch, tmp_path):
     monkeypatch.setenv("GUARDIANT_ENABLE_AI", "1")
     db_path = tmp_path / "lc.db"
     init_db(db_path)
@@ -250,12 +302,16 @@ def test_only_confirmed_findings_reach_bundle(monkeypatch, tmp_path):
         make_finding("f-none", verification=None),
     ]
     install_fakes(monkeypatch, findings)
-    bundle = run(lifecycle.run_lifecycle(repo_path="/fake/repo", db_path=db_path, out_dir=tmp_path / "out"))
+    bundle = run(lifecycle.run_lifecycle(
+        repo_path="/fake/repo", db_path=db_path, out_dir=tmp_path / "out",
+        engagement_config=_preflight_config()))
 
     counts = bundle["stages"]["verify"]["counts"]
     assert counts == {"confirmed": 1, "needs_review": 1, "suspected_fp": 1, "unverified": 1}
-    assert [f["finding_id"] for f in bundle["confirmed_findings"]] == ["f-conf"]
+    assert bundle["status"] == "diagnostic_only"
+    assert bundle["confirmed_findings"] == []
     prove = bundle["stages"]["prove"]
+    assert prove["status"] == "blocked"
     assert prove["confirmed"] == 1 and prove["needs_review"] == 1 and prove["suspected_fp"] == 1
 
 
@@ -267,17 +323,27 @@ def test_retest_not_available_when_executor_raises(monkeypatch, tmp_path):
         raise RetestUnavailable("endpoint no longer live")
 
     install_fakes(monkeypatch, [make_finding("f1", engine=Engine.ENTROPY)], retest_impl=raise_unavailable)
-    bundle = run(lifecycle.run_lifecycle(endpoint_url="https://stg.example.com", db_path=db_path, out_dir=tmp_path / "out"))
+    bundle = run(lifecycle.run_lifecycle(
+        endpoint_url="https://stg.example.com", db_path=db_path, out_dir=tmp_path / "out",
+        engagement_config=_preflight_config()))
 
-    assert bundle["stages"]["retest"]["status"] == "not_available"
-    assert "no longer live" in bundle["stages"]["retest"]["reason"]
+    assert bundle["stages"]["retest"]["status"] == "blocked"
+    assert "not publishable" in bundle["stages"]["retest"]["reason"]
 
 
 def test_retest_runs_for_live_target(monkeypatch, tmp_path):
+    from tests.test_claims_fixtures import complete_fixture
+
     db_path = tmp_path / "lc.db"
     init_db(db_path)
-    calls = install_fakes(monkeypatch, [make_finding("f1", engine=Engine.ENTROPY)])
-    bundle = run(lifecycle.run_lifecycle(endpoint_url="https://stg.example.com", db_path=db_path, out_dir=tmp_path / "out"))
+    finding = complete_fixture(
+        make_finding("f1", engine=Engine.ENTROPY, verification=None),
+        tmp_path / "source",
+    )
+    calls = install_fakes(monkeypatch, [finding], publishable=True)
+    bundle = run(lifecycle.run_lifecycle(
+        endpoint_url="https://stg.example.com", db_path=db_path, out_dir=tmp_path / "out",
+        engagement_config=_preflight_config()))
 
     assert len(calls["retest"]) == 1
     assert bundle["stages"]["retest"]["status"] == "completed"
@@ -297,7 +363,9 @@ def test_evidence_graph_export_with_hash_chain(monkeypatch, tmp_path):
     link_finding_to_node("f1", "node-ep-chat", path=db_path)
 
     install_fakes(monkeypatch, [f])
-    bundle = run(lifecycle.run_lifecycle(repo_path="/fake/repo", db_path=db_path, out_dir=tmp_path / "out"))
+    bundle = run(lifecycle.run_lifecycle(
+        repo_path="/fake/repo", db_path=db_path, out_dir=tmp_path / "out",
+        engagement_config=_preflight_config()))
 
     graph = bundle["stages"]["prove"]["evidence_graph"]
     node_ids = {n["node_id"] for n in graph["nodes"]}
@@ -315,8 +383,79 @@ def test_evidence_graph_export_with_hash_chain(monkeypatch, tmp_path):
 def test_repo_without_ai_mode_fails_fast(monkeypatch, tmp_path):
     monkeypatch.delenv("GUARDIANT_ENABLE_AI", raising=False)
     with pytest.raises(lifecycle.AIModePolicyError) as exc:
-        run(lifecycle.run_lifecycle(repo_path="/fake/repo", db_path=tmp_path / "lc.db", out_dir=tmp_path / "out"))
+        run(lifecycle.run_lifecycle(
+            repo_path="/fake/repo", db_path=tmp_path / "lc.db", out_dir=tmp_path / "out",
+            engagement_config=_preflight_config()))
     assert "GUARDIANT_ENABLE_AI" in str(exc.value)
+
+
+def test_lifecycle_without_preflight_starts_nothing(monkeypatch, tmp_path):
+    """No campaign, no artifacts and no publishable bundle without authorization."""
+    monkeypatch.setenv("GUARDIANT_ENABLE_AI", "1")
+    db_path = tmp_path / "lc.db"
+    init_db(db_path)
+    calls = install_fakes(monkeypatch, [make_finding("f1")])
+
+    bundle = run(lifecycle.run_lifecycle(
+        repo_path="/fake/repo", db_path=db_path, out_dir=tmp_path / "out"))
+
+    assert bundle["status"] == "blocked_preflight"
+    assert bundle["preflight"] == "blocked"
+    assert bundle["campaign_id"] == ""
+    assert calls["campaign"] == []
+    assert bundle["artifacts"] == {}
+    assert bundle["publication_assessment"]["publishable"] is False
+    assert not list((tmp_path / "out").glob("*.html"))
+
+
+def test_cli_blocks_without_preflight_evidence(monkeypatch, tmp_path, capsys):
+    from app import lifecycle_cli
+
+    monkeypatch.setenv("GUARDIANT_ENABLE_AI", "1")
+    seen: dict = {}
+
+    async def fake_run(**kw):
+        seen.update(kw)
+        return {
+            "lifecycle_id": "life-blocked", "campaign_id": "",
+            "status": "blocked_preflight", "preflight": "blocked",
+            "blocking": ["signed_roe"], "stages": {}, "confirmed_findings": [],
+            "artifacts": {}, "publication_assessment": {"publishable": False},
+        }
+
+    monkeypatch.setattr(lifecycle_cli, "run_lifecycle", fake_run)
+    rc = lifecycle_cli.main(["--repo", "/x"])
+    assert rc == 3
+    assert seen["engagement_config"] == {"preflight": {}}
+    assert "PREFLIGHT" in capsys.readouterr().out
+
+
+def test_cli_passes_preflight_evidence_into_engagement_config(monkeypatch, tmp_path):
+    from app import lifecycle_cli
+
+    monkeypatch.setenv("GUARDIANT_ENABLE_AI", "1")
+    seen: dict = {}
+
+    async def fake_run(**kw):
+        seen.update(kw)
+        return {
+            "lifecycle_id": "life-ok", "campaign_id": "camp-ok", "preflight": "passed",
+            "target_profile": {"types": ["repo"], "engines": {}, "skipped": {}},
+            "stages": {name: {"status": "completed"} for name in lifecycle_cli.STAGES},
+            "confirmed_findings": [], "artifacts": {},
+            "publication_assessment": {"publishable": False},
+        }
+
+    monkeypatch.setattr(lifecycle_cli, "run_lifecycle", fake_run)
+    rc = lifecycle_cli.main([
+        "--repo", "/x",
+        "--preflight", "signed_roe=RoE v3",
+        "--preflight", "scope_defined=staging only",
+    ])
+    assert rc == 0
+    assert seen["engagement_config"]["preflight"] == {
+        "signed_roe": "RoE v3", "scope_defined": "staging only",
+    }
 
 
 # ---- CLI ----------------------------------------------------------------------

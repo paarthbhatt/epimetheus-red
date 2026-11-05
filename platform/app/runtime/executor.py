@@ -4,8 +4,9 @@ Default/hardened: private PID/user/mount/network namespaces via bubblewrap,
 regular-file target snapshots bound read-only, a narrow trusted runtime, no
 server home/config/data mounts, no inherited credentials, bounded output and
 whole-group teardown. No installed/usable boundary means refusal, not a soft
-rlimit fallback. Network is deliberately DENIED; approved egress is not yet
-implemented. local_unsafe is explicit and always non-publishable.
+rlimit fallback. Network is denied in hardened mode; approved_egress retains
+the process/filesystem boundary and requires an externally enforced, attested
+allowlist. local_unsafe is explicit and always non-publishable.
 """
 from __future__ import annotations
 
@@ -29,6 +30,11 @@ from pathlib import Path
 from typing import Any
 
 from app.runtime.sandbox import engine_env, sandbox_kwargs
+from app.runtime.profile import (
+    APPROVED_EGRESS_MODE,
+    ExecutionPolicyError,
+    validate_approved_egress,
+)
 from app.runtime.targets import (
     TargetRefused, confine_target, read_source_bytes, resolve_target, snapshot_target,
 )
@@ -50,6 +56,7 @@ OPERATIONS = {
     ("atreides", "campaign"): ("app.adapters.atreides", "campaign"),
     ("discovery", "discover"): ("app.discovery.scanner", "discover_surface"),
     ("hunter", "run"): ("app.hunter.agent_loop", "run"),
+    ("hcnsec", "post_json"): ("app.verify.http_worker", "post_json"),
 }
 
 
@@ -98,8 +105,10 @@ def activate_worker() -> None:
 
 def execution_mode() -> str:
     mode = os.environ.get("ER_EXECUTION_MODE", "hardened")
-    if mode not in {"hardened", "local_unsafe"}:
-        raise IsolationRefused("ER_EXECUTION_MODE must be hardened or local_unsafe")
+    if mode not in {"hardened", APPROVED_EGRESS_MODE, "local_unsafe"}:
+        raise IsolationRefused(
+            "ER_EXECUTION_MODE must be hardened, approved_egress or local_unsafe"
+        )
     return mode
 
 
@@ -108,11 +117,16 @@ def boundary_binary() -> str | None:
 
 
 def _receipt(engine: str, mode: str) -> dict:
+    bounded = mode in {"hardened", APPROVED_EGRESS_MODE}
     return {
-        "engine": engine, "mode": mode, "boundary": "bubblewrap" if mode == "hardened" else "none",
+        "engine": engine, "mode": mode, "boundary": "bubblewrap" if bounded else "none",
         "status": "starting", "publishable": False,
-        "network": "denied" if mode == "hardened" else "unrestricted_unsafe",
-        "filesystem": "sanitized_readonly_snapshot" if mode == "hardened" else "host_unrestricted_unsafe",
+        "network": (
+            "denied" if mode == "hardened"
+            else "externally_restricted_egress" if mode == APPROVED_EGRESS_MODE
+            else "unrestricted_unsafe"
+        ),
+        "filesystem": "sanitized_readonly_snapshot" if bounded else "host_unrestricted_unsafe",
         "environment": "allowlist", "process_group_cleanup": False,
     }
 
@@ -167,6 +181,12 @@ def _json_input(value: Any) -> bytes:
 
 
 def _target_for(engine: str, operation: str, args: tuple, kwargs: dict) -> dict:
+    if engine == "hcnsec":
+        request = args[0] if args and isinstance(args[0], dict) else {}
+        return confine_target({"provider_url": request.get("url")})
+    if engine == "hunter":
+        endpoint = args[0] if args else kwargs.get("endpoint")
+        return confine_target({"endpoint": endpoint})
     if engine == "discovery":
         path = args[0] if args else kwargs.get("repo_path", kwargs.get("path"))
         return confine_target({"repo_path": path})
@@ -190,7 +210,7 @@ def _has_http_target(target: dict) -> bool:
     return False
 
 
-def _require_supported(engine: str, target: dict, mode: str) -> None:
+def _require_supported(engine: str, target: dict, mode: str):
     if mode == "hardened" and (_has_http_target(target) or engine == "hunter"):
         raise IsolationRefused("hardened network egress is denied; an approved endpoint proxy is required")
     if engine == "guardiant" and "mock_output" not in target and "output_file" not in target:
@@ -198,6 +218,16 @@ def _require_supported(engine: str, target: dict, mode: str) -> None:
             raise IsolationRefused("Guardiant AI is disabled; this is not a real Guardiant scan")
         if mode == "hardened":
             raise IsolationRefused("Guardiant AI needs approved provider egress; hardened network remains denied")
+    if engine == "hcnsec" and mode == "hardened":
+        raise IsolationRefused(
+            "HCNSEC needs approved provider egress; hardened network remains denied"
+        )
+    if mode == APPROVED_EGRESS_MODE:
+        try:
+            return validate_approved_egress(target, engine=engine)
+        except ExecutionPolicyError as exc:
+            raise IsolationRefused(str(exc)) from exc
+    return None
 
 
 @dataclass
@@ -278,10 +308,13 @@ def _prepare(argv: list[str], *, target: dict, engine: str, worker_input: bool =
     receipt = _receipt(engine, mode)
     _record(receipt)
     try:
-        _require_supported(engine, target, mode)
-        binary = boundary_binary() if mode == "hardened" else None
-        if mode == "hardened" and not binary:
+        policy = _require_supported(engine, target, mode)
+        bounded = mode in {"hardened", APPROVED_EGRESS_MODE}
+        binary = boundary_binary() if bounded else None
+        if bounded and not binary:
             raise IsolationRefused("hardened OS boundary unavailable (requires Linux bubblewrap)")
+        if policy is not None:
+            receipt.update(policy.receipt_fields())
         if not argv or not all(isinstance(arg, str) and "\x00" not in arg for arg in argv):
             raise IsolationRefused("command must be a nonempty string argument list")
         with tempfile.TemporaryDirectory(prefix="er-worker-", dir="/tmp") as temp:
@@ -347,6 +380,32 @@ def _prepare(argv: list[str], *, target: dict, engine: str, worker_input: bool =
                 "--ro-bind", "/usr", "/usr", "--proc", "/proc", "--dev", "/dev",
                 "--tmpfs", "/tmp", "--dir", "/tmp/er-home",
             ]
+            if mode == APPROVED_EGRESS_MODE:
+                # The disposable host firewall named by the signed-off policy owns
+                # network restriction. Bubblewrap still supplies the user/PID/
+                # mount boundary and read-only target snapshots.
+                wrapped.insert(2, "--share-net")
+                network_runtime_paths = [
+                    Path("/etc/resolv.conf"),
+                    Path("/etc/hosts"),
+                    Path("/etc/nsswitch.conf"),
+                    Path("/etc/gai.conf"),
+                    Path("/etc/ssl/certs"),
+                    Path("/etc/pki/tls/certs"),
+                ]
+                available = [path for path in network_runtime_paths if path.exists()]
+                parents: set[Path] = {Path("/etc")}
+                for destination in available:
+                    parent = destination.parent
+                    while parent != Path("/") and parent != Path("/etc"):
+                        parents.add(parent)
+                        parent = parent.parent
+                for directory in sorted(parents, key=lambda value: len(value.parts)):
+                    wrapped += ["--dir", str(directory)]
+                for destination in available:
+                    wrapped += [
+                        "--ro-bind", str(destination.resolve()), str(destination),
+                    ]
             for path in ("/bin", "/sbin", "/lib", "/lib64"):
                 if os.path.islink(path):
                     wrapped += ["--symlink", os.readlink(path), path]
@@ -396,7 +455,15 @@ async def _run_async(recipe: _Recipe, data: bytes, timeout: float, max_output_by
     try:
         stdout, stderr, _, returncode = await asyncio.wait_for(asyncio.gather(*tasks), timeout=timeout)
         recipe.execution["status"] = "completed" if returncode == 0 else "failed"
-        recipe.execution["isolation_satisfied"] = returncode == 0 and recipe.execution["mode"] == "hardened"
+        recipe.execution["isolation_satisfied"] = (
+            returncode == 0
+            and recipe.execution["mode"] in {"hardened", APPROVED_EGRESS_MODE}
+            and (
+                recipe.execution["mode"] != APPROVED_EGRESS_MODE
+                or bool(recipe.execution.get("egress_policy_hash"))
+            )
+        )
+        recipe.execution["publishable"] = recipe.execution["isolation_satisfied"]
         return CommandResult(stdout, stderr, returncode, recipe.execution)
     finally:
         await terminate_process_group(proc)
@@ -471,7 +538,15 @@ def _run_sync(recipe: _Recipe, data: bytes, timeout: float, max_output_bytes: in
                             buffers[key.data].extend(chunk)
             returncode = proc.wait(timeout=max(.001, deadline - time.monotonic()))
         recipe.execution["status"] = "completed" if returncode == 0 else "failed"
-        recipe.execution["isolation_satisfied"] = returncode == 0 and recipe.execution["mode"] == "hardened"
+        recipe.execution["isolation_satisfied"] = (
+            returncode == 0
+            and recipe.execution["mode"] in {"hardened", APPROVED_EGRESS_MODE}
+            and (
+                recipe.execution["mode"] != APPROVED_EGRESS_MODE
+                or bool(recipe.execution.get("egress_policy_hash"))
+            )
+        )
+        recipe.execution["publishable"] = recipe.execution["isolation_satisfied"]
         return CommandResult(bytes(buffers["stdout"]), bytes(buffers["stderr"]), returncode, recipe.execution)
     finally:
         _kill_group(proc.pid)

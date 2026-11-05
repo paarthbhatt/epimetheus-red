@@ -37,7 +37,22 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--trace", help="Path to an agent trace file (JSON or JSONL) for Agentyc replay.")
     parser.add_argument("--db-path", dest="db_path", default=None, help="SQLite graph store path (default: platform data/epimetheus.db).")
     parser.add_argument("--out-dir", dest="out_dir", default="reports/lifecycle", help="Directory for lifecycle artifacts.")
+    parser.add_argument("--preflight", dest="preflight", action="append", default=[],
+                        help="Preflight evidence as key=value; repeat for each gate. "
+                             "Required: signed_roe, scope_defined, out_of_scope_ack, "
+                             "data_handling, point_of_contact, emergency_stop.")
     return parser
+
+
+def _engagement_config(preflight: list[str]) -> dict[str, Any]:
+    evidence: dict[str, Any] = {}
+    for item in preflight:
+        key, separator, value = item.partition("=")
+        key = key.strip()
+        if not separator or not key:
+            raise SystemExit(f"invalid preflight evidence '{item}'; use key=value")
+        evidence[key] = value.strip()
+    return {"preflight": evidence}
 
 
 def _stage_line(bundle: dict[str, Any], stage: str) -> str:
@@ -89,6 +104,7 @@ def main(argv: list[str] | None = None) -> int:
                 trace_file=args.trace,
                 db_path=args.db_path,
                 out_dir=args.out_dir,
+                engagement_config=_engagement_config(args.preflight),
             )
         )
     except AIModePolicyError as exc:
@@ -100,6 +116,9 @@ def main(argv: list[str] | None = None) -> int:
     print("=" * 72)
     print(f"  lifecycle_id  {bundle['lifecycle_id']}")
     print(f"  campaign_id   {bundle.get('campaign_id', '')}")
+    if bundle.get("preflight") == "blocked":
+        print(f"  PREFLIGHT     blocked: {', '.join(bundle.get('blocking', []))}")
+        return 3
     print(f"  target types  {', '.join(bundle['target_profile'].get('types', [])) or 'none'}")
     print(f"  engines       {', '.join(bundle['target_profile'].get('engines', {}).keys()) or 'none'}")
     if bundle.get("degraded"):

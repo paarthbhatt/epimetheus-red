@@ -1,4 +1,4 @@
-import{B as e,G as t,H as n,c as r,z as i}from"./Reveal-DGZ6Oje-.js";import{t as a}from"./Layout-CFZRr--q.js";import{t as o}from"./CtaBand-Be9rl2L9.js";var s=t(n(),1),c={title:`Historical AI-mode eval: seeded locations, incomplete verification`,html:`<blockquote>
+import{B as e,G as t,H as n,c as r,z as i}from"./Reveal-BPXKA67q.js";import{t as a}from"./Layout-zu0X2qUI.js";import{t as o}from"./CtaBand-BHamWriw.js";var s=t(n(),1),c={title:`Historical AI-mode eval: seeded locations, incomplete verification`,html:`<blockquote>
 <p><strong>HISTORICAL DIAGNOSTIC — not a current capability attestation or publishable
 customer assessment.</strong> The 2026-10-18 artifacts are preserved. This article is
 a bounded measurement summary, not a production precision/recall claim.</p>

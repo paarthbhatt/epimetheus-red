@@ -44,8 +44,8 @@ def main(argv: list[str] | None = None) -> int:
     run_parser.add_argument(
         "--require-authorization",
         action="store_true",
-        default=False,
-        help="Enforce pre-flight authorization gates before scanning",
+        default=True,
+        help="Deprecated compatibility flag; pre-flight authorization is always required",
     )
     run_parser.add_argument(
         "--auth-evidence",
@@ -77,17 +77,14 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
 
     if args.command == "run":
-        # Build engagement_config with preflight evidence if authorization required
-        engagement_config = None
-        if args.require_authorization:
-            evidence = {}
-            for item in args.auth_evidence:
-                if "=" not in item:
-                    print(f"ERROR: --auth-evidence must be KEY=VALUE, got: {item}", file=sys.stderr)
-                    return 1
-                k, v = item.split("=", 1)
-                evidence[k] = v
-            engagement_config = {"preflight": evidence}
+        evidence = {}
+        for item in args.auth_evidence:
+            if "=" not in item:
+                print(f"ERROR: --auth-evidence must be KEY=VALUE, got: {item}", file=sys.stderr)
+                return 1
+            k, v = item.split("=", 1)
+            evidence[k] = v
+        engagement_config = {"preflight": evidence}
 
         try:
             res = run_engagement(

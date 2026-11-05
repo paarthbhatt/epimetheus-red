@@ -20,19 +20,22 @@ from typing import Any
 import uuid
 
 try:
-    from app.engagement.preflight import PreflightNotSatisfied, assert_ready as _preflight_assert_ready
+    from app.engagement.preflight import (
+        PreflightNotSatisfied,
+        assert_ready as _preflight_assert_ready,
+        authorization_receipt as _authorization_receipt,
+    )
     from app.engagement.verify_hook import resolve_verify_backend
     from app.discovery.scanner import discover_surface
     from app.campaign.runner import run_campaign
     from app.retest.executor import retest_campaign
     from app.regression.detector import (
         compare_campaigns,
-        compute_posture_score,
-        load_campaign_findings,
     )
     from app.report.generator import build_report, build_html_report
     from app.trust.center import build_trust_center
     from app.graph.store import (
+        customer_campaign_summary,
         get_engagement,
         init_db,
         list_findings,
@@ -40,19 +43,22 @@ try:
     )
     from app.schema.models import SecurityNode
 except ImportError:  # pragma: no cover
-    from engagement.preflight import PreflightNotSatisfied, assert_ready as _preflight_assert_ready
+    from engagement.preflight import (
+        PreflightNotSatisfied,
+        assert_ready as _preflight_assert_ready,
+        authorization_receipt as _authorization_receipt,
+    )
     from engagement.verify_hook import resolve_verify_backend
     from discovery.scanner import discover_surface
     from campaign.runner import run_campaign
     from retest.executor import retest_campaign
     from regression.detector import (
         compare_campaigns,
-        compute_posture_score,
-        load_campaign_findings,
     )
     from report.generator import build_report, build_html_report
     from trust.center import build_trust_center
     from graph.store import (
+        customer_campaign_summary,
         get_engagement,
         init_db,
         list_findings,
@@ -111,6 +117,7 @@ async def _async_run_engagement(
     output_dir: str | Path | None = None,
     path: str | Path | None = None,
     log_callback: Any | None = None,
+    preflight_receipt: dict[str, Any] | None = None,
 ) -> EngagementResult:
     """Async execution of run_engagement."""
     init_db(path)
@@ -134,6 +141,7 @@ async def _async_run_engagement(
         "repo_path": str(repo),
         "manifest": manifest,
         "client": client_name,
+        "authorization_receipt": preflight_receipt,
     }
     # LLM verification rides the SAME code path as run_lifecycle: the campaign
     # runner's inline verify stage (app/verify/verifier.verify_findings with
@@ -153,7 +161,6 @@ async def _async_run_engagement(
             ),
         }
     campaign_id = campaign_summary["campaign_id"]
-    findings_count = campaign_summary.get("findings", 0)
     if verify_summary.get("skipped"):
         _log(f"[Stage 2/4] LLM verification skipped: {verify_summary.get('reason', 'no backend configured')}")
     else:
@@ -164,13 +171,6 @@ async def _async_run_engagement(
             f"{verify_summary.get('suspected_fp', 0)} suspected FP "
             f"(backend: {verify_summary.get('backend', 'unknown')})"
         )
-
-    # Posture score calculation matching dashboard & trust center
-    try:
-        campaign_findings = load_campaign_findings(campaign_id, path=path)
-        posture_score = compute_posture_score(campaign_findings)
-    except Exception:
-        posture_score = 100
 
     # Stage 3: Assessment Report & Public Trust Center compilation
     _log(f"[Stage 3/4] Generating assessment report and trust center for {campaign_id}...")
@@ -202,6 +202,9 @@ async def _async_run_engagement(
         campaign_summary=campaign_summary,
     )
     trust_html = build_trust_center(campaign_id, path=path, require_attestation=True)
+    customer_summary = customer_campaign_summary(campaign_id, path=path)
+    findings_count = int(customer_summary["findings"])
+    posture_score = customer_summary["posture_score"]
 
     report_file.write_text(report_md, encoding="utf-8")
     trust_file.write_text(trust_html, encoding="utf-8")
@@ -213,7 +216,7 @@ async def _async_run_engagement(
         "engagement_id": engagement_id,
         "client": client_name,
         "campaign_id": campaign_id,
-        "status": "baseline_completed",
+        "status": "baseline_published",
         "repo_path": str(repo),
         "created_at": now_iso,
         "updated_at": now_iso,
@@ -222,6 +225,8 @@ async def _async_run_engagement(
         "findings": findings_count,
         "posture": posture_score,
         "verify": verify_summary,
+        "publication": customer_summary,
+        "preflight_receipt": preflight_receipt,
     }
     save_engagement(record, path=path)
 
@@ -236,6 +241,8 @@ async def _async_run_engagement(
         "trust_path": str(trust_file),
         "client": client_name,
         "verify": verify_summary,
+        "publication": customer_summary,
+        "preflight_receipt": preflight_receipt,
     })
 
 
@@ -369,15 +376,19 @@ def run_engagement(
     Returns:
         dict summary {engagement_id, campaign_id, findings, posture, report_path, trust_path}
     """
-    # -- Pre-flight authorization gate --
-    if engagement_config is not None and "preflight" in engagement_config:
-        try:
-            _preflight_assert_ready(engagement_config)
-        except PreflightNotSatisfied as exc:
-            return EngagementResult({
-                "status": "blocked_preflight",
-                "blocking": exc.blocking,
-            })
+    # -- Mandatory pre-flight authorization gate --
+    # An omitted checklist is a failed checklist, not a backwards-compatible
+    # permission to scan.  Diagnostic callers can use run_campaign directly;
+    # the engagement entry point is the client-delivery workflow.
+    try:
+        _preflight_assert_ready(engagement_config or {})
+    except PreflightNotSatisfied as exc:
+        return EngagementResult({
+            "status": "blocked_preflight",
+            "blocking": exc.blocking,
+            "preflight": "blocked",
+        })
+    preflight_receipt = _authorization_receipt(engagement_config or {})
 
     try:
         loop = asyncio.get_running_loop()
@@ -388,16 +399,20 @@ def run_engagement(
         with concurrent.futures.ThreadPoolExecutor(max_workers=1) as pool:
             result = pool.submit(
                 asyncio.run,
-                _async_run_engagement(repo_path, client_name, output_dir, path, log_callback),
+                _async_run_engagement(
+                    repo_path, client_name, output_dir, path, log_callback,
+                    preflight_receipt,
+                ),
             ).result()
     else:
         result = asyncio.run(
-            _async_run_engagement(repo_path, client_name, output_dir, path, log_callback)
+            _async_run_engagement(
+                repo_path, client_name, output_dir, path, log_callback,
+                preflight_receipt,
+            )
         )
 
-    # Add preflight note
-    if engagement_config is None or "preflight" not in engagement_config:
-        result["preflight"] = "skipped"
+    result["preflight"] = "passed"
 
     return result
 

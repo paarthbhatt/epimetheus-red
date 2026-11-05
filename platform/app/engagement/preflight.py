@@ -6,8 +6,16 @@ Gates are sourced from the legal pack:
 """
 from __future__ import annotations
 
+import hashlib
+import json
 from dataclasses import dataclass, field
+from datetime import datetime, timezone
 from typing import Any
+
+try:
+    from app.claims import AUTHORIZATION_GATE_KEYS
+except ImportError:  # pragma: no cover - flat-package fallback
+    from claims import AUTHORIZATION_GATE_KEYS
 
 
 class PreflightNotSatisfied(Exception):
@@ -89,9 +97,9 @@ class PreflightGate:
 
     def _apply_evidence(self, evidence: dict[str, str]) -> None:
         for g in self.gates:
-            if g.key in evidence:
-                g.satisfied = True
-                g.evidence = evidence[g.key]
+            value = evidence.get(g.key)
+            g.evidence = value.strip() if isinstance(value, str) else ""
+            g.satisfied = bool(g.evidence)
 
     def check(self, engagement_config: dict[str, Any]) -> dict[str, Any]:
         """Evaluate gates against the config and return the result dict."""
@@ -119,3 +127,24 @@ def check_preflight(engagement_config: dict[str, Any]) -> dict[str, Any]:
 def assert_ready(engagement_config: dict[str, Any]) -> None:
     """Module-level convenience: raise if any required default gate is unmet."""
     PreflightGate().assert_ready(engagement_config)
+
+
+def authorization_receipt(engagement_config: dict[str, Any]) -> dict[str, Any]:
+    """Hash the completed checklist without persisting contact/document text."""
+    assert_ready(engagement_config)
+    evidence = engagement_config.get("preflight", {})
+    normalized = {
+        key: str(value).strip()
+        for key, value in sorted(evidence.items())
+        if key in AUTHORIZATION_GATE_KEYS
+        and isinstance(value, str)
+        and value.strip()
+    }
+    blob = json.dumps(normalized, sort_keys=True, allow_nan=False).encode()
+    return {
+        "version": 1,
+        "completed": True,
+        "evidence_keys": sorted(normalized),
+        "evidence_hash": "sha256:" + hashlib.sha256(blob).hexdigest(),
+        "recorded_at": datetime.now(timezone.utc).isoformat(),
+    }

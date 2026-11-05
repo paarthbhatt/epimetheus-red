@@ -20,6 +20,17 @@ from tests.demo_paths import (
 )
 
 
+def _authorization() -> dict:
+    return {"preflight": {
+        "signed_roe": "fixture signed RoE",
+        "scope_defined": "fixture target scope",
+        "out_of_scope_ack": "fixture exclusions",
+        "data_handling": "fixture data agreement",
+        "point_of_contact": "fixture primary contact",
+        "emergency_stop": "fixture stop contact",
+    }}
+
+
 @pytest.fixture(autouse=True)
 def _offline_verifier(monkeypatch):
     """Deterministic offline verifier: engagement tests never touch a provider.
@@ -65,7 +76,8 @@ def test_run_engagement_end_to_end_on_live_data(demo_target_path: str, tmp_path:
     from app.report.generator import CampaignNotPublishable
 
     with pytest.raises(CampaignNotPublishable, match="not publishable"):
-        run_engagement(demo_target_path, "Acme", output_dir=out_dir, path=db_path)
+        run_engagement(demo_target_path, "Acme", output_dir=out_dir, path=db_path,
+                       engagement_config=_authorization())
 
 
 def test_retest_engagement_shows_resolved_and_posture_delta(
@@ -83,7 +95,8 @@ def test_retest_engagement_shows_resolved_and_posture_delta(
     # A baseline with offline/degraded verification cannot enter the retest
     # publication flow.
     with pytest.raises(CampaignNotPublishable, match="not publishable"):
-        run_engagement(demo_target_path, "AcmeCorp", output_dir=out_dir, path=db_path)
+        run_engagement(demo_target_path, "AcmeCorp", output_dir=out_dir, path=db_path,
+                       engagement_config=_authorization())
     return
 
 
@@ -111,7 +124,8 @@ def test_run_engagement_relative_path(tmp_path: Path, monkeypatch: pytest.Monkey
     from app.report.generator import CampaignNotPublishable
 
     with pytest.raises(CampaignNotPublishable, match="not publishable"):
-        run_engagement(rel_path, "RelativeTarget", output_dir=out_dir, path=db_path)
+        run_engagement(rel_path, "RelativeTarget", output_dir=out_dir, path=db_path,
+                       engagement_config=_authorization())
 
 
 def test_run_engagement_missing_repo_raises(tmp_path: Path):
@@ -121,6 +135,7 @@ def test_run_engagement_missing_repo_raises(tmp_path: Path):
             tmp_path / "nonexistent_repo_dir",
             "MissingClient",
             output_dir=tmp_path / "reports",
+            engagement_config=_authorization(),
         )
 
 
@@ -218,7 +233,8 @@ def test_engagement_verify_backend_configured_verdicts_reach_report(
     from app.report.generator import CampaignNotPublishable
 
     with pytest.raises(CampaignNotPublishable, match="not publishable"):
-        run_engagement(demo_target_path, "VerifyWire", output_dir=out_dir, path=db_path)
+        run_engagement(demo_target_path, "VerifyWire", output_dir=out_dir, path=db_path,
+                       engagement_config=_authorization())
     return
 
 
@@ -241,7 +257,8 @@ def test_engagement_verify_backend_unset_skips_honestly(
     )
 
     with pytest.raises(CampaignNotPublishable) as err:
-        run_engagement(demo_target_path, "VerifySkip", output_dir=out_dir, path=db_path)
+        run_engagement(demo_target_path, "VerifySkip", output_dir=out_dir, path=db_path,
+                       engagement_config=_authorization())
     assert "verification skipped" in str(err.value)
     # No report file was written for the refused campaign.
     assert not list(out_dir.glob("*report.md"))

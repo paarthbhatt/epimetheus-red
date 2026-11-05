@@ -19,52 +19,63 @@ proof is durable and shows up in the assessment report.
 """
 from __future__ import annotations
 
-import uuid
 from pathlib import Path
 from typing import Any
 
 try:
     from app.schema.models import (
         Engine,
-        Evidence,
         Finding,
         FindingStatus,
         Severity,
     )
-    from app.graph.store import get_finding, list_findings, update_finding_status, upsert_finding
+    from app.graph.store import (
+        get_campaign_run,
+        get_finding,
+        list_findings,
+        update_finding_status,
+        upsert_finding,
+    )
     from app.adapters import entropy as entropy_adapter
     from app.adapters import leviathan as leviathan_adapter
-    from app.claims import assign_tier
+    from app.claims import assign_tier, was_eligible_baseline
+    from app.verify.receipts import build_retest_receipt
     from app.verify.provenance import (
         endpoint_identity,
         identity_for_target,
         mcp_identity,
-        repo_content_changed,
         repo_identity,
         same_target,
         stored_identity,
+        target_state_changed,
         trace_identity,
     )
 except ImportError:  # pragma: no cover - alternate import path
     from schema.models import (
         Engine,
-        Evidence,
         Finding,
         FindingStatus,
         Severity,
     )
-    from graph.store import get_finding, list_findings, update_finding_status, upsert_finding
+    from graph.store import (
+        get_campaign_run,
+        get_finding,
+        list_findings,
+        update_finding_status,
+        upsert_finding,
+    )
     from adapters import entropy as entropy_adapter
     from adapters import leviathan as leviathan_adapter
-    from claims import assign_tier
+    from claims import assign_tier, was_eligible_baseline
+    from verify.receipts import build_retest_receipt
     from verify.provenance import (
         endpoint_identity,
         identity_for_target,
         mcp_identity,
-        repo_content_changed,
         repo_identity,
         same_target,
         stored_identity,
+        target_state_changed,
         trace_identity,
     )
 
@@ -152,6 +163,7 @@ async def _rerun(
         identity = endpoint_identity(
             replay_ctx.get("endpoint") or replay_ctx.get("target_model"),
             model=str(replay_ctx.get("model") or "") or None,
+            state=target,
         )
         return await entropy_adapter.evaluate(prompt, replay_ctx), identity
 
@@ -164,7 +176,7 @@ async def _rerun(
             raise RetestUnavailable("leviathan finding has no stored target to replay")
         backend = target.get("backend") if isinstance(target.get("backend"), dict) else None
         findings = await leviathan_adapter.campaign(str(tgt), backend=backend)
-        return findings, identity_for_target({"endpoint": str(tgt)}, Engine.LEVIATHAN)
+        return findings, identity_for_target({**target, "endpoint": tgt}, Engine.LEVIATHAN)
 
     if engine is Engine.GUARDIANT:
         # Prefer the caller-supplied (patched) repo over the original scan path.
@@ -249,6 +261,35 @@ async def retest_finding(finding_id: str, target: dict[str, Any] | None = None) 
         raise ValueError(f"Finding '{finding_id}' not found")
 
     previous_status = finding.status.value
+    campaign_id = (finding.context or {}).get("campaign_id")
+    campaign_findings = (
+        [
+            row for row in list_findings()
+            if (row.context or {}).get("campaign_id") == campaign_id
+        ]
+        if isinstance(campaign_id, str) and campaign_id else []
+    )
+    campaign_summary = (
+        get_campaign_run(campaign_id)
+        if isinstance(campaign_id, str) and campaign_id else None
+    )
+    if not was_eligible_baseline(
+        finding,
+        campaign_findings=campaign_findings,
+        campaign_summary=campaign_summary,
+    ):
+        return {
+            "finding_id": finding_id,
+            "engine": finding.engine.value,
+            "previous_status": previous_status,
+            "outcome": "unavailable",
+            "status": "unavailable",
+            "refused": True,
+            "detail": (
+                "finding is not an evidence-eligible customer finding; a replay "
+                "cannot certify a fix for an unverified baseline"
+            ),
+        }
 
     try:
         rerun, retest_identity = await _rerun(finding, target)
@@ -304,51 +345,45 @@ async def retest_finding(finding_id: str, target: dict[str, Any] | None = None) 
             for r in rerun
         )
 
-    content_changed = repo_content_changed(stored, retest_identity)
+    state_changed = target_state_changed(stored, retest_identity)
     status_changed = True
     if still_present:
         new_status = FindingStatus.REPRODUCED
         outcome = "still_vulnerable"
         detail = "Exploit replayed successfully against the same target; the vulnerability persists."
-    elif retest_identity is not None and retest_identity.get("kind") == "repo" and not content_changed:
-        # The scanned content is byte-identical to discovery time, yet the
-        # finding did not re-fire. Nothing was fixed — the original hit was
-        # nondeterministic or context-dependent. Calling this "fixed" would be
-        # a false proof.
+    elif not state_changed:
+        # A clean replay without a recorded state transition can be ordinary
+        # nondeterminism. This applies to deployed endpoints/MCP servers as well
+        # as source trees: same URL alone does not prove a patch was deployed.
         new_status = finding.status
         outcome = "inconclusive"
         status_changed = False
         detail = (
-            "Target content is unchanged since discovery, so no fix can have "
-            "been proven. The finding did not reproduce on this replay "
-            "(nondeterministic or context-dependent detection)."
+            "Target state is unchanged or lacks a deployment-state attestation, "
+            "so no fix can be proven. The finding did not reproduce on this "
+            "replay (nondeterministic or context-dependent detection)."
         )
     else:
         new_status = FindingStatus.FIXED
         outcome = "fixed"
         detail = (
-            "Exploit no longer fires against the same target, whose content "
-            "changed since discovery; fix verified by replay."
+            "Exploit no longer fires against the same target after a recorded "
+            "state change; fix verified by replay."
         )
 
     # Attach durable proof of the retest, including the identity that was
     # actually replayed so a reader can audit the claim independently.
-    evidence = Evidence(
-        evidence_id=f"ev-retest-{uuid.uuid4().hex[:12]}",
-        kind="hardening_delta",
-        engine=finding.engine,
-        payload={
-            "outcome": outcome,
-            "previous_status": previous_status,
-            "rerun_finding_count": len(rerun),
-            "rerun_matched": still_present,
-            "detail": detail,
-            "same_target": True,
-            "target_identity": stored,
-            "retest_target_identity": retest_identity,
-            "target_content_changed": content_changed,
-        },
-        verified=True,
+    evidence = build_retest_receipt(
+        finding,
+        outcome=outcome,
+        previous_status=previous_status,
+        target_identity=stored,
+        retest_target_identity=retest_identity,
+        target_state_changed=state_changed,
+        rerun_finding_count=len(rerun),
+        rerun_matched=still_present,
+        detail=detail,
+        same_target=True,
     )
     finding.evidence.append(evidence)
     if status_changed:

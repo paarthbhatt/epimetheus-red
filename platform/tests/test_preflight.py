@@ -9,6 +9,7 @@ from app.engagement.preflight import (
     PreflightGate,
     PreflightNotSatisfied,
     assert_ready,
+    authorization_receipt,
     check_preflight,
 )
 from app.engagement.orchestrator import run_engagement
@@ -64,6 +65,25 @@ def test_missing_required_gate_blocks():
     assert "signed_roe" in result["blocking"]
 
 
+def test_blank_evidence_does_not_satisfy_authorization_gate():
+    config = _all_met_config()
+    config["preflight"]["signed_roe"] = "   "
+    result = check_preflight(config)
+    assert result["passed"] is False
+    assert "signed_roe" in result["blocking"]
+
+
+def test_reused_gate_does_not_retain_prior_authorization():
+    gate = PreflightGate()
+    assert gate.check(_all_met_config())["passed"] is True
+    second = gate.check({"preflight": {}})
+    assert second["passed"] is False
+    assert set(second["blocking"]) == {
+        "signed_roe", "scope_defined", "out_of_scope_ack", "data_handling",
+        "point_of_contact", "emergency_stop",
+    }
+
+
 def test_assert_ready_raises_on_missing():
     config = {"preflight": {"signed_roe": "yes"}}
     with pytest.raises(PreflightNotSatisfied) as exc_info:
@@ -74,6 +94,15 @@ def test_assert_ready_raises_on_missing():
 
 def test_assert_ready_succeeds_when_all_met():
     assert_ready(_all_met_config())  # should not raise
+
+
+def test_authorization_receipt_hashes_evidence_without_storing_it():
+    config = _all_met_config()
+    receipt = authorization_receipt(config)
+    assert receipt["completed"] is True
+    assert receipt["evidence_hash"].startswith("sha256:")
+    assert set(receipt["evidence_keys"]) == set(config["preflight"])
+    assert "jane@acme.com" not in str(receipt)
 
 
 # ── Integration: run_engagement with preflight ───────────────────────────────
@@ -122,17 +151,17 @@ def test_run_engagement_all_gates_met_proceeds(demo_target_path: str, tmp_path: 
         )
 
 
-def test_run_engagement_no_preflight_preserves_behavior(demo_target_path: str, tmp_path: Path):
-    """Without preflight, scanning still cannot publish degraded evidence."""
+def test_run_engagement_without_preflight_is_blocked(demo_target_path: str, tmp_path: Path):
+    """An omitted checklist is a failed checklist; no campaign starts."""
     db_path = tmp_path / "no_preflight.db"
     init_db(db_path)
 
-    from app.report.generator import CampaignNotPublishable
-
-    with pytest.raises(CampaignNotPublishable, match="not publishable"):
-        run_engagement(
-            demo_target_path,
-            "LegacyClient",
-            output_dir=tmp_path / "reports",
-            path=db_path,
-        )
+    result = run_engagement(
+        demo_target_path,
+        "LegacyClient",
+        output_dir=tmp_path / "reports",
+        path=db_path,
+    )
+    assert result["status"] == "blocked_preflight"
+    assert result["preflight"] == "blocked"
+    assert set(result["blocking"]) >= {"signed_roe", "scope_defined"}
