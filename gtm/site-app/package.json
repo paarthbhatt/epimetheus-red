@@ -22,7 +22,7 @@
     "motion": "^13.4.2",
     "react": "~19.2",
     "react-dom": "~19.2",
-    "three": "0.180.0"
+    "three": "0.187.0"
   },
   "devDependencies": {
     "@vitejs/plugin-react": "^6.1.1",
